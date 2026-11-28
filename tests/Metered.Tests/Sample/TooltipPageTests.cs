@@ -16,7 +16,8 @@ namespace Metered.Tests.Sample;
 /// <summary>
 /// The sample's Tooltip page: its place in the catalogue (its issue's number, 154, after Menu and before the theme), the
 /// documentation's examples and scenarios as set; a finger's tap toggling a tooltip and a tap elsewhere closing it
-/// (#123); in the shell, Back closing the one open from the start before it goes back (#123).
+/// (#123); in the shell, Back closing the one open from the start before it goes back (#123); the arrow example's tooltip
+/// above its anchor clear of the heading above it (#168).
 /// </summary>
 public class TooltipPageTests
 {
@@ -98,6 +99,8 @@ public class TooltipPageTests
         shell.Open("Tooltip");
         ShellFrames.Draw();
         var page = Assert.IsType<TooltipPage>(shell.Shown);
+        // Above, as auto placed it on the Pixel (the anchor lower in its window there); auto's choice depends on where the
+        // device lays the page out, and above is the only side the heading is on.
         page.Arrow.Placement = PopoverPlacement.Top;
         PopoverTests.Settle(scene);
         Tap(scene, scene.CentreOf((Control)page.Arrow.Anchor!));

@@ -126,4 +126,5 @@ app goes back (Popover, known difference 12).
    an anchor alone on its page) have room above them for a body placed there, its margin and its arrow: on the Pixel,
    auto put the arrow example's body above it, over the heading's foot, and its arrow's tip, drawn at the anchor's centre
    as popper.js puts it, was lost among the heading's glyphs, `tooltipBackground` on `contentPrimary` (#168).
-6. **Not tried in a real window or on a phone**: built and tested headless only (#161).
+6. **Not tried in a real window or on a phone**: built and tested headless only (#161; its first look on the Pixel found
+   #168, the arrow example's arrow lost on the heading, 5).

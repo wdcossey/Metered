@@ -13,6 +13,7 @@ namespace Metered.Tests.Controls;
 /// Drawn pixels of the tooltip: its body and its arrow's tip in Base Web's tooltipBackground, light and dark, where the
 /// placement puts them, over the page; its text in tooltipText. And, when METERED_FRAMES names a folder, a gallery of
 /// tooltips at Base Web's placements, with and without the arrow, light and dark, saved there for docs/controls/Tooltip.
+/// The arrow's tip under its anchor's centre on a body pushed against the window's left edge (#168).
 /// </summary>
 public class TooltipFrames
 {
@@ -45,9 +46,10 @@ public class TooltipFrames
         Assert.NotEqual(Color.Parse(c.Arrow.Background), Frames.PixelAt(frame, 195, (int)body.Top - 8));
     }
 
-    // A body wider than the room left of its anchor's centre, pushed against the window's left edge by preventOverflow, as
-    // the sample's arrow example on the Pixel (#168): its arrow's tip drawn under the anchor's centre, where popper.js's arrow
-    // modifier keeps it (`center - popper.left`, inside the body), not under the body's centre.
+    // A body wider than the room left of its anchor's centre, pushed against the window's left edge by preventOverflow (its
+    // padding 0, popover/popover.js's `preventOverflow: {enabled: !ignoreBoundary, padding: 0}`), as the sample's arrow
+    // example on the Pixel (#168): its arrow's tip drawn under the anchor's centre, where popper.js 1.16.1's arrow modifier
+    // keeps it (`center - popper.left`, clamped inside the body), not under the body's centre.
     [AvaloniaFact]
     public void A_body_pushed_against_the_windows_edge_draws_its_arrow_under_the_anchors_centre()
     {
