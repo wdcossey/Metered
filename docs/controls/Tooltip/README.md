@@ -81,9 +81,11 @@ app goes back (Popover, known difference 12).
   `popoverBorderRadius`, a popover's, stays 8); a string's text in Inner's font and colour; the fade in over 0.1 s on
   `easeOutCurve` of the opacity alone and none before or at the exit (the 16 motion cases, each `opacity` alone); the exit
   at an `animateOutTime`, its opacity alone; a hover body's first 0.1 s.
-- `Controls/TooltipLayoutTests`: the body and the arrow drawn where popper.js puts them (52 cases of `tether.g.json`'s,
-  popper.js itself: the anchors in the middle and in a corner it must flip from, each placement, at the tooltip's margin,
-  0, without the arrow, and at 8 with it, `stateful-tooltip.test.tsx`'s: `tether.g.json` has no arrow at a margin of 0),
+- `Controls/TooltipLayoutTests`: the body and the arrow drawn where popper.js puts them (104 cases of `tether.g.json`'s,
+  popper.js itself: the anchors in the middle, in a corner it must flip from and at the window's right edge, and a wide
+  body round the anchor at the foot of its left edge, the last two pushed against the window's edge by `preventOverflow`
+  with the arrow at the anchor's centre (#168); each placement, at the tooltip's margin, 0, without the arrow, and at 8
+  with it, `stateful-tooltip.test.tsx`'s: `tether.g.json` has no arrow at a margin of 0),
   Inner's padding round the content; every margin case (72: `getPopoverMarginStyles`) and its
   start its end; the body not moving as it fades in and out (a popover's does); a long text wrapped inside the window.
 - `Controls/TooltipTests`: the defaults as StatefulTooltip resolves them, and a Tooltip's; its parts and their themes
@@ -92,9 +94,10 @@ app goes back (Popover, known difference 12).
   locked, where a popover's takes it; UI Automation, and new content while it is open describing its anchor at once
   (the Popover gave the anchor its help text only as it opened, until #154).
 - `Controls/TooltipFrames`: the body, its text and the arrow's tip drawn in Base Web's colours, light and dark; the
-  gallery above.
+  arrow's tip under its anchor's centre on a body pushed against the window's left edge (#168); the gallery above.
 - `Sample/TooltipPageTests`: the page's place (154, after Menu, before the theme), its examples as set, a tap toggling
-  a tooltip and a tap elsewhere closing it, Back closing the open one before the shell goes back.
+  a tooltip and a tap elsewhere closing it, Back closing the open one before the shell goes back, the arrow example's
+  tooltip above its anchor clear of the heading above it (#168).
 - What the tooltip shares with the Popover unchanged is held by the Popover's tests.
 
 ## Known differences
@@ -119,5 +122,9 @@ app goes back (Popover, known difference 12).
    Metered has no Link yet.
 5. **The sample's first example**, open from the start, has `stateful-tooltip.test.tsx`'s props (`initialState` open,
    `topLeft`, `popoverMargin` 8, the arrow) with the documentation's message: the documentation has no open example, and
-   the page's pictures would show no tooltip without one.
-6. **Not tried in a real window or on a phone**: built and tested headless only (#161).
+   the page's pictures would show no tooltip without one. It and the arrow example (`tooltip-arrow-margin.scenario.tsx`,
+   an anchor alone on its page) have room above them for a body placed there, its margin and its arrow: on the Pixel,
+   auto put the arrow example's body above it, over the heading's foot, and its arrow's tip, drawn at the anchor's centre
+   as popper.js puts it, was lost among the heading's glyphs, `tooltipBackground` on `contentPrimary` (#168).
+6. **Not tried in a real window, nor on a phone beyond a first look**: built and tested headless (#161); a first look on
+   the Pixel found #168, the arrow example's arrow lost on the heading (5).

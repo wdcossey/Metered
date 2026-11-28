@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Themes.Simple;
 using Avalonia.VisualTree;
 using Metered.Controls;
 using Metered.Sample;
@@ -16,7 +17,8 @@ namespace Metered.Tests.Sample;
 /// <summary>
 /// The sample's Tooltip page: its place in the catalogue (its issue's number, 154, after Menu and before the theme), the
 /// documentation's examples and scenarios as set; a finger's tap toggling a tooltip and a tap elsewhere closing it
-/// (#123); in the shell, Back closing the one open from the start before it goes back (#123).
+/// (#123); in the shell, Back closing the one open from the start before it goes back (#123); the arrow example's tooltip
+/// above its anchor clear of the heading above it (#168).
 /// </summary>
 public class TooltipPageTests
 {
@@ -84,6 +86,40 @@ public class TooltipPageTests
         Assert.True(page.Arrow.IsOpen);
         Tap(scene, new Point(370, 830));
         Assert.False(page.Arrow.IsOpen);
+    }
+
+    // The arrow example's tooltip opened above its anchor, where auto put it on the Pixel (#168), covers nothing of the
+    // heading above it: its body and its arrow are clear of the heading's box, so the arrow is seen against the page. With
+    // no room there, the body covered the heading's foot and the arrow's tip, drawn in tooltipBackground at the anchor's
+    // centre as popper.js puts it, was lost among the heading's glyphs (contentPrimary).
+    // In a window of the Pixel 8's size (1080 × 2400 at 2.625), twice: placed above, as auto placed it on the Pixel (the
+    // anchor lower in its window there: auto's choice depends on where the device lays the page out, and above is the only
+    // side the heading is on), and at the example's own auto.
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_Arrow_Examples_Tooltip_Above_Its_Anchor_Clears_The_Heading(bool above)
+    {
+        var shell = new SampleShell { Report = _ => { } };
+        using var scene = new Scene(shell, null, 1080 / 2.625, 2400 / 2.625, [new SimpleTheme(), new BaseTheme()]);
+        shell.Open("Tooltip");
+        ShellFrames.Draw();
+        var page = Assert.IsType<TooltipPage>(shell.Shown);
+        if (above) page.Arrow.Placement = PopoverPlacement.Top;
+        PopoverTests.Settle(scene);
+        Tap(scene, scene.CentreOf((Control)page.Arrow.Anchor!));
+        PopoverTests.Settle(scene);
+        Assert.True(page.Arrow.IsOpen);
+        if (above) Assert.Equal(PopoverPlacement.Top, page.Arrow.ActualPlacement);
+
+        var heading = PopoverTests.BoxOf(page.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "With an arrow"), scene);
+        var body = PopoverTests.BoxOf((Visual)page.Arrow.Part(Popover.BodyPart)!, scene);
+        var arrow = (Visual)page.Arrow.Part(Popover.ArrowPart)!;
+        // The arrow as drawn: its box turned 45°.
+        var tip = new Rect(arrow.Bounds.Size).TransformToAABB(arrow.TransformToVisual(scene.Window)!.Value);
+        Assert.True(arrow.IsEffectivelyVisible);
+        Assert.False(heading.Intersects(body), $"heading {heading}, body {body}");
+        Assert.False(heading.Intersects(tip), $"heading {heading}, arrow {tip}");
     }
 
     // Back closes the tooltip open from the start, and the shell stays on the page; then it goes back (#123).

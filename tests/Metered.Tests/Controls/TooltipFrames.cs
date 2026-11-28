@@ -13,6 +13,7 @@ namespace Metered.Tests.Controls;
 /// Drawn pixels of the tooltip: its body and its arrow's tip in Base Web's tooltipBackground, light and dark, where the
 /// placement puts them, over the page; its text in tooltipText. And, when METERED_FRAMES names a folder, a gallery of
 /// tooltips at Base Web's placements, with and without the arrow, light and dark, saved there for docs/controls/Tooltip.
+/// The arrow's tip under its anchor's centre on a body pushed against the window's left edge (#168).
 /// </summary>
 public class TooltipFrames
 {
@@ -43,6 +44,30 @@ public class TooltipFrames
         // The arrow's tip, above the body's top edge, under the anchor's centre (195): its fill, over the page.
         Assert.Equal(Color.Parse(c.Arrow.Background), Frames.PixelAt(frame, 195, (int)body.Top - 3));
         Assert.NotEqual(Color.Parse(c.Arrow.Background), Frames.PixelAt(frame, 195, (int)body.Top - 8));
+    }
+
+    // A body wider than the room left of its anchor's centre, pushed against the window's left edge by preventOverflow (its
+    // padding 0, popover/popover.js's `preventOverflow: {enabled: !ignoreBoundary, padding: 0}`), as the sample's arrow
+    // example on the Pixel (#168): its arrow's tip drawn under the anchor's centre, where popper.js 1.16.1's arrow modifier
+    // keeps it (`center - popper.left`, clamped inside the body), not under the body's centre.
+    [AvaloniaFact]
+    public void A_body_pushed_against_the_windows_edge_draws_its_arrow_under_the_anchors_centre()
+    {
+        var c = TooltipOracle.Value.Colours.Single(x => x.Theme == "Light");
+        var (tooltip, anchor, _) = TooltipTests.Fixed(8, 400, 60, 32, 240, 30);
+        tooltip.Placement = PopoverPlacement.Top;
+        tooltip.ShowArrow = true;
+        tooltip.PopoverMargin = 20;
+        tooltip.IsOpen = true;
+        using var scene = Show(tooltip, ThemeVariant.Light);
+        scene.Window.Background = Brushes.White;
+        PopoverTests.Settle(scene);
+        var frame = scene.Capture();
+        var body = PopoverTests.BoxOf((Visual)tooltip.Part(Popover.BodyPart)!, scene);
+        var centre = (int)PopoverTests.BoxOf(anchor, scene).Center.X;
+        Assert.Equal(0, body.Left);
+        Assert.Equal(Color.Parse(c.Arrow.Background), Frames.PixelAt(frame, centre, (int)body.Bottom + 3));
+        Assert.NotEqual(Color.Parse(c.Arrow.Background), Frames.PixelAt(frame, (int)body.Center.X, (int)body.Bottom + 3));
     }
 
     [AvaloniaTheory]

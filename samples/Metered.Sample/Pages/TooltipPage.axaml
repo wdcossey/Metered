@@ -72,8 +72,11 @@
       </WrapPanel>
 
       <TextBlock Classes="heading" Text="With an arrow" />
-      <!-- tooltip-arrow-margin.scenario.tsx: showArrow, popoverMargin 20. -->
-      <b:Tooltip x:Name="Arrow" ShowArrow="True" PopoverMargin="20" Content="Tooltips display short messages." HorizontalAlignment="Left">
+      <!-- tooltip-arrow-margin.scenario.tsx: showArrow, popoverMargin 20. Room above it for its body, its arrow and its margin,
+           as the first example has: on a phone auto puts the body above it, where it would cover the heading's foot and its
+           arrow's tip would be lost among the heading's glyphs (#168). -->
+      <b:Tooltip x:Name="Arrow" ShowArrow="True" PopoverMargin="20" Content="Tooltips display short messages." HorizontalAlignment="Left"
+                 Margin="0,60,0,0">
         <TextBlock Classes="paragraph anchor" Text="such as this" />
       </b:Tooltip>
 
