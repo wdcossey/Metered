@@ -20,8 +20,8 @@ public class TooltipLayoutTests
     /// <summary>
     /// The tether cases drawn, the 120 × 60 body round the anchors in the middle, in a corner it must flip from and at the
     /// window's right edge, and the 300 × 80 body round the anchor at the foot of its left edge: at the tooltip's margin, 0
-    /// (no arrow), and at 8 with the arrow. The last two are bodies preventOverflow pushes against the window's edge, their
-    /// arrow at the anchor's centre as popper.js's arrow modifier keeps it (#168).
+    /// (no arrow), and at 8 with the arrow. Among the last two are bodies preventOverflow pushes against the window's edge (the
+    /// top and bottom placements), their arrow at the anchor's centre as popper.js's arrow modifier keeps it (#168).
     /// </summary>
     public static TheoryData<int> Drawn()
     {

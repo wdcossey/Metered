@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Themes.Simple;
 using Avalonia.VisualTree;
 using Metered.Controls;
 using Metered.Sample;
@@ -91,22 +92,25 @@ public class TooltipPageTests
     // heading above it: its body and its arrow are clear of the heading's box, so the arrow is seen against the page. With
     // no room there, the body covered the heading's foot and the arrow's tip, drawn in tooltipBackground at the anchor's
     // centre as popper.js puts it, was lost among the heading's glyphs (contentPrimary).
-    [AvaloniaFact]
-    public void The_Arrow_Examples_Tooltip_Above_Its_Anchor_Clears_The_Heading()
+    // In a window of the Pixel 8's size (1080 × 2400 at 2.625), twice: placed above, as auto placed it on the Pixel (the
+    // anchor lower in its window there: auto's choice depends on where the device lays the page out, and above is the only
+    // side the heading is on), and at the example's own auto.
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_Arrow_Examples_Tooltip_Above_Its_Anchor_Clears_The_Heading(bool above)
     {
         var shell = new SampleShell { Report = _ => { } };
-        using var scene = PopoverTests.Show(shell);
+        using var scene = new Scene(shell, null, 1080 / 2.625, 2400 / 2.625, [new SimpleTheme(), new BaseTheme()]);
         shell.Open("Tooltip");
         ShellFrames.Draw();
         var page = Assert.IsType<TooltipPage>(shell.Shown);
-        // Above, as auto placed it on the Pixel (the anchor lower in its window there); auto's choice depends on where the
-        // device lays the page out, and above is the only side the heading is on.
-        page.Arrow.Placement = PopoverPlacement.Top;
+        if (above) page.Arrow.Placement = PopoverPlacement.Top;
         PopoverTests.Settle(scene);
         Tap(scene, scene.CentreOf((Control)page.Arrow.Anchor!));
         PopoverTests.Settle(scene);
         Assert.True(page.Arrow.IsOpen);
-        Assert.Equal(PopoverPlacement.Top, page.Arrow.ActualPlacement);
+        if (above) Assert.Equal(PopoverPlacement.Top, page.Arrow.ActualPlacement);
 
         var heading = PopoverTests.BoxOf(page.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "With an arrow"), scene);
         var body = PopoverTests.BoxOf((Visual)page.Arrow.Part(Popover.BodyPart)!, scene);
