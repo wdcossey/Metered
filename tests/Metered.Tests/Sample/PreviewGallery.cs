@@ -183,11 +183,11 @@ public class PreviewGallery
         {
             scroller.Offset = new Vector(0, Math.Min(n * viewport, end));
             Settle(window);
-            using var frame = Draw(window);
+            using var frame = DrawWhole(window);
 
             // Stable pixels, or none: a picture drawn mid-transition would change on every run.
             Settle(window);
-            using var again = Draw(window);
+            using var again = DrawWhole(window);
             if (!Frames.SameAs(frame, again))
                 throw new InvalidOperationException($"{name} screen {n + 1} is still moving after {RealTimeSettle.TotalMilliseconds} ms: raise RealTimeSettle.");
 
@@ -224,6 +224,23 @@ public class PreviewGallery
             Dispatcher.UIThread.MainLoop(stop.Token);
             Draw(window).Dispose();
         }
+    }
+
+    /// <summary>
+    /// A frame of the whole window drawn afresh, so a picture is the same whatever was drawn before it (#165). The
+    /// renderer keeps its last frame and draws again only where something changed, clipped to it, and Skia's edges of a
+    /// shape drawn under that clip can differ from the same shape drawn whole by a level or more: the Popover page's
+    /// buttons' corners were drawn so where its open popovers' bodies and shadows had moved, and when those moves fell
+    /// between frames differed from run to run. A change to the window's own opacity marks all of it changed: drawn at
+    /// another opacity, then at its own, the second frame is the whole window drawn at once.
+    /// </summary>
+    private static WriteableBitmap DrawWhole(Window window)
+    {
+        var opacity = window.Opacity;
+        window.Opacity = opacity / 2;
+        Draw(window).Dispose();
+        window.Opacity = opacity;
+        return Draw(window);
     }
 
     private static WriteableBitmap Draw(Window window)

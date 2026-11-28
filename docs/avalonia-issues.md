@@ -74,3 +74,29 @@ long press still covers the word.
 
 **Look again** when Avalonia is upgraded: if `ShowFlyout` gives its place a gravity that puts the menu above the
 selection, the fine pointer's touch could use it. Not reported upstream yet.
+
+## 3. A frame drawn where things changed can differ from the whole frame drawn afresh (#165)
+
+**Seen** in `PreviewGallery` (main `89b0563` and `ec5c82e`, 2026-11-28): `light__popover-1.png` or
+`dark__popover-1.png` differed from run to run on one build, at no difference to the eye; every other picture was the same.
+
+**Why.** The compositor keeps its last frame and draws again only the rectangles that changed, clipped to them. Skia's
+edges of a shape drawn under that clip can differ by a level or more from the same shape drawn whole. On the Popover page
+the two open popovers' bodies, and their shadows, are placed and enter after the page is drawn, so the buttons' corners
+under where they moved were last drawn clipped, and when those frames fell differed from run to run. Measured, not read
+in the source.
+
+**Measured headless** (Avalonia.Headless with Skia, render scaling 2, 2026-11-28): three gallery runs of one build gave
+two versions of `light__popover-1.png`, differing at 16 pixels of the last placement button's lower corners (rows 1685 and
+1686, up to 60 levels); each kept the earlier frames' history. The Popover page opened 12 times in one process, its frame
+after 700 ms of settling was the same each time, and differed at 54 pixels of the placement buttons' corners (y 1255 to 1686,
+x 36 to 254, where the overrides example's body and shadow had been) from the frame drawn after a change to the window's own
+opacity, which marks all of it changed.
+
+**Metered's work round** (`PreviewGallery.DrawWhole`): each picture is drawn once at half the window's opacity and then
+at its own, so the frame kept is the whole window drawn at once. Three runs of one build then gave every picture the same,
+byte for byte; only the two `popover-1` pictures changed from those committed.
+
+**Look again** when Avalonia is upgraded: a public way to ask for a whole frame (`ServerCompositionTarget.RequestFullRedraw`
+is internal, and called by reflection it left the next captured frame black) would be plainer. Not reported upstream: an
+incremental renderer is expected to differ at the edges.
