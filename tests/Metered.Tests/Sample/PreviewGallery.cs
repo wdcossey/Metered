@@ -232,14 +232,20 @@ public class PreviewGallery
     /// shape drawn under that clip can differ from the same shape drawn whole by a level or more: the Popover page's
     /// buttons' corners were drawn so where its open popovers' bodies and shadows had moved, and when those moves fell
     /// between frames differed from run to run. A change to the window's own opacity marks all of it changed: drawn at
-    /// another opacity, then at its own, the second frame is the whole window drawn at once.
+    /// another opacity (one with no transition), then at its own, the second frame is the whole window drawn at once.
     /// </summary>
     private static WriteableBitmap DrawWhole(Window window)
     {
         var opacity = window.Opacity;
-        window.Opacity = opacity / 2;
-        Draw(window).Dispose();
-        window.Opacity = opacity;
+        window.Opacity = opacity == 0.5 ? 1 : 0.5;
+        try
+        {
+            Draw(window).Dispose();
+        }
+        finally
+        {
+            window.Opacity = opacity;
+        }
         return Draw(window);
     }
 
