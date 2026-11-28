@@ -86,6 +86,35 @@ public class TooltipPageTests
         Assert.False(page.Arrow.IsOpen);
     }
 
+    // The arrow example's tooltip opened above its anchor, where auto put it on the Pixel (#168), covers nothing of the
+    // heading above it: its body and its arrow are clear of the heading's box, so the arrow is seen against the page. With
+    // no room there, the body covered the heading's foot and the arrow's tip, drawn in tooltipBackground at the anchor's
+    // centre as popper.js puts it, was lost among the heading's glyphs (contentPrimary).
+    [AvaloniaFact]
+    public void The_Arrow_Examples_Tooltip_Above_Its_Anchor_Clears_The_Heading()
+    {
+        var shell = new SampleShell { Report = _ => { } };
+        using var scene = PopoverTests.Show(shell);
+        shell.Open("Tooltip");
+        ShellFrames.Draw();
+        var page = Assert.IsType<TooltipPage>(shell.Shown);
+        page.Arrow.Placement = PopoverPlacement.Top;
+        PopoverTests.Settle(scene);
+        Tap(scene, scene.CentreOf((Control)page.Arrow.Anchor!));
+        PopoverTests.Settle(scene);
+        Assert.True(page.Arrow.IsOpen);
+        Assert.Equal(PopoverPlacement.Top, page.Arrow.ActualPlacement);
+
+        var heading = PopoverTests.BoxOf(page.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "With an arrow"), scene);
+        var body = PopoverTests.BoxOf((Visual)page.Arrow.Part(Popover.BodyPart)!, scene);
+        var arrow = (Visual)page.Arrow.Part(Popover.ArrowPart)!;
+        // The arrow as drawn: its box turned 45°.
+        var tip = new Rect(arrow.Bounds.Size).TransformToAABB(arrow.TransformToVisual(scene.Window)!.Value);
+        Assert.True(arrow.IsEffectivelyVisible);
+        Assert.False(heading.Intersects(body), $"heading {heading}, body {body}");
+        Assert.False(heading.Intersects(tip), $"heading {heading}, arrow {tip}");
+    }
+
     // Back closes the tooltip open from the start, and the shell stays on the page; then it goes back (#123).
     [AvaloniaFact]
     public void Back_Closes_The_Open_Tooltip_Before_The_Shell_Goes_Back()

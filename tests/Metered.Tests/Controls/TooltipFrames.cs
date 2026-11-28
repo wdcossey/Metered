@@ -45,6 +45,29 @@ public class TooltipFrames
         Assert.NotEqual(Color.Parse(c.Arrow.Background), Frames.PixelAt(frame, 195, (int)body.Top - 8));
     }
 
+    // A body wider than the room left of its anchor's centre, pushed against the window's left edge by preventOverflow, as
+    // the sample's arrow example on the Pixel (#168): its arrow's tip drawn under the anchor's centre, where popper.js's arrow
+    // modifier keeps it (`center - popper.left`, inside the body), not under the body's centre.
+    [AvaloniaFact]
+    public void A_body_pushed_against_the_windows_edge_draws_its_arrow_under_the_anchors_centre()
+    {
+        var c = TooltipOracle.Value.Colours.Single(x => x.Theme == "Light");
+        var (tooltip, anchor, _) = TooltipTests.Fixed(8, 400, 60, 32, 240, 30);
+        tooltip.Placement = PopoverPlacement.Top;
+        tooltip.ShowArrow = true;
+        tooltip.PopoverMargin = 20;
+        tooltip.IsOpen = true;
+        using var scene = Show(tooltip, ThemeVariant.Light);
+        scene.Window.Background = Brushes.White;
+        PopoverTests.Settle(scene);
+        var frame = scene.Capture();
+        var body = PopoverTests.BoxOf((Visual)tooltip.Part(Popover.BodyPart)!, scene);
+        var centre = (int)PopoverTests.BoxOf(anchor, scene).Center.X;
+        Assert.Equal(0, body.Left);
+        Assert.Equal(Color.Parse(c.Arrow.Background), Frames.PixelAt(frame, centre, (int)body.Bottom + 3));
+        Assert.NotEqual(Color.Parse(c.Arrow.Background), Frames.PixelAt(frame, (int)body.Center.X, (int)body.Bottom + 3));
+    }
+
     [AvaloniaTheory]
     [InlineData("Light")]
     [InlineData("Dark")]

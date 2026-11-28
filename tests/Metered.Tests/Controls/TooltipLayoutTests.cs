@@ -18,8 +18,10 @@ namespace Metered.Tests.Controls;
 public class TooltipLayoutTests
 {
     /// <summary>
-    /// The tether cases drawn, the 120 × 60 body round the anchors in the middle and in a corner it must flip from: at the
-    /// tooltip's margin, 0 (no arrow), and at 8 with the arrow.
+    /// The tether cases drawn, the 120 × 60 body round the anchors in the middle, in a corner it must flip from and at the
+    /// window's right edge, and the 300 × 80 body round the anchor at the foot of its left edge: at the tooltip's margin, 0
+    /// (no arrow), and at 8 with the arrow. The last two are bodies preventOverflow pushes against the window's edge, their
+    /// arrow at the anchor's centre as popper.js's arrow modifier keeps it (#168).
     /// </summary>
     public static TheoryData<int> Drawn()
     {
@@ -28,7 +30,9 @@ public class TooltipLayoutTests
         for (var i = 0; i < cases.Length; i++)
         {
             var c = cases[i];
-            if (!c.IgnoreBoundary && c.BodyWidth == 120 && c.BodyHeight == 60 && c.Anchor is "middle" or "bottomRight"
+            var drawn = (c.BodyWidth == 120 && c.BodyHeight == 60 && c.Anchor is "middle" or "bottomRight" or "right")
+                || (c.BodyWidth == 300 && c.BodyHeight == 80 && c.Anchor == "bottomLeft");
+            if (!c.IgnoreBoundary && drawn
                 && (c.PopoverMargin == TooltipOracle.Value.Defaults.Stateful.PopoverMargin || (c.PopoverMargin == 8 && c.ShowArrow))) data.Add(i);
         }
 
