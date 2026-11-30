@@ -278,6 +278,25 @@ vertical, fixed fill, disabled, a leading icon, and its scroll scenario's twenty
 <img src="docs/preview/dark__tabs-2.png" width="270" alt="Tabs, dark, at its end: fixed fill, disabled, the leading icon, scroll">
 </p>
 
+## Tag
+
+Base Web's tag, as its documentation's examples show it: basic, the supported kinds, hierarchy, sizes, closeable and
+clickable or not, disabled, a custom colour, no margin, and the start enhancer of its scenario
+([`docs/controls/Tag/`](docs/controls/Tag/)).
+
+<p>
+<img src="docs/preview/light__tag-1.png" width="270" alt="Tag, light: basic, the kinds, hierarchy, sizes">
+<img src="docs/preview/dark__tag-1.png" width="270" alt="Tag, dark: basic, the kinds, hierarchy, sizes">
+</p>
+<p>
+<img src="docs/preview/light__tag-2.png" width="270" alt="Tag, light: closeable, clickable, disabled, not closeable">
+<img src="docs/preview/dark__tag-2.png" width="270" alt="Tag, dark: closeable, clickable, disabled, not closeable">
+</p>
+<p>
+<img src="docs/preview/light__tag-3.png" width="270" alt="Tag, light, at its end: a custom colour, no margin, the start enhancer">
+<img src="docs/preview/dark__tag-3.png" width="270" alt="Tag, dark, at its end: a custom colour, no margin, the start enhancer">
+</p>
+
 ## Theme
 
 Buttons under the app's theme, then the same in a subtree given its own by `ThemeProvider`, built by
