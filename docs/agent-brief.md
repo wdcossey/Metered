@@ -36,10 +36,14 @@ You're building one Metered issue while one or two other agents build others. Re
 - **Never** do anything on the ask-first list (PROCESS §2): no real window, no phone, no publishing. If your
   issue needs it, stop that part, file a `hands-on` follow-up with what's needed, and finish the rest.
 - **Never run git in the main clone,** only in your worktree.
-- **The repository is public.** Never name the machine you run on, a self-hosted service, a host name, a user name
-  or an address in a file, commit, issue or PR. Say what kind of thing it is instead: "a real window", "a Windows
-  machine", "the Android emulator", "a phone". Results quoted in a PR are fine without the host. A fixture that needs
-  an address uses one reserved for documentation (`192.0.2.0/24`, RFC 5737).
+- **The repository is public.** Never write in a file, commit, issue or PR anything about the machines you run on:
+  a host name, a local user name, an address, a self-hosted service, or a local path (a home folder, a drive letter,
+  your worktree or temp folder: write paths from the repository root). Say what kind of thing it is: "a real window",
+  "a Windows machine", "the Android emulator". A device model ("Pixel 8") and the repository's own GitHub owner,
+  repository and package names are fine. Quote a log or report (logcat, `report.txt`, a build log) only with its
+  hosts, addresses, serials and paths taken out. A fixture uses the names and addresses kept for documentation:
+  `example.com` or `.test`, `192.0.2.0/24` (RFC 5737), `2001:db8::/32` (RFC 3849). CI runs on GitHub-hosted runners
+  only: never add a self-hosted runner, or a workflow that reaches a local service.
 - **Don't ask the developer anything.** Take the conservative choice and list it under **For you to
   decide**.
 
