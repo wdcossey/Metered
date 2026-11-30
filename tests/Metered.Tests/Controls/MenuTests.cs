@@ -674,7 +674,10 @@ public class MenuTests
         AutomationProperties.SetName(menu, "Actions");
         Assert.Equal("Actions", list.GetName());
         Assert.True(list.IsControlElement());
-        Assert.Contains(list.GetChildren(), p => p.GetName() == "Item 0");
+        // Its children in the control view are the options, the boxes round them nothing of their own; each option's parent
+        // in that view the list, the peer that lists it (#169).
+        Assert.Equal(["Item 0", "Item 1", "Item 2"], MenuKit.ControlChildren(list).Select(p => p.GetName()));
+        Assert.All(MenuKit.ControlChildren(list), p => Assert.Same(list, MenuKit.ControlParent(p)));
         // The menu round it is no element of its own in the control view.
         Assert.False(MenuKit.Peer(menu).IsControlElement());
 
