@@ -310,21 +310,10 @@ $lines = @($between -split '\r?\n' | Where-Object { $_.Trim() -and $_.Trim() -no
 Check 'in the finally of the try just after it opens' ($closing.Count -eq 1 -and $null -ne $between -and $lines.Count -le 2 -and $between -notmatch '\bthrow\b') ("$(@($lines).Count) lines, the first: $(@($lines)[0])")
 Check 'and the failures are listed in that finally' ($closing.Count -eq 1 -and $closing[0].Finally.Extent.Text -cmatch '== the failures, again')
 
-# remote.ps1 runs drive.ps1 on another machine, so only this sees a parameter it passes that drive.ps1 has lost.
-'== remote.ps1, as parsed'
-$remotePs = Join-Path $PSScriptRoot 'remote.ps1'
-$errors = $null
-[void][System.Management.Automation.Language.Parser]::ParseFile($remotePs, [ref]$null, [ref]$errors)
-Check 'it parses' ($errors.Count -eq 0) (($errors | ForEach-Object { "line $($_.Extent.StartLineNumber): $($_.Message)" }) -join '; ')
+# A run on another machine copies a sample built elsewhere and passes these; losing one fails there, after the copy.
 $driveParams = @($ast.ParamBlock.Parameters | ForEach-Object { $_.Name.VariablePath.UserPath })
-$runLine = @(Get-Content $remotePs | Where-Object { $_ -match "drive\.ps1' -" })
-Check 'it runs drive.ps1 once' ($runLine.Count -eq 1) "$($runLine.Count)"
-# What follows drive.ps1, with remote.ps1's own $(...) expressions, which have operators of their own, left out.
-$afterDrive = (($runLine -join ' ') -replace "^.*drive\.ps1'", '') -replace '\$\([^)]*\)', ''
-$passed = @([regex]::Matches($afterDrive, '\s-(\w+)') | ForEach-Object { $_.Groups[1].Value })
-Check 'it passes drive.ps1 -Exe' ($passed -contains 'Exe') ($passed -join ', ')
-foreach ($name in $passed) {
-    Check "drive.ps1 takes the -$name it passes" ($driveParams -contains $name) ($driveParams -join ', ')
+foreach ($name in 'Exe', 'Configuration', 'Only', 'Out') {
+    Check "it takes -$name" ($driveParams -contains $name) ($driveParams -join ', ')
 }
 
 "$($script:checks - $script:failures) of $($script:checks) checks passed"

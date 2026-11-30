@@ -251,14 +251,14 @@ function Invoke-SelfTest {
     Check 'one page is a list of one folder, not its letters' (Get-PageFolders @('Button')) @('button')
 
     Write-Host '-- The device: adb devices'
-    $two = "List of devices attached`r`n10.0.0.74:46715`tdevice`r`nemulator-5554`tdevice`r`n`r`n"
+    $two = "List of devices attached`r`n192.0.2.10:46715`tdevice`r`nemulator-5554`tdevice`r`n`r`n"
     Check 'the one device listed' (Select-Device "* daemon started successfully`nList of devices attached`nR3CT10ABC`tdevice`n" '') 'R3CT10ABC'
     Throws 'two devices and no serial is an error' { Select-Device $two '' }
-    Check 'ANDROID_SERIAL picks the phone beside an emulator' (Select-Device $two '10.0.0.74:46715') '10.0.0.74:46715'
+    Check 'ANDROID_SERIAL picks the phone beside an emulator' (Select-Device $two '192.0.2.10:46715') '192.0.2.10:46715'
     Check 'and is trimmed' (Select-Device $two ' emulator-5554 ') 'emulator-5554'
-    Throws 'a serial adb doesn''t list is an error' { Select-Device $two '10.0.0.74' }
+    Throws 'a serial adb doesn''t list is an error' { Select-Device $two '192.0.2.10' }
     Throws 'a serial in the wrong case is an error, as adb''s are exact' { Select-Device "List of devices attached`nR3CT10ABC`tdevice`n" 'r3ct10abc' }
-    Throws 'an unauthorized device named is an error' { Select-Device "List of devices attached`n10.0.0.74:46715`tunauthorized`nemulator-5554`tdevice`n" '10.0.0.74:46715' }
+    Throws 'an unauthorized device named is an error' { Select-Device "List of devices attached`n192.0.2.10:46715`tunauthorized`nemulator-5554`tdevice`n" '192.0.2.10:46715' }
     Throws 'no ready device is an error' { Select-Device "List of devices attached`nR3CT10ABC`toffline`n" '' }
 
     Write-Host '-- A cold start, Release: one ready line among the phone''s own'
