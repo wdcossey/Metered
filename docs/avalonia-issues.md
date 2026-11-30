@@ -100,3 +100,23 @@ byte for byte; only the two `popover-1` pictures changed from those committed.
 **Look again** when Avalonia is upgraded: a public way to ask for a whole frame (`ServerCompositionTarget.RequestFullRedraw`
 is internal, and called by reflection it left the next captured frame black) would be plainer. Not reported upstream: an
 incremental renderer is expected to differ at the edges.
+
+## 4. An overlay popup's host is listed twice in the UI Automation tree (#169)
+
+**Seen** in `AutomationTreeTests` (Avalonia.Headless, 2026-11-30): on the Popover and Tooltip pages, and the Menu page
+with a child menu open, a popup's `OverlayPopupHost` is a child both of its `Popup`'s peer and of the window's
+`PopupOverlayLayer`'s, and its parent is whichever of the two listed it last.
+
+**Why.** `PopupAutomationPeer` lists the popup's host as its one child, and sets itself as the host's parent when the popup
+opens or closes (`TrySetParent`, with a comment on why). A popup drawn in the window is an `OverlayPopupHost`, a visual
+child of the overlay layer, whose peer lists its visual children as every control's does, so it lists the host too. Read in
+the 12.1.4 source (`PopupAutomationPeer.cs`, `ControlAutomationPeer.cs`).
+
+**Where it matters.** Only where popups are drawn in the window: the headless tests, and a single-view app such as a
+phone's. A desktop window's popup is a window of its own, listed once: the real-window run's whole-tree searches pass on
+the Popover and Tooltip pages. Windows' UI Automation walks only desktop windows.
+
+**Metered's work round.** None needed in the controls. `AutomationTreeTests`, which checks that each peer's parent lists it,
+allows this one case.
+
+**Look again** when Avalonia is upgraded, or if an overlay popup is ever walked by a screen reader.
