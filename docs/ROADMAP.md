@@ -127,6 +127,12 @@ tooltip, popover, menu, select), then the small new ones, then the overlays and 
       tooltip's defaults (a hover trigger, a tap toggling it, the accessibility type tooltip, a margin of 0, no focus taken)
       and its look (its body fading in place, Inner's padding and font), its parts and overrides (`docs/controls/Tooltip/`).
       On the Pixel and in a real window: #161
+- [x] Link (#179): Base Web's `baseui/link` (no v2), `StyledLink` as an Avalonia `HyperlinkButton`: its colours in its
+      rules' order (hover, focus, visited, active), `font350`'s family and weight with the size and line height round it,
+      the underline where Chromium puts it at `text-underline-position: under` and gone while it has the focus, the
+      keyboard's ring, the animated link's line and the hover colour's sweep over half a second, an `<a>`'s keys and a
+      tap that clicks and a drag that doesn't, `NavigateUri` and `IsVisited`, its part and overrides
+      (`docs/controls/Link/`); the Tooltip sample's complex content uses it. On the Pixel and in a real window: #183
 - [x] Menu (#107): Base Web's `baseui/menu` (no v2), `StatefulMenu` and `Menu` in one: items, groups, dividers, the empty
       state, the keyboard highlight, type-ahead and scrolling as its own container and `scrollItemIntoView` do (against
       Base Web's container driven in Node), a mouse's hover and click, a finger's drag that scrolls it and a tap that

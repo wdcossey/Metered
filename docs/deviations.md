@@ -84,6 +84,8 @@ These are the ones to revisit first.
 | Tooltip (sample) | The scenarios' anchors alone on their page (`tooltip-arrow-margin.scenario.tsx`), and no example open from the start | The first example open from the start, `stateful-tooltip.test.tsx`'s props; it and the arrow example with room above them for a body placed there, so the arrow isn't lost on the heading above (#168) | 2026-11-28 (kept, #154's open example, decisions page of 2026-11-28); 2026-11-30 (kept, #168's room above, decisions page of 2026-11-30, card 7) | [Tooltip 5](controls/Tooltip/README.md#known-differences) |
 | Tabs | `Tabs` and `StatefulTabs` are separate | One: a click, a tap and the keys set `ActiveKey` whatever bound it | 2026-11-28 (kept, decisions page of 2026-11-28; #155) | [Tabs 1](controls/Tabs/README.md#known-differences) |
 | Tabs | A tab's plain `:hover`, kept after a tap on a phone | A mouse's only | 2026-11-28 (kept, decisions page of 2026-11-28; #155) | [Tabs 2](controls/Tabs/README.md#known-differences) |
+| Link | A plain `:hover` (no `@media (hover: hover)`), kept after a tap on a phone: the hover colour, the animated link's sweep | A mouse's only, as Tabs' tab | As built (#179) | [Link 1](controls/Link/README.md#known-differences) |
+| Link | An `<a>` with no `href` is no link: not focusable, no hand cursor, no role | A `Link` with no `NavigateUri` is still one: focusable, the hand cursor, a hyperlink, clicked by Enter | As built (#179) | [Link 8](controls/Link/README.md#known-differences) |
 
 ## Forced
 
@@ -118,6 +120,9 @@ These are the ones to revisit first.
 | **Tooltip (sample): the inline examples' text is a `WrapPanel` of its words** round the anchor, a span in a line of text in Base Web's | Avalonia's `InlineUIContainer` puts an inline control's foot on the baseline; `TextBlock.BaselineOffset` changed nothing | [Tooltip 4](controls/Tooltip/README.md#known-differences) |
 | **Tabs: a panel's content is the app's control, kept** when its tab isn't active, where Base Web unmounts it and mounts a new one | Avalonia's content is an instance, not a render function | [Tabs 3](controls/Tabs/README.md#known-differences) |
 | **Tabs: the artwork is content**, its colour its container's and its size the resource `Tabs.ArtworkSize`; no `uid`, `tabRef` or ids; `transition: all` written for what moves; the highlight drawn over the border by the bar; a tab's min-content width read, not measured | Avalonia's content model, no DOM, no stacking contexts, no min-content measure | [Tabs 5 to 10](controls/Tabs/README.md#known-differences) |
+| **Link: `:visited` is `IsVisited`**, set by the link's own launch or by the app | Avalonia keeps no history | [Link 2](controls/Link/README.md#known-differences) |
+| **Link: the underline, the lines and the ring follow Avalonia's baseline**, a fraction of a pixel where Chromium's is whole (18.48 px from the line's top for 18 px on a 24 px line, where Chromium's is 18), then snapped to pixels | Avalonia's text layout | [Link 5](controls/Link/README.md#known-differences) |
+| **Link: Space goes on to the page, which doesn't scroll** | Avalonia's `ScrollViewer` takes no Space | [Link 10](controls/Link/README.md#known-differences) |
 
 ## Not yet
 
@@ -140,3 +145,5 @@ These are the ones to revisit first.
 | **Tabs:** a new active tab brought into view at once, where Base Web's `scrollIntoView` is smooth | [Tabs 4](controls/Tabs/README.md#known-differences) |
 | **Tabs:** vertical tabs in a root too narrow for them don't shrink; a tab moved among the tabs loses the focus | [Tabs 11, 12](controls/Tabs/README.md#known-differences) |
 | **On a phone and in a real window:** the Tabs (#159) | [Tabs 15](controls/Tabs/README.md#known-differences) |
+| **Link:** the animated link's ring colour's fade; an underline under text inside other content; the ascent pixel Chromium on Linux and Android borrows; a wrapped link's ring against Chromium's; the cascade's order on baseweb.design | [Link 3, 4, 6, 7, 11](controls/Link/README.md#known-differences) |
+| **On a phone and in a real window:** the Link (#183) | [Link 12](controls/Link/README.md#known-differences) |

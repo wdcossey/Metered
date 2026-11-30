@@ -1,0 +1,32 @@
+<!--
+  Base Web's Link (baseui 18.2.0, link/), StyledLink, as a template of its one named part. The part's look is its own
+  theme, Link.StyledLink (Link.Parts.g.axaml), which the link's Overrides merge over: this file holds only the
+  structure.
+
+  Link                       (Base Web's Link, the <a>: its text's colour and font, its underline, its lines and its outline)
+    PART_ContentPresenter    (its content)
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:b="https://github.com/wdcossey/Metered">
+
+  <ControlTheme x:Key="{x:Type b:Link}" TargetType="b:Link">
+    <!-- An inline box: as wide as its content, at the start of its line, its text wrapping where it has to. -->
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <!-- An inline box doesn't clip (CSS's overflow: visible): its underline, its line and its ring may lie outside the
+         link's own box, which is its text's line. Avalonia's button clips by default. -->
+    <Setter Property="ClipToBounds" Value="False" />
+    <!-- Base Web's ring is the part's outline: no focus adorner of an app theme's round it too. -->
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <b:LinkPresenter Name="Link" Theme="{DynamicResource Link.StyledLink}">
+          <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" />
+        </b:LinkPresenter>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+</ResourceDictionary>

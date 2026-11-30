@@ -1,0 +1,3069 @@
+{
+ "baseui": "18.2.0",
+ "rendered": [
+  {
+   "animateUnderline": false,
+   "element": "a",
+   "dataBaseweb": "link",
+   "rules": [
+    "",
+    ":hover",
+    ":focus",
+    ":visited",
+    ":active"
+   ]
+  },
+  {
+   "animateUnderline": true,
+   "element": "a",
+   "dataBaseweb": "link",
+   "rules": [
+    "",
+    ":hover",
+    ":focus",
+    ":visited",
+    ":active"
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "rest",
+   "hover": false,
+   "focus": "none",
+   "visited": false,
+   "active": false,
+   "foreground": "#FF000000",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": true,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "active",
+   "hover": false,
+   "focus": "none",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": true,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "visited",
+   "hover": false,
+   "focus": "none",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF727272",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": true,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "visited active",
+   "hover": false,
+   "focus": "none",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": true,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "hover",
+   "hover": true,
+   "focus": "none",
+   "visited": false,
+   "active": false,
+   "foreground": "#FF4B4B4B",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": true,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "hover active",
+   "hover": true,
+   "focus": "none",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": true,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "hover visited",
+   "hover": true,
+   "focus": "none",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF727272",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": true,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "hover visited active",
+   "hover": true,
+   "focus": "none",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": true,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "focus(pointer)",
+   "hover": false,
+   "focus": "pointer",
+   "visited": false,
+   "active": false,
+   "foreground": "#FF000000",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "focus(pointer) active",
+   "hover": false,
+   "focus": "pointer",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "focus(pointer) visited",
+   "hover": false,
+   "focus": "pointer",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF727272",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "focus(pointer) visited active",
+   "hover": false,
+   "focus": "pointer",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "hover focus(pointer)",
+   "hover": true,
+   "focus": "pointer",
+   "visited": false,
+   "active": false,
+   "foreground": "#FF4B4B4B",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "hover focus(pointer) active",
+   "hover": true,
+   "focus": "pointer",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "hover focus(pointer) visited",
+   "hover": true,
+   "focus": "pointer",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF727272",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "hover focus(pointer) visited active",
+   "hover": true,
+   "focus": "pointer",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "focus(keyboard)",
+   "hover": false,
+   "focus": "keyboard",
+   "visited": false,
+   "active": false,
+   "foreground": "#FF000000",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF276EF1",
+    "offset": 1
+   },
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "focus(keyboard) active",
+   "hover": false,
+   "focus": "keyboard",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF276EF1",
+    "offset": 1
+   },
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "focus(keyboard) visited",
+   "hover": false,
+   "focus": "keyboard",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF727272",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF276EF1",
+    "offset": 1
+   },
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "focus(keyboard) visited active",
+   "hover": false,
+   "focus": "keyboard",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF276EF1",
+    "offset": 1
+   },
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "hover focus(keyboard)",
+   "hover": true,
+   "focus": "keyboard",
+   "visited": false,
+   "active": false,
+   "foreground": "#FF4B4B4B",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF276EF1",
+    "offset": 1
+   },
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "hover focus(keyboard) active",
+   "hover": true,
+   "focus": "keyboard",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF276EF1",
+    "offset": 1
+   },
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "hover focus(keyboard) visited",
+   "hover": true,
+   "focus": "keyboard",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF727272",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF276EF1",
+    "offset": 1
+   },
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": false,
+   "state": "hover focus(keyboard) visited active",
+   "hover": true,
+   "focus": "keyboard",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF276EF1",
+    "offset": 1
+   },
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "rest",
+   "hover": false,
+   "focus": "none",
+   "visited": false,
+   "active": false,
+   "foreground": "#FF000000",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "active",
+   "hover": false,
+   "focus": "none",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "visited",
+   "hover": false,
+   "focus": "none",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF727272",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "visited active",
+   "hover": false,
+   "focus": "none",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "hover",
+   "hover": true,
+   "focus": "none",
+   "visited": false,
+   "active": false,
+   "foreground": "#FF4B4B4B",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "hover active",
+   "hover": true,
+   "focus": "none",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "hover visited",
+   "hover": true,
+   "focus": "none",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF727272",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "hover visited active",
+   "hover": true,
+   "focus": "none",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "focus(pointer)",
+   "hover": false,
+   "focus": "pointer",
+   "visited": false,
+   "active": false,
+   "foreground": "#FF000000",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "focus(pointer) active",
+   "hover": false,
+   "focus": "pointer",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "focus(pointer) visited",
+   "hover": false,
+   "focus": "pointer",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF727272",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "focus(pointer) visited active",
+   "hover": false,
+   "focus": "pointer",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "hover focus(pointer)",
+   "hover": true,
+   "focus": "pointer",
+   "visited": false,
+   "active": false,
+   "foreground": "#FF4B4B4B",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "hover focus(pointer) active",
+   "hover": true,
+   "focus": "pointer",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "hover focus(pointer) visited",
+   "hover": true,
+   "focus": "pointer",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF727272",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "hover focus(pointer) visited active",
+   "hover": true,
+   "focus": "pointer",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "focus(keyboard)",
+   "hover": false,
+   "focus": "keyboard",
+   "visited": false,
+   "active": false,
+   "foreground": "#FF000000",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF276EF1",
+    "offset": 1
+   },
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "focus(keyboard) active",
+   "hover": false,
+   "focus": "keyboard",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF276EF1",
+    "offset": 1
+   },
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "focus(keyboard) visited",
+   "hover": false,
+   "focus": "keyboard",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF727272",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF276EF1",
+    "offset": 1
+   },
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "focus(keyboard) visited active",
+   "hover": false,
+   "focus": "keyboard",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF276EF1",
+    "offset": 1
+   },
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "hover focus(keyboard)",
+   "hover": true,
+   "focus": "keyboard",
+   "visited": false,
+   "active": false,
+   "foreground": "#FF4B4B4B",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF276EF1",
+    "offset": 1
+   },
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "hover focus(keyboard) active",
+   "hover": true,
+   "focus": "keyboard",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF276EF1",
+    "offset": 1
+   },
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "hover focus(keyboard) visited",
+   "hover": true,
+   "focus": "keyboard",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF727272",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF276EF1",
+    "offset": 1
+   },
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Light",
+   "animateUnderline": true,
+   "state": "hover focus(keyboard) visited active",
+   "hover": true,
+   "focus": "keyboard",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF5E5E5E",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF276EF1",
+    "offset": 1
+   },
+   "lines": {
+    "upper": "#FF4B4B4B",
+    "lower": "#FF000000",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "rest",
+   "hover": false,
+   "focus": "none",
+   "visited": false,
+   "active": false,
+   "foreground": "#FFDEDEDE",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": true,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "active",
+   "hover": false,
+   "focus": "none",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": true,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "visited",
+   "hover": false,
+   "focus": "none",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF717171",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": true,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "visited active",
+   "hover": false,
+   "focus": "none",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": true,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "hover",
+   "hover": true,
+   "focus": "none",
+   "visited": false,
+   "active": false,
+   "foreground": "#FFABABAB",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": true,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "hover active",
+   "hover": true,
+   "focus": "none",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": true,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "hover visited",
+   "hover": true,
+   "focus": "none",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF717171",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": true,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "hover visited active",
+   "hover": true,
+   "focus": "none",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": true,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "focus(pointer)",
+   "hover": false,
+   "focus": "pointer",
+   "visited": false,
+   "active": false,
+   "foreground": "#FFDEDEDE",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "focus(pointer) active",
+   "hover": false,
+   "focus": "pointer",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "focus(pointer) visited",
+   "hover": false,
+   "focus": "pointer",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF717171",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "focus(pointer) visited active",
+   "hover": false,
+   "focus": "pointer",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "hover focus(pointer)",
+   "hover": true,
+   "focus": "pointer",
+   "visited": false,
+   "active": false,
+   "foreground": "#FFABABAB",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "hover focus(pointer) active",
+   "hover": true,
+   "focus": "pointer",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "hover focus(pointer) visited",
+   "hover": true,
+   "focus": "pointer",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF717171",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "hover focus(pointer) visited active",
+   "hover": true,
+   "focus": "pointer",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "focus(keyboard)",
+   "hover": false,
+   "focus": "keyboard",
+   "visited": false,
+   "active": false,
+   "foreground": "#FFDEDEDE",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF3F6EC5",
+    "offset": 1
+   },
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "focus(keyboard) active",
+   "hover": false,
+   "focus": "keyboard",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF3F6EC5",
+    "offset": 1
+   },
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "focus(keyboard) visited",
+   "hover": false,
+   "focus": "keyboard",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF717171",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF3F6EC5",
+    "offset": 1
+   },
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "focus(keyboard) visited active",
+   "hover": false,
+   "focus": "keyboard",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF3F6EC5",
+    "offset": 1
+   },
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "hover focus(keyboard)",
+   "hover": true,
+   "focus": "keyboard",
+   "visited": false,
+   "active": false,
+   "foreground": "#FFABABAB",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF3F6EC5",
+    "offset": 1
+   },
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "hover focus(keyboard) active",
+   "hover": true,
+   "focus": "keyboard",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF3F6EC5",
+    "offset": 1
+   },
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "hover focus(keyboard) visited",
+   "hover": true,
+   "focus": "keyboard",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF717171",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF3F6EC5",
+    "offset": 1
+   },
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": false,
+   "state": "hover focus(keyboard) visited active",
+   "hover": true,
+   "focus": "keyboard",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF3F6EC5",
+    "offset": 1
+   },
+   "lines": null,
+   "transition": {
+    "properties": [],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "rest",
+   "hover": false,
+   "focus": "none",
+   "visited": false,
+   "active": false,
+   "foreground": "#FFDEDEDE",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "active",
+   "hover": false,
+   "focus": "none",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "visited",
+   "hover": false,
+   "focus": "none",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF717171",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "visited active",
+   "hover": false,
+   "focus": "none",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "hover",
+   "hover": true,
+   "focus": "none",
+   "visited": false,
+   "active": false,
+   "foreground": "#FFABABAB",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "hover active",
+   "hover": true,
+   "focus": "none",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "hover visited",
+   "hover": true,
+   "focus": "none",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF717171",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "hover visited active",
+   "hover": true,
+   "focus": "none",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "focus(pointer)",
+   "hover": false,
+   "focus": "pointer",
+   "visited": false,
+   "active": false,
+   "foreground": "#FFDEDEDE",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "focus(pointer) active",
+   "hover": false,
+   "focus": "pointer",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "focus(pointer) visited",
+   "hover": false,
+   "focus": "pointer",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF717171",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "focus(pointer) visited active",
+   "hover": false,
+   "focus": "pointer",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "hover focus(pointer)",
+   "hover": true,
+   "focus": "pointer",
+   "visited": false,
+   "active": false,
+   "foreground": "#FFABABAB",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "hover focus(pointer) active",
+   "hover": true,
+   "focus": "pointer",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "hover focus(pointer) visited",
+   "hover": true,
+   "focus": "pointer",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF717171",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "hover focus(pointer) visited active",
+   "hover": true,
+   "focus": "pointer",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": null,
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "focus(keyboard)",
+   "hover": false,
+   "focus": "keyboard",
+   "visited": false,
+   "active": false,
+   "foreground": "#FFDEDEDE",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF3F6EC5",
+    "offset": 1
+   },
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "focus(keyboard) active",
+   "hover": false,
+   "focus": "keyboard",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF3F6EC5",
+    "offset": 1
+   },
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "focus(keyboard) visited",
+   "hover": false,
+   "focus": "keyboard",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF717171",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF3F6EC5",
+    "offset": 1
+   },
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "focus(keyboard) visited active",
+   "hover": false,
+   "focus": "keyboard",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF3F6EC5",
+    "offset": 1
+   },
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 0
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "hover focus(keyboard)",
+   "hover": true,
+   "focus": "keyboard",
+   "visited": false,
+   "active": false,
+   "foreground": "#FFABABAB",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF3F6EC5",
+    "offset": 1
+   },
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "hover focus(keyboard) active",
+   "hover": true,
+   "focus": "keyboard",
+   "visited": false,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF3F6EC5",
+    "offset": 1
+   },
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "hover focus(keyboard) visited",
+   "hover": true,
+   "focus": "keyboard",
+   "visited": true,
+   "active": false,
+   "foreground": "#FF717171",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF3F6EC5",
+    "offset": 1
+   },
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  },
+  {
+   "theme": "Dark",
+   "animateUnderline": true,
+   "state": "hover focus(keyboard) visited active",
+   "hover": true,
+   "focus": "keyboard",
+   "visited": true,
+   "active": true,
+   "foreground": "#FF8C8C8C",
+   "font": {
+    "family": "UberMoveText, system-ui, Helvetica Neue, Helvetica, Arial, sans-serif",
+    "weight": "Medium"
+   },
+   "underlined": false,
+   "outline": {
+    "thickness": 3,
+    "colour": "#FF3F6EC5",
+    "offset": 1
+   },
+   "lines": {
+    "upper": "#FFABABAB",
+    "lower": "#FFDEDEDE",
+    "upperShare": 1
+   },
+   "transition": {
+    "properties": [
+     "all"
+    ],
+    "seconds": 0.5,
+    "easing": [
+     0.22,
+     1,
+     0.36,
+     1
+    ]
+   }
+  }
+ ],
+ "rtl": [
+  {
+   "animateUnderline": false,
+   "hover": false,
+   "lines": null
+  },
+  {
+   "animateUnderline": false,
+   "hover": true,
+   "lines": null
+  },
+  {
+   "animateUnderline": true,
+   "hover": false,
+   "lines": {
+    "upper": "#FF000000",
+    "lower": "#FF4B4B4B",
+    "upperShare": 1
+   }
+  },
+  {
+   "animateUnderline": true,
+   "hover": true,
+   "lines": {
+    "upper": "#FF000000",
+    "lower": "#FF4B4B4B",
+    "upperShare": 0
+   }
+  }
+ ]
+}
