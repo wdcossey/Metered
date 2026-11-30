@@ -63,19 +63,45 @@ public class AutomationTreeTests
         AssertHoldsTogether(scene.Window);
     }
 
-    internal static void AssertHoldsTogether(Control root)
+    // The exception below names an Avalonia internal, PopupOverlayLayer: an upgrade that renames it fails here, plainly,
+    // rather than as a broken parent on every page with a popup (docs/avalonia-issues.md §4).
+    [AvaloniaFact]
+    public void The_Popover_Pages_Overlay_Popups_Are_Listed_Twice_As_Section_4_Says()
+    {
+        var page = new PopoverPage();
+        using var scene = PopoverTests.Show(page);
+        PopoverTests.Settle(scene);
+        Assert.True(AssertHoldsTogether(scene.Window) > 0,
+            "no overlay popup host listed by both its Popup and the PopupOverlayLayer: see docs/avalonia-issues.md §4 and look again");
+    }
+
+    /// <summary>Walks the tree from <paramref name="root"/>, and returns how many of Avalonia's double listings (§4) it allowed.</summary>
+    internal static int AssertHoldsTogether(Control root)
     {
         var top = ControlAutomationPeer.CreatePeerForElement(root);
         Assert.NotNull(top.GetProvider<IRootProvider>());
         var problems = new List<string>();
+        var listedBy = new Dictionary<AutomationPeer, AutomationPeer>();
         var count = 0;
+        var allowed = 0;
         void Walk(AutomationPeer peer, string path)
         {
             foreach (var (child, i) in peer.GetChildren().Select((c, i) => (c, i)))
             {
                 count++;
                 var at = $"{path} / {i} {child.GetClassName()} '{child.GetName()}'";
-                if (!ReferenceEquals(child.GetParent(), peer) && !OverlayLayersListing(peer, child))
+                // Listed by two peers: whichever listed it last is its parent, and Windows walks the other path to a peer
+                // whose parent isn't the one that lists it, whatever order the walk here takes.
+                if (listedBy.TryGetValue(child, out var first))
+                {
+                    if (ReferenceEquals(first, peer)) continue;
+                    if (OverlayLayersListing(child, first, peer)) allowed++;
+                    else problems.Add($"{at}: listed by both {first.GetClassName()} and {peer.GetClassName()}");
+                    continue;
+                }
+
+                listedBy[child] = peer;
+                if (!ReferenceEquals(child.GetParent(), peer) && !OverlayLayersListing(child, peer, child.GetParent()))
                     problems.Add($"{at}: its parent is {child.GetParent()?.GetClassName() ?? "none"}, not {peer.GetClassName()}");
                 var up = child;
                 for (var hops = 0; up.GetProvider<IRootProvider>() is null && up.GetParent() is { } next && hops < 1000; hops++) up = next;
@@ -85,10 +111,11 @@ public class AutomationTreeTests
         }
 
         // An overlay popup's host is listed by its own Popup and by the window's overlay layer, and its parent is whichever
-        // of the two listed it last (§4): Avalonia's. Its parent must still be one of those two, its own Popup or the lister.
-        static bool OverlayLayersListing(AutomationPeer lister, AutomationPeer child) =>
+        // of the two listed it last (§4): Avalonia's. Allowed only where the two peers, the listers or a lister and the
+        // parent, are just those two: its own Popup and the layer.
+        static bool OverlayLayersListing(AutomationPeer child, AutomationPeer a, AutomationPeer? b) =>
             child is ControlAutomationPeer { Owner: OverlayPopupHost }
-            && (IsOwnPopup(lister, child) && IsLayer(child.GetParent()) || IsLayer(lister) && IsOwnPopup(child.GetParent(), child));
+            && (IsOwnPopup(a, child) && IsLayer(b) || IsLayer(a) && IsOwnPopup(b, child));
         // Its own Popup's peer lists the host as its one child (PopupAutomationPeer; the popup's host is internal).
         static bool IsOwnPopup(AutomationPeer? peer, AutomationPeer host) =>
             peer is ControlAutomationPeer { Owner: Popup } && peer.GetChildren() is [var only] && ReferenceEquals(only, host);
@@ -99,5 +126,6 @@ public class AutomationTreeTests
         Walk(top, top.GetClassName());
         Assert.True(count > 10, $"only {count} peers");
         Assert.True(problems.Count == 0, $"{problems.Count} of {count} peers:\n" + string.Join("\n", problems.Take(20)));
+        return allowed;
     }
 }
