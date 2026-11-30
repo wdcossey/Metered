@@ -114,10 +114,18 @@ public class PopoverPageTests
         PopoverTests.Settle(scene);
         Assert.True(page.AlwaysOpen.IsOpen);
         Assert.True(page.Overridden.IsOpen);
+        // The overrides example's anchor is below the page's view: hidden (#166), it is passed over, so it is brought
+        // into view first.
+        var scroller = page.GetVisualDescendants().OfType<ScrollViewer>().First();
+        ((Control)page.Overridden.Anchor!).BringIntoView();
+        PopoverTests.Settle(scene);
+        Assert.True(scroller.Offset.Y > 0);
         Assert.True(ShellFrames.Back(scene.Window));
         Assert.False(page.Overridden.IsOpen);
         Assert.True(page.AlwaysOpen.IsOpen);
         Assert.True(shell.IsShowingPage);
+        scroller.Offset = default;
+        PopoverTests.Settle(scene);
 
         var open = (MeteredButton)page.Click.Anchor!;
         Tap(scene, scene.CentreOf(open));

@@ -200,7 +200,8 @@ theme's entrance, so its opacity goes over them the moment the state changes.
   popper.js's `hide` test on each side, the anchor touching the edge shown and a pixel past it hidden; `Follow` moving with
   its anchor over the bar; the property changed while hidden; opened while its anchor is out of view, then shown with its
   entrance; closed while hidden and opened again; no scroll viewer, never hidden; an anchor in a strip the page scrolled
-  away; a popover in a hidden popover's content; focus inside taken off; set by a style; a Tooltip, Select's
+  away; a popover in a hidden popover's content; focus inside taken off and given back, or left where it went; Back
+  passing over it while hidden; set by a style; a Tooltip, Select's
   dropdown and a Menu's child menu (its option scrolled out of its parent's list) hidden the same.
 - `Controls/PopoverSafeAreaTests`: the safe area, through a fake the tests set (`SafeArea.Fake`, as KeyboardInset's
   tests fake the input pane: Avalonia.Headless has no bars), the Pixel 8's bars: an anchor scrolled out of view below
@@ -209,7 +210,7 @@ theme's entrance, so its opacity goes over them the moment the state changes.
   the safe area; the safe area changing while it is shown, to none, to side bars; opened again; Select's dropdown
   flipped above the navigation bar and cut, and Menu's child menu cut off at it.
 - `Sample/PopoverPageTests`: the sample's page, 7: its place, the examples as set, a tap opening and closing, a tap
-  toggling the hover example, the dismiss example, each placement; in the shell, Back closing the overrides example and
+  toggling the hover example, the dismiss example, each placement; in the shell, Back closing the overrides example (brought into view: hidden below it, #166) and
   then a popover a tap opened, passing over the always-open example, then going back.
 
 The oracle: `tools/reference/tether.js` runs popper.js 1.16.1 (`node_modules/popper.js`) in headless Chromium on plain
@@ -255,9 +256,11 @@ entrance's transition and the hover body's pointer as Base Web's.
    `AnchorOutOfViewMode`, a styled property (a style or a theme sets it; a `Popover` selector reaches Select's dropdown
    and Menu's child menus too, `Tooltip` the tooltip), is `Hide` by default: while the anchor is wholly outside its
    scroll viewer's view (the `ScrollContentPresenter`'s box), the popover's layer, its popup's host, is hidden:
-   not drawn, not hit. It stays open (`IsOpen` doesn't change, no `Open` or `Close`), keeps its layer (Escape, Back and a
-   press outside still reach it, and close it unseen), loses the focus it held (Avalonia takes focus off an element
-   hidden, as a browser's focus fixup does; it isn't given back when it is shown), and is placed again as it is shown, as soon as any of the anchor is in view, where
+   not drawn, not hit. It stays open (`IsOpen` doesn't change, no `Open` or `Close`), keeps its layer (Escape and a press
+   outside still reach it and close it; Avalonia's back request passes over it, to the layer below or the app, as there
+   is nothing seen to close), loses the focus it held while hidden (Avalonia takes focus off an element hidden, as a
+   browser's focus fixup does) and gets it back as it is shown, unless the focus has gone elsewhere meanwhile; a
+   Select's keys still drive its hidden dropdown, as the select keeps the focus, and is placed again as it is shown, as soon as any of the anchor is in view, where
    popper.js puts it then. "Wholly out" is popper.js 1.16.1's own `hide` modifier (`dist/popper.js`, `function hide`): the
    reference's rectangle against `preventOverflow`'s boundaries, which are the anchor's scroll parent's own box when it
    is a scrolling element (`getBoundaries`; Metered's `preventOverflow` boundaries are what a page scrolls, which an

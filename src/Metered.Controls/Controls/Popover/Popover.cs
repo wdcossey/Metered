@@ -167,6 +167,7 @@ public class Popover : TemplatedControl
     private (OverlayPopupHost Host, Rect Area, Point At)? _cut;
     private ScrollContentPresenter? _scrollParent;
     private OverlayPopupHost? _hidden;
+    private IInputElement? _hiddenFocus;
     private IDisposable? _animateIn, _animateOut, _animateOutComplete, _enter, _leave;
     private (int Time, Easing? Easing, Transitions Transitions)? _exit;
     private Animatable? _exiting;
@@ -678,6 +679,10 @@ public class Popover : TemplatedControl
 
         if (_host is null || _hidden == _host) return;
         Show();
+        // The focus inside is taken off as it is hidden (Avalonia's, as a browser's focus leaves a hidden element): given
+        // back as it is shown, unless it has gone somewhere since.
+        var focused = _top?.FocusManager?.GetFocusedElement();
+        _hiddenFocus = focused is Visual f && Layers.IsWithin(f, _parts[BodyPart] as Visual) ? focused : null;
         _hidden = _host;
         _host.IsVisible = false;
     }
@@ -697,12 +702,26 @@ public class Popover : TemplatedControl
         return false;
     }
 
-    /// <summary>The host hidden by <see cref="HideOutOfView"/> shown again.</summary>
+    /// <summary>The host hidden by <see cref="HideOutOfView"/> shown again, and the focus it had inside given back.</summary>
     private void Show()
     {
-        _hidden?.ClearValue(IsVisibleProperty);
+        if (_hidden is null) return;
+        _hidden.ClearValue(IsVisibleProperty);
         _hidden = null;
+        var focus = _hiddenFocus;
+        _hiddenFocus = null;
+        if (focus is null || !_mounted || !IsOpen) return;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (_mounted && IsOpen && _hidden is null && _top?.FocusManager?.GetFocusedElement() is null && focus is InputElement e && e.IsAttachedToVisualTree())
+            {
+                e.Focus();
+            }
+        }, DispatcherPriority.Loaded);
     }
+
+    /// <summary>Hidden while its anchor is out of view (<see cref="HideOutOfView"/>).</summary>
+    private bool OutOfViewHidden => _hidden is not null;
 
     private void FindScrollParent()
     {
@@ -1102,6 +1121,10 @@ public class Popover : TemplatedControl
     /// </summary>
     private bool OnLayerBack()
     {
+        // Hidden while its anchor is out of view (#166): nothing seen to close, so the request goes to the layer below, or
+        // to the app.
+        if (OutOfViewHidden) return false;
+
         // A controlled popover whose onEsc closes it (Select's dropdown, #97; a child menu's, #131): the back request is its
         // Escape.
         if (IsOpen && EscOnBack)

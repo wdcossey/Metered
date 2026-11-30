@@ -192,6 +192,8 @@ public class PopoverOutOfViewTests
         PopoverTests.Settle(scene);
         Assert.False(Hidden(popover));
         Assert.Equal(1, Body(popover).Opacity);
+        // Unclipped up to its host, as one shown at once is (its shadow reaches past its box).
+        Assert.All(Body(popover).GetVisualAncestors().TakeWhile(v => v is not OverlayLayer), v => Assert.False(v.ClipToBounds, $"{v}"));
         var anchor = PopoverTests.BoxOf((Visual)popover.Anchor!, scene);
         Assert.Equal(anchor.Bottom + PopoverOracle.Value.Defaults.PopoverMargin, PopoverTests.BoxOf(Body(popover), scene).Top);
     }
@@ -296,9 +298,10 @@ public class PopoverOutOfViewTests
         Assert.False(Hidden(outer) || Hidden(inner));
     }
 
-    // Focus inside a body that is hidden is taken off it, as a browser's focus leaves a hidden element: Avalonia's own.
+    // Focus inside a body that is hidden is taken off it, as a browser's focus leaves a hidden element (Avalonia's own),
+    // and given back as it is shown.
     [AvaloniaFact]
-    public void Focus_inside_leaves_as_it_is_hidden()
+    public void Focus_inside_leaves_as_it_is_hidden_and_comes_back_as_it_is_shown()
     {
         var button = new Avalonia.Controls.Button { Content = "Inside" };
         var (popover, page, scene, view) = Open(set: p => p.Content = button);
@@ -307,6 +310,42 @@ public class PopoverOutOfViewTests
         AnchorAt(page, scene, view, new Point(150, view.Bottom + 20));
         Assert.True(Hidden(popover));
         Assert.False(button.IsFocused);
+        AnchorAt(page, scene, view, new Point(view.X + 150, view.Y + 400));
+        Assert.False(Hidden(popover));
+        Assert.True(button.IsFocused);
+    }
+
+    // Focus gone elsewhere while it was hidden stays there.
+    [AvaloniaFact]
+    public void Focus_moved_elsewhere_while_it_is_hidden_stays_there()
+    {
+        var button = new Avalonia.Controls.Button { Content = "Inside" };
+        var outside = new Avalonia.Controls.Button { Content = "Outside" };
+        var (popover, page, scene, view) = Open(set: p => p.Content = button);
+        using var _ = scene;
+        ((Panel)page.Content!).Children.Add(outside);
+        AnchorAt(page, scene, view, new Point(150, view.Bottom + 20));
+        outside.Focus();
+        PopoverTests.Settle(scene, 20);
+        AnchorAt(page, scene, view, new Point(view.X + 150, view.Y + 400));
+        Assert.False(Hidden(popover));
+        Assert.True(outside.IsFocused);
+        Assert.False(button.IsFocused);
+    }
+
+    // Back passes over a hidden popover (nothing seen to close), to the app; shown again, Back closes it (#123's rule).
+    [AvaloniaFact]
+    public void Back_passes_over_it_while_it_is_hidden()
+    {
+        var (popover, page, scene, view) = Open();
+        using var _ = scene;
+        AnchorAt(page, scene, view, new Point(150, view.Bottom + 20));
+        Assert.True(Hidden(popover));
+        Assert.False(Metered.Tests.Sample.ShellFrames.Back(scene.Window));
+        Assert.True(popover.IsOpen);
+        AnchorAt(page, scene, view, new Point(view.X + 150, view.Y + 400));
+        Assert.True(Metered.Tests.Sample.ShellFrames.Back(scene.Window));
+        Assert.False(popover.IsOpen);
     }
 
     // ---- What is built on it ----
