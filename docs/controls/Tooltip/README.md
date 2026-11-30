@@ -120,7 +120,7 @@ app goes back (Popover, known difference 12).
    `TextBlock.BaselineOffset` on it changed nothing (12.1.4, measured in a headless frame). Forced. The complex content's
    `StyledLink` is an Avalonia `HyperlinkButton` in `linkText`, underlined, in Base Web's dark theme by `ThemeProvider`:
    Metered has no Link yet.
-5. **The sample's first example**, open from the start, has `stateful-tooltip.test.tsx`'s props (`initialState` open,
+5. **The sample's first example**, open from the start (kept on the 2026-11-28 decisions page; its room above, #168, kept on the 2026-11-30 decisions page, card 7), has `stateful-tooltip.test.tsx`'s props (`initialState` open,
    `topLeft`, `popoverMargin` 8, the arrow) with the documentation's message: the documentation has no open example, and
    the page's pictures would show no tooltip without one. It and the arrow example (`tooltip-arrow-margin.scenario.tsx`,
    an anchor alone on its page) have room above them for a body placed there, its margin and its arrow: on the Pixel,
