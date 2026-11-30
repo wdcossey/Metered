@@ -8,7 +8,7 @@ This file states **only what exists**. Plans live in `docs/ROADMAP.md`; decision
 `docs/decisions/`; spike results in `docs/spikes/`.
 
 **How work runs: `docs/PROCESS.md`.** Issues are the task list (`self-drive`, `hands-on`, `blocked`;
-`P0` to `P3`); every change lands through a pull request from a worktree in `../Metered-wt/`; Claude
+`P0` to `P3`); every change lands through a pull request from a worktree in `../Metered.worktrees/`; Claude
 merges its own once the gate in PROCESS §7 holds. Agents in a batch get `docs/agent-brief.md` and run on
 Opus. What always needs the developer first is PROCESS §2.
 

@@ -70,9 +70,9 @@ When a unit of work runs into one of these it doesn't try it: it finishes the re
 
 ## 3. Build
 
-1. **Worktree** from an up-to-date `main`, one per branch, in `Metered-wt/` beside the main clone, outside
+1. **Worktree** from an up-to-date `main`, one per branch, in `Metered.worktrees/` beside the main clone, outside
    the repository. From the main clone (the paths are relative to it):
-   `git fetch origin && git worktree add --no-track ../Metered-wt/<slug> -b <type>/<slug> origin/main`,
+   `git fetch origin && git worktree add --no-track ../Metered.worktrees/<slug> -b <type>/<slug> origin/main`,
    then `npm install` there; first push `git push -u origin HEAD`.
    **Every command runs in the worktree by absolute path:** a Bash call's working directory can reset to
    the main clone, so start each call with `cd <worktree> &&` or use `git -C <worktree>`; check
