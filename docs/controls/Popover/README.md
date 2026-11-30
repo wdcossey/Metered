@@ -252,7 +252,7 @@ entrance's transition and the hover body's pointer as Base Web's.
    window's: a popover that follows its anchor under something above the page (an app's bar) is drawn over it, where a
    browser's page takes it off the top of the screen. The system's bars are not: nothing is drawn over them (#129: Built
    on Avalonia's `Popup`).
-   **Hidden while its anchor is out of view** (decided on the 2026-11-28 decisions page, card 1; #166).
+   **Hidden while its anchor is out of view** (decided on the 2026-11-28 decisions page, card 1; #166; its choices kept on the 2026-11-30 decisions page, cards 1 to 5).
    `AnchorOutOfViewMode`, a styled property (a style or a theme sets it; a `Popover` selector reaches Select's dropdown
    and Menu's child menus too, `Tooltip` the tooltip), is `Hide` by default: while the anchor is wholly outside its
    scroll viewer's view (the `ScrollContentPresenter`'s box), the popover's layer, its popup's host, is hidden:
@@ -306,7 +306,7 @@ entrance's transition and the hover body's pointer as Base Web's.
     edge can leave it a few pixels off. Metered runs popper.js's next update at once (`tether.g.json`'s `steady`, which
     the drawn cases are held to), so it never shows that. The alternative: Base Web's first update kept until the
     anchor moves.
-12. **Back closes the top popover first** (the developer, 2026-11-23, #123). Base Web has no counterpart: a browser's
+12. **Back closes the top popover first** (the developer, 2026-11-23, #123; a popover hidden while its anchor is out of view is passed over, #166, kept on the 2026-11-30 decisions page, card 4). Base Web has no counterpart: a browser's
     back button leaves the page. Avalonia's back request closes the topmost open popover that Escape would close
     (`DismissOnEsc`) and is marked handled, so the sample's shell stays on its page; with none open the shell goes back.
     It is a request nothing on its route below the top level has handled: `Layers` takes it by a class handler on
