@@ -549,8 +549,9 @@ public class Popover : TemplatedControl
         if (_top is Window window) window.Closing -= OnWindowClosing;
         if (_safe is not null) _safe.Changed -= OnSafeAreaChanged;
         _safe = null;
-        // The host goes with this opening (a host is made for each), and its cut with it, shown again if it was hidden.
-        Show();
+        // The host goes with this opening (a host is made for each), and its cut and its hiding with it.
+        _hidden = null;
+        _hiddenFocus = null;
         _host = null;
         _cut = null;
         if (closePopup && _popup is not null) _popup.IsOpen = false;

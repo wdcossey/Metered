@@ -167,11 +167,10 @@ public class PopoverOutOfViewTests
         using var _ = scene;
         AnchorAt(page, scene, view, new Point(150, view.Bottom + 20));
         Assert.True(Hidden(popover));
+        // At once: nothing else lays the window out again.
         popover.AnchorOutOfViewMode = PopoverAnchorOutOfViewMode.Follow;
-        PopoverTests.Settle(scene, 20);
         Assert.False(Hidden(popover));
         popover.AnchorOutOfViewMode = PopoverAnchorOutOfViewMode.Hide;
-        PopoverTests.Settle(scene, 20);
         Assert.True(Hidden(popover));
     }
 
@@ -346,6 +345,32 @@ public class PopoverOutOfViewTests
         AnchorAt(page, scene, view, new Point(view.X + 150, view.Y + 400));
         Assert.True(Metered.Tests.Sample.ShellFrames.Back(scene.Window));
         Assert.False(popover.IsOpen);
+    }
+
+    // When METERED_FRAMES names a folder: the anchor in view, then scrolled up under a bar, hidden and followed.
+    [AvaloniaFact]
+    public void Gallery()
+    {
+        var folder = Environment.GetEnvironmentVariable(ButtonFrames.Variable);
+        if (string.IsNullOrEmpty(folder)) return;
+        Directory.CreateDirectory(folder);
+        foreach (var mode in new[] { PopoverAnchorOutOfViewMode.Hide, PopoverAnchorOutOfViewMode.Follow })
+        {
+            var (popover, page, scene, view) = Open(set: p =>
+            {
+                p.AnchorOutOfViewMode = mode;
+                ((Border)p.Anchor!).Background = Brushes.SteelBlue;
+            });
+            using var _ = scene;
+            ((Border)((DockPanel)page.Parent!).Children[0]).Background = Brushes.LightGray;
+            if (mode == PopoverAnchorOutOfViewMode.Hide)
+            {
+                scene.Capture().Save(Path.Combine(folder, "popover-out-of-view-shown.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            }
+
+            AnchorAt(page, scene, view, new Point(150, view.Top - AnchorHeight - 10));
+            scene.Capture().Save(Path.Combine(folder, $"popover-out-of-view-{mode.ToString().ToLowerInvariant()}.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        }
     }
 
     // ---- What is built on it ----
