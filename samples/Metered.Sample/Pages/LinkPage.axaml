@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="https://github.com/wdcossey/Metered"
+             x:Class="Metered.Sample.Pages.LinkPage">
+  <!-- Base Web's link, as its documentation and its scenario show it: the documentation's default, the scenario's two
+       links in a font450 block, a visited link, and one whose text wraps. Headings are the shell's. A link's font size and
+       line height are the text's round it, as Base Web's 'inherit'. -->
+  <UserControl.Styles>
+    <!-- Base Web's font450 (link.scenario.tsx's <Block font="font450">) and ParagraphMedium, the text round the links. -->
+    <Style Selector="StackPanel.font450">
+      <Setter Property="TextElement.FontSize" Value="{DynamicResource typography.font450.fontSize}" />
+      <Setter Property="TextBlock.LineHeight" Value="{DynamicResource typography.font450.lineHeight}" />
+    </Style>
+    <Style Selector="StackPanel.paragraph">
+      <Setter Property="TextElement.FontSize" Value="{DynamicResource typography.ParagraphMedium.fontSize}" />
+      <Setter Property="TextBlock.LineHeight" Value="{DynamicResource typography.ParagraphMedium.lineHeight}" />
+    </Style>
+  </UserControl.Styles>
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="16,0,16,32">
+      <TextBlock Classes="heading" Text="Link" />
+      <!-- The documentation's yard: its children and href. -->
+      <StackPanel Classes="paragraph">
+        <b:Link x:Name="Default" NavigateUri="https://baseweb.design" Content="Link to Base Web" />
+      </StackPanel>
+
+      <TextBlock Classes="heading" Text="Scenario" />
+      <!-- link.scenario.tsx: a font450 block, a link and an animated one, a blank line between them (href="#": no
+           address here). -->
+      <StackPanel Classes="font450" Spacing="24">
+        <b:Link x:Name="Plain" Content="I am a Link!" />
+        <b:Link x:Name="Animated" AnimateUnderline="True" Content="animate underline" />
+      </StackPanel>
+
+      <TextBlock Classes="heading" Text="Visited" />
+      <!-- A browser's :visited, IsVisited here: set once a click has opened its address, or by the app. -->
+      <StackPanel Classes="paragraph">
+        <b:Link x:Name="Visited" NavigateUri="https://baseweb.design" IsVisited="True" Content="Link to Base Web, visited" />
+      </StackPanel>
+
+      <TextBlock Classes="heading" Text="Wrapping" />
+      <!-- An inline box's text wraps at the end of its line: an underline under each line. -->
+      <StackPanel Classes="paragraph">
+        <b:Link x:Name="Wrapped" NavigateUri="https://baseweb.design"
+                Content="Your application may need to draw more attention to some links on the page." />
+        <b:Link x:Name="WrappedAnimated" NavigateUri="https://baseweb.design" AnimateUnderline="True" Margin="0,16,0,0"
+                Content="Apply the animateUnderline prop if the link is a call to action or starts a flow." />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

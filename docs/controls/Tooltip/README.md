@@ -118,8 +118,7 @@ app goes back (Popover, known difference 12).
    text round them is a `WrapPanel` of its words, so the anchor flows in it as a span does. Avalonia's `InlineUIContainer`
    puts an inline control's foot on the line's baseline, raising the anchor's text by its descent and the line's height;
    `TextBlock.BaselineOffset` on it changed nothing (12.1.4, measured in a headless frame). Forced. The complex content's
-   `StyledLink` is an Avalonia `HyperlinkButton` in `linkText`, underlined, in Base Web's dark theme by `ThemeProvider`:
-   Metered has no Link yet.
+   `StyledLink` is Metered's `Link` (#179), in Base Web's dark theme by `ThemeProvider`.
 5. **The sample's first example**, open from the start (kept on the 2026-11-28 decisions page; its room above, #168, kept on the 2026-11-30 decisions page, card 7), has `stateful-tooltip.test.tsx`'s props (`initialState` open,
    `topLeft`, `popoverMargin` 8, the arrow) with the documentation's message: the documentation has no open example, and
    the page's pictures would show no tooltip without one. It and the arrow example (`tooltip-arrow-margin.scenario.tsx`,

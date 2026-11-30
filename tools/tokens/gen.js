@@ -155,6 +155,8 @@ files['../Controls/FormControl.Parts.g.axaml'] = require('./form-control').file(
 files['../Controls/Popover.Parts.g.axaml'] = require('./popover').file(version);
 // The themes of Tooltip's parts, from Base Web's tooltip over the popover's style functions (tooltip.js).
 files['../Controls/Tooltip.Parts.g.axaml'] = require('./tooltip').file(version);
+// The theme of Link's part, from Base Web's link (link.js).
+files['../Controls/Link.Parts.g.axaml'] = require('./link').file(version);
 // The themes of Menu's parts, from Base Web's menu (menu.js).
 files['../Controls/Menu.Parts.g.axaml'] = require('./menu').file(version);
 // The themes of Select's parts and its tag's, from Base Web's select and tag (select.js).

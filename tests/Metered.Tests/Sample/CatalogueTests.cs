@@ -116,6 +116,7 @@ public class CatalogueTests
                 ("Menu", typeof(MenuPage)),
                 ("Tooltip", typeof(TooltipPage)),
                 ("Tabs", typeof(TabsPage)),
+                ("Link", typeof(LinkPage)),
                 ("Theme", typeof(ThemePage)),
             ],
             SampleShell.Pages.Select(page => (page.Title, page.Type)));
@@ -137,7 +138,7 @@ public class CatalogueTests
     [AvaloniaFact]
     public void Every_Page_Can_Name_Its_Pictures_And_None_Takes_The_Lists()
     {
-        Assert.Equal(["button", "buttongroup", "checkbox", "radio", "switch", "progressbar", "spinner", "slider", "input", "textarea", "formcontrol", "select", "popover", "menu", "tooltip", "tabs", "theme"], SampleShell.Pages.Select(page => PreviewGallery.PictureName(page.Title)));
+        Assert.Equal(["button", "buttongroup", "checkbox", "radio", "switch", "progressbar", "spinner", "slider", "input", "textarea", "formcontrol", "select", "popover", "menu", "tooltip", "tabs", "link", "theme"], SampleShell.Pages.Select(page => PreviewGallery.PictureName(page.Title)));
         Assert.Throws<InvalidOperationException>(() => PreviewGallery.PictureName("List"));
         Assert.Throws<InvalidOperationException>(() => PreviewGallery.PictureName("Date/Time"));
     }
@@ -221,7 +222,7 @@ public class CatalogueTests
         var error = Assert.Throws<ArgumentException>(() => shell.Open("Accordion"));
 
         Assert.Contains("'Accordion'", error.Message);
-        Assert.Contains("'Button', 'ButtonGroup', 'Checkbox', 'Radio', 'Switch', 'ProgressBar', 'Spinner', 'Slider', 'Input', 'Textarea', 'FormControl', 'Select', 'Popover', 'Menu', 'Tooltip', 'Tabs', 'Theme'", error.Message);
+        Assert.Contains("'Button', 'ButtonGroup', 'Checkbox', 'Radio', 'Switch', 'ProgressBar', 'Spinner', 'Slider', 'Input', 'Textarea', 'FormControl', 'Select', 'Popover', 'Menu', 'Tooltip', 'Tabs', 'Link', 'Theme'", error.Message);
         Assert.False(shell.IsShowingPage);
     }
 
