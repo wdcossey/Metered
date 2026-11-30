@@ -1,0 +1,40 @@
+<!--
+  Base Web's Tag (baseui 18.2.0, tag/tag.js), as a template of named parts. Each part's look is its own theme,
+  Tag.Styled<Part> (Tag.Parts.g.axaml), which the tag's Overrides merge over: this file holds only the structure.
+
+    Root                       (the box, a flex row centred: Metered.Controls.TagRoot, which draws the overlay over its
+                                border and content, and the focus ring)
+      StartEnhancerContainer   (only with a StartEnhancer; aria-hidden)
+      Text                     (the tag's Content)
+      Action                   (only while Closeable; aria-hidden)
+        ActionIcon             (Base Web's delete icon)
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:b="https://github.com/wdcossey/Metered">
+
+  <ControlTheme x:Key="{x:Type b:Tag}" TargetType="b:Tag">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <b:TagRoot Name="Root" Theme="{DynamicResource Tag.StyledRoot}">
+          <StackPanel Orientation="Horizontal">
+            <ContentPresenter Name="StartEnhancerContainer"
+                              Theme="{DynamicResource Tag.StyledStartEnhancerContainer}"
+                              Content="{TemplateBinding StartEnhancer}"
+                              AutomationProperties.AccessibilityView="Raw" />
+            <ContentPresenter Name="Text" Theme="{DynamicResource Tag.StyledText}" Content="{TemplateBinding Content}">
+              <ContentPresenter.DataTemplates>
+                <!-- A label that is text (a string, a number): a line centred in the row, drawn whole (Tag.TextTemplate). -->
+                <x:Static Member="b:Tag.TextTemplate" />
+              </ContentPresenter.DataTemplates>
+            </ContentPresenter>
+            <Border Name="Action" Theme="{DynamicResource Tag.StyledAction}" AutomationProperties.AccessibilityView="Raw">
+              <b:InputIcon Name="ActionIcon" Theme="{DynamicResource Tag.StyledActionIcon}" />
+            </Border>
+          </StackPanel>
+        </b:TagRoot>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+</ResourceDictionary>

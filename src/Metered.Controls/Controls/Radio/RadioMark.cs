@@ -122,7 +122,7 @@ public class RadioMark : Decorator
             }
         }
 
-        if (Overlay is { } overlay && inside.Width > 0 && inside.Height > 0)
+        if (OverlayInside && Overlay is { } overlay && inside.Width > 0 && inside.Height > 0)
         {
             context.DrawRectangle(overlay, null, new RoundedRect(inside, inner));
         }
@@ -138,6 +138,12 @@ public class RadioMark : Decorator
             context.DrawRectangle(null, _outlinePen, new RoundedRect(box.Inflate(grow), radii));
         }
     }
+
+    /// <summary>
+    /// Whether <see cref="Overlay"/> is drawn here, inside the border under the content (the marks' inset box-shadow); a
+    /// subclass that draws it elsewhere says no (<see cref="TagRoot"/>, over its border and content).
+    /// </summary>
+    protected virtual bool OverlayInside => true;
 
     /// <summary>
     /// CSS's <c>background-image</c>: drawn over the fill, under the border and the overlay (Switch's knob draws its

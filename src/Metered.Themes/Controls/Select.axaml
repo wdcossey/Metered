@@ -7,7 +7,7 @@
     Root                       (the anchor: its font)
       ControlContainer         (the 2 px box)
         ValueContainer         (a flex row: Metered.Controls.SelectValueContainer)
-          Tag                  (made by the select, one for each multi value: Metered.Controls.SelectTag)
+          Tag                  (made by the select, one for each multi value: Metered.Controls.SelectTag, a Tag)
           SingleValue
           InputContainer       (focusable itself when it isn't searchable)
             Input              (the searchable select's text box: Metered.Controls.SelectInput)
@@ -93,8 +93,9 @@
   </ControlTheme>
 
   <!--
-    A multi value's tag, Base Web's Tag as multi-value.js renders it (tag/tag.js), its parts' looks SelectTag.Styled<Part>.
-      Root                     (the box: Metered.Controls.RadioMark, which draws the overlay and the ring)
+    A multi value's tag: Base Web's Tag as multi-value.js renders it (tag/tag.js), a Metered.Controls.Tag with the Tag's
+    structure (Tag.axaml) but the start enhancer's, its parts' looks SelectTag.Styled<Part>.
+      Root                     (the box: Metered.Controls.TagRoot, which draws the overlay over its border and content, and the ring)
         Text
         Action
           ActionIcon
@@ -102,19 +103,20 @@
   <ControlTheme x:Key="{x:Type b:SelectTag}" TargetType="b:SelectTag">
     <Setter Property="Template">
       <ControlTemplate>
-        <b:RadioMark Name="Root" Theme="{DynamicResource SelectTag.StyledRoot}">
+        <b:TagRoot Name="Root" Theme="{DynamicResource SelectTag.StyledRoot}">
           <StackPanel Orientation="Horizontal">
             <ContentPresenter Name="Text" Theme="{DynamicResource SelectTag.StyledText}" Content="{TemplateBinding Content}">
               <ContentPresenter.DataTemplates>
-                <!-- A label that is text (a string, a number): a line centred in the row, drawn whole (SelectTag.TextTemplate). -->
-                <x:Static Member="b:SelectTag.TextTemplate" />
+                <!-- A label that is text (a string, a number): a line centred in the row, drawn whole (Tag.TextTemplate). -->
+                <x:Static Member="b:Tag.TextTemplate" />
               </ContentPresenter.DataTemplates>
             </ContentPresenter>
-            <Border Name="Action" Theme="{DynamicResource SelectTag.StyledAction}">
+            <!-- aria-hidden, as tag.js's. -->
+            <Border Name="Action" Theme="{DynamicResource SelectTag.StyledAction}" AutomationProperties.AccessibilityView="Raw">
               <b:InputIcon Name="ActionIcon" Theme="{DynamicResource SelectTag.StyledActionIcon}" />
             </Border>
           </StackPanel>
-        </b:RadioMark>
+        </b:TagRoot>
       </ControlTemplate>
     </Setter>
   </ControlTheme>
