@@ -310,5 +310,11 @@ $lines = @($between -split '\r?\n' | Where-Object { $_.Trim() -and $_.Trim() -no
 Check 'in the finally of the try just after it opens' ($closing.Count -eq 1 -and $null -ne $between -and $lines.Count -le 2 -and $between -notmatch '\bthrow\b') ("$(@($lines).Count) lines, the first: $(@($lines)[0])")
 Check 'and the failures are listed in that finally' ($closing.Count -eq 1 -and $closing[0].Finally.Extent.Text -cmatch '== the failures, again')
 
+# A run on another machine copies a sample built elsewhere and passes these; losing one fails there, after the copy.
+$driveParams = @($ast.ParamBlock.Parameters | ForEach-Object { $_.Name.VariablePath.UserPath })
+foreach ($name in 'Exe', 'Configuration', 'Only', 'Out') {
+    Check "it takes -$name" ($driveParams -contains $name) ($driveParams -join ', ')
+}
+
 "$($script:checks - $script:failures) of $($script:checks) checks passed"
 if ($script:failures -gt 0) { exit 1 }

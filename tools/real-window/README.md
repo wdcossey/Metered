@@ -37,6 +37,12 @@ exits 1 if a check fails.
 It stops at once if the window doesn't fit on the screen. It never starts a press outside the sample's window; whatever
 an error leaves held, the mouse button or a touch, it lets go of.
 
+## A sample built elsewhere
+
+`-Exe <path>` runs a sample built elsewhere and copied here, as it is, with no build; `-Configuration` says which
+build it is. That is how a machine with no display runs it on a Windows machine over SSH: it publishes the sample for
+`win-x64`, copies it and this folder across, and runs `drive.ps1 -Exe` there in the signed-in console session.
+
 ## What it does
 
 - **Every page on the list,** with nothing to add for a new control: opens it with a real click, checks that the shell
