@@ -120,6 +120,9 @@ public class Popover : TemplatedControl
     public static readonly StyledProperty<bool> IgnoreBoundaryProperty =
         AvaloniaProperty.Register<Popover, bool>(nameof(IgnoreBoundary));
 
+    public static readonly StyledProperty<PopoverAnchorOutOfViewMode> AnchorOutOfViewModeProperty =
+        AvaloniaProperty.Register<Popover, PopoverAnchorOutOfViewMode>(nameof(AnchorOutOfViewMode));
+
     public static readonly StyledProperty<bool> DismissOnClickOutsideProperty =
         AvaloniaProperty.Register<Popover, bool>(nameof(DismissOnClickOutside), true);
 
@@ -163,6 +166,7 @@ public class Popover : TemplatedControl
     private OverlayPopupHost? _host;
     private (OverlayPopupHost Host, Rect Area, Point At)? _cut;
     private ScrollContentPresenter? _scrollParent;
+    private OverlayPopupHost? _hidden;
     private IDisposable? _animateIn, _animateOut, _animateOutComplete, _enter, _leave;
     private (int Time, Easing? Easing, Transitions Transitions)? _exit;
     private Animatable? _exiting;
@@ -243,6 +247,15 @@ public class Popover : TemplatedControl
 
     /// <summary>Base Web's <c>ignoreBoundary</c>: popper.js's <c>preventOverflow</c> off, so it may leave the window.</summary>
     public bool IgnoreBoundary { get => GetValue(IgnoreBoundaryProperty); set => SetValue(IgnoreBoundaryProperty, value); }
+
+    /// <summary>
+    /// What it does while open and its anchor is scrolled wholly out of its scroll viewer's view (Metered's, #166):
+    /// <see cref="PopoverAnchorOutOfViewMode.Hide"/>, the default, hides it until the anchor comes back, by popper.js's
+    /// <c>hide</c> test; <see cref="PopoverAnchorOutOfViewMode.Follow"/> is Base Web's, which moves with its anchor
+    /// wherever it goes. It stays open either way: <see cref="IsOpen"/> doesn't change, nor is <see cref="Open"/> or
+    /// <see cref="Close"/> raised. A style or a theme can set it (docs/controls/Popover, Known differences 3).
+    /// </summary>
+    public PopoverAnchorOutOfViewMode AnchorOutOfViewMode { get => GetValue(AnchorOutOfViewModeProperty); set => SetValue(AnchorOutOfViewModeProperty, value); }
 
     /// <summary>StatefulPopover's <c>dismissOnClickOutside</c>: a click or tap outside the anchor and the body closes it.</summary>
     public bool DismissOnClickOutside { get => GetValue(DismissOnClickOutsideProperty); set => SetValue(DismissOnClickOutsideProperty, value); }
@@ -361,6 +374,10 @@ public class Popover : TemplatedControl
             if (_mounted) Dispatcher.UIThread.Post(FindScrollParent, DispatcherPriority.Loaded);
             _tethered = null;
             GiveAnchorHelp();
+            Retether();
+        }
+        else if (p == AnchorOutOfViewModeProperty)
+        {
             Retether();
         }
         else if (p == PlacementProperty || p == IgnoreBoundaryProperty)
@@ -522,7 +539,8 @@ public class Popover : TemplatedControl
         if (_top is Window window) window.Closing -= OnWindowClosing;
         if (_safe is not null) _safe.Changed -= OnSafeAreaChanged;
         _safe = null;
-        // The host goes with this opening (a host is made for each), and its cut with it.
+        // The host goes with this opening (a host is made for each), and its cut with it, shown again if it was hidden.
+        Show();
         _host = null;
         _cut = null;
         if (closePopup && _popup is not null) _popup.IsOpen = false;
@@ -578,6 +596,8 @@ public class Popover : TemplatedControl
         if (!_mounted || _top is null || _popup is null || _parts[BodyPart] is not Avalonia.Layout.Layoutable body) return;
         var anchor = Anchor is Visual v && v.IsAttachedToVisualTree() ? v : _anchorPresenter as Visual ?? this;
         if (anchor.TranslatePoint(default, _top) is not { } anchorAt) return;
+        // Before the body is read: one hidden from its first update is never laid out until it is shown.
+        HideOutOfView(new Rect(anchorAt, anchor.Bounds.Size));
         var size = body.Bounds.Size;
         if (!body.IsMeasureValid || (size.Width <= 0 && size.Height <= 0)) return;
         // The arrow's outer size, as popper.js's getOuterSizes: its box once laid out, its width before (just shown).
@@ -622,6 +642,43 @@ public class Popover : TemplatedControl
             ? new Rect(at, page.Bounds.Size).Union(new Rect(seen, shown.Bounds.Size))
             : null;
 
+    /// <summary>
+    /// The anchor's scroll viewer's view, in the window's coordinates: what popper.js's <c>scrollParent</c> boundaries are
+    /// for a scrolling element (its own box, <c>getBoundaries</c>), which its <c>hide</c> modifier tests the anchor against.
+    /// Null without one.
+    /// </summary>
+    private Rect? ScrollView() =>
+        _scrollParent is { } shown && _top is not null && shown.TranslatePoint(default, _top) is { } seen ? new Rect(seen, shown.Bounds.Size) : null;
+
+    /// <summary>
+    /// <see cref="PopoverAnchorOutOfViewMode.Hide"/> (#166): while the anchor is wholly outside its scroll viewer's view, by
+    /// popper.js's <c>hide</c> test (<see cref="Tether.OutOfBoundaries"/>), its popup's host, the layer, is hidden: not
+    /// drawn, not hit, nor laid out. It stays open, and is placed again as it is shown, where popper.js puts it against its
+    /// anchor then.
+    /// </summary>
+    private void HideOutOfView(Rect anchor)
+    {
+        var hide = AnchorOutOfViewMode == PopoverAnchorOutOfViewMode.Hide && ScrollView() is { } view && Tether.OutOfBoundaries(anchor, view);
+        if (!_unclipped) Unclip();
+        if (!hide)
+        {
+            Show();
+            return;
+        }
+
+        if (_host is null || _hidden == _host) return;
+        Show();
+        _hidden = _host;
+        _host.IsVisible = false;
+    }
+
+    /// <summary>The host hidden by <see cref="HideOutOfView"/> shown again.</summary>
+    private void Show()
+    {
+        _hidden?.ClearValue(IsVisibleProperty);
+        _hidden = null;
+    }
+
     private void FindScrollParent()
     {
         var anchor = Anchor is Visual v && v.IsAttachedToVisualTree() ? v : _anchorPresenter as Visual ?? this;
@@ -637,10 +694,9 @@ public class Popover : TemplatedControl
     /// bars, the client area.
     /// </summary>
     /// <remarks>
-    /// The popover still follows its anchor (preventOverflow's boundaries are what the page scrolls: <see cref="ScrollParent"/>),
-    /// so one whose anchor has scrolled under a bar or out of view is cut away with it, as a browser's below the fold. Any
-    /// other handling of an anchor out of view (a popover kept in view, or hidden until its anchor is back) would be a
-    /// choice made here and in <see cref="Cut"/>, on what they are given; there is none.
+    /// The popover follows its anchor (preventOverflow's boundaries are what the page scrolls: <see cref="ScrollParent"/>),
+    /// so one whose anchor has scrolled under a bar is cut away with it, as a browser's below the fold. One whose anchor
+    /// has scrolled wholly out of its scroll viewer's view is hidden by default (<see cref="AnchorOutOfViewMode"/>, #166).
     /// </remarks>
     private Rect Seen() => _top is null ? default : SafeArea.Area(_top.ClientSize, _safe?.Padding ?? default);
 

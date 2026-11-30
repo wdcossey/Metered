@@ -73,6 +73,15 @@ internal static class Tether
         return new TetherResult(Join(data.Side, data.Variation), offset, arrowOffset);
     }
 
+    /// <summary>
+    /// popper.js's <c>hide</c> modifier (popper.js 1.16.1, <c>dist/popper.js</c>, <c>function hide</c>): whether the
+    /// anchor's rectangle is wholly outside the boundaries, by its four strict tests, so an anchor that touches an edge is
+    /// still inside. popper.js sets <c>data.hide</c> (<c>x-out-of-boundaries</c>) by it; Base Web never reads it.
+    /// </summary>
+    public static bool OutOfBoundaries(Rect reference, Rect boundaries) =>
+        reference.Bottom < boundaries.Top || reference.Left > boundaries.Right || reference.Top > boundaries.Bottom
+        || reference.Right < boundaries.Left;
+
     /// <summary>The side of a placement (<c>top</c> of <c>topLeft</c>), Base Web's <c>splitPlacement</c>'s first word.</summary>
     public static Side SideOf(PopoverPlacement placement) => Split(placement).Side;
 
@@ -225,7 +234,7 @@ internal static class Tether
         if (d.Arrow is not null) Step(d, Arrow);
         if (untilFlip) return;
         Step(d, Flip);
-        // inner is off; hide changes no offset; computeStyle and applyStyle aren't read (Base Web's applyReactStyle takes
+        // inner is off; hide changes no offset (OutOfBoundaries is its test); computeStyle and applyStyle aren't read (Base Web's applyReactStyle takes
         // data.offsets).
     }
 

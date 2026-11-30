@@ -91,6 +91,8 @@ public class PopoverSafeAreaTests
     public void A_popover_whose_anchor_has_gone_below_is_cut_off_at_the_navigation_bar()
     {
         var (popover, anchor, page) = InAPage(PopoverPlacement.Bottom);
+        // Following its anchor out of view, as Base Web's (hidden by default, #166: PopoverOutOfViewTests).
+        popover.AnchorOutOfViewMode = PopoverAnchorOutOfViewMode.Follow;
         using var scene = PopoverTests.Show(page);
         scene.Window.Background = Brushes.White;
         Fake(scene, Bars);

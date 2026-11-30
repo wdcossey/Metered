@@ -45,3 +45,19 @@ public enum PopoverAccessibilityType
     /// <summary>The body is a tooltip that describes the anchor; it doesn't take focus.</summary>
     Tooltip,
 }
+
+/// <summary>
+/// What an open popover does while its anchor is scrolled wholly out of its scroll viewer's view (Metered's, #166): Base
+/// Web's follows it; Metered's hides by default.
+/// </summary>
+public enum PopoverAnchorOutOfViewMode
+{
+    /// <summary>
+    /// Metered's default: hidden (not drawn, not hit) while the anchor is wholly outside its scroll viewer's view, as
+    /// popper.js's <c>hide</c> modifier tells it, and shown again when the anchor comes back. It stays open.
+    /// </summary>
+    Hide,
+
+    /// <summary>Base Web's: it moves with its anchor wherever that goes, over anything above the page on the way.</summary>
+    Follow,
+}
