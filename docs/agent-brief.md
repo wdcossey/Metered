@@ -36,6 +36,10 @@ You're building one Metered issue while one or two other agents build others. Re
 - **Never** do anything on the ask-first list (PROCESS §2): no real window, no phone, no publishing. If your
   issue needs it, stop that part, file a `hands-on` follow-up with what's needed, and finish the rest.
 - **Never run git in the main clone,** only in your worktree.
+- **The repository is public.** Never name the machine you run on, a self-hosted service, a host name, a user name
+  or an address in a file, commit, issue or PR. Say what kind of thing it is instead: "a real window", "a Windows
+  machine", "the Android emulator", "a phone". Results quoted in a PR are fine without the host. A fixture that needs
+  an address uses one reserved for documentation (`192.0.2.0/24`, RFC 5737).
 - **Don't ask the developer anything.** Take the conservative choice and list it under **For you to
   decide**.
 
