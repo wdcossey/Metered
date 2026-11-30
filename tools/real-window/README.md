@@ -37,6 +37,29 @@ exits 1 if a check fails.
 It stops at once if the window doesn't fit on the screen. It never starts a press outside the sample's window; whatever
 an error leaves held, the mouse button or a touch, it lets go of.
 
+## From Linux, on a Windows machine over SSH
+
+On a machine with no display, `remote.ps1` runs it on a Windows machine over SSH: one with a desktop
+signed in (autologon), pwsh 7 and the .NET runtime, reached by an SSH alias that signs in without a
+password. Name it with `-HostAlias`, or set `METERED_REAL_WINDOW_HOST`. It isn't the shared desktop,
+so it takes no lease; ask first all the same, as for any run, and check nothing else is using that machine.
+
+```sh
+pwsh -NoProfile -File tools/real-window/remote.ps1 -HostAlias <alias>
+pwsh -NoProfile -File tools/real-window/remote.ps1 -HostAlias <alias> -Only 'switch*,radio*' -Configuration Release
+```
+
+Nothing is cloned there, so a run can't use old code: `remote.ps1` publishes the sample from this
+checkout (`win-x64`, framework-dependent, so the machine needs the .NET runtime the sample targets,
+not the SDK), copies it and this folder into a new `C:\runs\metered-real-window\<stamp>`, and runs
+`drive.ps1 -Exe` on that copy. SSH runs in session 0, which has no desktop, so it runs `drive.ps1`
+from a one-shot scheduled task in the console session of the user signed in there (autologon), with
+that machine's `pwsh` named by its full path (a task can't find the Store `pwsh` by name). It then
+pulls `drive.log`, `exit.txt` and `frames/` (the frames, `report.txt` and the sample's `stdout.txt`) into
+`artifacts/real-window/<stamp>/` (or `-Out`), takes away the task, anything still running from the
+run's folder and the folder, and exits with `drive.ps1`'s code, or 2 if there is none (a timeout, a
+failed start). It doesn't start or stop the VM.
+
 ## What it does
 
 - **Every page on the list,** with nothing to add for a new control: opens it with a real click, checks that the shell

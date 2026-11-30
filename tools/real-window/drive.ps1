@@ -17,6 +17,9 @@ param(
     # Run the build as it is, without building it first. A stale build runs the old code, and its failures
     # look like the new code's.
     [switch]$NoBuild,
+    # A sample built elsewhere and copied here (remote.ps1 publishes one on Linux and copies it to a Windows machine): the
+    # path to its Metered.Sample.Desktop.exe, run as it is, with no build. -Configuration says which build it is.
+    [string]$Exe = '',
     # Where the frames go. By default a new folder for each run, so that an old frame can't pass for a new one.
     [string]$Out = (Join-Path ([IO.Path]::GetTempPath()) ('metered-real-window\' + (Get-Date -Format 'yyyyMMdd-HHmmss'))),
     # Runs only the sections whose title is like one of these, comma-separated, such as 'switch*,radio*', to
@@ -32,10 +35,17 @@ function Step([string]$text) { Write-Host "-- $text" }
 
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $project = Join-Path $repo 'samples\Metered.Sample.Desktop'
-$Exe = Join-Path $project "bin\$Configuration\net10.0\Metered.Sample.Desktop.exe"
 $debugBuild = $Configuration -eq 'Debug'
 
-if (-not $NoBuild) {
+$builtElsewhere = [bool]$Exe
+if ($builtElsewhere) {
+    if (-not (Test-Path $Exe)) { throw "No sample at $Exe." }
+    $Exe = (Resolve-Path $Exe).Path
+} else {
+    $Exe = Join-Path $project "bin\$Configuration\net10.0\Metered.Sample.Desktop.exe"
+}
+
+if (-not $builtElsewhere -and -not $NoBuild) {
     # A sample left open locks its files, and the build would fail with only MSBuild's copy errors to say why.
     $open = @(Get-Process -Name 'Metered.Sample.Desktop' -ErrorAction SilentlyContinue |
         Where-Object { $_.Path -and ($_.Path -ieq $Exe) })
