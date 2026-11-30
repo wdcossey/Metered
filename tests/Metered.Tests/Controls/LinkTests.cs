@@ -329,8 +329,12 @@ public class LinkTests
             themes: [new Avalonia.Themes.Simple.SimpleTheme(), new Metered.Themes.BaseTheme()]);
         link.Focus(NavigationMethod.Tab);
         scene.Pump();
-        Assert.Null(link.FocusAdorner);
         Assert.Contains(":focus-visible", PartOf(link).Classes);
+        // Avalonia draws the adorner layer's default adorner for a control whose FocusAdorner isn't set (Control.cs, 12.1.4):
+        // the theme sets it, to none.
+        Assert.True(link.IsSet(Control.FocusAdornerProperty));
+        var layer = Avalonia.Controls.Primitives.AdornerLayer.GetAdornerLayer(link)!;
+        Assert.DoesNotContain(layer.Children, c => Avalonia.Controls.Primitives.AdornerLayer.GetAdornedElement(c) == link);
     }
 
     // CSS's :focus is the <a>'s own: a control inside it that takes the focus leaves its underline and draws no ring.
