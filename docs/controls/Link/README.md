@@ -86,8 +86,8 @@ From its style function, evaluated for each state and resolved as a browser appl
   platform's tap size before it lifts doesn't, as a browser gives no click for a drag, and in a page that scrolls the
   drag scrolls it. It takes the pointer where its text is (Avalonia hit-tests text where it is drawn; the part draws no
   fill), and a mouse over it is one over a fragment's box, as a browser hit-tests an inline box by its fragments: not the
-  room after a wrapped link's shorter last line. `:active` holds while any finger is on it. Out of the tree or disabled,
-  it sees no pointer leave or lift, so its hover and press end. The hand cursor, the browser's own
+  room after a wrapped link's shorter last line. `:active` holds while any finger is on it. Disabled, it sees no pointer
+  leave or lift, so its hover and press end; out of the tree, Avalonia ends them. The hand cursor, the browser's own
   `a:-webkit-any-link { cursor: pointer }` (Chromium's `html.css`).
 - **Inline text:** a link's text wraps where its line ends (`TextWrapping` in the part's theme), and it doesn't clip: its
   underline, its line and its ring may lie outside its own box (`ClipToBounds` off: Avalonia's button clips).

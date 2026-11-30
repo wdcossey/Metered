@@ -1,5 +1,4 @@
 using Avalonia;
-using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
@@ -85,8 +84,6 @@ public class Link : HyperlinkButton
     {
         base.OnUnloaded(e);
         SetState(":loaded", false);
-        // Out of the tree it takes no pointer to see it leave or lift: shown again, it starts at rest.
-        EndPointers();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -197,7 +194,7 @@ public class Link : HyperlinkButton
             : new Rect(Bounds.Size).Contains(e.GetPosition(this))));
     }
 
-    /// <summary>Every pointer's state ends: it was disabled or left the tree, and sees no pointer leave or lift.</summary>
+    /// <summary>Every pointer's state ends: it was disabled, and sees no pointer leave or lift.</summary>
     private void EndPointers()
     {
         SetHover(false);
@@ -224,19 +221,10 @@ public class Link : HyperlinkButton
 }
 
 /// <summary>
-/// A link to UI Automation: a hyperlink (an <c>&lt;a href&gt;</c>'s role), invoked by its click, named by an app's
-/// own name, else its text (a string's, or a text block's).
+/// A link to UI Automation: a hyperlink (an <c>&lt;a href&gt;</c>'s role), invoked by its click, named as Avalonia's
+/// button names itself: an app's own name, else its text (a string's, or a text block's).
 /// </summary>
 public class LinkAutomationPeer(Link owner) : ButtonAutomationPeer(owner)
 {
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Hyperlink;
-
-    protected override string? GetNameCore() =>
-        AutomationProperties.GetName(Owner) is { Length: > 0 } name ? name
-        : ((Link)Owner).Content switch
-        {
-            string text => text,
-            TextBlock { Text: { } text } => text,
-            _ => base.GetNameCore(),
-        };
 }

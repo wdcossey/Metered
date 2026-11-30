@@ -140,7 +140,8 @@ public class LinkTests
         Assert.Equal(1, clicks);
     }
 
-    // Out of the tree, it sees no pointer leave or lift (a popup closing over it): shown again, it is at rest.
+    // Out of the tree under the mouse and the press (a popup closing over it): shown again, it is at rest (Avalonia ends
+    // the pointer's over and its capture as it leaves; kept as a guard).
     [AvaloniaFact]
     public void Shown_again_it_is_at_rest()
     {
@@ -559,7 +560,11 @@ public class LinkTests
         var at = scene.CentreOf(link);
         var touch = scene.Window.TouchBegin(at, RawInputModifiers.None);
         scene.Pump();
-        scene.Window.TouchEnd(touch, at, RawInputModifiers.None);
+        // A finger moving on it, within the tap size, still on it: no hover either.
+        scene.Window.TouchMove(touch, at + new Point(2, 0), RawInputModifiers.None);
+        scene.Pump();
+        Assert.DoesNotContain(":hover", link.Classes);
+        scene.Window.TouchEnd(touch, at + new Point(2, 0), RawInputModifiers.None);
         scene.Pump();
         Assert.DoesNotContain(":hover", link.Classes);
         scene.Hover(link);
