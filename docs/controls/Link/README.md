@@ -64,7 +64,7 @@ From its style function, evaluated for each state and resolved as a browser appl
 - **Focus takes the underline away:** `:focus { textDecoration: 'none' }`, any focus, a mouse's too (Chromium focuses a
   link on `mousedown`, as Avalonia focuses a control a mouse presses), until it leaves.
 - **The ring:** on the keyboard's focus only (`$isFocusVisible`), `outline: 3px solid borderAccent`, `outline-offset:
-  1px`: a band 3 px wide, 1 px outside the box, square cornered.
+  1px`: a band 3 px wide, 1 px outside the box, square cornered; and no app theme's focus adorner round it as well.
 - **The box** of each line, which the lines and the ring follow, is an inline box's content area: the font's ascent above
   the baseline and its descent below it, each rounded to a pixel (`platform/fonts/font_metrics.cc`), whatever the line's
   height; for content that isn't text, the content's box.
