@@ -109,11 +109,13 @@ use `StyledLink`. So Menu's `ListItemAnchor` keeps its own theme (`Menu.StyledLi
   lines and the sweep, and the transitions, against the oracle.
 - `Controls/LinkTests`: the part and its theme's rule order against the CSS styletron writes; the font inherited; the
   metrics against Chromium's at 14, 16, 18 and 24 px; the underline drawn there at 16, 18 and 24, its whole width; the
-  box; focus taking the underline away; the keyboard's ring drawn; the animated link's line, its sweep over half a second
-  by the curve, the plain link's colour at once, no transition on a first paint, right to left; a wrapped link's lines and
-  the sweep across them; content that isn't text; a mouse's hover and a finger's none; `:active` while the primary button
-  is down; a click and its focus; Enter and Space; a tap and a drag, in a page that scrolls and not; visited; disabled;
-  `AnimateUnderline`; UI Automation; an override: 31 in all.
+  box; focus taking the underline away; the keyboard's ring drawn, and no app theme's focus adorner; a control inside it
+  taking the focus leaving it unfocused; its lines following its text laid out again at the same size; the animated
+  link's line, its sweep over half a second by the curve, the plain link's colour at once, no transition on a first paint,
+  right to left, an app's own transform; a wrapped link's lines and the sweep across them; content that isn't text; a
+  mouse's hover and a finger's none; `:active` while the primary button is down; a click and its focus; Enter and Space;
+  a tap and a drag, in a page that scrolls and not, and two fingers; visited; disabled; `AnimateUnderline`; UI
+  Automation; an override: 36 in all.
 - `Controls/LinkFrames`: the lines and the ring drawn in Base Web's colours, light and dark, and the gallery
   (`METERED_FRAMES`).
 - `Sample/LinkPageTests`: the sample's page, 3; `Sample/TooltipPageTests`: the Tooltip's complex content's link, in the
