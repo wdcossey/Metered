@@ -248,8 +248,8 @@ const PARTS = [
     convert(s) {
       check(s, 'Text', ['overflow', 'whiteSpace', 'textOverflow', 'maxWidth', 'order']);
       if (s.textOverflow !== 'ellipsis' || s.whiteSpace !== 'nowrap' || s.overflow !== 'hidden' || s.order !== 0) throw new Error('Text box');
-      // contentMaxWidth, when given: the Tag's (Base Web's null, 'auto', is infinity there).
-      return { MaxWidth: s.maxWidth === '@bound' ? '{Binding $parent[b:Tag].ContentMaxWidth}' : px(s.maxWidth) };
+      // contentMaxWidth, when given (truthy, as `$contentMaxWidth || scale3200` reads it): the Tag's, infinity for Base Web's null.
+      return { MaxWidth: s.maxWidth === '@bound' ? '{Binding $parent[b:Tag].ActualContentMaxWidth}' : px(s.maxWidth) };
     },
   },
   {

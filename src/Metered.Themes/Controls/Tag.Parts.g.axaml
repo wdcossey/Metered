@@ -321,7 +321,7 @@
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="MaxWidth" Value="128" />
     <Style Selector="^:has-content-max-width">
-      <Setter Property="MaxWidth" Value="{Binding $parent[b:Tag].ContentMaxWidth}" />
+      <Setter Property="MaxWidth" Value="{Binding $parent[b:Tag].ActualContentMaxWidth}" />
     </Style>
   </ControlTheme>
   <!-- Action: the remove action's box, its margin before it. -->

@@ -255,10 +255,13 @@ function layout() {
   return out;
 }
 
-/** The text's maxWidth for contentMaxWidth unset, null ('auto': none), and a length. */
+/**
+ * The text's maxWidth for contentMaxWidth unset, null ('auto': none), lengths, and 0, which `$contentMaxWidth || scale3200`
+ * reads as unset.
+ */
 function contentMaxWidth() {
   const t = THEMES.Light;
-  return [{ given: 'unset' }, { given: null }, { given: '200px' }, { given: '40px' }].map((c) => {
+  return [{ given: 'unset' }, { given: null }, { given: '200px' }, { given: '40px' }, { given: 0 }].map((c) => {
     const { seen } = render(c.given === 'unset' ? {} : { contentMaxWidth: c.given }, t);
     const m = flat(styleOf('Text', t, seen.find((x) => x.part === 'Text').props)).maxWidth;
     return { given: c.given, maxWidth: m === 'auto' ? null : css.px(m) };

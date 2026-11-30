@@ -14,6 +14,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Avalonia.Metadata;
+using Avalonia.VisualTree;
 
 namespace Metered.Controls;
 
@@ -92,6 +93,9 @@ public class Tag : TemplatedControl
     public static readonly DirectProperty<Tag, double> ActionSizeProperty =
         AvaloniaProperty.RegisterDirect<Tag, double>(nameof(ActionSize), t => t.ActionSize);
 
+    public static readonly DirectProperty<Tag, double> ActualContentMaxWidthProperty =
+        AvaloniaProperty.RegisterDirect<Tag, double>(nameof(ActualContentMaxWidth), t => t.ActualContentMaxWidth);
+
     public static readonly DirectProperty<Tag, IBrush?> CustomForegroundProperty =
         AvaloniaProperty.RegisterDirect<Tag, IBrush?>(nameof(CustomForeground), t => t.CustomForeground);
 
@@ -118,6 +122,7 @@ public class Tag : TemplatedControl
     private readonly Parts _parts;
     private readonly BackplatePointer _pointer;
     private double _actionSize;
+    private double _actualContentMaxWidth = double.PositiveInfinity;
     private IBrush? _customForeground;
     private IBrush? _customBackground;
     private IBrush? _customBorderBrush;
@@ -141,6 +146,7 @@ public class Tag : TemplatedControl
         _parts = new Parts(this, component, [RootPart, StartEnhancerContainerPart, TextPart, ActionPart, ActionIconPart]);
         _pointer = new BackplatePointer(this, () => _parts[RootPart], SetState, leaveEndsPress: false);
         UpdateAllStates();
+        UpdateFocusable();
         UpdateActionSize();
 
         // The ramp units the custom kind reads follow a theme given or changed above the tag, and a variant switch.
@@ -193,6 +199,12 @@ public class Tag : TemplatedControl
 
     /// <summary>tag.js's <c>actionSize</c>, by size: the action icon's and the start enhancer's size (12, 12, 16, 20).</summary>
     public double ActionSize { get => _actionSize; private set => SetAndRaise(ActionSizeProperty, ref _actionSize, value); }
+
+    /// <summary>
+    /// The text's widest while <see cref="ContentMaxWidth"/> is given (its theme binds it): the width, or none for a negative
+    /// one, which a browser drops.
+    /// </summary>
+    public double ActualContentMaxWidth { get => _actualContentMaxWidth; private set => SetAndRaise(ActualContentMaxWidthProperty, ref _actualContentMaxWidth, value); }
 
     /// <summary>The custom kind's content colour for the tag's state, customOnRamp's (its theme binds it).</summary>
     public IBrush? CustomForeground { get => _customForeground; private set => SetAndRaise(CustomForegroundProperty, ref _customForeground, value); }
@@ -284,10 +296,15 @@ public class Tag : TemplatedControl
         SetState(":closeable", Closeable);
         SetState(":clickable", Clickable);
         SetState(":no-margin", NoMargin);
-        SetState(":has-content-max-width", ContentMaxWidth is not null);
-        // tag.js's tabIndex: 0 while it is a button.
-        SetCurrentValue(FocusableProperty, Closeable || Clickable);
+        // Base Web's `$contentMaxWidth || scale3200`: unset, 0 or NaN is the theme's.
+        SetState(":has-content-max-width", ContentMaxWidth is { } most && most != 0 && !double.IsNaN(most));
+        // A negative width is one a browser drops: no maximum.
+        ActualContentMaxWidth = ContentMaxWidth is < 0 ? double.PositiveInfinity : ContentMaxWidth ?? double.PositiveInfinity;
     }
+
+    /// <summary>tag.js's tabIndex: 0 while it is a button. Set when Closeable or Clickable change, so an app's own setting
+    /// otherwise stands.</summary>
+    private void UpdateFocusable() => SetCurrentValue(FocusableProperty, Closeable || Clickable);
 
     private void UpdateActionSize() => ActionSize = Size switch
     {
@@ -345,16 +362,28 @@ public class Tag : TemplatedControl
     /// What tag.js renders: the start enhancer's container only with an enhancer, the action only while closeable, at the
     /// template's priority so an override can hide them; the text's title.
     /// </summary>
+    /// <summary>tag.js's <c>StartEnhancer &amp;&amp; StartEnhancer !== 0</c>: JavaScript's truth (no null, false, "", 0 or NaN).</summary>
+    private static bool IsTruthy(object? value) => value switch
+    {
+        null or false or "" => false,
+        double d => d != 0 && !double.IsNaN(d),
+        float f => f != 0 && !float.IsNaN(f),
+        IConvertible n when value is sbyte or byte or short or ushort or int or uint or long or ulong or decimal =>
+            n.ToDecimal(System.Globalization.CultureInfo.InvariantCulture) != 0,
+        _ => true,
+    };
+
     private void UpdateParts()
     {
         if (_parts[StartEnhancerContainerPart] is { } enhancer)
-            enhancer.SetValue(IsVisibleProperty, StartEnhancer is not null and not 0, BindingPriority.Template);
+            enhancer.SetValue(IsVisibleProperty, IsTruthy(StartEnhancer), BindingPriority.Template);
         if (_parts[ActionPart] is { } action) action.SetValue(IsVisibleProperty, Closeable, BindingPriority.Template);
         if (_parts[TextPart] is { } text)
         {
             var title = !string.IsNullOrEmpty(Title) ? Title : TextOfContent(Content);
             _title?.Dispose();
-            _title = title is null ? null : text.SetValue(ToolTip.TipProperty, title, BindingPriority.Template);
+            // A browser shows no tooltip for an empty title.
+            _title = string.IsNullOrEmpty(title) ? null : text.SetValue(ToolTip.TipProperty, title, BindingPriority.Template);
         }
     }
 
@@ -366,6 +395,7 @@ public class Tag : TemplatedControl
         else if (p == KindProperty || p == CloseableProperty || p == ClickableProperty || p == NoMarginProperty || p == ContentMaxWidthProperty)
         {
             UpdateAllStates();
+            if (p == CloseableProperty || p == ClickableProperty) UpdateFocusable();
             UpdateParts();
         }
         else if (p == HierarchyProperty)
@@ -437,7 +467,7 @@ public class Tag : TemplatedControl
         base.OnPointerPressed(e);
         if (!IsEffectivelyEnabled) return;
         _pointer.Pressed(e);
-        if (e.GetCurrentPoint(this).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed) return;
+        if (e.GetCurrentPoint(this).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed || !OnRoot(e)) return;
         _press = (e.Pointer, e.GetPosition(this), OnAction(e));
     }
 
@@ -445,6 +475,7 @@ public class Tag : TemplatedControl
     {
         base.OnPointerCaptureLost(e);
         _pointer.CaptureLost();
+        if (_press is { } press && press.Pointer == e.Pointer) _press = null;
     }
 
     /// <summary>
@@ -460,8 +491,12 @@ public class Tag : TemplatedControl
         if (e.GetCurrentPoint(this).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonReleased) return;
         _press = null;
         if (!IsEffectivelyEnabled) return;
+        // The press's gesture still the tag's: the element it was pressed on (Avalonia's capture on a press) still holds it, so
+        // nothing took it (a scroller's drag, a capture let go) in between.
+        if (e.Pointer.Captured is not Visual held || (held != this && !this.IsVisualAncestorOf(held))) return;
+        // On the root's box, not its margin: the span a browser's click lands on.
+        if (!OnRoot(e)) return;
         var at = e.GetPosition(this);
-        if (!new Rect(Bounds.Size).Contains(at)) return;
         if (e.Pointer.Type != PointerType.Mouse)
         {
             var tap = Application.Current?.PlatformSettings?.GetTapSize(e.Pointer.Type) ?? new Avalonia.Size(10, 10);
@@ -476,6 +511,9 @@ public class Tag : TemplatedControl
         }
         else if (Clickable) RaiseEvent(new RoutedEventArgs(ClickEvent, this));
     }
+
+    private bool OnRoot(PointerEventArgs e) =>
+        _parts[RootPart] is Visual root && new Rect(root.Bounds.Size).Contains(e.GetPosition(root));
 
     private bool OnAction(PointerEventArgs e) =>
         Closeable && _parts[ActionPart] is Visual { IsEffectivelyVisible: true } action && new Rect(action.Bounds.Size).Contains(e.GetPosition(action));
@@ -554,6 +592,10 @@ internal sealed class TagAutomationPeer(Tag owner) : ControlAutomationPeer(owner
     protected override bool IsControlElementCore() => Owner.IsVisible;
 
     protected override bool IsContentElementCore() => Owner.IsVisible;
+
+    /// <summary>Its text alone: tag.js hides the action and the start enhancer's container (<c>aria-hidden</c>), and all inside them.</summary>
+    protected override IReadOnlyList<AutomationPeer>? GetChildrenCore() =>
+        Owner.Part(Tag.TextPart) is Control { IsVisible: true } text ? [CreatePeerForElement(text)] : [];
 
     public void Invoke()
     {

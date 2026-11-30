@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Rendering;
 
 namespace Metered.Controls;
 
@@ -12,7 +13,7 @@ namespace Metered.Controls;
 /// border's width, and it is drawn over the content (a positioned box paints after the flow inside it). Here it is drawn
 /// so, over the child.
 /// </summary>
-public class TagRoot : RadioMark
+public class TagRoot : RadioMark, ICustomHitTest
 {
     private readonly OverlayLayer _layer;
 
@@ -30,6 +31,9 @@ public class TagRoot : RadioMark
     }
 
     protected override bool OverlayInside => false;
+
+    /// <summary>The whole box takes the pointer, as the span's box does, filled or not (a custom tag has no fill).</summary>
+    public bool HitTest(Point point) => new Rect(Bounds.Size).Contains(point);
 
     protected override Size MeasureOverride(Size availableSize)
     {

@@ -127,6 +127,92 @@ public class TagTests
     }
 
     [AvaloniaFact]
+    public void The_whole_box_takes_the_click_and_the_hover_filled_or_not()
+    {
+        // A custom secondary tag has no fill: its padding, and the gap before its action, still take the pointer, as a span's box.
+        var (scene, tag, counts) = Show(t => { t.Kind = TagKind.Custom; t.Color = Color.Parse("#276EF1"); });
+        using var _ = scene;
+        var root = TagColourTests.Root(tag);
+        Assert.Null(root.Background);
+        var inside = root.TranslatePoint(new Point(3, root.Bounds.Height / 2), scene.Window)!.Value;
+        scene.Window.MouseMove(inside);
+        scene.Window.MouseDown(inside, MouseButton.Left);
+        scene.Window.MouseUp(inside, MouseButton.Left);
+        scene.Pump();
+        Assert.Equal(1, counts.Click);
+        Assert.Contains(":hover", root.Classes);
+    }
+
+    [AvaloniaFact]
+    public void A_press_or_a_release_in_the_roots_margin_is_no_click()
+    {
+        var (scene, tag, counts) = Show();
+        using var _ = scene;
+        var root = TagColourTests.Root(tag);
+        var inside = root.TranslatePoint(new Point(2, root.Bounds.Height / 2), scene.Window)!.Value;
+        var margin = root.TranslatePoint(new Point(-3, root.Bounds.Height / 2), scene.Window)!.Value;
+        Assert.True(new Rect(tag.Bounds.Size).Contains(scene.Window.TranslatePoint(margin, tag)!.Value));
+        scene.Window.MouseMove(inside);
+        scene.Window.MouseDown(inside, MouseButton.Left);
+        scene.Window.MouseMove(margin);
+        scene.Window.MouseUp(margin, MouseButton.Left);
+        scene.Pump();
+        scene.Window.MouseMove(margin);
+        scene.Window.MouseDown(margin, MouseButton.Left);
+        scene.Window.MouseMove(inside);
+        scene.Window.MouseUp(inside, MouseButton.Left);
+        scene.Pump();
+        Assert.Equal(0, counts.Click);
+    }
+
+    [AvaloniaFact]
+    public void A_press_whose_capture_is_let_go_is_no_click()
+    {
+        var (scene, tag, counts) = Show();
+        using var _ = scene;
+        IPointer? pressed = null;
+        tag.AddHandler(InputElement.PointerPressedEvent, (_, e) => pressed = e.Pointer, RoutingStrategies.Bubble, handledEventsToo: true);
+        var at = scene.CentreOf(Text(tag));
+        scene.Window.MouseMove(at);
+        scene.Window.MouseDown(at, MouseButton.Left);
+        scene.Pump();
+        // The press's gesture is cancelled (its capture let go: a window losing the pointer, a control's own), then the
+        // button let go over the tag.
+        pressed!.Capture(null);
+        scene.Window.MouseUp(at, MouseButton.Left);
+        scene.Pump();
+        Assert.Equal(0, counts.Click);
+    }
+
+    [AvaloniaFact]
+    public void An_apps_own_Focusable_stands_until_closeable_or_clickable_change()
+    {
+        var (scene, tag, _) = Show();
+        using var _s = scene;
+        tag.Focusable = false;
+        tag.Kind = TagKind.Blue;
+        tag.Size = TagSize.Large;
+        tag.Hierarchy = TagHierarchy.Primary;
+        tag.NoMargin = true;
+        Assert.False(tag.Focusable);
+        tag.Closeable = false;
+        Assert.True(tag.Focusable);
+    }
+
+    [AvaloniaFact]
+    public void A_multi_selects_tag_raises_its_ActionClick_through_the_select_before_it_goes()
+    {
+        var options = SelectOracle.Options("OPTIONS");
+        var select = new Select { Options = options, Multi = true, Value = SelectOracle.Value(options, ["Aqua", "Azure"]) };
+        var heard = 0;
+        select.AddHandler(MeteredTag.ActionClickEvent, (_, _) => heard++);
+        using var scene = SelectKit.Show(new StackPanel { Margin = new Thickness(20), Children = { select } });
+        scene.Click((Control)select.Tags[0].Part(MeteredTag.ActionPart)!);
+        Assert.Equal(1, heard);
+        Assert.Single(select.Value!);
+    }
+
+    [AvaloniaFact]
     public void A_tap_is_a_click_and_a_fingers_drag_is_not()
     {
         var (scene, tag, counts) = Show();
@@ -305,6 +391,16 @@ public class TagTests
         Assert.Equal("1.5", ToolTip.GetTip(Text(tag)));
         tag.Content = new TextBlock { Text = "x" };
         Assert.Null(ToolTip.GetTip(Text(tag)));
+        // An empty title shows nothing, as a browser's title="".
+        tag.Content = "";
+        Assert.Null(ToolTip.GetTip(Text(tag)));
+
+        // Nor does a start enhancer JavaScript reads as false.
+        foreach (var none in new object[] { "", false, 0.0, 0L, double.NaN })
+        {
+            tag.StartEnhancer = none;
+            Assert.False(container.IsVisible, $"{none}");
+        }
     }
 
     [AvaloniaFact]

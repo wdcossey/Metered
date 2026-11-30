@@ -12092,6 +12092,10 @@
   {
    "given": "40px",
    "maxWidth": 40
+  },
+  {
+   "given": 0,
+   "maxWidth": 128
   }
  ],
  "actionIconViewBox": "5 5 13.186 13.186"

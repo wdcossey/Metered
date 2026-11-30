@@ -40,6 +40,12 @@ public class TagLayoutTests
         Assert.Equal(new Thickness(c.Padding[0], c.Padding[1], c.Padding[2], c.Padding[3]), root.Padding);
         Assert.Equal(new Thickness(c.Border), root.BorderThickness);
         Assert.Equal(new CornerRadius(c.Radius), root.CornerRadius);
+        // The overlay's shape: the border box, its corners the root's grown by the border's width (tag.js's ::before, its
+        // radius the root's, and its box-shadow's spread, the border's width).
+        var shape = root.OverlayShape();
+        Assert.Equal(new Rect(root.Bounds.Size), shape.Rect);
+        Assert.Equal(new Vector(c.Radius + c.Border, c.Radius + c.Border), shape.RadiiTopLeft);
+        Assert.Equal(new Vector(c.Radius + c.Border, c.Radius + c.Border), shape.RadiiBottomRight);
         Assert.Equal(c.Font.FontSize, root.GetValue(TextElement.FontSizeProperty));
         Assert.Equal(Enum.Parse<FontWeight>(c.Font.FontWeight), root.GetValue(TextElement.FontWeightProperty));
         Assert.Equal(c.Font.LineHeight, root.GetValue(TextBlock.LineHeightProperty));
@@ -96,6 +102,7 @@ public class TagLayoutTests
         var tag = new MeteredTag { Content = "A long label, longer than any of the widths here, cut with an ellipsis where it ends" };
         // Base Web's unset is Metered's null; its null (CSS's auto) is infinity; a length its pixels.
         if (c.Given.ValueKind == System.Text.Json.JsonValueKind.Null) tag.ContentMaxWidth = double.PositiveInfinity;
+        else if (c.Given.ValueKind == System.Text.Json.JsonValueKind.Number) tag.ContentMaxWidth = c.Given.GetDouble();
         else if (c.Given.GetString() != "unset") tag.ContentMaxWidth = double.Parse(c.Given.GetString()!.Replace("px", ""), System.Globalization.CultureInfo.InvariantCulture);
         using var scene = new Scene(new StackPanel { Children = { tag } }, width: 2000);
         var text = (ContentPresenter)tag.Part(MeteredTag.TextPart)!;
@@ -109,5 +116,21 @@ public class TagLayoutTests
         tag.ContentMaxWidth = null;
         scene.Pump();
         Assert.Equal(TagOracle.Data.ContentMaxWidth.Single(x => x.Given.ValueKind == System.Text.Json.JsonValueKind.String && x.Given.GetString() == "unset").MaxWidth, text.MaxWidth);
+    }
+
+    [AvaloniaFact]
+    public void A_contentMaxWidth_a_browser_drops_or_reads_as_unset_is_so()
+    {
+        var unset = TagOracle.Data.ContentMaxWidth.Single(x => x.Given.ValueKind == System.Text.Json.JsonValueKind.String && x.Given.GetString() == "unset").MaxWidth;
+        var tag = new MeteredTag { Content = "A long label, longer than any of the widths here, cut with an ellipsis where it ends", ContentMaxWidth = double.NaN };
+        using var scene = new Scene(new StackPanel { Children = { tag } }, width: 2000);
+        var text = (ContentPresenter)tag.Part(MeteredTag.TextPart)!;
+        // NaN is falsy to `$contentMaxWidth || scale3200`, as 0 is: the theme's.
+        Assert.Equal(unset, text.MaxWidth);
+        // A negative length is one a browser drops: no maximum.
+        tag.ContentMaxWidth = -5;
+        scene.Pump();
+        Assert.Equal(double.PositiveInfinity, text.MaxWidth);
+        Assert.True(text.Bounds.Width > 400, $"{text.Bounds.Width}");
     }
 }

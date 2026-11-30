@@ -58,6 +58,22 @@ public class TagStructureTests
         if (c.StartEnhancerContainer is { AriaHidden: true })
             Assert.Equal(AccessibilityView.Raw, AutomationProperties.GetAccessibilityView((Control)tag.Part(MeteredTag.StartEnhancerContainerPart)!));
 
+        // Nor in its peers: the tag's only child is its text's.
+        var peers = new List<AutomationPeer>();
+        void Walk(AutomationPeer p)
+        {
+            foreach (var child in p.GetChildren())
+            {
+                peers.Add(child);
+                Walk(child);
+            }
+        }
+
+        Walk(peer);
+        var owners = peers.OfType<ControlAutomationPeer>().Select(p => p.Owner).ToList();
+        Assert.DoesNotContain(owners, o => o is InputIcon || o == tag.Part(MeteredTag.ActionPart) || o == tag.StartEnhancer);
+        Assert.Contains(tag.Part(MeteredTag.TextPart), owners);
+
         // The text's title: the title given, else the text's own when it is text.
         var text = (Control)tag.Part(MeteredTag.TextPart)!;
         Assert.Equal(c.TextTitle, ToolTip.GetTip(text) as string);
