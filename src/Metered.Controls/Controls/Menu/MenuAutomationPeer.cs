@@ -7,8 +7,9 @@ namespace Metered.Controls;
 
 /// <summary>
 /// A menu to UI Automation: the list Base Web renders (<c>role="listbox"</c>), named by its <c>aria-label</c>, the
-/// menu's name or "Menu". Its children are its options. The list element itself, which takes the focus, is the list's
-/// peer (<see cref="MenuListAutomationPeer"/>); the menu round it adds nothing of its own to the tree.
+/// menu's name or "Menu". The list element itself, which takes the focus, is the list's peer
+/// (<see cref="MenuListAutomationPeer"/>), whose children in the control view are the options; the menu round it adds
+/// nothing of its own to the tree.
 /// </summary>
 public class MenuAutomationPeer(Menu owner) : ControlAutomationPeer(owner)
 {

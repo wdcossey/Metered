@@ -67,7 +67,7 @@ public class MenuStructureTests
 
         // UI Automation's control view of the listbox: its options, each group's header and the empty state's message, in
         // order, a divider nothing of its own; each one's parent the list (#169).
-        var expected = rendered.Where(r => r is not Border)
+        var expected = rendered.Where(r => r is not Border and not ContentPresenter { Child: null })
             .Select(r => MenuKit.Peer(r is ContentPresenter { Child: { } message } ? message : r)).ToList();
         var children = MenuKit.ControlChildren(listPeer).ToList();
         Assert.Equal(expected, children);

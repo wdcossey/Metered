@@ -50,6 +50,19 @@ public class AutomationTreeTests
         AssertHoldsTogether(scene.Window);
     }
 
+    // Select's dropdown, a menu in its popover, holds together too: the other place the menu's list is.
+    [AvaloniaFact]
+    public void The_Select_Pages_Dropdown_Open_Holds_Together()
+    {
+        var page = new SelectPage();
+        using var scene = SelectKit.Show(page);
+        SelectKit.Tap(scene, SelectKit.ControlPoint(scene, page.Basic));
+        PopoverTests.Settle(scene);
+        Assert.True(page.Basic.IsOpen);
+        Assert.NotNull(page.Basic.DropdownMenu);
+        AssertHoldsTogether(scene.Window);
+    }
+
     internal static void AssertHoldsTogether(Control root)
     {
         var top = ControlAutomationPeer.CreatePeerForElement(root);
@@ -71,13 +84,17 @@ public class AutomationTreeTests
             }
         }
 
-        // An overlay popup's host is listed by its Popup and by the window's overlay layer, and its parent is whichever of
-        // the two listed it last (§4): Avalonia's.
+        // An overlay popup's host is listed by its own Popup and by the window's overlay layer, and its parent is whichever
+        // of the two listed it last (§4): Avalonia's. Its parent must still be one of those two, its own Popup or the lister.
         static bool OverlayLayersListing(AutomationPeer lister, AutomationPeer child) =>
-            child is ControlAutomationPeer { Owner: OverlayPopupHost } && IsPopupOrLayer(lister) && IsPopupOrLayer(child.GetParent());
+            child is ControlAutomationPeer { Owner: OverlayPopupHost }
+            && (IsOwnPopup(lister, child) && IsLayer(child.GetParent()) || IsLayer(lister) && IsOwnPopup(child.GetParent(), child));
+        // Its own Popup's peer lists the host as its one child (PopupAutomationPeer; the popup's host is internal).
+        static bool IsOwnPopup(AutomationPeer? peer, AutomationPeer host) =>
+            peer is ControlAutomationPeer { Owner: Popup } && peer.GetChildren() is [var only] && ReferenceEquals(only, host);
         // PopupOverlayLayer is internal to Avalonia: known by its name.
-        static bool IsPopupOrLayer(AutomationPeer? peer) =>
-            peer is ControlAutomationPeer { Owner: Popup } || peer is ControlAutomationPeer { Owner: { } o } && o.GetType().Name == "PopupOverlayLayer";
+        static bool IsLayer(AutomationPeer? peer) =>
+            peer is ControlAutomationPeer { Owner: { } o } && o.GetType().Name == "PopupOverlayLayer";
 
         Walk(top, top.GetClassName());
         Assert.True(count > 10, $"only {count} peers");
