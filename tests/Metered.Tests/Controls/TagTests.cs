@@ -210,6 +210,15 @@ public class TagTests
         scene.Click((Control)select.Tags[0].Part(MeteredTag.ActionPart)!);
         Assert.Equal(1, heard);
         Assert.Single(select.Value!);
+
+        // Delete on the tag left: its ActionClick and ActionKeyDown both bubble through the select, then it goes.
+        var keys = new List<Key>();
+        select.AddHandler(MeteredTag.ActionKeyDownEvent, (_, e) => keys.Add(e.Key));
+        select.Tags[0].Focus(NavigationMethod.Tab);
+        scene.Key(Key.Delete);
+        Assert.Equal(2, heard);
+        Assert.Equal([Key.Delete], keys);
+        Assert.Empty(select.Value!);
     }
 
     [AvaloniaFact]

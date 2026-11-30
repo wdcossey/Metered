@@ -225,12 +225,12 @@ public class Tag : TemplatedControl
     public event EventHandler<TagActionKeyDownEventArgs>? ActionKeyDown { add => AddHandler(ActionKeyDownEvent, value); remove => RemoveHandler(ActionKeyDownEvent, value); }
 
     /// <summary>
-    /// The &lt;c&gt;Text&lt;/c&gt; part's template for a label React renders as text, a string or a number (as JavaScript's
-    /// &lt;c&gt;String(n)&lt;/c&gt; writes it, whatever the culture): a line as tall as its line height, centred in the tag's row, so
+    /// The <c>Text</c> part's template for a label React renders as text, a string or a number (as JavaScript's
+    /// <c>String(n)</c> writes it, whatever the culture): a line as tall as its line height, centred in the tag's row, so
     /// that where the line is taller than the tag's inside it overflows the padding both ways and is drawn whole, as tag.js's
-    /// flex row (&lt;c&gt;alignItems: center&lt;/c&gt;) centres its Text span and lets it overflow. A line longer than the room is as
+    /// flex row (<c>alignItems: center</c>) centres its Text span and lets it overflow. A line longer than the room is as
     /// wide as the room, cut with an ellipsis, as the span's <c>max-width</c> makes it. A control is laid out as itself,
-    /// and any other label is left to the app's data templates; an override's &lt;c&gt;ContentTemplate&lt;/c&gt; comes first.
+    /// and any other label is left to the app's data templates; an override's <c>ContentTemplate</c> comes first.
     /// </summary>
     public static IDataTemplate TextTemplate { get; } = new FuncDataTemplate<object>(IsText, (label, _) =>
     {
@@ -302,8 +302,8 @@ public class Tag : TemplatedControl
         ActualContentMaxWidth = ContentMaxWidth is < 0 ? double.PositiveInfinity : ContentMaxWidth ?? double.PositiveInfinity;
     }
 
-    /// <summary>tag.js's tabIndex: 0 while it is a button. Set when Closeable or Clickable change, so an app's own setting
-    /// otherwise stands.</summary>
+    /// <summary>tag.js's tabIndex: 0 while it is a button. Set when Closeable or Clickable change (and at first): an app's own
+    /// Focusable stands until one of them changes, as tag.js recomputes its tabIndex from them.</summary>
     private void UpdateFocusable() => SetCurrentValue(FocusableProperty, Closeable || Clickable);
 
     private void UpdateActionSize() => ActionSize = Size switch
@@ -320,6 +320,12 @@ public class Tag : TemplatedControl
     /// </summary>
     private void UpdateCustomColours()
     {
+        if (Kind != TagKind.Custom)
+        {
+            CustomForeground = CustomBackground = CustomBorderBrush = null;
+            return;
+        }
+
         string? Unit(string key) => this.TryFindResource("colors." + key, ActualThemeVariant, out var v) ? v as string : null;
         var color = Color;
         Color? fg, bg = null, border = null;
@@ -340,10 +346,14 @@ public class Tag : TemplatedControl
         }
 
         var inherited = GetValue(TextElement.ForegroundProperty);
-        CustomForeground = fg is { } f ? new ImmutableSolidColorBrush(f) : inherited;
-        CustomBackground = bg is { } b ? new ImmutableSolidColorBrush(b) : null;
-        CustomBorderBrush = border is { } c ? new ImmutableSolidColorBrush(c) : CustomForeground;
+        CustomForeground = fg is { } f ? Brush(CustomForeground, f) : inherited;
+        CustomBackground = bg is { } b ? Brush(CustomBackground, b) : null;
+        CustomBorderBrush = border is { } c ? Brush(CustomBorderBrush, c) : CustomForeground;
     }
+
+    /// <summary>The brush of a colour: the one already given when it is that colour, so nothing changes or redraws.</summary>
+    private static IBrush Brush(IBrush? old, Color colour) =>
+        old is ImmutableSolidColorBrush { Opacity: 1 } same && same.Color == colour ? same : new ImmutableSolidColorBrush(colour);
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -358,10 +368,6 @@ public class Tag : TemplatedControl
         UpdateParts();
     }
 
-    /// <summary>
-    /// What tag.js renders: the start enhancer's container only with an enhancer, the action only while closeable, at the
-    /// template's priority so an override can hide them; the text's title.
-    /// </summary>
     /// <summary>tag.js's <c>StartEnhancer &amp;&amp; StartEnhancer !== 0</c>: JavaScript's truth (no null, false, "", 0 or NaN).</summary>
     private static bool IsTruthy(object? value) => value switch
     {
@@ -373,6 +379,10 @@ public class Tag : TemplatedControl
         _ => true,
     };
 
+    /// <summary>
+    /// What tag.js renders: the start enhancer's container only with an enhancer, the action only while closeable, at the
+    /// template's priority so an override can hide them; the text's title.
+    /// </summary>
     private void UpdateParts()
     {
         if (_parts[StartEnhancerContainerPart] is { } enhancer)
@@ -395,6 +405,7 @@ public class Tag : TemplatedControl
         else if (p == KindProperty || p == CloseableProperty || p == ClickableProperty || p == NoMarginProperty || p == ContentMaxWidthProperty)
         {
             UpdateAllStates();
+            if (p == KindProperty) UpdateCustomColours();
             if (p == CloseableProperty || p == ClickableProperty) UpdateFocusable();
             UpdateParts();
         }
@@ -518,8 +529,20 @@ public class Tag : TemplatedControl
     private bool OnAction(PointerEventArgs e) =>
         Closeable && _parts[ActionPart] is Visual { IsEffectivelyVisible: true } action && new Rect(action.Bounds.Size).Contains(e.GetPosition(action));
 
-    /// <summary>The action's click, by the pointer, a key or UI Automation: onActionClick.</summary>
-    private protected virtual void OnActionClick(bool pointer) => RaiseEvent(new RoutedEventArgs(ActionClickEvent, this));
+    /// <summary>The action's click, by the pointer or UI Automation: onActionClick, then what a subclass does after.</summary>
+    private void OnActionClick(bool pointer)
+    {
+        RaiseEvent(new RoutedEventArgs(ActionClickEvent, this));
+        ActionDone(pointer);
+    }
+
+    /// <summary>
+    /// After the action's events have been raised, while the tag is still in the tree for them to bubble: what a subclass
+    /// does with the action (Select's tag removes its value). By the pointer or not.
+    /// </summary>
+    private protected virtual void ActionDone(bool pointer)
+    {
+    }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -546,8 +569,9 @@ public class Tag : TemplatedControl
         if (Closeable && e.Key is Key.Back or Key.Delete)
         {
             e.Handled = true;
-            OnActionClick(pointer: false);
+            RaiseEvent(new RoutedEventArgs(ActionClickEvent, this));
             RaiseEvent(new TagActionKeyDownEventArgs(ActionKeyDownEvent, e.Key));
+            ActionDone(pointer: false);
         }
     }
 

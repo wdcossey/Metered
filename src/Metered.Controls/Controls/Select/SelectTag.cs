@@ -31,10 +31,10 @@ public class SelectTag : Tag
 
     protected override Type StyleKeyOverride => typeof(SelectTag);
 
-    /// <summary>onActionClick: the tag's ActionClick first, while it is in the tree to bubble, then the select's removeValue.</summary>
-    private protected override void OnActionClick(bool pointer)
+    /// <summary>onActionClick: after the tag's ActionClick (and ActionKeyDown), raised while it is in the tree to bubble, the
+    /// select's removeValue.</summary>
+    private protected override void ActionDone(bool pointer)
     {
-        base.OnActionClick(pointer);
         if (pointer) Clicked = true;
         Remove?.Invoke();
     }

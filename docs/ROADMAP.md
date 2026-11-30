@@ -149,4 +149,5 @@ tooltip, popover, menu, select), then the small new ones, then the overlays and 
 - [x] Tag (#180): Base Web's `baseui/tag` (no v2), its supported kinds (the deprecated ones not built), hierarchy, sizes,
       closeable and clickable, a custom colour as `customOnRamp` works it out, `contentMaxWidth`, `noMargin`, the start
       enhancer, the title, its parts and overrides; a click or a tap on it or its action, its keys, UI Automation; the
-      overlay over its border and content (`docs/controls/Tag/`). Select's tag is now a Tag. `tag-group` is not built
+      overlay over its border and content (`docs/controls/Tag/`). Select's tag is now a Tag. `tag-group` is not built.
+      On the Pixel and in a real window: #186

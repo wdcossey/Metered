@@ -158,10 +158,19 @@ public class TagColourTests
         var secondary = TagOracle.Data.Custom.Single(c => c is { Theme: "Dark", Color: "#FF26C6DA", Hierarchy: "secondary", Disabled: false, Clickable: true, Closeable: true });
         var other = TagOracle.Data.Custom.Single(c => c is { Theme: "Dark", Color: "#FF4327F1", Hierarchy: "secondary", Disabled: false, Clickable: true, Closeable: true });
         var disabled = TagOracle.Data.Custom.Single(c => c is { Theme: "Dark", Color: "#FF4327F1", Hierarchy: "secondary", Disabled: true, Clickable: true, Closeable: true });
-        var tag = new MeteredTag { Content = "Label", Kind = TagKind.Custom, Color = Color.Parse("#26C6DA"), Hierarchy = TagHierarchy.Primary, Clickable = true };
+        var tag = new MeteredTag { Content = "Label", Color = Color.Parse("#26C6DA"), Hierarchy = TagHierarchy.Primary, Clickable = true };
         using var scene = new Scene(tag);
         var root = Root(tag);
+        // Another kind: none worked out; custom, its colours.
+        Assert.Null(tag.CustomBackground);
+        tag.Kind = TagKind.Custom;
+        scene.Pump();
         Assert.Equal(light.Background, Colour(root.Background));
+        // A change that leaves its colour as it was gives the same brush: nothing to bind again or draw.
+        var brush = tag.CustomBackground;
+        scene.Window.Resources["unrelated"] = 1.0;
+        scene.Pump();
+        Assert.Same(brush, tag.CustomBackground);
 
         scene.Window.RequestedThemeVariant = ThemeVariant.Dark;
         scene.Pump();

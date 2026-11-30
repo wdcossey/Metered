@@ -145,4 +145,4 @@ These are the ones to revisit first.
 | **Tabs:** vertical tabs in a root too narrow for them don't shrink; a tab moved among the tabs loses the focus | [Tabs 11, 12](controls/Tabs/README.md#known-differences) |
 | **On a phone and in a real window:** the Tabs (#159) | [Tabs 15](controls/Tabs/README.md#known-differences) |
 | **Tag:** a root an override makes wider than its content keeps its items at the start (`space-between`); the theme's `icons.Delete`; right to left | [Tag 4, 8, 11](controls/Tag/README.md#known-differences) |
-| **On a phone and in a real window:** the Tag | [Tag 12](controls/Tag/README.md#known-differences) |
+| **On a phone and in a real window:** the Tag (#186) | [Tag 12](controls/Tag/README.md#known-differences) |
