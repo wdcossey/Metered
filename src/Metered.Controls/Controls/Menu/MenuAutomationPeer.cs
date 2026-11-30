@@ -20,26 +20,14 @@ public class MenuAutomationPeer(Menu owner) : ControlAutomationPeer(owner)
 }
 
 /// <summary>
-/// The list of a menu: a list, named as the menu is (<c>aria-label</c>, "Menu" by default), its children what Base Web's
-/// listbox holds: the options, each group's header, and the empty state's message (its scroller and boxes are nothing of
-/// their own).
+/// The list of a menu: a list, named as the menu is (<c>aria-label</c>, "Menu" by default), its children in the control
+/// view what Base Web's listbox holds: the options, each group's header, and the empty state's message. Its scroller,
+/// boxes and dividers are no control elements, so the control view passes over them. Its children are its visual
+/// children, as every control's: a peer that listed the options past them would leave each option's parent the panel
+/// round it, a peer no parent lists, and Windows' UI Automation fails a walk of the tree there (#169).
 /// </summary>
 public class MenuListAutomationPeer(MenuList owner) : ControlAutomationPeer(owner)
 {
-    protected override IReadOnlyList<AutomationPeer>? GetChildrenCore()
-    {
-        var menu = ((MenuList)Owner).Owner;
-        if (menu is null) return base.GetChildrenCore();
-        var peers = new List<AutomationPeer>();
-        foreach (var child in menu.Rendered)
-        {
-            if (child is Avalonia.Controls.Presenters.ContentPresenter { Child: { } content }) peers.Add(GetOrCreate(content));
-            else if (child is not Border) peers.Add(GetOrCreate(child));
-        }
-
-        return peers;
-    }
-
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.List;
 
     protected override bool IsControlElementCore() => true;
