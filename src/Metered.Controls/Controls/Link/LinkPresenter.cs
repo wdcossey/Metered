@@ -73,7 +73,7 @@ public class LinkPresenter : Decorator
             OutlineThicknessProperty, OutlineOffsetProperty, ForegroundProperty, BackgroundProperty, FlowDirectionProperty);
     }
 
-    /// <summary>Its box's fill, under everything: transparent, so the whole box takes the pointer.</summary>
+    /// <summary>Its box's fill, under everything; none by default, so only its text takes the pointer.</summary>
     public IBrush? Background { get => GetValue(BackgroundProperty); set => SetValue(BackgroundProperty, value); }
 
     /// <summary>Its text's colour, and its underline's (CSS's <c>currentColor</c>).</summary>
@@ -201,6 +201,13 @@ public class LinkPresenter : Decorator
 
         return list;
     }
+
+    /// <summary>
+    /// Whether a point is over the link, in one of its fragments' boxes, as a browser hit-tests an inline box by its
+    /// fragments: the room after a wrapped link's shorter last line isn't the link's. (Avalonia hit-tests its text where
+    /// it is drawn, and the part draws no fill of its own.)
+    /// </summary>
+    internal bool IsOver(Point point) => Fragments().Any(f => f.Box.Contains(point));
 
     /// <summary>The font's metrics, kept until the font, its size or the scale changes: a transition draws it each frame.</summary>
     private Metrics MetricsOf(Typeface typeface, double size, double scale)

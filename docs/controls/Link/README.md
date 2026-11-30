@@ -84,7 +84,11 @@ From its style function, evaluated for each state and resolved as a browser appl
   and goes on to the page unhandled.
 - **An `<a>`'s pointer:** a click, a mouse's or a finger's tap, clicks it; a finger or a pen that moves past the
   platform's tap size before it lifts doesn't, as a browser gives no click for a drag, and in a page that scrolls the
-  drag scrolls it. The hand cursor, the browser's own `a:-webkit-any-link { cursor: pointer }` (Chromium's `html.css`).
+  drag scrolls it. It takes the pointer where its text is (Avalonia hit-tests text where it is drawn; the part draws no
+  fill), and a mouse over it is one over a fragment's box, as a browser hit-tests an inline box by its fragments: not the
+  room after a wrapped link's shorter last line. `:active` holds while any finger is on it. Out of the tree or disabled,
+  it sees no pointer leave or lift, so its hover and press end. The hand cursor, the browser's own
+  `a:-webkit-any-link { cursor: pointer }` (Chromium's `html.css`).
 - **Inline text:** a link's text wraps where its line ends (`TextWrapping` in the part's theme), and it doesn't clip: its
   underline, its line and its ring may lie outside its own box (`ClipToBounds` off: Avalonia's button clips).
 
@@ -107,15 +111,16 @@ use `StyledLink`. So Menu's `ListItemAnchor` keeps its own theme (`Menu.StyledLi
 - `Controls/LinkColourTests`: 96 cases (light and dark × plain and animated × a mouse over it, focus none, a pointer's or
   the keyboard's, visited, a finger held on it), by real input: the part's text colour, font, underline, ring, the two
   lines and the sweep, and the transitions, against the oracle.
-- `Controls/LinkTests`: the part and its theme's rule order against the CSS styletron writes; the font inherited; the
-  metrics against Chromium's at 14, 16, 18 and 24 px; the underline drawn there at 16, 18 and 24, its whole width; the
-  box; focus taking the underline away; the keyboard's ring drawn, and no app theme's focus adorner; a control inside it
+- `Controls/LinkTests`: the part and its theme's rule order against the CSS styletron writes; the hand cursor; the font
+  inherited; the metrics against Chromium's at 14, 16, 18, 19.5 (where its 1/64 px rounding tells) and 24 px; the
+  underline drawn there at 16, 18 and 24, its whole width; the box, and both again at a new font size; focus taking the
+  underline away; the keyboard's ring drawn, and no app theme's focus adorner; a control inside it
   taking the focus leaving it unfocused; its lines following its text laid out again at the same size; the animated
   link's line, its sweep over half a second by the curve, the plain link's colour at once, no transition on a first paint,
   right to left, an app's own transform; a wrapped link's lines and the sweep across them; content that isn't text; a
-  mouse's hover and a finger's none; `:active` while the primary button is down; a click and its focus; Enter and Space;
-  a tap and a drag, in a page that scrolls and not, and two fingers; visited; disabled; `AnimateUnderline`; UI
-  Automation; an override: 36 in all.
+  mouse's hover and a finger's none; the pointer taken on its fragments only; `:active` while the primary button is down,
+  and while any finger is; a click and its focus; Enter and Space; a tap and a drag, in a page that scrolls and not, and
+  two fingers; visited; disabled; shown again at rest; `AnimateUnderline`; UI Automation; an override: 42 in all.
 - `Controls/LinkFrames`: the lines and the ring drawn in Base Web's colours, light and dark, and the gallery
   (`METERED_FRAMES`).
 - `Sample/LinkPageTests`: the sample's page, 3; `Sample/TooltipPageTests`: the Tooltip's complex content's link, in the
@@ -146,7 +151,7 @@ use `StyledLink`. So Menu's `ListItemAnchor` keeps its own theme (`Menu.StyledLi
 8. **A link with no `NavigateUri` is still a link**: focusable, the hand cursor, a hyperlink to UI Automation, clicked by
    Enter. A browser's `<a>` with no `href` is none of these. As built: an app acts on its `Click`.
 9. **Disabled**: an `<a>` has no `disabled`; Avalonia's `IsEnabled` false takes the pointer and the keys from it and
-   draws it as at rest.
+   draws it as at rest. Enabled again under a mouse that doesn't move, it isn't hovered until the mouse moves.
 10. **Space goes on to the page, but nothing scrolls it**: Avalonia's `ScrollViewer` takes no Space. Forced.
 11. **The cascade's order is the style object's**, as styletron's monolithic engine writes it (`tools/reference/link.js`
     checks it) and its atomic engine on a fresh page. On baseweb.design, whose atomic engine shares its rules across the

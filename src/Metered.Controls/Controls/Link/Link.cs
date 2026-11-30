@@ -41,7 +41,7 @@ public class Link : HyperlinkButton
 
     private readonly Parts _parts;
     private bool _hover;
-    private bool _active;
+    private readonly HashSet<int> _pressing = [];
     private readonly Dictionary<int, Point> _pressedAt = [];
 
     public Link()
@@ -85,6 +85,8 @@ public class Link : HyperlinkButton
     {
         base.OnUnloaded(e);
         SetState(":loaded", false);
+        // Out of the tree it takes no pointer to see it leave or lift: shown again, it starts at rest.
+        EndPointers();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -94,12 +96,8 @@ public class Link : HyperlinkButton
         if (p == AnimateUnderlineProperty) SetState(":animate-underline", AnimateUnderline);
         else if (p == IsVisitedProperty) _parts.SetState(":visited", IsVisited);
         else if (p == OverridesProperty) _parts.SetOverrides(Overrides);
-        else if (p == IsEffectivelyEnabledProperty && !IsEffectivelyEnabled)
-        {
-            // A disabled control takes no pointer to see it leave or lift.
-            SetHover(false);
-            SetActive(false);
-        }
+        // A disabled control takes no pointer to see it leave or lift.
+        else if (p == IsEffectivelyEnabledProperty && !IsEffectivelyEnabled) EndPointers();
     }
 
     protected override void OnGotFocus(FocusChangedEventArgs e)
@@ -156,7 +154,7 @@ public class Link : HyperlinkButton
         // Where each finger or pen came down: its own tap is measured from there.
         if (e.Pointer.Type is PointerType.Touch or PointerType.Pen) _pressedAt[e.Pointer.Id] = e.GetPosition(null);
         // CSS's :active: the primary button, or a finger or a pen in contact (Avalonia's left button for both).
-        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) SetActive(true);
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && _pressing.Add(e.Pointer.Id)) SetActive();
         base.OnPointerPressed(e);
     }
 
@@ -170,27 +168,42 @@ public class Link : HyperlinkButton
             if (Math.Abs(moved.X) > tap.Width / 2 || Math.Abs(moved.Y) > tap.Height / 2) e.Pointer.Capture(null);
         }
 
-        if (e.InitialPressMouseButton == MouseButton.Left) SetActive(false);
+        // Its press ends as the pointer lets go of it: OnPointerCaptureLost.
         base.OnPointerReleased(e);
     }
 
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
-        // A scroller took the press, or it was let go: no tap, and no longer :active.
+        // The pointer let go of it as it lifted, or a scroller took the press: no tap, and no longer :active unless
+        // another finger is still on it.
         _pressedAt.Remove(e.Pointer.Id);
-        SetActive(false);
+        if (_pressing.Remove(e.Pointer.Id)) SetActive();
         base.OnPointerCaptureLost(e);
     }
 
     /// <summary>Base Web's <c>&lt;a href&gt;</c>, a link to UI Automation, named by its text.</summary>
     protected override AutomationPeer OnCreateAutomationPeer() => new LinkAutomationPeer(this);
 
-    /// <summary>CSS's <c>:hover</c>: a mouse over it. One that pressed it and moved off isn't over it, though it holds the press.</summary>
+    /// <summary>
+    /// CSS's <c>:hover</c>: a mouse over it, over one of its fragments (a browser's inline box takes the pointer only
+    /// there). One that pressed it and moved off isn't over it, though it holds the press.
+    /// </summary>
     private void Track(PointerEventArgs e)
     {
         // A finger or a pen never hovers here, and leaves the mouse's hover as it is.
         if (e.Pointer.Type != PointerType.Mouse) return;
-        SetHover(IsEffectivelyEnabled && new Rect(Bounds.Size).Contains(e.GetPosition(this)));
+        SetHover(IsEffectivelyEnabled && (_parts[LinkPart] is LinkPresenter part
+            ? part.IsOver(e.GetPosition(part))
+            : new Rect(Bounds.Size).Contains(e.GetPosition(this))));
+    }
+
+    /// <summary>Every pointer's state ends: it was disabled or left the tree, and sees no pointer leave or lift.</summary>
+    private void EndPointers()
+    {
+        SetHover(false);
+        _pressing.Clear();
+        _pressedAt.Clear();
+        SetActive();
     }
 
     private void SetHover(bool on)
@@ -200,12 +213,8 @@ public class Link : HyperlinkButton
         SetState(":hover", on);
     }
 
-    private void SetActive(bool on)
-    {
-        if (_active == on) return;
-        _active = on;
-        SetState(":active", on);
-    }
+    /// <summary>CSS's <c>:active</c> while any pointer holds a press on it.</summary>
+    private void SetActive() => SetState(":active", _pressing.Count > 0);
 
     private void SetState(string pseudoClass, bool on)
     {

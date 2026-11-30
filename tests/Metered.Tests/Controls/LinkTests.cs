@@ -13,6 +13,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Avalonia.Styling;
+using Avalonia.VisualTree;
 using Metered.Controls;
 
 namespace Metered.Tests.Controls;
@@ -88,6 +89,75 @@ public class LinkTests
         Assert.Equal(order.Order(), order);
     }
 
+    // The browser's own a:-webkit-any-link { cursor: pointer } (Chromium's html.css).
+    [AvaloniaFact]
+    public void Its_cursor_is_the_hand()
+    {
+        var link = new Link { Content = "I am a Link!" };
+        using var scene = Show(link);
+        Assert.Equal(new Cursor(StandardCursorType.Hand).ToString(), PartOf(link).Cursor?.ToString());
+    }
+
+    // A browser hit-tests an inline box by its fragments: a wrapped link takes the pointer on its lines' boxes, between
+    // its words too, not in the room after its shorter last line.
+    [AvaloniaFact]
+    public void It_takes_the_pointer_on_its_fragments_only()
+    {
+        var link = new Link { Content = "Your account settings, payment methods and saved places." };
+        var clicks = 0;
+        link.Click += (_, _) => clicks++;
+        using var scene = Show(link, width: 260);
+        var fragments = PartOf(link).Fragments();
+        var last = fragments[^1].Box;
+        Assert.True(last.Right < link.Bounds.Width - 20);
+        var after = link.TranslatePoint(new Point(last.Right + 10, last.Center.Y), scene.Window)!.Value;
+        var on = link.TranslatePoint(new Point(last.Right - 4, last.Center.Y), scene.Window)!.Value;
+
+        scene.Window.MouseMove(after);
+        scene.Window.MouseDown(after, MouseButton.Left);
+        scene.Window.MouseUp(after, MouseButton.Left);
+        scene.Pump();
+        Assert.Equal(0, clicks);
+        Assert.DoesNotContain(":hover", link.Classes);
+
+        scene.Window.MouseMove(on);
+        scene.Pump();
+        Assert.Contains(":hover", link.Classes);
+        Assert.True(link.IsVisualAncestorOf((Visual)scene.Window.InputHitTest(on)!));
+        scene.Window.MouseDown(on, MouseButton.Left);
+        scene.Window.MouseUp(on, MouseButton.Left);
+        scene.Pump();
+        Assert.Equal(1, clicks);
+
+        // Pressed, then moved off its text into that room, holding the press: active, not hovered.
+        scene.Window.MouseDown(on, MouseButton.Left);
+        scene.Window.MouseMove(after);
+        scene.Pump();
+        Assert.Contains(":active", link.Classes);
+        Assert.DoesNotContain(":hover", link.Classes);
+        scene.Window.MouseUp(after, MouseButton.Left);
+        scene.Pump();
+        Assert.Equal(1, clicks);
+    }
+
+    // Out of the tree, it sees no pointer leave or lift (a popup closing over it): shown again, it is at rest.
+    [AvaloniaFact]
+    public void Shown_again_it_is_at_rest()
+    {
+        var link = new Link { Content = "I am a Link!" };
+        var holder = new ContentControl { Content = link };
+        using var scene = Show(holder);
+        scene.Press(link);
+        Assert.Contains(":hover", link.Classes);
+        Assert.Contains(":active", link.Classes);
+        holder.Content = null;
+        scene.Pump();
+        holder.Content = link;
+        scene.Pump();
+        Assert.DoesNotContain(":hover", link.Classes);
+        Assert.DoesNotContain(":active", link.Classes);
+    }
+
     // typography.font350's family and weight; its size and line height 'inherit', so the block's (link.scenario.tsx's
     // font450: 18 and 24).
     [AvaloniaFact]
@@ -122,11 +192,14 @@ public class LinkTests
     // 14: 13.58 → 14, 3.5 → 4; 14 − 712/64 (11.125) = 2.875 → 3; 1.4.
     // 16: 15.52 → 16, 4 → 4; 16 − 814/64 (12.71875) = 3.28125 → 4; 1.6.
     // 18: 17.46 → 17, 4.5 → 5; 18 − 916/64 (14.3125) = 3.6875 → 4; 1.8.
+    // 19.5: 18.915 → 19, 4.875 → 5; 19.5 − 992/64 (15.5) = 4 → 5; 1.95. Unrounded, 19.5 − 15.504… = 3.9959 would be 4:
+    // the 1/64 px matters here.
     // 24: 23.28 → 23, 6 → 6; 24 − 1221/64 (19.078125) = 4.921875 → 5; 2.4.
     [AvaloniaTheory]
     [InlineData(14, 14, 4, 3, 1.4)]
     [InlineData(16, 16, 4, 4, 1.6)]
     [InlineData(18, 17, 5, 4, 1.8)]
+    [InlineData(19.5, 19, 5, 5, 1.95)]
     [InlineData(24, 23, 6, 5, 2.4)]
     public void Its_metrics_are_Chromiums(double size, double ascent, double descent, double offset, double thickness)
     {
@@ -164,6 +237,20 @@ public class LinkTests
         Assert.Equal(ink, Frames.PixelAt(frame, x0, top));
         Assert.Equal(ink, Frames.PixelAt(frame, x0 + (int)Math.Round(box.Width) - 1, top));
         Assert.NotEqual(ink, Frames.PixelAt(frame, x0 + (int)Math.Round(box.Width) + 1, top));
+    }
+
+    // The text round it takes another size: its box and underline are worked out again for it.
+    [AvaloniaFact]
+    public void Its_lines_follow_a_new_font_size()
+    {
+        var link = new Link { Content = "I am a Link!" };
+        using var scene = Show(link);
+        Assert.Equal(17 + 5, PartOf(link).Fragments().Single().Box.Height);
+        ((Control)link.Parent!).SetValue(TextElement.FontSizeProperty, 24.0);
+        scene.Pump();
+        var f = PartOf(link).Fragments().Single();
+        Assert.Equal(23 + 6, f.Box.Height);
+        Assert.Equal(f.Baseline + 5, f.UnderlineTop, 6);
     }
 
     // The box: the content area, the ascent above the baseline and the descent below it, as wide as the text, whatever the
@@ -592,6 +679,25 @@ public class LinkTests
         Assert.Equal(1, clicks);
         scene.Window.TouchEnd(b, right, RawInputModifiers.None);
         scene.Pump();
+    }
+
+    // CSS's :active holds while any finger is on it: one lifting leaves it active while another is down.
+    [AvaloniaFact]
+    public void It_is_active_while_any_finger_is_on_it()
+    {
+        var link = new Link { Content = "A long link, for two fingers on it" };
+        using var scene = Show(link);
+        var left = link.TranslatePoint(new Point(10, link.Bounds.Height / 2), scene.Window)!.Value;
+        var right = link.TranslatePoint(new Point(link.Bounds.Width - 10, link.Bounds.Height / 2), scene.Window)!.Value;
+        var a = scene.Window.TouchBegin(left, RawInputModifiers.None);
+        var b = scene.Window.TouchBegin(right, RawInputModifiers.None);
+        scene.Pump();
+        scene.Window.TouchEnd(a, left, RawInputModifiers.None);
+        scene.Pump();
+        Assert.Contains(":active", link.Classes);
+        scene.Window.TouchEnd(b, right, RawInputModifiers.None);
+        scene.Pump();
+        Assert.DoesNotContain(":active", link.Classes);
     }
 
     // A drag where nothing scrolls doesn't click it either.

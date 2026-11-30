@@ -183,9 +183,8 @@ function file(version) {
                     xmlns:b="https://github.com/wdcossey/Metered">
   <!-- Link: the <a>. Its font's size and line height are inherited, as Base Web's 'inherit'. -->
   <ControlTheme x:Key="Link.StyledLink" TargetType="b:LinkPresenter">
-    <!-- The browser's own a:-webkit-any-link { cursor: pointer } (Chromium's html.css); its box takes the pointer. -->
+    <!-- The browser's own a:-webkit-any-link { cursor: pointer } (Chromium's html.css). -->
     <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="Background" Value="Transparent" />
     <!-- An inline box's text wraps where its line ends, as a browser's does. -->
     <Setter Property="TextWrapping" Value="Wrap" />
 ${base.map(([p, v]) => `    <Setter Property="${p}" Value="${v}" />`).join('\n')}
