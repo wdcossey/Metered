@@ -42,7 +42,7 @@ public class Link : HyperlinkButton
     private readonly Parts _parts;
     private bool _hover;
     private bool _active;
-    private Point? _pressedAt;
+    private readonly Dictionary<int, Point> _pressedAt = [];
 
     public Link()
     {
@@ -105,6 +105,8 @@ public class Link : HyperlinkButton
     protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
+        // CSS's :focus is the link's own: a control inside it that takes the focus leaves it unfocused.
+        if (e.Source != this) return;
         _parts.SetState(":focus", true);
         // StyledLink's LinkFocus: isFocusVisible(event) on focus, the keyboard's.
         SetState(":focus-visible", e.NavigationMethod is NavigationMethod.Tab or NavigationMethod.Directional);
@@ -113,6 +115,7 @@ public class Link : HyperlinkButton
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         base.OnLostFocus(e);
+        if (e.Source != this) return;
         _parts.SetState(":focus", false);
         SetState(":focus-visible", false);
     }
@@ -150,7 +153,8 @@ public class Link : HyperlinkButton
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
-        _pressedAt = e.Pointer.Type is PointerType.Touch or PointerType.Pen ? e.GetPosition(null) : null;
+        // Where each finger or pen came down: its own tap is measured from there.
+        if (e.Pointer.Type is PointerType.Touch or PointerType.Pen) _pressedAt[e.Pointer.Id] = e.GetPosition(null);
         // CSS's :active: the primary button, or a finger or a pen in contact (Avalonia's left button for both).
         if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) SetActive(true);
         base.OnPointerPressed(e);
@@ -158,9 +162,8 @@ public class Link : HyperlinkButton
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
-        if (_pressedAt is { } at)
+        if (_pressedAt.Remove(e.Pointer.Id, out var at))
         {
-            _pressedAt = null;
             var tap = Application.Current?.PlatformSettings?.GetTapSize(e.Pointer.Type) ?? new Size(10, 10);
             var moved = e.GetPosition(null) - at;
             // A drag, not a tap: let the press go, so the link doesn't click.
@@ -174,7 +177,7 @@ public class Link : HyperlinkButton
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
         // A scroller took the press, or it was let go: no tap, and no longer :active.
-        _pressedAt = null;
+        _pressedAt.Remove(e.Pointer.Id);
         SetActive(false);
         base.OnPointerCaptureLost(e);
     }

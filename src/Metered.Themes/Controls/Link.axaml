@@ -17,6 +17,8 @@
     <!-- An inline box doesn't clip (CSS's overflow: visible): its underline, its line and its ring may lie outside the
          link's own box, which is its text's line. Avalonia's button clips by default. -->
     <Setter Property="ClipToBounds" Value="False" />
+    <!-- Base Web's ring is the part's outline: no focus adorner of an app theme's round it too. -->
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
     <Setter Property="Template">
       <ControlTemplate>
         <b:LinkPresenter Name="Link" Theme="{DynamicResource Link.StyledLink}">

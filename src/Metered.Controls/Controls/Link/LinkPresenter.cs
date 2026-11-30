@@ -119,6 +119,10 @@ public class LinkPresenter : Decorator
     /// <summary>The gap between each fragment's box and its outline.</summary>
     public double OutlineOffset { get => GetValue(OutlineOffsetProperty); set => SetValue(OutlineOffsetProperty, value); }
 
+    private ContentPresenter? _presenter;
+    private TextBlock? _text;
+    private (Typeface Typeface, double Size, double Scale, Metrics Metrics)? _metrics;
+
     protected override Size ArrangeOverride(Size finalSize)
     {
         var size = base.ArrangeOverride(finalSize);
@@ -126,6 +130,39 @@ public class LinkPresenter : Decorator
         InvalidateVisual();
         return size;
     }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ChildProperty) Watch(Child as ContentPresenter);
+    }
+
+    /// <summary>
+    /// The content presenter and the text block it makes: a new layout of the text can move its lines without changing
+    /// its size, which arranges nothing round it, so a change of the text block's draws it again.
+    /// </summary>
+    private void Watch(ContentPresenter? presenter)
+    {
+        if (_presenter is not null) _presenter.PropertyChanged -= PresenterChanged;
+        _presenter = presenter;
+        if (_presenter is not null) _presenter.PropertyChanged += PresenterChanged;
+        WatchText(_presenter?.Child as TextBlock);
+    }
+
+    private void PresenterChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == ContentPresenter.ChildProperty) WatchText(_presenter?.Child as TextBlock);
+    }
+
+    private void WatchText(TextBlock? text)
+    {
+        if (_text is not null) _text.PropertyChanged -= TextChanged;
+        _text = text;
+        if (_text is not null) _text.PropertyChanged += TextChanged;
+        InvalidateVisual();
+    }
+
+    private void TextChanged(object? sender, AvaloniaPropertyChangedEventArgs e) => InvalidateVisual();
 
     /// <summary>
     /// Its fragments, in its own coordinates: a box for each line of its text (its content area), with the line's
@@ -139,7 +176,7 @@ public class LinkPresenter : Decorator
         }
 
         // Chromium lays text out in device pixels (its zoom for the device's scale), so its metrics are rounded there.
-        var metrics = Metrics.Of(new Typeface(block.FontFamily, block.FontStyle, block.FontWeight, block.FontStretch), block.FontSize, Scale);
+        var metrics = MetricsOf(new Typeface(block.FontFamily, block.FontStyle, block.FontWeight, block.FontStretch), block.FontSize, Scale);
         var origin = TextOrigin(block);
         var list = new List<LinkFragment>();
         var y = origin.Y;
@@ -163,6 +200,15 @@ public class LinkPresenter : Decorator
         }
 
         return list;
+    }
+
+    /// <summary>The font's metrics, kept until the font, its size or the scale changes: a transition draws it each frame.</summary>
+    private Metrics MetricsOf(Typeface typeface, double size, double scale)
+    {
+        if (_metrics is { } m && m.Typeface == typeface && m.Size == size && m.Scale == scale) return m.Metrics;
+        var metrics = Metrics.Of(typeface, size, scale);
+        _metrics = (typeface, size, scale, metrics);
+        return metrics;
     }
 
     /// <summary>Where a text block draws its text: TextBlock.RenderCore's origin (Avalonia 12.1.4).</summary>
@@ -246,13 +292,14 @@ public class LinkPresenter : Decorator
     }
 
     /// <summary>
-    /// Whether the start side is its own right: right to left, unless Avalonia already mirrors it on the screen (its
-    /// transform to the window turns x round), so the sweep starts at the right on the screen.
+    /// Whether the start side is its own right: right to left, unless Avalonia already mirrors its drawing for its flow
+    /// direction (an odd number of mirrors on it and round it), so the sweep starts at the start of its text. A
+    /// transform of the app's (a flip, a turn) is the app's, and turns the sweep with the text.
     /// </summary>
     private bool FromRight()
     {
         var rtl = FlowDirection == FlowDirection.RightToLeft;
-        var mirrored = TopLevel.GetTopLevel(this) is { } root && this.TransformToVisual(root) is { } m && m.M11 < 0;
+        var mirrored = this.GetSelfAndVisualAncestors().Count(v => v.HasMirrorTransform) % 2 == 1;
         return rtl != mirrored;
     }
 

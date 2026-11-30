@@ -232,6 +232,60 @@ public class LinkTests
         Assert.Equal(ring, Frames.PixelAt(frame, left - 4, top - 4));
     }
 
+    // Base Web's ring is the part's outline, and only it: an app theme's focus adorner (Simple's, the sample's) isn't drawn
+    // round the link too.
+    [AvaloniaFact]
+    public void An_app_themes_focus_adorner_isnt_drawn_round_it()
+    {
+        var link = new Link { Content = "I am a Link!" };
+        using var scene = new Scene(new StackPanel { Margin = new Thickness(20), Children = { link } },
+            themes: [new Avalonia.Themes.Simple.SimpleTheme(), new Metered.Themes.BaseTheme()]);
+        link.Focus(NavigationMethod.Tab);
+        scene.Pump();
+        Assert.Null(link.FocusAdorner);
+        Assert.Contains(":focus-visible", PartOf(link).Classes);
+    }
+
+    // CSS's :focus is the <a>'s own: a control inside it that takes the focus leaves its underline and draws no ring.
+    [AvaloniaFact]
+    public void A_control_inside_it_taking_the_focus_doesnt_focus_it()
+    {
+        var inner = new Border { Focusable = true, Width = 40, Height = 20, Background = Brushes.Transparent };
+        var link = new Link { Content = inner };
+        using var scene = Show(link);
+        inner.Focus(NavigationMethod.Tab);
+        scene.Pump();
+        Assert.True(inner.IsFocused);
+        Assert.DoesNotContain(":focus", PartOf(link).Classes);
+        Assert.DoesNotContain(":focus-visible", PartOf(link).Classes);
+        Assert.Null(PartOf(link).OutlineBrush);
+    }
+
+    // Its text laid out again at the same size, its lines swapped: the underline follows the new lines, though nothing
+    // round the text is arranged again.
+    [AvaloniaFact]
+    public void Its_lines_follow_its_text_laid_out_again_at_the_same_size()
+    {
+        var link = new Link { Content = "aaaa\nbbbbbbbbbbbb" };
+        using var scene = Show(link);
+        var part = PartOf(link);
+        var before = part.Fragments();
+        Assert.Equal(2, before.Count);
+        Assert.True(before[0].Box.Width < before[1].Box.Width);
+        var ink = Colour(link, "colors.linkText");
+        // Past the short first line's end, on its underline's row.
+        var probe = link.TranslatePoint(new Point(before[0].Box.Right + 10, before[0].UnderlineTop), scene.Window)!.Value;
+        var (x, y) = ((int)probe.X, (int)Math.Floor(probe.Y + 0.5));
+        Assert.NotEqual(ink, Frames.PixelAt(scene.Capture(), x, y));
+
+        var size = TextOf(link).DesiredSize;
+        link.Content = "bbbbbbbbbbbb\naaaa";
+        scene.Pump();
+        Assert.Equal(size, TextOf(link).DesiredSize);
+        Assert.True(part.Fragments()[0].Box.Width > part.Fragments()[1].Box.Width);
+        Assert.Equal(ink, Frames.PixelAt(scene.Capture(), x, y));
+    }
+
     // ---- The animated underline ----
 
     // $isAnimateUnderline: text-decoration none; the two background lines, the bottom 1 px of the box
@@ -336,6 +390,26 @@ public class LinkTests
         frame = scene.Capture();
         Assert.Equal(hover, Frames.PixelAt(frame, right - 2, foot));
         Assert.Equal(text, Frames.PixelAt(frame, left + 1, foot));
+    }
+
+    // An app's own transform (here a half turn) turns the sweep with its text: it starts at the text's start, wherever
+    // that is on the screen; only Avalonia's mirror for a flow direction is told apart.
+    [AvaloniaFact]
+    public void An_apps_transform_turns_the_sweep_with_the_text()
+    {
+        var link = new Link { Content = "animate underline", AnimateUnderline = true };
+        var turned = new Border { RenderTransform = new RotateTransform(180), Child = link, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left };
+        using var scene = Show(turned);
+        var part = PartOf(link);
+        var box = part.Fragments().Single().Box;
+        Point At(double x) => link.TranslatePoint(new Point(x, box.Bottom - 0.5), scene.Window)!.Value;
+        scene.Hover(link);
+        scene.Advance(100);
+        var frame = scene.Capture();
+        var start = At(box.Left + 1);
+        var end = At(box.Right - 2);
+        Assert.Equal(Colour(link, "colors.linkHover"), Frames.PixelAt(frame, (int)start.X, (int)start.Y));
+        Assert.Equal(Colour(link, "colors.linkText"), Frames.PixelAt(frame, (int)end.X, (int)end.Y));
     }
 
     // ---- Lines and content ----
@@ -497,6 +571,27 @@ public class LinkTests
         Assert.Equal(1, clicks);
         Assert.True(viewer.Offset.Y > 0);
         Assert.DoesNotContain(":active", link.Classes);
+    }
+
+    // Two fingers: each one's tap is measured from where it came down, so one that lifts where it landed still clicks.
+    [AvaloniaFact]
+    public void A_fingers_tap_is_measured_from_its_own_start()
+    {
+        var link = new Link { Content = "A long link, for two fingers on it" };
+        var clicks = 0;
+        link.Click += (_, _) => clicks++;
+        using var scene = Show(link);
+        var left = link.TranslatePoint(new Point(10, link.Bounds.Height / 2), scene.Window)!.Value;
+        var right = link.TranslatePoint(new Point(link.Bounds.Width - 10, link.Bounds.Height / 2), scene.Window)!.Value;
+        var a = scene.Window.TouchBegin(left, RawInputModifiers.None);
+        scene.Pump();
+        var b = scene.Window.TouchBegin(right, RawInputModifiers.None);
+        scene.Pump();
+        scene.Window.TouchEnd(a, left, RawInputModifiers.None);
+        scene.Pump();
+        Assert.Equal(1, clicks);
+        scene.Window.TouchEnd(b, right, RawInputModifiers.None);
+        scene.Pump();
     }
 
     // A drag where nothing scrolls doesn't click it either.
