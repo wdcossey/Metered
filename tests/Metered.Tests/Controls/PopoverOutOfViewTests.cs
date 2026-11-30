@@ -238,6 +238,77 @@ public class PopoverOutOfViewTests
         Assert.False(Hidden(popover));
     }
 
+    // Every scroll viewer round the anchor counts, not only the nearest (popper.js's): an anchor in a strip that scrolls
+    // sideways, the strip scrolled out of the page's view, is out of view.
+    [AvaloniaFact]
+    public void An_anchor_in_a_strip_the_page_has_scrolled_away_is_out_of_view()
+    {
+        var (popover, _, _) = PopoverTests.Fixed(20, 0);
+        popover.Placement = PopoverPlacement.Bottom;
+        var strip = new ScrollViewer
+        {
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            Height = 60, Margin = new Thickness(0, 1000, 0, 0), VerticalAlignment = VerticalAlignment.Top,
+            Content = new Panel { Width = 1000, Children = { popover } },
+        };
+        var page = new ScrollViewer { Content = new Panel { Height = 2000, Children = { strip } } };
+        using var scene = PopoverTests.Show(page);
+        page.Offset = new Vector(0, 600);
+        PopoverTests.Settle(scene);
+        popover.IsOpen = true;
+        PopoverTests.Settle(scene);
+        Assert.False(Hidden(popover));
+        page.Offset = new Vector(0, 1100);
+        PopoverTests.Settle(scene);
+        Assert.True(PopoverTests.BoxOf(strip, scene).Bottom < 0, "the strip is above the page's view");
+        Assert.True(Hidden(popover));
+        page.Offset = new Vector(0, 600);
+        PopoverTests.Settle(scene);
+        Assert.False(Hidden(popover));
+    }
+
+    // A popover in another's content goes with it: its anchor is in the outer one's layer, hidden.
+    [AvaloniaFact]
+    public void A_popover_in_a_hidden_popovers_content_is_hidden_with_it()
+    {
+        var (inner, _, _) = PopoverTests.Fixed(0, 0);
+        inner.Placement = PopoverPlacement.Right;
+        var (outer, _, _) = PopoverTests.Fixed(150, 1000);
+        outer.Placement = PopoverPlacement.Bottom;
+        outer.AutoFocus = false;
+        outer.Content = new Panel { Width = 120, Height = 60, Children = { inner } };
+        var page = new ScrollViewer { Content = new Panel { Height = 2000, Children = { outer } } };
+        using var scene = PopoverTests.Show(page);
+        page.Offset = new Vector(0, 600);
+        PopoverTests.Settle(scene);
+        outer.IsOpen = true;
+        PopoverTests.Settle(scene);
+        inner.IsOpen = true;
+        PopoverTests.Settle(scene);
+        Assert.False(Hidden(outer) || Hidden(inner));
+        page.Offset = new Vector(0, 1200);
+        PopoverTests.Settle(scene);
+        Assert.True(Hidden(outer));
+        Assert.True(Hidden(inner));
+        Assert.True(outer.IsOpen && inner.IsOpen);
+        page.Offset = new Vector(0, 600);
+        PopoverTests.Settle(scene);
+        Assert.False(Hidden(outer) || Hidden(inner));
+    }
+
+    // Focus inside a body that is hidden is taken off it, as a browser's focus leaves a hidden element: Avalonia's own.
+    [AvaloniaFact]
+    public void Focus_inside_leaves_as_it_is_hidden()
+    {
+        var button = new Avalonia.Controls.Button { Content = "Inside" };
+        var (popover, page, scene, view) = Open(set: p => p.Content = button);
+        using var _ = scene;
+        Assert.True(button.IsFocused, "auto focus");
+        AnchorAt(page, scene, view, new Point(150, view.Bottom + 20));
+        Assert.True(Hidden(popover));
+        Assert.False(button.IsFocused);
+    }
+
     // ---- What is built on it ----
 
     // Tooltip is a Popover: the same, by default.

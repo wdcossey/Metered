@@ -199,7 +199,8 @@ theme's entrance, so its opacity goes over them the moment the state changes.
   (not drawn, not hit, open all the while, no `Open` or `Close`) and shown where popper.js puts it when it comes back;
   popper.js's `hide` test on each side, the anchor touching the edge shown and a pixel past it hidden; `Follow` moving with
   its anchor over the bar; the property changed while hidden; opened while its anchor is out of view, then shown with its
-  entrance; closed while hidden and opened again; no scroll viewer, never hidden; set by a style; a Tooltip, Select's
+  entrance; closed while hidden and opened again; no scroll viewer, never hidden; an anchor in a strip the page scrolled
+  away; a popover in a hidden popover's content; focus inside taken off; set by a style; a Tooltip, Select's
   dropdown and a Menu's child menu (its option scrolled out of its parent's list) hidden the same.
 - `Controls/PopoverSafeAreaTests`: the safe area, through a fake the tests set (`SafeArea.Fake`, as KeyboardInset's
   tests fake the input pane: Avalonia.Headless has no bars), the Pixel 8's bars: an anchor scrolled out of view below
@@ -253,16 +254,20 @@ entrance's transition and the hover body's pointer as Base Web's.
    **Hidden while its anchor is out of view** (decided on the 2026-11-28 decisions page, card 1; #166).
    `AnchorOutOfViewMode`, a styled property (a style or a theme sets it; a `Popover` selector reaches Select's dropdown
    and Menu's child menus too, `Tooltip` the tooltip), is `Hide` by default: while the anchor is wholly outside its
-   nearest scroll viewer's view (the `ScrollContentPresenter`'s box), the popover's layer, its popup's host, is hidden:
+   scroll viewer's view (the `ScrollContentPresenter`'s box), the popover's layer, its popup's host, is hidden:
    not drawn, not hit. It stays open (`IsOpen` doesn't change, no `Open` or `Close`), keeps its layer (Escape, Back and a
-   press outside still reach it), and is placed again as it is shown, as soon as any of the anchor is in view, where
+   press outside still reach it, and close it unseen), loses the focus it held (Avalonia takes focus off an element
+   hidden, as a browser's focus fixup does; it isn't given back when it is shown), and is placed again as it is shown, as soon as any of the anchor is in view, where
    popper.js puts it then. "Wholly out" is popper.js 1.16.1's own `hide` modifier (`dist/popper.js`, `function hide`): the
-   reference's rectangle against `preventOverflow`'s boundaries, the anchor's scroll parent's box for a scrolling
-   element, by four strict comparisons, so an anchor touching the edge is in (`Tether.OutOfBoundaries`). popper.js
+   reference's rectangle against `preventOverflow`'s boundaries, which are the anchor's scroll parent's own box when it
+   is a scrolling element (`getBoundaries`; Metered's `preventOverflow` boundaries are what a page scrolls, which an
+   anchor never leaves, so the scroll viewer's view is the box tested), by four strict comparisons, so an anchor touching the edge is in (`Tether.OutOfBoundaries`). popper.js
    computes it and sets `x-out-of-boundaries`, but Base Web's `applyReactStyle` never reads it, so Base Web's popover
-   follows: `Follow`. Two choices made the conservative way: it hides with `IgnoreBoundary` too (popper.js runs `hide`
-   only after `preventOverflow`; a child menu has it off), and only the nearest scroll viewer counts, as popper.js's
-   scroll parent (an anchor in a box scrolled out of an outer page's view isn't hidden). Tested in
+   follows: `Follow`. Beyond popper.js: every scroll viewer round the anchor is tested, not only its nearest, so an anchor
+   in a strip or a list that the page has scrolled away is out of view; an anchor in another popover's hidden layer (a
+   child menu's option, its menu's popover hidden) is out of view with it; and it hides with `IgnoreBoundary` too
+   (popper.js runs `hide` only after `preventOverflow`; a child menu has it off). Built on the overlay layer's host, as
+   the safe area's cut is: a template whose popup isn't in the overlay layer hides nothing. Tested in
    `PopoverOutOfViewTests`.
 4. **Focus goes back to the anchor when it closes, with or without a focus lock, whatever `ReturnFocus` says.** Base Web's leaves focus on the page when the
    focused element inside goes; Avalonia's popup gives focus back to what had it before it opened.
