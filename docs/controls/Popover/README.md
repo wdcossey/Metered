@@ -46,6 +46,7 @@ notice, and no prop is marked deprecated.
 | `accessibilityType` (`menu`, `tooltip`, `none`) | `AccessibilityType` |
 | `ignoreBoundary` | `IgnoreBoundary` |
 | `dismissOnClickOutside`, `dismissOnEsc` (StatefulPopover's, true) | `DismissOnClickOutside`, `DismissOnEsc` |
+| none: Base Web's follows its anchor out of view | `AnchorOutOfViewMode` (`PopoverAnchorOutOfViewMode`): `Hide`, the default, or `Follow`, Base Web's (known difference 3, #166) |
 | `onOpen`, `onClose` (StatefulPopover's), `onClickOutside`, `onEsc` | the routed events `Open`, `Close`, `ClickOutside`, `Esc` |
 | `onClick`, `onMouseEnter`, `onMouseLeave`, `onFocus`, `onBlur` (on the anchor) | the anchor's own Avalonia events |
 | `overrides` (`Body`, `Arrow`, `Inner`) | `Overrides`, the same three parts |
@@ -79,11 +80,11 @@ The template is the anchor's presenter and a `Popup` whose child is `Body`, its 
   client area less `TopLevel.InsetsManager`'s `SafeAreaPadding`: on the Pixel 8, 50.29 at the top and 24 at the foot)
   is popper.js's viewport, which `auto` and `flip` keep to, and the popup's host is clipped to it: nothing of the body,
   its arrow or its shadow is drawn over the bars, and the part cut off takes no press. It still follows its anchor, so
-  one whose anchor has scrolled under a bar or out of view is cut away with it, as a browser's below the fold. Read
+  one whose anchor has scrolled under a bar is cut away with it, as a browser's below the fold. Read
   again when the safe area changes (`SafeAreaChanged`: a rotation, the bars shown or hidden); with no bars (a desktop
-  window), no clip. Select's dropdown and Menu's child menu, both Popovers, are cut the same. Whatever else might be done
-  with a popover whose anchor is out of view (kept in view, or hidden until its anchor is back) would be chosen where
-  the area is read and the cut made (`Popover.Seen` and `Cut`); nothing else is done.
+  window), no clip. Select's dropdown and Menu's child menu, both Popovers, are cut the same.
+- **Hidden while its anchor is out of view** (#166): one whose anchor has scrolled wholly out of its scroll viewer's view
+  is hidden, by default, until the anchor comes back (known difference 3).
 
 ### For Select and Menu
 
@@ -194,6 +195,14 @@ theme's entrance, so its opacity goes over them the moment the state changes.
   takes, a press outside), Alt+Left; a popover a
   tap opened put away and back, opened again by a tap or a mouse as it fades out; a window with no overlay layer; an arrow shown under an override's margin; a placement changed while open.
 - `Controls/PopoverFrames`: the body and the arrow's tip drawn in Base Web's fill, light and dark; the gallery above.
+- `Controls/PopoverOutOfViewTests` (#166): hidden while its anchor is scrolled wholly out of its scroll viewer's view
+  (not drawn, not hit, open all the while, no `Open` or `Close`) and shown where popper.js puts it when it comes back;
+  popper.js's `hide` test on each side, the anchor touching the edge shown and a pixel past it hidden; `Follow` moving with
+  its anchor over the bar; the property changed while hidden; opened while its anchor is out of view, then shown with its
+  entrance; closed while hidden and opened again; no scroll viewer, never hidden; an anchor in a strip the page scrolled
+  away; a popover in a hidden popover's content; focus inside taken off and given back, or left where it went; Back
+  passing over it while hidden; set by a style; a Tooltip, Select's
+  dropdown and a Menu's child menu (its option scrolled out of its parent's list) hidden the same.
 - `Controls/PopoverSafeAreaTests`: the safe area, through a fake the tests set (`SafeArea.Fake`, as KeyboardInset's
   tests fake the input pane: Avalonia.Headless has no bars), the Pixel 8's bars: an anchor scrolled out of view below
   (the issue's case) and one under the status bar, each body cut off at the bar, its drawn pixels the window's there and
@@ -201,7 +210,7 @@ theme's entrance, so its opacity goes over them the moment the state changes.
   the safe area; the safe area changing while it is shown, to none, to side bars; opened again; Select's dropdown
   flipped above the navigation bar and cut, and Menu's child menu cut off at it.
 - `Sample/PopoverPageTests`: the sample's page, 7: its place, the examples as set, a tap opening and closing, a tap
-  toggling the hover example, the dismiss example, each placement; in the shell, Back closing the overrides example and
+  toggling the hover example, the dismiss example, each placement; in the shell, Back closing the overrides example (brought into view: hidden below it, #166) and
   then a popover a tap opened, passing over the always-open example, then going back.
 
 The oracle: `tools/reference/tether.js` runs popper.js 1.16.1 (`node_modules/popper.js`) in headless Chromium on plain
@@ -240,11 +249,29 @@ entrance's transition and the hover body's pointer as Base Web's.
    is a scroll viewer: Metered takes what it scrolls as the document, so a popover goes with its anchor, as on
    baseweb.design (`flip` keeps to the window, the viewport). A popover in a small scrolling box inside a page leaves
    that box with its anchor, where popper.js would hold it at the box's edge. Without a scroll viewer, the viewport: the window's safe area (#129). The overlay layer is the
-   window's: a popover whose anchor scrolls under something above the page (an app's bar) is drawn over it, where a
+   window's: a popover that follows its anchor under something above the page (an app's bar) is drawn over it, where a
    browser's page takes it off the top of the screen. The system's bars are not: nothing is drawn over them (#129: Built
    on Avalonia's `Popup`).
-   **To change** (decided on the 2026-11-28 decisions page, #166, not built yet): a property that, by default, hides the
-   popover while its anchor is wholly out of its scroll viewer's view; following it, as now, on request.
+   **Hidden while its anchor is out of view** (decided on the 2026-11-28 decisions page, card 1; #166).
+   `AnchorOutOfViewMode`, a styled property (a style or a theme sets it; a `Popover` selector reaches Select's dropdown
+   and Menu's child menus too, `Tooltip` the tooltip), is `Hide` by default: while the anchor is wholly outside its
+   scroll viewer's view (the `ScrollContentPresenter`'s box), the popover's layer, its popup's host, is hidden:
+   not drawn, not hit. It stays open (`IsOpen` doesn't change, no `Open` or `Close`), keeps its layer (Escape and a press
+   outside still reach it and close it; Avalonia's back request passes over it, to the layer below or the app, as there
+   is nothing seen to close), loses the focus it held while hidden (Avalonia takes focus off an element hidden, as a
+   browser's focus fixup does) and gets it back as it is shown, unless the focus has gone elsewhere meanwhile; a
+   Select's keys still drive its hidden dropdown, as the select keeps the focus, and is placed again as it is shown, as soon as any of the anchor is in view, where
+   popper.js puts it then. "Wholly out" is popper.js 1.16.1's own `hide` modifier (`dist/popper.js`, `function hide`): the
+   reference's rectangle against `preventOverflow`'s boundaries, which are the anchor's scroll parent's own box when it
+   is a scrolling element (`getBoundaries`; Metered's `preventOverflow` boundaries are what a page scrolls, which an
+   anchor never leaves, so the scroll viewer's view is the box tested), by four strict comparisons, so an anchor touching the edge is in (`Tether.OutOfBoundaries`). popper.js
+   computes it and sets `x-out-of-boundaries`, but Base Web's `applyReactStyle` never reads it, so Base Web's popover
+   follows: `Follow`. Beyond popper.js: every scroll viewer round the anchor is tested, not only its nearest, so an anchor
+   in a strip or a list that the page has scrolled away is out of view; an anchor in another popover's hidden layer (a
+   child menu's option, its menu's popover hidden) is out of view with it; and it hides with `IgnoreBoundary` too
+   (popper.js runs `hide` only after `preventOverflow`; a child menu has it off). Built on the overlay layer's host, as
+   the safe area's cut is: a template whose popup isn't in the overlay layer hides nothing. Tested in
+   `PopoverOutOfViewTests`.
 4. **Focus goes back to the anchor when it closes, with or without a focus lock, whatever `ReturnFocus` says.** Base Web's leaves focus on the page when the
    focused element inside goes; Avalonia's popup gives focus back to what had it before it opened.
 5. **A menu's anchor isn't marked as having a popup or expanded** (`aria-haspopup`, `aria-expanded`,

@@ -120,6 +120,9 @@ public class Popover : TemplatedControl
     public static readonly StyledProperty<bool> IgnoreBoundaryProperty =
         AvaloniaProperty.Register<Popover, bool>(nameof(IgnoreBoundary));
 
+    public static readonly StyledProperty<PopoverAnchorOutOfViewMode> AnchorOutOfViewModeProperty =
+        AvaloniaProperty.Register<Popover, PopoverAnchorOutOfViewMode>(nameof(AnchorOutOfViewMode));
+
     public static readonly StyledProperty<bool> DismissOnClickOutsideProperty =
         AvaloniaProperty.Register<Popover, bool>(nameof(DismissOnClickOutside), true);
 
@@ -163,6 +166,8 @@ public class Popover : TemplatedControl
     private OverlayPopupHost? _host;
     private (OverlayPopupHost Host, Rect Area, Point At)? _cut;
     private ScrollContentPresenter? _scrollParent;
+    private OverlayPopupHost? _hidden;
+    private IInputElement? _hiddenFocus;
     private IDisposable? _animateIn, _animateOut, _animateOutComplete, _enter, _leave;
     private (int Time, Easing? Easing, Transitions Transitions)? _exit;
     private Animatable? _exiting;
@@ -243,6 +248,15 @@ public class Popover : TemplatedControl
 
     /// <summary>Base Web's <c>ignoreBoundary</c>: popper.js's <c>preventOverflow</c> off, so it may leave the window.</summary>
     public bool IgnoreBoundary { get => GetValue(IgnoreBoundaryProperty); set => SetValue(IgnoreBoundaryProperty, value); }
+
+    /// <summary>
+    /// What it does while open and its anchor is scrolled wholly out of its scroll viewer's view (Metered's, #166):
+    /// <see cref="PopoverAnchorOutOfViewMode.Hide"/>, the default, hides it until the anchor comes back, by popper.js's
+    /// <c>hide</c> test; <see cref="PopoverAnchorOutOfViewMode.Follow"/> is Base Web's, which moves with its anchor
+    /// wherever it goes. It stays open either way: <see cref="IsOpen"/> doesn't change, nor is <see cref="Open"/> or
+    /// <see cref="Close"/> raised. A style or a theme can set it (docs/controls/Popover, Known differences 3).
+    /// </summary>
+    public PopoverAnchorOutOfViewMode AnchorOutOfViewMode { get => GetValue(AnchorOutOfViewModeProperty); set => SetValue(AnchorOutOfViewModeProperty, value); }
 
     /// <summary>StatefulPopover's <c>dismissOnClickOutside</c>: a click or tap outside the anchor and the body closes it.</summary>
     public bool DismissOnClickOutside { get => GetValue(DismissOnClickOutsideProperty); set => SetValue(DismissOnClickOutsideProperty, value); }
@@ -358,9 +372,22 @@ public class Popover : TemplatedControl
         {
             // What was given the old anchor goes with it.
             if (change.OldValue is AvaloniaObject old) Give(old, AutomationProperties.HelpTextProperty, null);
-            if (_mounted) Dispatcher.UIThread.Post(FindScrollParent, DispatcherPriority.Loaded);
+            if (_mounted)
+            {
+                Dispatcher.UIThread.Post(() =>
+                {
+                    FindScrollParent();
+                    // Placed again in the new anchor's scroll viewer.
+                    _tethered = null;
+                    Retether();
+                }, DispatcherPriority.Loaded);
+            }
             _tethered = null;
             GiveAnchorHelp();
+            Retether();
+        }
+        else if (p == AnchorOutOfViewModeProperty)
+        {
             Retether();
         }
         else if (p == PlacementProperty || p == IgnoreBoundaryProperty)
@@ -522,7 +549,9 @@ public class Popover : TemplatedControl
         if (_top is Window window) window.Closing -= OnWindowClosing;
         if (_safe is not null) _safe.Changed -= OnSafeAreaChanged;
         _safe = null;
-        // The host goes with this opening (a host is made for each), and its cut with it.
+        // The host goes with this opening (a host is made for each), and its cut and its hiding with it.
+        _hidden = null;
+        _hiddenFocus = null;
         _host = null;
         _cut = null;
         if (closePopup && _popup is not null) _popup.IsOpen = false;
@@ -578,6 +607,8 @@ public class Popover : TemplatedControl
         if (!_mounted || _top is null || _popup is null || _parts[BodyPart] is not Avalonia.Layout.Layoutable body) return;
         var anchor = Anchor is Visual v && v.IsAttachedToVisualTree() ? v : _anchorPresenter as Visual ?? this;
         if (anchor.TranslatePoint(default, _top) is not { } anchorAt) return;
+        // Before the body is read: one hidden from its first update is never laid out until it is shown.
+        HideOutOfView(anchor, new Rect(anchorAt, anchor.Bounds.Size));
         var size = body.Bounds.Size;
         if (!body.IsMeasureValid || (size.Width <= 0 && size.Height <= 0)) return;
         // The arrow's outer size, as popper.js's getOuterSizes: its box once laid out, its width before (just shown).
@@ -622,6 +653,77 @@ public class Popover : TemplatedControl
             ? new Rect(at, page.Bounds.Size).Union(new Rect(seen, shown.Bounds.Size))
             : null;
 
+    /// <summary>
+    /// <see cref="PopoverAnchorOutOfViewMode.Hide"/> (#166): while the anchor is out of view, its popup's host, the layer, is
+    /// hidden: not drawn, not hit, nor laid out. It stays open, and is placed again as it is shown, where popper.js puts it
+    /// against its anchor then.
+    /// </summary>
+    /// <remarks>
+    /// Out of view is popper.js's <c>hide</c> test (<see cref="Tether.OutOfBoundaries"/>): the anchor's rectangle wholly
+    /// outside a scroll viewer's view (its <c>ScrollContentPresenter</c>'s box, which is what popper.js's
+    /// <c>scrollParent</c> boundaries are for a scrolling element, <c>getBoundaries</c>; not this port's
+    /// <c>preventOverflow</c> boundaries, <see cref="ScrollParent"/>, the whole of what a page scrolls, which an anchor
+    /// never leaves). Every scroll viewer round the anchor is tested, where popper.js tests its nearest only: an anchor in a
+    /// strip or a list that the page has scrolled away is out of view too. And an anchor in another popover's layer that
+    /// is hidden (a child menu's option, its menu's popover hidden) is out of view with it. Tested whatever
+    /// <see cref="IgnoreBoundary"/> says, where popper.js runs <c>hide</c> only after <c>preventOverflow</c>.
+    /// </remarks>
+    private void HideOutOfView(Visual anchor, Rect box)
+    {
+        var hide = AnchorOutOfViewMode == PopoverAnchorOutOfViewMode.Hide && OutOfView(anchor, box);
+        if (!_unclipped) Unclip();
+        if (!hide)
+        {
+            Show();
+            return;
+        }
+
+        if (_host is null || _hidden == _host) return;
+        Show();
+        // The focus inside is taken off as it is hidden (Avalonia's, as a browser's focus leaves a hidden element): given
+        // back as it is shown, unless it has gone somewhere since.
+        var focused = _top?.FocusManager?.GetFocusedElement();
+        _hiddenFocus = focused is Visual f && Layers.IsWithin(f, _parts[BodyPart] as Visual) ? focused : null;
+        _hidden = _host;
+        _host.IsVisible = false;
+    }
+
+    private bool OutOfView(Visual anchor, Rect box)
+    {
+        if (_top is null) return false;
+        foreach (var v in anchor.GetVisualAncestors())
+        {
+            if (v is OverlayPopupHost { IsVisible: false }) return true;
+            if (v is ScrollContentPresenter view && view.TranslatePoint(default, _top) is { } at && Tether.OutOfBoundaries(box, new Rect(at, view.Bounds.Size)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>The host hidden by <see cref="HideOutOfView"/> shown again, and the focus it had inside given back.</summary>
+    private void Show()
+    {
+        if (_hidden is null) return;
+        _hidden.ClearValue(IsVisibleProperty);
+        _hidden = null;
+        var focus = _hiddenFocus;
+        _hiddenFocus = null;
+        if (focus is null || !_mounted || !IsOpen) return;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (_mounted && IsOpen && _hidden is null && _top?.FocusManager?.GetFocusedElement() is null && focus is InputElement e && e.IsAttachedToVisualTree())
+            {
+                e.Focus();
+            }
+        }, DispatcherPriority.Loaded);
+    }
+
+    /// <summary>Hidden while its anchor is out of view (<see cref="HideOutOfView"/>).</summary>
+    private bool OutOfViewHidden => _hidden is not null;
+
     private void FindScrollParent()
     {
         var anchor = Anchor is Visual v && v.IsAttachedToVisualTree() ? v : _anchorPresenter as Visual ?? this;
@@ -637,10 +739,9 @@ public class Popover : TemplatedControl
     /// bars, the client area.
     /// </summary>
     /// <remarks>
-    /// The popover still follows its anchor (preventOverflow's boundaries are what the page scrolls: <see cref="ScrollParent"/>),
-    /// so one whose anchor has scrolled under a bar or out of view is cut away with it, as a browser's below the fold. Any
-    /// other handling of an anchor out of view (a popover kept in view, or hidden until its anchor is back) would be a
-    /// choice made here and in <see cref="Cut"/>, on what they are given; there is none.
+    /// The popover follows its anchor (preventOverflow's boundaries are what the page scrolls: <see cref="ScrollParent"/>),
+    /// so one whose anchor has scrolled under a bar is cut away with it, as a browser's below the fold. One whose anchor
+    /// has scrolled wholly out of its scroll viewer's view is hidden by default (<see cref="AnchorOutOfViewMode"/>, #166).
     /// </remarks>
     private Rect Seen() => _top is null ? default : SafeArea.Area(_top.ClientSize, _safe?.Padding ?? default);
 
@@ -1021,6 +1122,10 @@ public class Popover : TemplatedControl
     /// </summary>
     private bool OnLayerBack()
     {
+        // Hidden while its anchor is out of view (#166): nothing seen to close, so the request goes to the layer below, or
+        // to the app.
+        if (OutOfViewHidden) return false;
+
         // A controlled popover whose onEsc closes it (Select's dropdown, #97; a child menu's, #131): the back request is its
         // Escape.
         if (IsOpen && EscOnBack)

@@ -6,7 +6,8 @@
        an arrow, its placements, closed from its content, and its overrides. Headings are the shell's. A tap outside a
        popover closes it; a drag that scrolls the page doesn't; a finger never hovers, so a tap on the hover example's
        anchor opens it and another closes it (#123). Back closes the top popover that Escape would close before the shell
-       goes back (#123). -->
+       goes back (#123). An open popover whose anchor is scrolled wholly out of the page's view is hidden until
+       it comes back, as "Always open" is when the page scrolls (AnchorOutOfViewMode, #166). -->
   <UserControl.Styles>
     <!-- Base Web's ParagraphSmall, padded scale500, the examples' content. -->
     <Style Selector="TextBlock.paragraph">

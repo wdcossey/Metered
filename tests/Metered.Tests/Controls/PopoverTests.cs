@@ -1361,6 +1361,8 @@ public class PopoverTests
     {
         var (popover, anchor, _) = Fixed(150, 400);
         popover.Placement = PopoverPlacement.Bottom;
+        // Base Web's: following its anchor out of view (hidden by default, #166: PopoverOutOfViewTests).
+        popover.AnchorOutOfViewMode = PopoverAnchorOutOfViewMode.Follow;
         var page = new ScrollViewer { Content = new Panel { Height = 2000, Children = { popover } } };
         var bar = new Border { Height = 56 };
         DockPanel.SetDock(bar, Dock.Top);
