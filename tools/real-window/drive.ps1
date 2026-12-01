@@ -1485,9 +1485,12 @@ try {
                 $fy = [int]($ob.Y + (Px 2))
                 $footer = RawFind $win (New-Object Windows.Automation.PropertyCondition $AE::AutomationIdProperty, 'Footer')
                 $foot = if ($footer -and -not $footer.Current.IsOffscreen) { $footer.Current.BoundingRectangle.Y } else { $v.Bottom }
-                $fill = Pixel ([int]($ob.X + (Px 8))) $fy
-                $page = Pixel ([int]($v.X + (Px 4))) $fy
-                Check 'and drawn there' (($fy -lt $foot) -and ($fill -ne $page)) ('its fill {0:X8}, the page {1:X8}, at {2} above the footer at {3}' -f $fill, $page, $fy, $foot)
+                if ($fy -lt $foot) {
+                    $fill = Pixel ([int]($ob.X + (Px 8))) $fy
+                    $margin = Pixel ([int]($v.X + (Px 4))) $fy
+                    Check 'and drawn there' ($fill -ne $margin) ('its fill {0:X8}, the page''s margin {1:X8}' -f $fill, $margin)
+                }
+                else { "        not counted: the footer, at $foot, covers the body's top edge at $fy" }
             }
             $scroll.SetScrollPercent(-1, 0)
             Start-Sleep -Milliseconds 400

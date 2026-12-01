@@ -210,9 +210,32 @@ public class PopoverOutOfViewTests
         Assert.True(Hidden(popover));
         popover.IsOpen = false;
         PopoverTests.Settle(scene);
+        // Closed, its body is hidden no longer (#195).
+        Assert.True(Body(popover).IsVisible);
         AnchorAt(page, scene, view, new Point(150, 400));
         popover.IsOpen = true;
         PopoverTests.Settle(scene);
+        Assert.False(Hidden(popover));
+        Assert.Equal(Fill, DrawnAt(scene, PopoverTests.BoxOf(Body(popover), scene).Center));
+    }
+
+    // Hidden as the page leaves the window (its popup closed after the tree is taken down, its body left hidden so it is
+    // never drawn where it was), then put back with its anchor in view: shown, and drawn (#195).
+    [AvaloniaFact]
+    public void Hidden_as_it_leaves_the_window_it_is_shown_when_it_comes_back_in_view()
+    {
+        var (popover, page, scene, view) = Open();
+        using var _ = scene;
+        var content = scene.Window.Content;
+        AnchorAt(page, scene, view, new Point(150, view.Bottom + 20));
+        Assert.True(Hidden(popover));
+        scene.Window.Content = null;
+        PopoverTests.Settle(scene);
+        Assert.False(popover.PopupHost!.IsOpen);
+        scene.Window.Content = content;
+        PopoverTests.Settle(scene);
+        AnchorAt(page, scene, view, new Point(view.X + 150, view.Y + 400));
+        Assert.True(popover.IsOpen);
         Assert.False(Hidden(popover));
         Assert.Equal(Fill, DrawnAt(scene, PopoverTests.BoxOf(Body(popover), scene).Center));
     }

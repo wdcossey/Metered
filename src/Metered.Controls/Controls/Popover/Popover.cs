@@ -1,4 +1,5 @@
 using System.Collections.Specialized;
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
@@ -167,6 +168,9 @@ public class Popover : TemplatedControl
     private (OverlayPopupHost Host, Rect Area, Point At)? _cut;
     private ScrollContentPresenter? _scrollParent;
     private Visual? _hidden;
+
+    /// <summary>Every popover's body hidden while its anchor is out of view: an anchor inside one is out of view with it.</summary>
+    private static readonly ConditionalWeakTable<Visual, object> HiddenBodies = [];
     private IInputElement? _hiddenFocus;
     private IDisposable? _animateIn, _animateOut, _animateOutComplete, _enter, _leave;
     private (int Time, Easing? Easing, Transitions Transitions)? _exit;
@@ -478,8 +482,9 @@ public class Popover : TemplatedControl
         _animating = false;
         _tethered = null;
         _unclipped = false;
-        // A body left hidden by the last opening (HideOutOfView) is shown again.
-        (_parts[BodyPart] as Visual)?.ClearValue(IsVisibleProperty);
+        // A body left hidden by the last opening, which ended with its popup still open (the popover left the tree), is
+        // shown again.
+        if (_parts[BodyPart] is Visual hiddenBody) Unhide(hiddenBody);
         ActualPlacement = Placement;
         GiveContent();
         UpdateStates();
@@ -551,14 +556,19 @@ public class Popover : TemplatedControl
         if (_top is Window window) window.Closing -= OnWindowClosing;
         if (_safe is not null) _safe.Changed -= OnSafeAreaChanged;
         _safe = null;
-        // The host goes with this opening (a host is made for each), and its cut with it. A body hidden stays hidden, so it
-        // is never drawn for a moment where it last was (a popup left open as the popover leaves the tree is closed after
-        // it): the next opening shows it (Mount).
+        // The host goes with this opening (a host is made for each), and its cut with it. A body hidden is shown again once
+        // its popup is closed, so it is never drawn for a moment where it last was; a popup left open as the popover leaves
+        // the tree is closed after it, so its body stays hidden until the next opening shows it (Mount).
+        var hidden = _hidden;
         _hidden = null;
         _hiddenFocus = null;
         _host = null;
         _cut = null;
-        if (closePopup && _popup is not null) _popup.IsOpen = false;
+        if (closePopup && _popup is not null)
+        {
+            _popup.IsOpen = false;
+            if (hidden is not null) Unhide(hidden);
+        }
 
         ActualPlacement = Placement;
         UpdateStates();
@@ -695,6 +705,7 @@ public class Popover : TemplatedControl
         _hidden = body;
         // Its own value, above any style: an override that shows the body can't keep it on the screen.
         body.SetValue(IsVisibleProperty, false);
+        HiddenBodies.AddOrUpdate(body, body);
     }
 
     private bool OutOfView(Visual anchor, Rect box)
@@ -702,8 +713,8 @@ public class Popover : TemplatedControl
         if (_top is null) return false;
         foreach (var v in anchor.GetVisualAncestors())
         {
-            // In another popover's layer, hidden: its popup's host's one child, the body, isn't shown.
-            if (v is OverlayPopupHost { Content: Visual { IsVisible: false } }) return true;
+            // In another popover's body, hidden while that one's anchor is out of view.
+            if (HiddenBodies.TryGetValue(v, out _)) return true;
             if (v is ScrollContentPresenter view && view.TranslatePoint(default, _top) is { } at && Tether.OutOfBoundaries(box, new Rect(at, view.Bounds.Size)))
             {
                 return true;
@@ -718,7 +729,7 @@ public class Popover : TemplatedControl
     {
         if (_hidden is null) return;
         var body = _hidden;
-        body.ClearValue(IsVisibleProperty);
+        Unhide(body);
         _hidden = null;
         // UI Automation: a peer that read its children while the body was hidden took itself off as the body's parent, and
         // nothing sets it back until they are read again (Avalonia 12.1.4's ControlAutomationPeer). Read now, so a hit test,
@@ -735,6 +746,13 @@ public class Popover : TemplatedControl
                 e.Focus();
             }
         }, DispatcherPriority.Loaded);
+    }
+
+    /// <summary>A body hidden by <see cref="HideOutOfView"/> shown: its own value taken off.</summary>
+    private static void Unhide(Visual body)
+    {
+        body.ClearValue(IsVisibleProperty);
+        HiddenBodies.Remove(body);
     }
 
     /// <summary>Hidden while its anchor is out of view (<see cref="HideOutOfView"/>).</summary>
