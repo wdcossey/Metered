@@ -185,7 +185,7 @@ function structure() {
         const anchor = seen.find((x) => x.part === 'ListItemAnchor' && x.props.$item?.label === p.item.label && x.props.href);
         e.href = anchor && p.item.href ? anchor.props.href : null;
       }
-      if (part === 'EmptyState') { e.ariaLive = p['aria-live']; }
+      if (part === 'EmptyState') { e.ariaLive = p['aria-live']; e.ariaAtomic = p['aria-atomic']; }
       elements.push(e);
     }
     const profile = c.profile ? seen.filter((x) => x.part === 'ProfileTitle' || x.part === 'ProfileSubtitle' || x.part === 'ProfileBody')

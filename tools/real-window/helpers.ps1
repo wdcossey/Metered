@@ -37,6 +37,19 @@ function TitleOf($line) { if ($line -match ' title=(.+)$') { $Matches[1].Trim() 
 function WithinAPixel($view, $want, $scaling) { [math]::Abs($view - $want) * $scaling -le 1 }
 # A title as a -like pattern that matches only itself.
 function Literal($text) { [Management.Automation.WildcardPattern]::Escape($text) }
+# The first $count of $items, in order (all of them if there are fewer), or nothing if there are none: what Select-Object
+# -First takes, without stopping a pipeline, which drive.ps1's transcript records as an error, "The pipeline has been
+# stopped", a line in report.txt for each (#182). $items is read whole, as an array or a list already is; a search that
+# should stop at its first match is a foreach that returns it (drive.ps1's FirstNamed). The comma keeps an item that is
+# itself a list whole, as Select-Object keeps it.
+function FirstOf($items, [int]$count = 1) {
+    if ($count -lt 1) { return }
+    $n = 0
+    foreach ($item in $items) {
+        , $item
+        if (++$n -ge $count) { return }
+    }
+}
 
 # Whether a point is inside a rectangle, its edges excluded, so that a point on the window's frame is outside it.
 function Inside([double]$left, [double]$top, [double]$right, [double]$bottom, [double]$x, [double]$y) { $x -gt $left -and $x -lt $right -and $y -gt $top -and $y -lt $bottom }
@@ -146,4 +159,46 @@ function ScrollPercentFor([double]$percent, [double]$viewSize, [double]$viewport
     if ($viewSize -ge 100 -or $viewSize -le 0 -or $percent -lt 0) { return $percent }
     $range = $viewport * (100 / $viewSize - 1)
     [math]::Min(100, [math]::Max(0, $percent + $by / $range * 100))
+}
+
+# How far apart two points are.
+function Apart([double]$x1, [double]$y1, [double]$x2, [double]$y2) { [math]::Sqrt(($x1 - $x2) * ($x1 - $x2) + ($y1 - $y2) * ($y1 - $y2)) }
+
+# Whether a box's middle is an area's middle, along one axis, within a tolerance: tabs-motion's scrollParentToCentreTarget,
+# which scrolls the tab list so that the active tab's centre is the list's.
+function Centred([double]$start, [double]$length, [double]$areaStart, [double]$areaLength, [double]$tolerance) {
+    [math]::Abs(($start + $length / 2) - ($areaStart + $areaLength / 2)) -le $tolerance
+}
+
+# Whether a box scrolled by a page of a view $view long, as a browser pages a focused box by Page Down: Chromium's
+# ScrollableArea::PageStep is the larger of 87.5 % of the view (kMinFractionToStepWhenPaging) and the view less 40 px
+# (kMaxOverlapBetweenPages), so a page is at least 87.5 % of the view and at most all of it.
+function APage([double]$moved, [double]$view, [double]$tolerance) { $moved -ge 0.875 * $view - $tolerance -and $moved -le $view + $tolerance }
+
+# Whether a value sampled over time went from $from to $to by the way: one sample strictly between them, more than $margin
+# from either, so a move that jumped from one to the other has none. Either way round.
+function Slid([double[]]$samples, [double]$from, [double]$to, [double]$margin) {
+    $low = [math]::Min($from, $to) + $margin
+    $high = [math]::Max($from, $to) - $margin
+    [bool]@($samples | Where-Object { $_ -gt $low -and $_ -lt $high }).Count
+}
+
+# When a value sampled over time came within $tolerance of $to to stay, up to the last sample: that sample's time, or -1
+# if the last isn't there. $times and $samples go together, in order.
+function ReachedAt([double[]]$times, [double[]]$samples, [double]$to, [double]$tolerance) {
+    $at = -1
+    for ($i = $samples.Count - 1; $i -ge 0; $i--) {
+        if ([math]::Abs($samples[$i] - $to) -gt $tolerance) { break }
+        $at = $times[$i]
+    }
+    $at
+}
+
+# How many frames of a motion are neither its start nor its end: each frame's count of sampled pixels that differ from a
+# region taken before the motion and from one taken after it, in order; a frame is between when it differs from both by
+# more than a change ($Moved). A motion that jumps from one to the other has none.
+function MidFrames([int[]]$fromStart, [int[]]$fromEnd) {
+    $n = 0
+    for ($i = 0; $i -lt $fromStart.Count; $i++) { if ($fromStart[$i] -gt $Moved -and $fromEnd[$i] -gt $Moved) { $n++ } }
+    $n
 }

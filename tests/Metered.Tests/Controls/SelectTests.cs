@@ -536,6 +536,25 @@ public class SelectTests
     }
 
     [AvaloniaFact]
+    public void A_tags_action_tapped_or_clicked_in_an_open_select_that_isnt_searchable_leaves_it_open()
+    {
+        // tag.js's action: `event.stopPropagation(); onActionClick(event);`, so the select's control never hears the click,
+        // which in a select that isn't searchable would toggle its dropdown shut (select-component.js's handleClick).
+        var (select, scene, _) = Make(s => { s.Multi = true; s.Searchable = false; }, ["Aqua", "Azure", "Bisque"]);
+        using var _s = scene;
+        select.SetInputFocus();
+        scene.Pump();
+        SelectKit.Key(scene, Key.Down);
+        Assert.True(select.IsOpen);
+        SelectKit.Tap(scene, scene.CentreOf((Control)select.Tags[0].Part(SelectTag.ActionPart)!));
+        Assert.Equal(new[] { "Azure", "Bisque" }, SelectKit.Labels(select.Value));
+        Assert.True(select.IsOpen, "after a finger's tap");
+        scene.Click((Control)select.Tags[0].Part(SelectTag.ActionPart)!);
+        Assert.Equal(new[] { "Bisque" }, SelectKit.Labels(select.Value));
+        Assert.True(select.IsOpen, "after a click");
+    }
+
+    [AvaloniaFact]
     public void A_taller_value_container_centres_a_line_of_tags_and_a_wrapping_label_keeps_its_line()
     {
         var tall = new ControlTheme(typeof(SelectValueContainer)) { Setters = { new Setter(Layoutable.MinHeightProperty, 120.0) } };
@@ -620,6 +639,25 @@ public class SelectTests
         Assert.Empty(select.Value!);
         var clear = ControlAutomationPeer.CreatePeerForElement(select.P<Control>(Select.ClearIconPart));
         Assert.Equal("Clear all", clear.GetName());
+    }
+
+    // Typed text that matches nothing leaves the dropdown's menu empty: its empty state, the menu locale's noResultsMsg as Base
+    // Web's dropdown with no options shows it, a polite live region the dropdown list's control view shows, as menu.js marks
+    // it (#184).
+    [AvaloniaFact]
+    public void Text_that_matches_nothing_shows_the_empty_state_as_a_live_region_UI_Automation_shows()
+    {
+        var (select, scene, _) = Make();
+        using var _s = scene;
+        select.FocusTarget!.Focus(NavigationMethod.Tab);
+        scene.Window.KeyTextInput("zzz");
+        scene.Pump();
+        Assert.True(select.IsOpen);
+        Assert.Empty(SelectKit.Shown(select));
+        var empty = SelectOracle.Data.Dropdown.Single(d => d.Name == "no options").Elements.Single(e => e.Part == "EmptyState");
+        var state = MenuKit.AssertLiveRegion(select.DropdownMenu!, empty.Text, empty.AriaLive, empty.AriaAtomic);
+        Assert.Same(MenuKit.Peer(((ContentPresenter)select.DropdownMenu!.Part(Menu.EmptyStatePart)!).Child!), state);
+        Assert.Empty(MenuKit.ControlChildren(state));
     }
 
     // ---- Motion ----

@@ -124,3 +124,66 @@ case. If TalkBack reads a popover's content twice on the Pixel (#119), a peer of
 by the popup alone, is the likely work round.
 
 **Look again** when Avalonia is upgraded, and when #119's TalkBack check is done.
+
+## 5. Android's Back comes as an Escape key before the back request (#191)
+
+**Seen** on the Android emulator (Android 15, Debug, main `93fae47`, 2026-11-30): one Back, by the navigation bar's key
+or the edge-swipe gesture, with a popover open (the Popover page's click example), a child menu open (the Menu page's Open
+Recent) or Select's dropdown open (the Select page's basic select, the keyboard hidden), both closed it and took the
+sample's shell back to the list, where #123 and #131 close only what is open.
+
+**Why.** Read in the 12.1.4 source: `AndroidKeyboardDevice.cs` maps `Keycode.Back` to `Key.Escape`, and
+`AndroidKeyboardEventsHelper.cs` raises it as a key down and a key up, then passes the key up on to Android whether it was
+handled or not ("nothing to do here more call base"). So Metered's Escape handlers saw an Escape (`Layers` closes the top
+popover on Escape's release, as Base Web's layers-manager.js does; Select and the menu act on its press), and then
+Android's own back handling ran (`OnBackPressedDispatcher`, `BackPressedCallback.cs`), which has the top level raise
+`BackRequested` (`AvaloniaActivity.OnBackInvoked`, `AndroidSystemNavigationManager.cs`, `TopLevel.cs`). By then nothing
+was left open for `Layers` to close, and the shell went back. A browser on Android sends a page no Escape for Back, so
+Base Web's Escape handling never sees it.
+
+**Telling them apart.** The helper gives a key the physical key of its evdev scan code (`AndroidKeyInterop.cs`) and the
+symbol of its character (`GetKeySymbol`). Back has no character, so no symbol, and no scan code when it comes from the
+navigation bar, the gesture or an injected key (`PhysicalKey.None`), or `KEY_BACK` (0x9E) from a hardware back key,
+which reads as `PhysicalKey.BrowserBack`. A keyboard's Escape key has `PhysicalKey.Escape` (0x01) and the symbol
+`"\u001B"`.
+
+**Metered's work round.** `AndroidBackKey.Is`: on Android, an Escape with no symbol and a physical key of `None` or
+`BrowserBack` is the back key, and every Escape handler in Metered (`Layers`, `Select`, the menu's type-ahead,
+`BaseInput`'s `ClearOnEscape`, and the slider's keys, which end a keyed change on any key) leaves it alone, so one Back is the back request alone, which `Layers` gives to the top
+layer. Tested headless by replaying the backend's order through a fake platform (`AndroidBackKey.Fake`;
+`AndroidBackKeyTests`, `Sample/AndroidBackTests`). What it can't tell: a soft keyboard that sends `KEYCODE_ESCAPE` has no
+scan code and no character either, so its Escape is taken as Back (Popover's known difference 13, docs/deviations.md).
+
+**Not Metered's, so not worked round** (read in the source, not yet tried on a device): Avalonia's own controls still take
+Back as Escape. A menu's `DefaultMenuInteractionHandler` closes it on Escape's press, Input's and Textarea's cut, copy and
+paste menu (Avalonia's `MenuFlyout`) among them; whether the back request then goes on to the app as well is for the
+emulator. A `Button` with `IsCancel` (Avalonia's property, which Metered's Button inherits) is clicked by any Escape.
+And the converse, for a hardware keyboard: Android's generic key character map gives `ESCAPE` a fallback of `BACK`,
+sent with the Escape's own scan code when the app leaves the Escape's press unhandled, as `Layers` does (Base Web acts
+on the release); if so, one Escape would close the top layer and then be Back as well. Each is for the emulator, with a
+hardware keyboard for the last.
+
+**Look again** when Avalonia is upgraded (a backend that sends Back as `Key.BrowserBack`, or no key at all, makes the
+work round unneeded; one that gives Back a symbol breaks it), and on the emulator and the Pixel after #191.
+
+## 6. A live setting reaches no Android accessibility node, and Windows hears a live region only when its name changes (#184)
+
+**Seen** in the 12.1.4 assemblies, read for Menu's empty state (2026-12-01), which menu.js marks `aria-live="polite"`.
+
+**Why.** On Android, `AvaloniaAccessHelper.OnPopulateNodeForVirtualView` makes a node of every peer and never reads
+`GetLiveSetting`: the only node it makes a live region is a value provider's (`ValueNodeInfoProvider`, a text box's, always
+polite), so TalkBack is told of no other live region, whatever its peer says. On Windows, `AutomationNode` gives UI
+Automation a peer's live setting, and raises `LiveRegionChanged` only from a peer's own name change
+(`OnPeerPropertyChanged`, when the name changes and the live setting isn't off): a live element that appears with its text,
+as the empty state does when a menu or Select's dropdown becomes empty, raises only the list's structure change.
+
+**Where it matters.** Menu's empty state, in a menu and in Select's dropdown: its live region is an element of the
+control view (#184), but whether Narrator says "No results" as it appears, and TalkBack anything at all, is for a real
+window and a phone (#202).
+
+**Metered's work round.** For a change in place: a text message's text block raises its own name's change as its text
+changes (Avalonia's `TextBlockAutomationPeer`), and a control message's group follows its elements' names and raises its
+own (`MenuEmptyStateAutomationPeer`). Nothing yet for a live region that appears: if Narrator says nothing then, the
+element could raise its name's change once it is shown. On Android, nothing short of a helper of Metered's own.
+
+**Look again** when Avalonia is upgraded, and after the device check.

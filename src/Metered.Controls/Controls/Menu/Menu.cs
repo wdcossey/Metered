@@ -30,7 +30,7 @@ namespace Metered.Controls;
 /// <para>Parts, by Base Web's names: <c>List</c> (the template's: <see cref="MenuList"/>), and the elements the menu makes:
 /// an <c>OptgroupHeader</c> for each group, an <c>Option</c> for each item (<see cref="MenuOptionList"/>, or the type its
 /// override's theme targets: <see cref="MenuOptionProfile"/>), a <c>MenuDivider</c> for each divider, and
-/// <c>EmptyState</c> when no group has an item. An option's own parts take the menu's overrides too: <c>ListItem</c>,
+/// <c>EmptyState</c> when no group has an item (<see cref="MenuEmptyState"/>). An option's own parts take the menu's overrides too: <c>ListItem</c>,
 /// <c>ListItemAnchor</c>, <c>ChildMenuPopover</c>, and the profile's.</para>
 /// <para>Controlled and stateful are one, as Popover's and ButtonGroup's are: <see cref="HighlightedIndex"/> and
 /// <see cref="IsMenuFocused"/> are Base Web's state, set by the keys, the pointer and focus through
@@ -376,9 +376,8 @@ public class Menu : TemplatedControl
         var children = new List<Control>();
         if (sections.All(s => s.Items.Count == 0))
         {
-            var state = new ContentPresenter { Content = NoResultsMsg ?? NoResultsMsgDefault };
-            // aria-live="polite", aria-atomic: said when it appears.
-            AutomationProperties.SetLiveSetting(state, AutomationLiveSetting.Polite);
+            // aria-live="polite", aria-atomic: a live region UI Automation's control view shows (#184).
+            var state = new MenuEmptyState { Content = NoResultsMsg ?? NoResultsMsgDefault };
             empty.Add(state);
             children.Add(state);
         }
@@ -625,6 +624,9 @@ public class Menu : TemplatedControl
     /// <summary>stateful-container.js's onKeyDown, by the key's DOM name.</summary>
     private void HandleKey(KeyEventArgs e)
     {
+        // Android's back key comes as an Escape (#191): it isn't one, and a phone's browser sends the menu no key for it, so
+        // it is no letter of type-ahead's.
+        if (AndroidBackKey.Is(e)) return;
         var key = MenuKeys.Name(e);
         switch (key)
         {

@@ -1789,7 +1789,9 @@
     },
     {
      "part": "EmptyState",
-     "text": "No results"
+     "text": "No results",
+     "ariaLive": "polite",
+     "ariaAtomic": true
     }
    ]
   },
@@ -1810,7 +1812,9 @@
     },
     {
      "part": "EmptyState",
-     "text": "Nothing here"
+     "text": "Nothing here",
+     "ariaLive": "polite",
+     "ariaAtomic": true
     }
    ]
   },

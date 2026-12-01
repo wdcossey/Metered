@@ -125,7 +125,10 @@ From `stateful-container.js` and `popover.js`:
   `DismissOnEsc`, or already closing, is passed over for the one below. With none, the request is left to the app.
   `Esc` isn't raised; but a controlled popover whose Escape handler closes it (Select's dropdown, #97, and a child menu's,
   #131: the internal `EscOnBack`) takes the request as its Escape: `Esc` is raised, and the request is handled if that
-  closed it.
+  closed it. **Android's back key is no Escape** (#191): Avalonia's Android backend sends Back as an Escape key down and
+  up before the request, with no symbol and no Escape key (`AndroidBackKey`, docs/avalonia-issues.md), so it closes
+  nothing on its release and one Back is the request alone: it closes one popover, and the next Back goes on to the app,
+  as a phone's browser sends Base Web no Escape for Back. A keyboard's Escape key on Android is Escape.
 - **Placement** (`tether.js`, popper.js): `Tether` is popper.js's first update with Base Web's options, ported, its
   quirks kept (a side read after a modifier moved the other is the one computed before, sizes are whole pixels, `auto`'s
   areas are the viewport's unpadded size): `auto` (the side with the most room that the body fits), the placement's start
@@ -194,6 +197,10 @@ theme's entrance, so its opacity goes over them the moment the state changes.
   or when handled first, a hover popover, before the window's own handler, a mouse's back button (and one no layer
   takes, a press outside), Alt+Left; a popover a
   tap opened put away and back, opened again by a tap or a mouse as it fades out; a window with no overlay layer; an arrow shown under an override's margin; a placement changed while open.
+- `Controls/AndroidBackKeyTests` (#191, Android's order for one Back, the platform faked by `AndroidBackKey.Fake`): Back
+  closing the top popover alone, then the next, then going back, with no `Esc`; a hardware back key the same; a keyboard's
+  Escape on Android still Escape; on another platform the same key Escape; the menu's type-ahead, Select's dropdown and
+  its value, an Input's and a Textarea's `ClearOnEscape`, a slider's keyed change (their READMEs); the check, key by key.
 - `Controls/PopoverFrames`: the body and the arrow's tip drawn in Base Web's fill, light and dark; the gallery above.
 - `Controls/PopoverOutOfViewTests` (#166): hidden while its anchor is scrolled wholly out of its scroll viewer's view
   (not drawn, not hit, open all the while, no `Open` or `Close`) and shown where popper.js puts it when it comes back;
@@ -216,6 +223,9 @@ theme's entrance, so its opacity goes over them the moment the state changes.
   its Input focused and closed by Back, the shell staying on its page; on the page alone, opened by a tap with its Input
   focused, typed into, its Textarea tapped and typed into with Enter, open throughout, and closed by a tap outside; by
   mouse and keys, opened by a click with its Input focused, typed into and closed by a click outside.
+- `Sample/AndroidBackTests` (#191): in the shell, Android's one Back (an Escape key down and up, then the request)
+  closing the Popover page's click example, the Menu page's child menu and the Select page's dropdown, each alone, the
+  shell staying on its page; the second Back leaving it.
 
 The oracle: `tools/reference/tether.js` runs popper.js 1.16.1 (`node_modules/popper.js`) in headless Chromium on plain
 boxes in a 390 × 844 page with `TetherBehavior`'s and `Popover`'s options and the margin Base Web's Body has before
@@ -300,7 +310,10 @@ entrance's transition and the hover body's pointer as Base Web's.
     rotation, gesture and three-button navigation, and the keyboard up (the safe area is read as the bars alone: Avalonia's
     `SafeAreaPadding`, which `AutoSafeAreaPadding` pads the page by, holds no keyboard, as its Android backend was read for
     KeyboardInset, docs/controls/KeyboardInset). Again on 2026-11-24 (main with #123): a tap on a hover
-    anchor opens it and a second closes it; with one open, Back closes it and the page stays. Not tried yet: the
+    anchor opens it and a second closes it; with one open, Back closes it and the page stays. On the Android emulator
+    (Android 15, 2026-11-30, #191), one Back closed the open popover and left the page too: Avalonia's Android backend
+    sends Back as an Escape key first, which closed it on its release. Since #191 that key is no Escape (known
+    difference 12), tried headless; to try again on the emulator and the Pixel. Not tried yet: the
     placements' flips near the edges, a text field in a popover under the keyboard, and everything in a real window (the
     hover trigger under a mouse, focus, the overlay unclipped).
 
@@ -320,4 +333,11 @@ entrance's transition and the hover body's pointer as Base Web's.
     button is Avalonia's back request, raised (Avalonia 12.1.4) before the button's press, which is routed only if the
     request went unhandled: one a popover took closes it and goes no further; one no layer took (a popover Escape
     wouldn't close) goes on to the app, and its press, as any other, closes a click popover outside it, as a browser's
-    `mousedown` would.
+    `mousedown` would. On Android, the Escape key Avalonia sends before the request for Back is no Escape (#191,
+    `AndroidBackKey`), so one Back closes one popover, as the request alone does elsewhere.
+13. **On Android, a soft keyboard's Escape key is taken as Back** (forced, #191). Avalonia's Android backend sends Back as
+    an Escape key with no symbol and no physical key (or `BrowserBack`, a hardware back key), and a soft keyboard's
+    `KEYCODE_ESCAPE` comes the same, with no scan code and no character (`AndroidKeyboardEventsHelper`,
+    docs/avalonia-issues.md 5), so it can't be told apart: it closes no popover on its release, clears no Input,
+    Textarea or closed Select, and is no letter of a menu's type-ahead; no back request follows it, so it does nothing,
+    where a phone's browser sends Base Web an Escape for it. A hardware keyboard's Escape key (its scan code, `PhysicalKey.Escape`) is Escape.

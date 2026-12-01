@@ -190,6 +190,8 @@ function element(x) {
   const p = x.props;
   const e = { part: x.part };
   if (['SingleValue', 'Placeholder', 'OptgroupHeader', 'EmptyState', 'OptionContent'].includes(x.part)) e.text = text(p.children);
+  // menu.js's live region round the message (#184).
+  if (x.part === 'EmptyState') { e.ariaLive = p['aria-live']; e.ariaAtomic = p['aria-atomic']; }
   if (x.part === 'Tag') {
     e.text = text(p.children);
     e.disabled = !!p.disabled;
