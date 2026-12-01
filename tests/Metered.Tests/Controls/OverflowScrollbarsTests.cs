@@ -545,13 +545,44 @@ public class OverflowScrollbarsTests
 
         var peers = Descendants(Avalonia.Automation.Peers.ControlAutomationPeer.CreatePeerForElement(list)).ToList();
 
+        // The theme's bar is there, with its buttons and thumb, but neither it nor they are listed.
+        Assert.NotEmpty(Vertical(list).GetVisualDescendants().OfType<RepeatButton>());
         Assert.Contains(peers, p => p.GetAutomationControlType() == Avalonia.Automation.Peers.AutomationControlType.ListItem);
-        Assert.Contains(peers, p => p.GetAutomationControlType() == Avalonia.Automation.Peers.AutomationControlType.ScrollBar);
-        Assert.DoesNotContain(peers, p => p.GetAutomationControlType() == Avalonia.Automation.Peers.AutomationControlType.ScrollBar
+        Assert.DoesNotContain(peers, p => p.GetAutomationControlType() is Avalonia.Automation.Peers.AutomationControlType.ScrollBar
+                                              or Avalonia.Automation.Peers.AutomationControlType.Button
+                                              or Avalonia.Automation.Peers.AutomationControlType.Thumb
                                           && (p.IsControlElement() || p.IsContentElement()));
+
 
         static IEnumerable<Avalonia.Automation.Peers.AutomationPeer> Descendants(Avalonia.Automation.Peers.AutomationPeer peer) =>
             peer.GetChildren().SelectMany(c => Descendants(c).Prepend(c));
+    }
+
+    [AvaloniaFact]
+    public void A_Textareas_Bars_Are_Listed_Nowhere_To_UI_Automation()
+    {
+        using var setting = new Setting(OverflowScrollbars.Default);
+        var textarea = new Textarea { Rows = 3, Text = string.Join("\n", Enumerable.Range(1, 30).Select(i => $"Line {i}")) };
+        using var scene = new Scene(textarea, themes: SampleThemes);
+        var bar = Vertical(TextScroller(textarea));
+        Assert.NotEmpty(bar.GetVisualDescendants().OfType<RepeatButton>());
+
+        var peer = Avalonia.Automation.Peers.ControlAutomationPeer.CreatePeerForElement(bar);
+
+        Assert.False(peer.IsControlElement());
+        Assert.False(peer.IsContentElement());
+        Assert.NotEmpty(Descendants(peer));
+        Assert.All(Descendants(peer), p => Assert.False(p.IsControlElement() || p.IsContentElement(), $"{p.GetAutomationControlType()} is listed."));
+
+        static IEnumerable<Avalonia.Automation.Peers.AutomationPeer> Descendants(Avalonia.Automation.Peers.AutomationPeer peer) =>
+            peer.GetChildren().SelectMany(c => Descendants(c).Prepend(c));
+    }
+
+    [AvaloniaFact]
+    public void The_Overlay_Colour_Is_No_Base_Web_Token()
+    {
+        Assert.DoesNotContain("overflowScrollbars.overlayThumb", BaseTheme.LightTheme.Tokens.Keys);
+        Assert.DoesNotContain("overflowScrollbars.overlayThumb", BaseTheme.DarkTheme.Tokens.Keys);
     }
 
     [AvaloniaFact]

@@ -43,8 +43,8 @@
                                        Extent="{Binding Extent, ElementName=PART_ContentPresenter}" />
             </ScrollContentPresenter.GestureRecognizers>
           </ScrollContentPresenter>
-          <ScrollBar Name="PART_VerticalScrollBar" Grid.Column="1" Orientation="Vertical" AutomationProperties.AccessibilityView="Raw" />
-          <ScrollBar Name="PART_HorizontalScrollBar" Grid.Row="1" Orientation="Horizontal" AutomationProperties.AccessibilityView="Raw" />
+          <b:OverflowScrollBar Name="PART_VerticalScrollBar" Grid.Column="1" Orientation="Vertical" AutomationProperties.AccessibilityView="Raw" />
+          <b:OverflowScrollBar Name="PART_HorizontalScrollBar" Grid.Row="1" Orientation="Horizontal" AutomationProperties.AccessibilityView="Raw" />
           <!--
             The grip's corner, while the textarea resizes: the vertical bar ends above it, as Blink's ends at its scroll
             corner (RectForVerticalScrollbar), so the grip covers no part of it; the text runs under it as before.

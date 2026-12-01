@@ -65,8 +65,11 @@ themes, held at Avalonia's `Animation` priority so the theme's own comes back wh
 A template with no such parts (Input's text) shows nothing in any mode. The themes are looked up again when the
 resources round the scroller change, so a `BaseTheme` added after the scroller is shown still reaches it.
 
-Both themes, and the bars in the menu's list and the textarea's templates, are raw to UI Automation: a browser lists no
-CSS scroll bar, and a listbox's children are its options, as Base Web's. A resizable textarea keeps its grip's corner
+Both themes are raw to UI Automation, and the bars of the menu's list and the textarea are `OverflowScrollBar`s, styled as
+the app's theme styles a `ScrollBar` but out of UI Automation's control and content views, their buttons and thumb
+included (their peers still listed, so each reaches the window, #169): a browser lists no CSS scroll
+bar, and a listbox's children are its options, as Base Web's. The colour token is BaseTheme's resource but no token of a
+built theme (`ThemeDefaults` reads only the generated `Tokens/*.g.axaml`), as it isn't Base Web's. A resizable textarea keeps its grip's corner
 (16, `TextareaResizerCorner`) below its vertical bar, as Blink ends a bar at its scroll corner, so the grip covers no part
 of the bar and the overlay thumb never runs under it.
 
@@ -103,7 +106,15 @@ Tested in `tests/Metered.Tests/Controls/OverflowScrollbarsTests.cs` against thes
    width with no `Width` (20 columns) doesn't add the bar's, as Chromium's does.
 5. **A resizable textarea's scroll corner is its grip's 16**, Metered's own grip (Textarea 2), where Blink's is the scroll
    bar's thickness.
-6. **The overlay bar isn't dragged** (as Chromium's on Android, which isn't hit), and **a thumb Chromium would shorten
+6. **Metered's own templates lay their bars out as Avalonia's Simple theme does** (as built): beside the content, in a
+   column of their own. Under the Fluent theme, whose own scroller lays its auto-hiding bar over the content, the menu's
+   list and the textarea keep the bar's width beside their content under `Default`.
+7. **Any change of the offset shows the overlay bar**, a caret or a chosen option brought into view among them
+   (as built): Chromium shows it for a scroll on the compositor (input, and animated scrolls), which an instant scroll by
+   script may not be.
+8. **A track shorter than the thickness** puts the thumb partly outside the bar, as Chromium 141's own arithmetic does
+   (no clamp in `ComputeThumbQuadRectWithThumbThicknessScale`).
+9. **The overlay bar isn't dragged** (as Chromium's on Android, which isn't hit), and **a thumb Chromium would shorten
    at the ends of an overscroll** isn't: Avalonia doesn't overscroll.
 
 ## Trying it

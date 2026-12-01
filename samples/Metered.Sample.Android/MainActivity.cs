@@ -29,7 +29,8 @@ public class MainActivity : AvaloniaMainActivity
         // Before Avalonia makes the view, which opens this page: `run.ps1 -Page <title>` starts the activity with
         // `--es page <title>`; with no extra, as from the launcher, the list.
         App.StartPage = Intent?.GetStringExtra(App.PageExtra);
-        // `--es scrollbars <value>`: the scroll bars' setting, for checking each on a phone; with none, the platform's.
+        // `--es scrollbars <value>`: the scroll bars' setting, for checking each on a phone; with none, as it is (at a cold
+        // start the platform's). A name it doesn't know stops the app, as an unknown page does.
         App.UseScrollbars(Intent?.GetStringExtra(App.ScrollbarsExtra));
         base.OnCreate(savedInstanceState);
     }
@@ -45,7 +46,7 @@ public class MainActivity : AvaloniaMainActivity
     protected override void OnNewIntent(Intent? intent)
     {
         base.OnNewIntent(intent);
-        // A later intent's scroll bars take effect at once, with or without a page.
+        // A later intent's scroll bars take effect at once, with or without a page; with none, they stay as they are.
         App.UseScrollbars(intent?.GetStringExtra(App.ScrollbarsExtra));
         if (intent?.GetStringExtra(App.PageExtra) is not { } title)
             return;

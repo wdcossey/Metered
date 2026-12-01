@@ -26,7 +26,7 @@ internal static class ThemeDefaults
     {
         var light = new Dictionary<string, object>(StringComparer.Ordinal);
         var dark = new Dictionary<string, object>(StringComparer.Ordinal);
-        foreach (var path in BaseTheme.OrderForMerge(XamlManifest.Paths).Where(p => p.StartsWith("Tokens/", StringComparison.Ordinal)))
+        foreach (var path in BaseTheme.OrderForMerge(XamlManifest.Paths).Where(p => p.StartsWith("Tokens/", StringComparison.Ordinal) && p.EndsWith(".g.axaml", StringComparison.Ordinal)))
         {
             var include = new ResourceInclude(BaseUri) { Source = new Uri(BaseUri, path) };
             var dictionary = (ResourceDictionary)include.Loaded;
