@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
 using Avalonia.VisualTree;
 using Avalonia.Input;
@@ -111,13 +112,14 @@ internal static class MenuKit
 
     /// <summary>
     /// The empty state as Base Web marks it, to UI Automation (#184): menu.js's <c>aria-live</c> the live setting of the
-    /// element the list's control view shows, its parent there the list, and, as <c>aria-atomic</c> reads the region whole,
-    /// named by the whole message. Returns its peer.
+    /// element the list's control view shows for it (a text message's text block, or the part round a control), its parent
+    /// there the list, and, as <c>aria-atomic</c> reads the region whole, named by the whole message. Returns its peer.
     /// </summary>
     public static AutomationPeer AssertLiveRegion(Menu menu, string? text, string? ariaLive, bool? ariaAtomic)
     {
         var list = Peer((Control)menu.Part(Menu.ListPart)!);
-        var peer = Peer((Control)menu.Part(Menu.EmptyStatePart)!);
+        var part = (ContentPresenter)menu.Part(Menu.EmptyStatePart)!;
+        var peer = Peer(part.Content is not Control && part.Child is TextBlock made ? made : part);
         Assert.Equal("polite", ariaLive);
         Assert.True(peer.IsControlElement());
         Assert.True(peer.IsContentElement());

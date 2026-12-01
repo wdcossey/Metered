@@ -53,10 +53,11 @@ public class MenuStructureTests
                 case "EmptyState":
                     Assert.Contains(element, menu.Elements(Menu.EmptyStatePart));
                     Assert.Equal(e.Text, ((ContentPresenter)element).Content);
-                    // A live region the control view shows, its text once: a text element, the text block the presenter
-                    // makes in the raw view (#184).
+                    // A live region the control view shows, its text once: the text block the presenter makes from the
+                    // text, the presenter passed over (#184).
                     var state = MenuKit.AssertLiveRegion(menu, e.Text, e.AriaLive, e.AriaAtomic);
-                    Assert.Equal(AutomationControlType.Text, state.GetAutomationControlType());
+                    Assert.Same(MenuKit.Peer(((ContentPresenter)element).Child!), state);
+                    Assert.False(MenuKit.Peer(element).IsControlElement());
                     Assert.Empty(MenuKit.ControlChildren(state));
                     break;
                 case "ListItem":
@@ -70,7 +71,7 @@ public class MenuStructureTests
 
         // UI Automation's control view of the listbox: its options, each group's header and the empty state, in order, a
         // divider nothing of its own; each one's parent the list (#169).
-        var expected = rendered.Where(r => r is not Border).Select(MenuKit.Peer).ToList();
+        var expected = rendered.Where(r => r is not Border).Select(r => MenuKit.Peer(r is ContentPresenter { Child: { } message } ? message : r)).ToList();
         var children = MenuKit.ControlChildren(listPeer).ToList();
         Assert.Equal(expected, children);
         Assert.All(children, p => Assert.Same(listPeer, MenuKit.ControlParent(p)));

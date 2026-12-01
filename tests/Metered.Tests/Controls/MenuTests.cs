@@ -731,8 +731,11 @@ public class MenuTests
     }
 
     // menu.js marks the empty state aria-live="polite" and aria-atomic whatever its message (#184): a control as the message
-    // is under an element the control view shows, a group, polite, named by the whole message; the control's own elements
-    // keep their place under it, each one's parent the peer that lists it.
+    // is under an element the control view shows, polite, named by the whole message; the control's own elements keep their
+    // place under it, each one's parent the peer that lists it. Base Web leaves the element's type and name to the browser:
+    // a group, and the names joined by spaces, are Metered's own (Menu's known difference 17), as is following a name that
+    // changes in place, which a browser's live region says (Avalonia's Windows provider raises a live region's change on a
+    // name change, docs/avalonia-issues.md §5).
     [AvaloniaFact]
     public void An_empty_states_message_that_is_a_control_is_in_a_live_region_UI_Automation_shows()
     {
@@ -742,13 +745,25 @@ public class MenuTests
         using var scene = new Scene(menu);
         var empty = MenuOracle.Data.Structure.Single(c => c.Name == "empty").Elements.Single(e => e.Part == "EmptyState");
         var state = MenuKit.AssertLiveRegion(menu, "Nothing Try again", empty.AriaLive, empty.AriaAtomic);
+        Assert.Same(MenuKit.Peer((Control)menu.Part(Menu.EmptyStatePart)!), state);
         Assert.Equal(AutomationControlType.Group, state.GetAutomationControlType());
         Assert.Equal([MenuKit.Peer(text), MenuKit.Peer(again)], MenuKit.ControlChildren(state));
         Assert.All(MenuKit.ControlChildren(state), p => Assert.Same(state, MenuKit.ControlParent(p)));
+        Assert.Equal(AutomationLiveSetting.Off, AutomationProperties.GetLiveSetting(text));
 
-        // Named by an app, its own name.
-        AutomationProperties.SetName((Control)menu.Part(Menu.EmptyStatePart)!, "Empty");
+        // Its text changed in place: its name follows, its change raised.
+        var changes = new List<(object? Old, object? New)>();
+        state.PropertyChanged += (_, e) => { if (e.Property == AutomationElementIdentifiers.NameProperty) changes.Add((e.OldValue, e.NewValue)); };
+        text.Text = "Still nothing";
+        Assert.Equal([("Nothing Try again", "Still nothing Try again")], changes);
+        Assert.Equal("Still nothing Try again", state.GetName());
+
+        // Named by an app, its own name; a blank one is none.
+        var part = (Control)menu.Part(Menu.EmptyStatePart)!;
+        AutomationProperties.SetName(part, "Empty");
         Assert.Equal("Empty", state.GetName());
+        AutomationProperties.SetName(part, " ");
+        Assert.Equal("Still nothing Try again", state.GetName());
 
         // A text block of the app's is a control as any other: a group round it, the text block its own element.
         var block = new TextBlock { Text = "Gone" };
@@ -757,16 +772,21 @@ public class MenuTests
         var round = MenuKit.AssertLiveRegion(menu, "Gone", empty.AriaLive, empty.AriaAtomic);
         Assert.Equal(AutomationControlType.Group, round.GetAutomationControlType());
         Assert.Equal([MenuKit.Peer(block)], MenuKit.ControlChildren(round));
-        Assert.Equal(AccessibilityView.Default, AutomationProperties.GetAccessibilityView(block));
+        Assert.Equal(AutomationLiveSetting.Off, AutomationProperties.GetLiveSetting(block));
 
-        // Its message text again: a text element, the text block made from it in the raw view; the app's own controls never.
+        // Its message text again: the text block made from it the live region, the part passed over.
         menu.NoResultsMsg = "None";
         scene.Pump();
         var now = MenuKit.AssertLiveRegion(menu, "None", empty.AriaLive, empty.AriaAtomic);
         Assert.Equal(AutomationControlType.Text, now.GetAutomationControlType());
-        var made = ((ContentPresenter)menu.Part(Menu.EmptyStatePart)!).Child!;
-        Assert.Equal(AccessibilityView.Raw, AutomationProperties.GetAccessibilityView(made));
-        Assert.Equal(AccessibilityView.Default, AutomationProperties.GetAccessibilityView(block));
+        Assert.False(MenuKit.Peer((Control)menu.Part(Menu.EmptyStatePart)!).IsControlElement());
+        Assert.Equal(AutomationLiveSetting.Off, AutomationProperties.GetLiveSetting(block));
+
+        // A part let go follows its message no more.
+        var old = new List<object?>();
+        round.PropertyChanged += (_, e) => { if (e.Property == AutomationElementIdentifiers.NameProperty) old.Add(e.NewValue); };
+        block.Text = "Gone again";
+        Assert.Empty(old);
     }
 
     // ---- Keys by name ----

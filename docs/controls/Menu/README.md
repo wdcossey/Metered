@@ -107,11 +107,12 @@ From `stateful-container.js`, `menu.js` and `utils.js`:
   headers and the empty state (its boxes, panel and dividers are no control elements: its peer's children are
   its visual children, so each one's parent is the peer that lists it, which Windows' UI Automation needs, #169); an option a list item, selected while highlighted and the menu focused (`aria-selected`), not enabled
   when disabled (`aria-disabled`), named by its label or, with a child menu, by Base Web's `parentMenuItemAriaLabel`;
-  selecting it chooses it. The empty state is menu.js's live region (`aria-live="polite"`, `aria-atomic`) as an element
-  of the control view itself (#184), its live setting polite and its name its whole message: a text message is a text
-  element (the text block the presenter makes from it is kept in the raw view, so the text is there once), a control a
-  group round it, the control's own elements under it (known difference 17). A plain presenter's peer is no control
-  element, so the view went past it to the message's own element, whose live setting was off.
+  selecting it chooses it. The empty state is menu.js's live region (`aria-live="polite"`, `aria-atomic`), an element
+  the control view shows (#184), its live setting polite and its name its whole message: for a text message, the text
+  block the presenter makes from it (given the part's live setting; the presenter passed over, as before), and for a
+  control as the message, the part's own peer, a group round it with the control's own elements under it, which follows
+  their names and raises its own name's change (known difference 17). Before, the live setting was on the presenter,
+  whose peer is no control element, so the view went past it to the message's own element, whose live setting was off.
 
 ## How it is tested
 
@@ -140,7 +141,8 @@ state, `componentDidUpdate`); and its own `scrollItemIntoView` on the geometry i
   option's own, its template, a theme's template after the option is made again), the profile option by override (a picture that isn't an image: none), links (followed
   whatever `ItemSelect` does), UI Automation, items that change, options made again taking their controls, a menu following
   its collection only in the tree and letting its letters go out of it, the empty state's content, a control as its
-  message in its live region (a group named by the whole message, an app's name, and text again), keys by name.
+  message in its live region (a group named by the whole message and following it as it changes, an app's name, a blank
+  one, text again, a part let go), keys by name.
 - `MenuNestedTests` (14): a child open while highlighted, the arrow keys between menus, a child opened again afresh, Escape,
   the back request as that Escape (a child a tap opened, a focused child, a child above the popover the menu is in, a
   child that Escape leaves open, the parent's focus after an unfocused child closed), the nested hover, a hidden menu not
@@ -215,14 +217,18 @@ state, `componentDidUpdate`); and its own `scrollItemIntoView` on the geometry i
     popover, and Select's dropdown, are in the window's overlay layer, not in the page, so their focus scrolled no page
     before either. Tried headless (`MenuTests`, `MenuPageTests`, `SelectTests`), not yet on a phone.
 17. **The empty state's live region to UI Automation** (#184; forced, and chosen as built). menu.js marks the empty state
-    `aria-live="polite"` and `aria-atomic`; a browser exposes the element as a live region with the message's text
-    under it. Here the part's own peer (`MenuEmptyStateAutomationPeer`) is the live region, an element of the control view,
-    its live setting polite (the part's `AutomationProperties.LiveSetting`). Forced: UI Automation has no `aria-atomic`,
-    and a screen reader says a live region's name, so the element is named by its whole message, unless an app names it.
-    Chosen: a text message is a text element, the text block made from it kept in the raw view so the text isn't there
-    twice; a control as the message is a group round it, named by the names of the elements the control view shows in
-    it, in order, joined by spaces, its own elements left in their views. Forced too: Avalonia's Android helper (12.1.4)
-    never reads a live setting, and its Windows provider raises a live region's change only when a live element's name
-    changes, not when one appears (docs/avalonia-issues.md §5). Tried headless (`MenuStructureTests`, `MenuTests`,
-    `SelectStructureTests`, `SelectTests`); whether Narrator or TalkBack says "No results" as it appears is not tried yet.
+    `aria-live="polite"` and `aria-atomic`; a browser makes its element the live region, the message's text under it, and
+    leaves its role and name to its own rules. Here the live region is the element UI Automation's control view shows for
+    the message, its live setting the part's (polite). A text message: the text block the presenter makes from it,
+    a text element named by its text, which Avalonia's own peer follows as its text changes; the presenter is passed over,
+    so the text is there once. A control as the message (chosen): the part's own peer (`MenuEmptyStateAutomationPeer`), a
+    group round the control, named by the names of the elements the control view shows in it, in order, joined by
+    spaces, unless an app names the part; it follows those names and raises its own name's change. Forced: UI Automation
+    has no `aria-atomic`, and a screen reader says a live region's name, so the group's name is its whole message; a
+    control with no named element in it (an icon alone) leaves it unnamed, as a browser's region of an unnamed image says
+    nothing. Forced too: Avalonia's Android helper (12.1.4) never reads a live setting, and its Windows provider raises a
+    live region's change only when a live element's name changes, not when one appears (docs/avalonia-issues.md §5); on
+    Android a control message's group is a node of its own named by the whole message, over its elements' nodes. Tried
+    headless (`MenuStructureTests`, `MenuTests`, `SelectStructureTests`, `SelectTests`); whether Narrator or TalkBack says
+    "No results" as it appears is not tried yet (#202).
 

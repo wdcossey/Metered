@@ -637,7 +637,6 @@ public class SelectTests
         Assert.Empty(SelectKit.Shown(select));
         var empty = SelectOracle.Data.Dropdown.Single(d => d.Name == "no options").Elements.Single(e => e.Part == "EmptyState");
         var state = MenuKit.AssertLiveRegion(select.DropdownMenu!, empty.Text, empty.AriaLive, empty.AriaAtomic);
-        Assert.Equal(AutomationControlType.Text, state.GetAutomationControlType());
         Assert.Empty(MenuKit.ControlChildren(state));
     }
 

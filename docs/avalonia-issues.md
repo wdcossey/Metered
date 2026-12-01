@@ -136,12 +136,13 @@ Automation a peer's live setting, and raises `LiveRegionChanged` only from a pee
 (`OnPeerPropertyChanged`, when the name changes and the live setting isn't off): a live element that appears with its text,
 as the empty state does when a menu or Select's dropdown becomes empty, raises only the list's structure change.
 
-**Where it matters.** Menu's empty state, in a menu and in Select's dropdown: its peer is a live region in the control view
-(#184), but whether Narrator says "No results" as it appears, and TalkBack anything at all, is for a real window and a
-phone.
+**Where it matters.** Menu's empty state, in a menu and in Select's dropdown: its live region is an element of the
+control view (#184), but whether Narrator says "No results" as it appears, and TalkBack anything at all, is for a real
+window and a phone (#202).
 
-**Metered's work round.** None yet. If Narrator says nothing as the empty state appears, its peer could raise its name's
-change once it is shown, which Avalonia's Windows provider turns into `LiveRegionChanged`. On Android, nothing short of a
-helper of Metered's own.
+**Metered's work round.** For a change in place: a text message's text block raises its own name's change as its text
+changes (Avalonia's `TextBlockAutomationPeer`), and a control message's group follows its elements' names and raises its
+own (`MenuEmptyStateAutomationPeer`). Nothing yet for a live region that appears: if Narrator says nothing then, the
+element could raise its name's change once it is shown. On Android, nothing short of a helper of Metered's own.
 
 **Look again** when Avalonia is upgraded, and after the device check.
