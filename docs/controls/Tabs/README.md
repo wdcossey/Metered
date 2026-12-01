@@ -70,8 +70,9 @@ its animated highlight and its WAI-ARIA 1.1 keys. No prop of tabs-motion is mark
   over `timing400` on `easeInOutQuinticCurve`. A change of the active tab's size or place moves it too (Base Web's
   ResizeObserver on each tab).
 - **Scrolling**: when the tabs are first shown, a list that overflows is scrolled so the active tab's centre is its
-  centre (`scrollParentToCentreTarget`, clamped); a new active tab is brought into view (`scrollIntoView` nearest, the
-  page round it too).
+  centre (`scrollParentToCentreTarget`, clamped), once the list has a size of its own: a list first laid out with none,
+  as a page is on Android before its view has its surface, is centred when it first has one, unless the key has changed
+  by then (#192); a new active tab is brought into view (`scrollIntoView` nearest, the page round it too).
 - **Keys** (`handleKeyDown`): on a focused tab, Left and Right (Up and Down vertically) move the focus to the previous or
   next tab that isn't disabled, wrapping at the ends, and with `ActivateOnFocus` choose it; with only one such tab
   nothing moves. A vertical list takes its arrows, so the page doesn't scroll; a horizontal one doesn't. Enter and Space
