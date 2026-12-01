@@ -346,14 +346,11 @@ public class Tag : TemplatedControl
         }
 
         var inherited = GetValue(TextElement.ForegroundProperty);
-        CustomForeground = fg is { } f ? Brush(CustomForeground, f) : inherited;
-        CustomBackground = bg is { } b ? Brush(CustomBackground, b) : null;
-        CustomBorderBrush = border is { } c ? Brush(CustomBorderBrush, c) : CustomForeground;
+        // An immutable brush equals another of its colour, so the same colour changes nothing and redraws nothing.
+        CustomForeground = fg is { } f ? new ImmutableSolidColorBrush(f) : inherited;
+        CustomBackground = bg is { } b ? new ImmutableSolidColorBrush(b) : null;
+        CustomBorderBrush = border is { } c ? new ImmutableSolidColorBrush(c) : CustomForeground;
     }
-
-    /// <summary>The brush of a colour: the one already given when it is that colour, so nothing changes or redraws.</summary>
-    private static IBrush Brush(IBrush? old, Color colour) =>
-        old is ImmutableSolidColorBrush { Opacity: 1 } same && same.Color == colour ? same : new ImmutableSolidColorBrush(colour);
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {

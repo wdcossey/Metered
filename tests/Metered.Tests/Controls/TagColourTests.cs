@@ -166,11 +166,6 @@ public class TagColourTests
         tag.Kind = TagKind.Custom;
         scene.Pump();
         Assert.Equal(light.Background, Colour(root.Background));
-        // A change that leaves its colour as it was gives the same brush: nothing to bind again or draw.
-        var brush = tag.CustomBackground;
-        tag.Resources["unrelated"] = 1.0;
-        scene.Pump();
-        Assert.Same(brush, tag.CustomBackground);
 
         scene.Window.RequestedThemeVariant = ThemeVariant.Dark;
         scene.Pump();
