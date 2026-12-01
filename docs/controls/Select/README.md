@@ -64,12 +64,13 @@ select gives them to the menu as its overrides, under its own (the list's max he
 merges them. The `Popover` override's props are merged over select-component.js's own props for it (placement bottom, no
 margin, no auto focus or focus lock, accessibility none), as Base Web spreads them after.
 
-**The tag**: `SelectTag`, Base Web's Tag at what `multi-value.js` gives it (gray, primary, small, closeable, its root's 2 px
-margins), with Tag's parts `Root` (a `RadioMark`, which draws its overlay and its ring), `Text`, `Action` and `ActionIcon`,
-their themes `SelectTag.Styled{Part}` and its own `Overrides` (known difference 6). A label that React renders as text, a
-string or a number (as `String(n)` writes it), is a line of LabelSmall's line height (16 px) centred in the tag's 24 px, over
-its padding and drawn whole, as tag.js's border-box root, a flex row that centres its items, centres its `Text` span
-(`SelectTag.TextTemplate`, #137); a control is laid out as itself, and any other label is drawn by the app's data templates.
+**The tag**: `SelectTag`, a Metered `Tag` (`docs/controls/Tag/`, #180) at what `multi-value.js` gives Base Web's Tag
+(gray, primary, small, closeable, its root's 2 px margins), with Tag's parts `Root` (a `TagRoot`, which draws its overlay
+over its border and its label, and its ring), `Text`, `Action` and `ActionIcon`, their themes `SelectTag.Styled{Part}` and
+its own `Overrides` (known difference 6). A label that React renders as text, a string or a number (as `String(n)` writes
+it), is a line of LabelSmall's line height (16 px) centred in the tag's 24 px, over its padding and drawn whole, as tag.js's
+border-box root, a flex row that centres its items, centres its `Text` span (`Tag.TextTemplate`, #137), and as wide as the
+room where it is cut; a control is laid out as itself, and any other label is drawn by the app's data templates.
 
 **States**, on the select and every part (getSharedProps): `:size-*`, `:is-focused`, `:is-pseudo-focused`, `:is-open`,
 `:error`, `:positive`, `:multi`, `:has-value` (`!$isEmpty`), `:searchable`, `:type-search`, `:is-loading`,
@@ -173,8 +174,8 @@ functions for every combination of states. 160 tests:
    last value in its place, so the focused tag stays unless it is the last. Here only the focused tag goes. The
    alternative: Base Web's.
 5. **`Placeholder` is text** (chosen; kept on the 2026-11-28 decisions page): Base Web's is any node. The alternative: any content, as `NoResultsMsg` is.
-6. **The tag is `SelectTag`, only what the select uses of Base Web's Tag** (not yet): until Metered has the Tag control. Its
-   parts and overrides are Base Web's Tag's; a `Tag` override's `component` can't replace it (ADR 0001, forced).
+6. **A `Tag` override's `component` can't replace the tag** (forced, ADR 0001): the tag is a `SelectTag`, a Metered `Tag`
+   (#180), its parts and overrides Base Web's Tag's; the Tag's own known differences are its (Tag's README).
 7. **Back closes the dropdown** (chosen, kept on the 2026-11-28 decisions page; Base Web has no back request): Avalonia's back request is the popover's
    Escape while it is open (#123's rule), so the shell stays on its page.
 8. **No hidden `Input` in a select that isn't searchable** (forced): its input's box is the focusable element, as
