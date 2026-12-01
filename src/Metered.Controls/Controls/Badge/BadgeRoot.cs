@@ -32,6 +32,8 @@ public class BadgeRoot : Panel
     static BadgeRoot()
     {
         AffectsMeasure<BadgeRoot>(IsAnchoredProperty);
+        // Right to left the Positioner is arranged mirrored, so a new direction arranges it again.
+        AffectsArrange<BadgeRoot>(FlowDirectionProperty);
     }
 
     /// <summary>

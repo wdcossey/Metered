@@ -7,7 +7,8 @@ namespace Metered.Controls;
 /// <summary>
 /// Base Web's <c>NotificationCircle</c> (baseui 18.2.0, <c>badge/notification-circle.js</c>): a circle with a number or an
 /// icon (<see cref="Content"/>), a number over 9 shown as <c>9+</c>; placed over its <see cref="BadgeBase.Anchor"/> at the
-/// top left or right (<see cref="Placement"/>: any other is the top right's), or inline where it has none.
+/// top left or right (<see cref="Placement"/>: any other is placed as the top right is, though an offset still takes the
+/// side the given placement names, as Base Web's does), or inline where it has none.
 /// </summary>
 /// <remarks>
 /// Its part is Base Web's <c>StyledNotificationCircle</c>, under the override key <c>Badge</c>, its theme
@@ -32,7 +33,11 @@ public class NotificationCircle : BadgeBase
     /// </summary>
     public object? Content { get => GetValue(ContentProperty); set => SetValue(ContentProperty, value); }
 
-    /// <summary>Base Web's <c>placement</c>: the top right by default; only the top left is placed elsewhere.</summary>
+    /// <summary>
+    /// Base Web's <c>placement</c>: the top right by default; only the top left is placed elsewhere, but an offset takes the
+    /// side the given placement names (<c>BottomLeft</c> with a horizontal offset sets <c>left</c> as well as the top
+    /// right's <c>right</c>, and the Positioner stretches between them), as Base Web's does.
+    /// </summary>
     public BadgePlacement Placement { get => GetValue(PlacementProperty); set => SetValue(PlacementProperty, value); }
 
     /// <summary>
@@ -44,10 +49,7 @@ public class NotificationCircle : BadgeBase
     internal static object? Shown(object? content) => content switch
     {
         bool => null,
-        double d when d > 9 => "9+",
-        float f when f > 9 => "9+",
-        decimal m when m > 9 => "9+",
-        sbyte or byte or short or ushort or int or uint or long or ulong when Convert.ToDecimal(content, CultureInfo.InvariantCulture) > 9 => "9+",
+        _ when BadgeBase.JsNumber(content) > 9 => "9+",
         _ => content,
     };
 

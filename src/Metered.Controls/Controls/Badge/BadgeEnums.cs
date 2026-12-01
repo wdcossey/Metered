@@ -27,7 +27,8 @@ public enum BadgeColor
 /// <summary>
 /// Base Web's badge <c>PLACEMENT</c>: a corner inside the anchor, or an edge, by side and end (<c>TopLeftEdge</c> is on
 /// the top edge, at its left; <c>LeftTopEdge</c> on the left edge, at its top), or the middle of the top or bottom edge.
-/// A notification circle and a hint dot are placed at the top left or right; any other placement is the top right's.
+/// A notification circle is placed at the top left or right: any other placement is placed as the top right, though an
+/// offset still takes the side the given placement names, as Base Web's does.
 /// </summary>
 public enum BadgePlacement
 {

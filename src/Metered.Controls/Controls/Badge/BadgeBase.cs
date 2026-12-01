@@ -1,8 +1,11 @@
+using System.Globalization;
+using System.Numerics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Metadata;
+using Avalonia.VisualTree;
 
 namespace Metered.Controls;
 
@@ -126,12 +129,52 @@ public abstract class BadgeBase : TemplatedControl
         null => false,
         bool b => b,
         string s => s.Length > 0,
-        double d => d != 0 && !double.IsNaN(d),
-        float f => f != 0 && !float.IsNaN(f),
-        decimal m => m != 0,
-        sbyte or byte or short or ushort or int or uint or long or ulong => Convert.ToDecimal(value, System.Globalization.CultureInfo.InvariantCulture) != 0,
-        _ => true,
+        _ => JsNumber(value) is not { } n || (n != 0 && !double.IsNaN(n)),
     };
+
+    /// <summary>
+    /// A .NET number as the number JavaScript would hold, a double: any of the number types (a float by its own shortest
+    /// digits, so 0.1f is 0.1); null for anything else.
+    /// </summary>
+    internal static double? JsNumber(object? value) => value switch
+    {
+        double d => d,
+        float f => double.Parse(f.ToString("R", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture),
+        decimal m => (double)m,
+        Half h => (double)h,
+        sbyte or byte or short or ushort or int or uint or long or ulong => Convert.ToDouble(value, CultureInfo.InvariantCulture),
+        nint i => i,
+        nuint u => u,
+        Int128 i => (double)i,
+        UInt128 u => (double)u,
+        BigInteger b => (double)b,
+        _ => null,
+    };
+
+    /// <summary>
+    /// The app's collection is followed only while the badge is shown, so that one shared by many badges (a resource)
+    /// doesn't keep those gone; shown again, it is read afresh.
+    /// </summary>
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        Watch(Overrides);
+        ApplyOverrides();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        Watch(null);
+    }
+
+    private void Watch(OverrideCollection? overrides)
+    {
+        if (ReferenceEquals(_watched, overrides)) return;
+        if (_watched is not null) _watched.CollectionChanged -= OnOverridesChanged;
+        _watched = overrides;
+        if (_watched is not null) _watched.CollectionChanged += OnOverridesChanged;
+    }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -145,9 +188,7 @@ public abstract class BadgeBase : TemplatedControl
         base.OnPropertyChanged(change);
         if (change.Property == OverridesProperty)
         {
-            if (_watched is not null) _watched.CollectionChanged -= OnOverridesChanged;
-            _watched = Overrides;
-            if (_watched is not null) _watched.CollectionChanged += OnOverridesChanged;
+            Watch(this.IsAttachedToVisualTree() ? Overrides : null);
             ApplyOverrides();
         }
         else if (Affects(change.Property)) Update();

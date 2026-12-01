@@ -55,6 +55,8 @@ public class BadgeBox : ContentPresenter
         var edge = Padding + BorderThickness;
         var inner = finalSize.Deflate(edge);
         var size = child.DesiredSize;
+        var stretchX = HorizontalContentAlignment == HorizontalAlignment.Stretch;
+        var stretchY = VerticalContentAlignment == VerticalAlignment.Stretch;
         var x = HorizontalContentAlignment switch
         {
             HorizontalAlignment.Center => (inner.Width - size.Width) / 2,
@@ -67,7 +69,8 @@ public class BadgeBox : ContentPresenter
             VerticalAlignment.Bottom => inner.Height - size.Height,
             _ => 0,
         };
-        child.Arrange(new Rect(edge.Left + x, edge.Top + y, size.Width, size.Height));
+        // Stretch (an app's override; Base Web's flex rows never stretch their item across) fills the box that way.
+        child.Arrange(new Rect(edge.Left + x, edge.Top + y, stretchX ? Math.Max(0, inner.Width) : size.Width, stretchY ? Math.Max(0, inner.Height) : size.Height));
         return finalSize;
     }
 
@@ -85,20 +88,10 @@ public class BadgeBox : ContentPresenter
         return line;
     });
 
-    internal static bool IsText(object? content) =>
-        content is string or sbyte or byte or short or ushort or int or uint or long or ulong or float or double or decimal;
+    internal static bool IsText(object? content) => content is string || BadgeBase.JsNumber(content) is not null;
 
-    internal static string TextOf(object? content) => content switch
-    {
-        string s => s,
-        double d => Slider.JsNumber(d),
-        // A float's own shortest digits (0.1f is 0.1), and a decimal's value without its trailing zeros (1.50m is 1.5), each
-        // as the number JavaScript would hold.
-        float f => Slider.JsNumber(double.Parse(f.ToString("R", System.Globalization.CultureInfo.InvariantCulture), System.Globalization.CultureInfo.InvariantCulture)),
-        decimal m => Slider.JsNumber((double)m),
-        IFormattable n => n.ToString(null, System.Globalization.CultureInfo.InvariantCulture),
-        _ => "",
-    };
+    internal static string TextOf(object? content) =>
+        content as string ?? (BadgeBase.JsNumber(content) is { } n ? Slider.JsNumber(n) : "");
 
     /// <summary>
     /// <see cref="TextTemplate"/> for the box's own content alone: a data template in its <c>DataTemplates</c> is found by

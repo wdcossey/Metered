@@ -372,6 +372,114 @@ public class BadgeTests
     }
 
     [AvaloniaFact]
+    public void A_badges_place_stays_Base_Webs_as_the_direction_changes_while_shown()
+    {
+        // badge.js's sides are the page's own: a topRight badge stays at the top right right to left.
+        var badge = new Badge { Content = new Border { Width = 40, Height = 10 }, Anchor = new Border { Width = 220, Height = 140 } };
+        var host = new StackPanel { Margin = new Thickness(40), Children = { badge } };
+        using var scene = new Scene(host);
+        Point At() => BadgeLayoutTests.OnPage(Part(badge), scene.Window).Position - BadgeLayoutTests.OnPage(Root(badge), scene.Window).Position;
+        Assert.Equal(new Point(220 - 16 - 48, 16), At());
+        host.FlowDirection = FlowDirection.RightToLeft;
+        scene.Pump();
+        Assert.Equal(new Point(220 - 16 - 48, 16), At());
+        host.FlowDirection = FlowDirection.LeftToRight;
+        scene.Pump();
+        Assert.Equal(new Point(220 - 16 - 48, 16), At());
+    }
+
+    [AvaloniaFact]
+    public void Every_number_type_is_a_number()
+    {
+        // JavaScript has one number: each of .NET's is one, 0 false, over 9 a circle's 9+, written as JavaScript writes it.
+        foreach (var zero in new object[] { (nint)0, (nuint)0, Half.Zero, Int128.Zero, UInt128.Zero, System.Numerics.BigInteger.Zero, 0m, 0f, double.NaN })
+            Assert.False(BadgeBase.Truthy(zero));
+        foreach (var ten in new object[] { (nint)10, (nuint)10, (Half)10, (Int128)10, (UInt128)10, new System.Numerics.BigInteger(10) })
+        {
+            Assert.True(BadgeBase.Truthy(ten));
+            Assert.Equal("9+", NotificationCircle.Shown(ten));
+            Assert.Equal("10", BadgeBox.TextOf(ten));
+        }
+
+        var badge = new Badge { Content = "New", Anchor = (nint)0 };
+        using var scene = new Scene(badge);
+        Assert.False(Root(badge).IsAnchored);
+    }
+
+    [AvaloniaFact]
+    public void Content_stretched_by_an_override_fills_the_part()
+    {
+        var fill = new Border();
+        var badge = new Badge
+        {
+            Content = fill,
+            Overrides =
+            [
+                new Override
+                {
+                    Part = "Badge",
+                    Style = new ControlTheme(typeof(BadgeBox))
+                    {
+                        Setters =
+                        {
+                            new Setter(ContentPresenter.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch),
+                            new Setter(Layoutable.WidthProperty, 60.0),
+                        },
+                    },
+                },
+            ],
+        };
+        using var scene = new Scene(badge);
+        var c = BadgeOracle.Value.Looks.First(l => l.Component == "Badge" && l.Shape == "rectangle");
+        Assert.Equal(60 - c.Padding.Left - c.Padding.Right, fill.Bounds.Width);
+    }
+
+    [AvaloniaFact]
+    public void A_shared_overrides_collection_is_followed_only_while_shown()
+    {
+        OverrideCollection shared = [];
+        var host = new StackPanel();
+        using var scene = new Scene(host);
+        var badge = new Badge { Content = "New", Overrides = shared };
+        host.Children.Add(badge);
+        scene.Pump();
+        shared.Add(StyleOf("Badge", typeof(BadgeBox), Layoutable.MarginProperty, new Thickness(2)));
+        scene.Pump();
+        Assert.Equal(new Thickness(2), Part(badge).Margin);
+
+        // Gone from the page, the shared collection doesn't keep it.
+        var gone = Gone(host, shared);
+        scene.Pump();
+        for (var i = 0; i < 3 && gone.IsAlive; i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+
+        Assert.False(gone.IsAlive);
+
+        // Shown again, a badge reads the collection afresh.
+        host.Children.Remove(badge);
+        scene.Pump();
+        shared.Clear();
+        shared.Add(StyleOf("Badge", typeof(BadgeBox), Layoutable.MarginProperty, new Thickness(3)));
+        host.Children.Add(badge);
+        scene.Pump();
+        Assert.Equal(new Thickness(3), Part(badge).Margin);
+    }
+
+    /// <summary>A badge shown with the shared collection, then removed; only a weak reference to it is kept.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static WeakReference Gone(Panel host, OverrideCollection shared)
+    {
+        var other = new Badge { Content = "Other", Overrides = shared };
+        host.Children.Add(other);
+        host.Measure(Size.Infinity);
+        host.Children.Remove(other);
+        return new WeakReference(other);
+    }
+
+    [AvaloniaFact]
     public void Content_that_is_a_control_is_laid_out_as_itself_down_the_middle()
     {
         var icon = new Border { Width = 12, Height = 12 };
@@ -447,6 +555,8 @@ public class BadgeTests
     [InlineData("10", "auto")]
     [InlineData("4 px", "auto")]
     [InlineData("abc", "auto")]
+    [InlineData("5.", "auto")]
+    [InlineData("5.px", "auto")]
     [InlineData("", "auto")]
     [InlineData(null, "auto")]
     public void An_offset_is_read_as_CSS_reads_a_length(string? text, string expected)

@@ -9,9 +9,9 @@
 // is CSS 2.2's for an absolutely positioned, non-replaced element, §10.3.7 across and §10.6.4 down, in the Root's padding
 // box (§10.1, item 4), the anchor's own; percentages of its width across and of its height down (§9.3.2); `translateX`
 // moving it by its own width's share (CSS Transforms 1, §20); the Badge inside it, an inline-flex box, at the start of its
-// line (CSS 2.2 §16.2: text-align's initial `start`). `place` below is that, and nothing else. Checked by hand against
-// Base Web's components rendered in a headless Chromium 158, every placement over a box measured there (its part's
-// rectangle in the Root): the same, 445 of 445 (2026-12-01).
+// line (CSS 2.2 §16.2: text-align's initial `start`). `place` below is that, and nothing else. badge-chromium.js checks
+// it by hand against Base Web's components laid out in headless Chromium, every placement over a box measured there (its
+// part's rectangle in the Root): the same, 445 of 445, in Chromium 158 (2026-12-01).
 //
 // Kept apart from tools/tokens/badge.js, which writes the themes: the tests compare one with the other. Read by cases.js,
 // which writes tests/Metered.Tests/Reference/badge.oracle.json.
@@ -231,7 +231,7 @@ const ABSOLUTE = { px: 1, in: 96, cm: 96 / 2.54, mm: 96 / 25.4, q: 96 / 101.6, p
 function length(v) {
   if (v === undefined || v === null) return { kind: 'auto', value: 0 };
   const s = String(v).trim();
-  const number = '([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?)';
+  const number = '([+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[eE][+-]?\\d+)?)';
   let m = new RegExp(`^${number}([a-z]+)$`, 'i').exec(s);
   if (m && ABSOLUTE[m[2].toLowerCase()] !== undefined) return { kind: 'px', value: Number(m[1]) * ABSOLUTE[m[2].toLowerCase()] };
   if (m) throw new Error(`a length the oracle doesn't read: ${s}`);

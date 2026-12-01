@@ -85,8 +85,9 @@ functions evaluated with them (`tools/reference/badge.js`):
   width's share. The part at the start of the Positioner's line. Base Web's sides are the page's own whatever the
   direction (a badge's `topRight` stays at the right); right to left, Avalonia's mirror is undone for the Positioner's
   place, and a hint dot takes `topLeft`, as `hint-dot.js` does, and a stretched Positioner's part sits at its right.
-  `tools/reference/badge.js` solves this in Node; checked by hand against Base Web's components rendered in a headless
-  Chromium 158, each of the 445 placements over a box measured there: the same, every one (2026-12-01).
+  `tools/reference/badge.js` solves this in Node; `tools/reference/badge-chromium.js` checks it by hand against Base
+  Web's components laid out in headless Chromium, each of the 445 placements over a box measured there: the same, every
+  one, in Chromium 158 (2026-12-01).
 - **Lengths** as CSS reads an offset (CSS Values and Units 4): a number with `px` or another absolute unit, in any case,
   a percentage, a zero with no unit; text that is no length, or a number with no unit, is a declaration a browser drops,
   which leaves the side `auto`.
@@ -111,8 +112,10 @@ offset's side is bound to the control's `HorizontalLength` or `VerticalLength`.
   over an anchor (and an override set before the anchor), a hint dot right to left and over text, a click on the part
   over its anchor, content that is a control, content larger than the part centred over it, a part wider than its anchor
   and its room, the Root's and the Positioner's normal line height, the text template the part's own content's only,
-  booleans, an override added while anchored, `9+` of every number type, a number written as JavaScript writes it,
-  CSS's lengths (22 cases) and those not read, the text's line centred down the part.
+  booleans, an override added while anchored, a shared overrides collection followed only while shown, a badge's place
+  as the direction changes while shown, content an override stretches, every number type a number, `9+` of each, a
+  number written as JavaScript writes it, CSS's lengths (24 cases) and those not read, the text's line centred down the
+  part.
 - `Controls/BadgeColourTests`: each component's part light and dark in every hierarchy, shape and colour (60 cases:
   fill, text colour and font, the text's, size, radius, padding, border, where its content goes, the fill and ring
   drawn); hidden (3); the theme variant switched.

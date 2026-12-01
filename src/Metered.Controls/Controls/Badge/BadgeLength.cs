@@ -66,7 +66,7 @@ public readonly struct BadgeLength : IEquatable<BadgeLength>
         ["px"] = 1, ["in"] = 96, ["cm"] = 96 / 2.54, ["mm"] = 96 / 25.4, ["q"] = 96 / 101.6, ["pt"] = 96.0 / 72, ["pc"] = 16,
     };
 
-    private static readonly Regex Number = new(@"^([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)([a-zA-Z]*|%)$", RegexOptions.CultureInvariant);
+    private static readonly Regex Number = new(@"^([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)([a-zA-Z]*|%)$", RegexOptions.CultureInvariant);
 
     /// <summary>Reads CSS's text; text a browser drops, and a length Metered doesn't read, is <c>auto</c>.</summary>
     public static BadgeLength Parse(string? text)
