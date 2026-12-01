@@ -1480,12 +1480,14 @@ try {
             $ob = try { (PartNear 'Body' $overrides).Current.BoundingRectangle } catch { $null }
             Check 'and its body is shown beside it' ($ob -and [math]::Abs(($ob.Y + $ob.Height / 2) - ($o.Y + $o.Height / 2)) -le (Px 120)) "the nearest Body shown: '$ob', the anchor's row $o"
             # Drawn there: its fill (colors.warning) inside its top edge, clear of its rounded corner and its text, isn't the
-            # page's, read in the page's left margin at the same height.
+            # page's, read in the page's left margin at the same height, above the footer (left over the page's foot here).
             if ($ob) {
                 $fy = [int]($ob.Y + (Px 2))
+                $footer = RawFind $win (New-Object Windows.Automation.PropertyCondition $AE::AutomationIdProperty, 'Footer')
+                $foot = if ($footer -and -not $footer.Current.IsOffscreen) { $footer.Current.BoundingRectangle.Y } else { $v.Bottom }
                 $fill = Pixel ([int]($ob.X + (Px 8))) $fy
                 $page = Pixel ([int]($v.X + (Px 4))) $fy
-                Check 'and drawn there' ($fill -ne $page) ('its fill {0:X8}, the page {1:X8}' -f $fill, $page)
+                Check 'and drawn there' (($fy -lt $foot) -and ($fill -ne $page)) ('its fill {0:X8}, the page {1:X8}, at {2} above the footer at {3}' -f $fill, $page, $fy, $foot)
             }
             $scroll.SetScrollPercent(-1, 0)
             Start-Sleep -Milliseconds 400

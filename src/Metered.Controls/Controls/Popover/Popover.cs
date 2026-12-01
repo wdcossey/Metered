@@ -702,8 +702,8 @@ public class Popover : TemplatedControl
         if (_top is null) return false;
         foreach (var v in anchor.GetVisualAncestors())
         {
-            // In another popover's layer, hidden: its body, or what is round the anchor in it, isn't shown.
-            if (v is OverlayPopupHost && !anchor.IsEffectivelyVisible) return true;
+            // In another popover's layer, hidden: its popup's host's one child, the body, isn't shown.
+            if (v is OverlayPopupHost { Content: Visual { IsVisible: false } }) return true;
             if (v is ScrollContentPresenter view && view.TranslatePoint(default, _top) is { } at && Tether.OutOfBoundaries(box, new Rect(at, view.Bounds.Size)))
             {
                 return true;
