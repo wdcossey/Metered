@@ -750,6 +750,15 @@ public class MenuTests
         AutomationProperties.SetName((Control)menu.Part(Menu.EmptyStatePart)!, "Empty");
         Assert.Equal("Empty", state.GetName());
 
+        // A text block of the app's is a control as any other: a group round it, the text block its own element.
+        var block = new TextBlock { Text = "Gone" };
+        menu.NoResultsMsg = block;
+        scene.Pump();
+        var round = MenuKit.AssertLiveRegion(menu, "Gone", empty.AriaLive, empty.AriaAtomic);
+        Assert.Equal(AutomationControlType.Group, round.GetAutomationControlType());
+        Assert.Equal([MenuKit.Peer(block)], MenuKit.ControlChildren(round));
+        Assert.Equal(AccessibilityView.Default, AutomationProperties.GetAccessibilityView(block));
+
         // Its message text again: a text element, the text block made from it in the raw view; the app's own controls never.
         menu.NoResultsMsg = "None";
         scene.Pump();
@@ -757,7 +766,7 @@ public class MenuTests
         Assert.Equal(AutomationControlType.Text, now.GetAutomationControlType());
         var made = ((ContentPresenter)menu.Part(Menu.EmptyStatePart)!).Child!;
         Assert.Equal(AccessibilityView.Raw, AutomationProperties.GetAccessibilityView(made));
-        Assert.Equal(AccessibilityView.Default, AutomationProperties.GetAccessibilityView(text));
+        Assert.Equal(AccessibilityView.Default, AutomationProperties.GetAccessibilityView(block));
     }
 
     // ---- Keys by name ----
