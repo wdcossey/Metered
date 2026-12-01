@@ -90,6 +90,8 @@ These are the ones to revisit first.
 | Tag | The root, a button named `Remove …`, does nothing when activated unless it is clickable | UI Automation's invoke on a closeable tag that isn't clickable is its action (`ActionClick`), as Select's tag's was | as built (#180) | [Tag 2](controls/Tag/README.md#known-differences) |
 | Tag | `onKeyDown` gets every key; the tag's own keys go on to the page | Enter, Space, Backspace and Delete are handled where the tag acts on them; an app's `KeyDown` sees them with `handledEventsToo` | as built (#180) | [Tag 3](controls/Tag/README.md#known-differences) |
 | Tag | The start enhancer's container is `aria-hidden`, and all it holds | The container and the enhancer it presents are raw to UI Automation; a control inside a composite enhancer keeps its own view (Avalonia's views are per element; the tree stays connected, #169) | as built (#180) | [Tag 13](controls/Tag/README.md#known-differences) |
+| Badge | A badge's text wraps where its line is narrower than it, overflowing the badge's fixed height | One line, never wrapped | As built (#181) | [Badge 1](controls/Badge/README.md#known-differences) |
+| Badge | Development warnings for a misused placement, hierarchy or content | None | As built (#181) | [Badge 5](controls/Badge/README.md#known-differences) |
 
 ## Forced
 
@@ -128,6 +130,9 @@ These are the ones to revisit first.
 | **Link: the underline, the lines and the ring follow Avalonia's baseline**, a fraction of a pixel where Chromium's is whole (18.48 px from the line's top for 18 px on a 24 px line, where Chromium's is 18), then snapped to pixels | Avalonia's text layout | [Link 5](controls/Link/README.md#known-differences) |
 | **Link: Space goes on to the page, which doesn't scroll** | Avalonia's `ScrollViewer` takes no Space | [Link 10](controls/Link/README.md#known-differences) |
 | **Tag: `Color` is an Avalonia colour** (an alpha of 255ths; `transparent` mixed); **`StartEnhancer` is content** given `ActionSize`; **the title is Avalonia's tooltip**; **`contentMaxWidth` is pixels**; **a disabled tag shows no not-allowed cursor** | Avalonia's `Color`, content, `ToolTip` and `MaxWidth`; Avalonia doesn't hit-test a disabled control | [Tag 5, 6, 7, 9, 10](controls/Tag/README.md#known-differences) |
+| **Badge: no line boxes:** the Root is the anchor's box, no inline block on a line (no descent gap, no baseline alignment for an inline badge), and the Positioner the part's own size | Avalonia lays controls out as boxes | [Badge 2](controls/Badge/README.md#known-differences) |
+| **Badge: `visibility: hidden` is an opacity of 0 with no hit test**: an override's `Opacity` shows it; UI Automation reads its text | Avalonia has no visibility of its own | [Badge 3](controls/Badge/README.md#known-differences) |
+| **Badge: a place between two pixels is drawn at the nearer one** | Avalonia's layout rounding | [Badge 6](controls/Badge/README.md#known-differences) |
 
 ## Not yet
 
@@ -154,3 +159,5 @@ These are the ones to revisit first.
 | **On a phone and in a real window:** the Link (#183) | [Link 12](controls/Link/README.md#known-differences) |
 | **Tag:** a root an override makes wider than its content keeps its items at the start (`space-between`); the theme's `icons.Delete`; right to left | [Tag 4, 8, 11](controls/Tag/README.md#known-differences) |
 | **On a phone and in a real window:** the Tag (#186) | [Tag 12](controls/Tag/README.md#known-differences) |
+| **Badge:** relative units and `calc()` in an offset, read as `auto` | [Badge 4](controls/Badge/README.md#known-differences) |
+| **On a phone and in a real window:** the Badge, NotificationCircle and HintDot (#189) | [Badge 8](controls/Badge/README.md#known-differences) |

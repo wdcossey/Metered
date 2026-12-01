@@ -157,3 +157,8 @@ tooltip, popover, menu, select), then the small new ones, then the overlays and 
       enhancer, the title, its parts and overrides; a click or a tap on it or its action, its keys, UI Automation; the
       overlay over its border and content (`docs/controls/Tag/`). Select's tag is now a Tag. `tag-group` is not built.
       On the Pixel and in a real window: #186
+- [x] Badge (#181): Base Web's `baseui/badge` (no v2), `Badge`, `NotificationCircle` and `HintDot`: their colours by
+      hierarchy and colour, shapes, fonts and sizes, a circle's `9+`, a hint dot's ring; placed over an anchor at
+      Base Web's fourteen placements and its offsets as CSS places an absolutely positioned box (checked against a headless
+      Chromium), inline with no anchor, a hint dot at the top left right to left, hidden, their three parts and overrides
+      (`docs/controls/Badge/`). On the Pixel and in a real window: #189

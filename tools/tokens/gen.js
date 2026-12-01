@@ -165,6 +165,8 @@ files['../Controls/Select.Parts.g.axaml'] = require('./select').file(version);
 files['../Controls/Tabs.Parts.g.axaml'] = require('./tabs').file(version);
 // The themes of Tag's parts, from Base Web's tag (tag.js).
 files['../Controls/Tag.Parts.g.axaml'] = require('./tag').file(version);
+// The themes of the parts of Badge, NotificationCircle and HintDot, from Base Web's badge (badge.js).
+files['../Controls/Badge.Parts.g.axaml'] = require('./badge').file(version);
 
 // The themes of Slider's parts, from Base Web's slider, and its thumb's box-shadow, a literal colour there (slider.js).
 const slider = require('./slider');

@@ -168,6 +168,8 @@ const files = {
   'tabs.oracle.json': require('./tabs').oracle(version),
   // Base Web's Tag: rendered, its style functions and customOnRamp (tag.js).
   'tag.oracle.json': require('./tag').oracle(version),
+  // Base Web's Badge, NotificationCircle and HintDot: rendered, their style functions, the Positioner placed (badge.js).
+  'badge.oracle.json': require('./badge').oracle(version),
   'button.oracle.json': { baseui: version, colours, layout, spinner, enhancers },
   'button-group.oracle.json': { baseui: version, root: groupRoot },
   // Base Web's createTheme and createDarkTheme on a few foundations and overrides (themes.js).
