@@ -85,6 +85,7 @@ From the browser, since Base Web renders a `<textarea>`:
   and its padding, with no scroll bar's width, as on a phone.
 
 From its e2e test: the preset value is shown; typing after a click adds to it; the clear icon's click and Escape clear it.
+Android's back key, which Avalonia sends as an Escape key, clears nothing (#191, as Input's).
 
 ## Held by
 
@@ -97,7 +98,7 @@ From its e2e test: the preset value is shown; typing after a click adds to it; t
   long text scrolled by the caret and the wheel, under the padding; rows; a finger's drag in a page that scrolls (it moves
   the textarea, not the page; latched past its end; the page's at its top, when it turns, or when the text fits); a drag
   that nothing scrolls focusing nothing; `ScrollViewer.IsScrollChainingEnabled` reaching its text's scroller; a tap's caret; the clear
-  icon and Escape; maxLength; `:resize-*`; the grip by mouse and finger, within its bounds and a narrower space later, leaving the focus where it was,
+  icon and Escape (Android's back key clearing nothing: `AndroidBackKeyTests`, #191); maxLength; `:resize-*`; the grip by mouse and finger, within its bounds and a narrower space later, leaving the focus where it was,
   right to left, hidden when it doesn't resize; a layout that settles; the shared menu,
   and a long press on another textarea leaving the first with no selection or handles (#109);
   its 20 columns against the font file; overrides; the icon's path; transitions after load; UI Automation.

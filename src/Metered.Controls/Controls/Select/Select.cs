@@ -1370,6 +1370,9 @@ public class Select : TemplatedControl
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (!IsEffectivelyEnabled || e.Source is not Visual source || (!Within(source, _input) && !Within(source, _inputContainer))) return;
+        // Android's back key comes as an Escape (#191): it isn't one (a closed select keeps its value), and is left to the
+        // back request that follows it, which closes the dropdown as its Escape (EscOnBack).
+        if (AndroidBackKey.Is(e)) return;
         Batch(() => HandleKeyDown(e));
     }
 

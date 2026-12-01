@@ -86,7 +86,9 @@ From base-input.js and input.js, and its e2e test:
 - The clear icon shows only for a clearable input with a value that is neither disabled nor read-only. A click on it (or
   a finger's tap, or Enter or Space with it focused) clears the value, as an edit (one `TextChanged`, undoable), and
   focuses the input. Escape in a clearable input that isn't read-only clears it too, unless `ClearOnEscape` is false,
-  and goes no further (`stopPropagation`); in an input that isn't clearable it does nothing of Base Web's.
+  and goes no further (`stopPropagation`); in an input that isn't clearable it does nothing of Base Web's. Android's back
+  key, which Avalonia sends as an Escape key (#191, `AndroidBackKey`), clears nothing: a phone's browser sends no Escape
+  for Back. A keyboard's Escape key on Android clears as anywhere.
 - A password is masked until the toggle is clicked; the toggle's label and title are "Show password text", then "Hide
   password text"; it is a button, so it takes the focus, and Enter on it toggles; Enter in the input doesn't. The mask is
   a browser's: Metered draws U+2022, as Chrome does, and tells the soft keyboard it is a password while masked
@@ -154,7 +156,7 @@ From base-input.js and input.js, and its e2e test:
   app's), its own menu left open closing with its selection when the focus moves on (by Tab, by code, to its clear
   icon, to another popup of its content, to nowhere), the focus going into the menu keeping it, and its own menu after
   another's still opening on its text alone (#109);
-  Escape's rules (and that it stops there); the toggle, Enter in the input and on the toggle, hiding it and relabelling
+  Escape's rules (and that it stops there), and Android's back key clearing nothing (`AndroidBackKeyTests`, #191); the toggle, Enter in the input and on the toggle, hiding it and relabelling
   it and the clear icon by an override; `MaxLength`; typing and `:is-focused` on every part; the tab order; a touch's
   focus; a finger's drag that moves the page and not the caret, focused or not; a sideways one on a long value that
   scrolls its text, focused or not, focusing nothing, the caret left, and back again, the caret's blinking not bringing it
