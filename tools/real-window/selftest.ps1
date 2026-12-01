@@ -180,7 +180,8 @@ Check 'it parses' ($errors.Count -eq 0) (($errors | ForEach-Object { "line $($_.
 
 # No Select-Object that stops its pipeline early, with -First or -Index (by any abbreviation, or its alias select), in the
 # driver or its helpers: under the run's transcript a stop is a line of its own in report.txt, "The pipeline has been
-# stopped" (#182). helpers.ps1's FirstOf, or a foreach that returns, takes the first instead.
+# stopped" (#182). helpers.ps1's FirstOf, or a foreach that returns, takes the first instead. Only a parameter written
+# out is seen, not one splatted or a command named by a variable, which the script doesn't do.
 function Stoppers($file) {
     $tree = [System.Management.Automation.Language.Parser]::ParseFile($file, [ref]$null, [ref]$null)
     $tree.FindAll({ param($n)
@@ -190,7 +191,7 @@ function Stoppers($file) {
         }, $true) | ForEach-Object { "$(Split-Path -Leaf $file) line $($_.Extent.StartLineNumber): $($_.Extent.Text)" }
 }
 $stoppers = @(Stoppers $drive) + @(Stoppers (Join-Path $PSScriptRoot 'helpers.ps1'))
-Check 'no Select-Object -First in it or its helpers, which stops a pipeline and writes an error line in the report' ($stoppers.Count -eq 0) ($stoppers -join '; ')
+Check 'no Select-Object -First or -Index in it or its helpers, which stops a pipeline and writes an error line in the report' ($stoppers.Count -eq 0) ($stoppers -join '; ')
 
 # The first argument of each call to a command, where it is a string.
 function ArgumentsOf($name) {

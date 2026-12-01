@@ -213,9 +213,9 @@ function All($type) {
     $cond = New-Object Windows.Automation.PropertyCondition $AE::ControlTypeProperty, $type
     $win.FindAll($TS::Descendants, $cond) | ForEach-Object { $_ }
 }
-# The first of $els whose name is $name, case and all, or nothing; the names after it aren't read, each a call to UI
-# Automation. A foreach that returns, not Select-Object -First, which stops the pipeline and so writes an error line in
-# the report for each search (helpers.ps1's FirstOf, #182).
+# The first of $els whose name is $name, case and all, or nothing. $els is already found; what stops at the match is the
+# reading of the names after it, each a call to UI Automation. A foreach that returns, not Select-Object -First, which
+# stops the pipeline and so writes an error line in the report for each search (helpers.ps1's FirstOf, #182).
 function FirstNamed($els, $name) { foreach ($el in $els) { if ($el.Current.Name -ceq $name) { return $el } } }
 # By the exact name, case and all: a page's title is a name, not a pattern.
 function Named($type, $name) { FirstNamed (All $type) $name }
