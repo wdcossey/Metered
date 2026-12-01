@@ -128,7 +128,7 @@ use `StyledLink`. So Menu's `ListItemAnchor` keeps its own theme (`Menu.StyledLi
 
 ## Known differences
 
-1. **A finger never hovers** (as Tabs' tab, kept on the 2026-11-28 decisions page for Tabs; as built here). Base Web's
+1. **A finger never hovers** (as Tabs' tab, kept on the 2026-11-28 decisions page for Tabs; kept on the 2026-12-01 decisions page). Base Web's
    `:hover` isn't inside `@media (hover: hover)`, so a phone's browser keeps it after a tap on the link until a tap
    elsewhere: the hover colour, and the animated link's sweep. Here only a mouse hovers.
 2. **`:visited` is `IsVisited`.** Avalonia keeps no history: the link is visited once its own launch succeeds, or when the
@@ -149,7 +149,7 @@ use `StyledLink`. So Menu's `ListItemAnchor` keeps its own theme (`Menu.StyledLi
 7. **A wrapped link's ring is one rectangle a line.** Chromium's for an inline box over several lines wasn't compared.
    Not yet.
 8. **A link with no `NavigateUri` is still a link**: focusable, the hand cursor, a hyperlink to UI Automation, clicked by
-   Enter. A browser's `<a>` with no `href` is none of these. As built: an app acts on its `Click`.
+   Enter. A browser's `<a>` with no `href` is none of these. Kept on the 2026-12-01 decisions page: an app acts on its `Click`.
 9. **Disabled**: an `<a>` has no `disabled`; Avalonia's `IsEnabled` false takes the pointer and the keys from it and
    draws it as at rest. Enabled again under a mouse that doesn't move, it isn't hovered until the mouse moves.
 10. **Space goes on to the page, but nothing scrolls it**: Avalonia's `ScrollViewer` takes no Space. Forced.

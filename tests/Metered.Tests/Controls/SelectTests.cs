@@ -536,6 +536,25 @@ public class SelectTests
     }
 
     [AvaloniaFact]
+    public void A_tags_action_tapped_or_clicked_in_an_open_select_that_isnt_searchable_leaves_it_open()
+    {
+        // tag.js's action: `event.stopPropagation(); onActionClick(event);`, so the select's control never hears the click,
+        // which in a select that isn't searchable would toggle its dropdown shut (select-component.js's handleClick).
+        var (select, scene, _) = Make(s => { s.Multi = true; s.Searchable = false; }, ["Aqua", "Azure", "Bisque"]);
+        using var _s = scene;
+        select.SetInputFocus();
+        scene.Pump();
+        SelectKit.Key(scene, Key.Down);
+        Assert.True(select.IsOpen);
+        SelectKit.Tap(scene, scene.CentreOf((Control)select.Tags[0].Part(SelectTag.ActionPart)!));
+        Assert.Equal(new[] { "Azure", "Bisque" }, SelectKit.Labels(select.Value));
+        Assert.True(select.IsOpen, "after a finger's tap");
+        scene.Click((Control)select.Tags[0].Part(SelectTag.ActionPart)!);
+        Assert.Equal(new[] { "Bisque" }, SelectKit.Labels(select.Value));
+        Assert.True(select.IsOpen, "after a click");
+    }
+
+    [AvaloniaFact]
     public void A_taller_value_container_centres_a_line_of_tags_and_a_wrapping_label_keeps_its_line()
     {
         var tall = new ControlTheme(typeof(SelectValueContainer)) { Setters = { new Setter(Layoutable.MinHeightProperty, 120.0) } };

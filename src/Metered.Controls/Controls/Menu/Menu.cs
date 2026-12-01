@@ -624,6 +624,9 @@ public class Menu : TemplatedControl
     /// <summary>stateful-container.js's onKeyDown, by the key's DOM name.</summary>
     private void HandleKey(KeyEventArgs e)
     {
+        // Android's back key comes as an Escape (#191): it isn't one, and a phone's browser sends the menu no key for it, so
+        // it is no letter of type-ahead's.
+        if (AndroidBackKey.Is(e)) return;
         var key = MenuKeys.Name(e);
         switch (key)
         {

@@ -26,16 +26,12 @@ public class SelectTag : Tag
     /// <summary>Base Web's <c>onActionClick</c>: the select's removeValue.</summary>
     internal Action? Remove { get; set; }
 
-    /// <summary>Whether its action was just clicked: the select's control takes no click from it (stopPropagation).</summary>
-    internal bool Clicked { get; set; }
-
     protected override Type StyleKeyOverride => typeof(SelectTag);
 
     /// <summary>onActionClick: after the tag's ActionClick (and ActionKeyDown), raised while it is in the tree to bubble, the
     /// select's removeValue.</summary>
-    private protected override void ActionDone(bool pointer)
+    private protected override void ActionDone()
     {
-        if (pointer) Clicked = true;
         Remove?.Invoke();
     }
 }

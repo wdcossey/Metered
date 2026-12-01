@@ -735,7 +735,7 @@ public class MenuTests
     // place under it, each one's parent the peer that lists it. Base Web leaves the element's type and name to the browser:
     // a group, and the names joined by spaces, are Metered's own (Menu's known difference 17), as is following a name that
     // changes in place, which a browser's live region says (Avalonia's Windows provider raises a live region's change on a
-    // name change, docs/avalonia-issues.md §5).
+    // name change, docs/avalonia-issues.md §6).
     [AvaloniaFact]
     public void An_empty_states_message_that_is_a_control_is_in_a_live_region_UI_Automation_shows()
     {

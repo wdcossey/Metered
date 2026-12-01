@@ -115,7 +115,10 @@ Its state is `select-component.js`'s, its handlers ported one by one, their `set
   Delete on a focused tag (known difference 4).
 - **Touch first**: a finger's drag over the select scrolls the page and opens nothing; a drag in the dropdown scrolls its
   list and chooses nothing (Menu's); a tap chooses. Avalonia's back request closes an open dropdown as Escape does
-  (#123's rule: `Popover.EscOnBack`), and is the page's when it is closed.
+  (#123's rule: `Popover.EscOnBack`), and is the page's when it is closed. Android's back key, which Avalonia sends as an
+  Escape key before the request, is no Escape (#191, `AndroidBackKey`): it neither closes the dropdown on its release
+  nor clears a closed select's value, so one Back closes the dropdown and no more, as a phone's browser sends Base Web no
+  Escape for Back.
 - **UI Automation**: the input (or the input's box, not searchable) is a combo box named as Base Web's `aria-label` is
   (`Selected Aqua, Azure. ` and the select's name), expanded and collapsed as the dropdown opens and closes, and expanding
   it opens it; a tag is a button, `Remove Aqua`, invoked to remove it; the clear icon `Clear value` or `Clear all`; the
@@ -181,7 +184,10 @@ functions for every combination of states. 161 tests:
 6. **A `Tag` override's `component` can't replace the tag** (forced, ADR 0001): the tag is a `SelectTag`, a Metered `Tag`
    (#180), its parts and overrides Base Web's Tag's; the Tag's own known differences are its (Tag's README).
 7. **Back closes the dropdown** (chosen, kept on the 2026-11-28 decisions page; Base Web has no back request): Avalonia's back request is the popover's
-   Escape while it is open (#123's rule), so the shell stays on its page.
+   Escape while it is open (#123's rule), so the shell stays on its page. On Android the Escape key Avalonia sends before
+   the request for Back is no Escape (#191): found on the Android emulator closing the dropdown and leaving the page at
+   once; since, tried headless (`Controls/AndroidBackKeyTests`, `Sample/AndroidBackTests`), a closed select's value kept
+   too.
 8. **No hidden `Input` in a select that isn't searchable** (forced): its input's box is the focusable element, as
    Checkbox's control is the native input.
 9. **`onFocus`, `onBlur`, `inputRef`, `mountNode`, `id`** (not yet): the input's own `GotFocus` and `LostFocus` bubble

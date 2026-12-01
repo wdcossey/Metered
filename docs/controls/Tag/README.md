@@ -159,13 +159,13 @@ Select's tests are unchanged and pass with its tag a `Tag`.
 
 ## Known differences
 
-1. **`Clickable` is a property** (chosen, as built): Base Web's tag is clickable when it is given an `onClick`; Avalonia
+1. **`Clickable` is a property** (chosen, kept on the 2026-12-01 decisions page): Base Web's tag is clickable when it is given an `onClick`; Avalonia
    can't see whether a routed event has a handler. The alternative: a CLR event that counts its handlers, clickable
    while it has one (no routing, no XAML class handlers).
-2. **UI Automation's invoke on a closeable tag that isn't clickable is its action** (chosen, as built; Select's tag did
+2. **UI Automation's invoke on a closeable tag that isn't clickable is its action** (chosen, kept on the 2026-12-01 decisions page; Select's tag did
    so before): Base Web's root is a button named `Remove …` whose activation does nothing (Enter is `onClick`'s alone). The
    alternative: invoke only clicks, and does nothing on a tag that isn't clickable.
-3. **The keys the tag acts on are handled** (chosen, as built): Enter and Space (clickable), Backspace and Delete
+3. **The keys the tag acts on are handled** (chosen, kept on the 2026-12-01 decisions page): Enter and Space (clickable), Backspace and Delete
    (closeable) are marked handled, so a default button doesn't also fire and Select's own Backspace doesn't remove the last
    value too (Select 4); Base Web calls `onKeyDown` with every key. An app's `KeyDown` handler sees them with
    `handledEventsToo`. The alternative: leave them unhandled.
@@ -185,7 +185,7 @@ Select's tests are unchanged and pass with its tag a `Tag`.
 10. **A disabled tag shows no not-allowed cursor** (forced): Avalonia doesn't hit-test a disabled control, as Checkbox 8.
 11. **Right to left** (not yet).
 12. **On a phone and in a real window** (not yet): tested headless only (#186).
-13. **A composite start enhancer's descendants stay in UI Automation's views** (chosen, as built): tag.js's `aria-hidden`
+13. **A composite start enhancer's descendants stay in UI Automation's views** (chosen, kept on the 2026-12-01 decisions page): tag.js's `aria-hidden`
     container hides all it holds. Here the container and the enhancer it presents are raw (the enhancer at the template's
     priority, so an app's local `AccessibilityView` wins), but a control inside that enhancer keeps its own view: Avalonia's
     views are per element, and a hidden peer that listed no children cut its descendants off from the window (#169). An
