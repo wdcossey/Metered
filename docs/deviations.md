@@ -89,6 +89,7 @@ These are the ones to revisit first.
 | Tag | A tag is clickable when it is given an `onClick` | `Clickable`, a property: Avalonia can't see whether a routed event has a handler | as built (#180) | [Tag 1](controls/Tag/README.md#known-differences) |
 | Tag | The root, a button named `Remove …`, does nothing when activated unless it is clickable | UI Automation's invoke on a closeable tag that isn't clickable is its action (`ActionClick`), as Select's tag's was | as built (#180) | [Tag 2](controls/Tag/README.md#known-differences) |
 | Tag | `onKeyDown` gets every key; the tag's own keys go on to the page | Enter, Space, Backspace and Delete are handled where the tag acts on them; an app's `KeyDown` sees them with `handledEventsToo` | as built (#180) | [Tag 3](controls/Tag/README.md#known-differences) |
+| Tag | The start enhancer's container is `aria-hidden`, and all it holds | The container and the enhancer it presents are raw to UI Automation; a control inside a composite enhancer keeps its own view (Avalonia's views are per element; the tree stays connected, #169) | as built (#180) | [Tag 13](controls/Tag/README.md#known-differences) |
 
 ## Forced
 

@@ -28,7 +28,7 @@
               </ContentPresenter.DataTemplates>
             </ContentPresenter>
             <b:TagAction Name="Action" Theme="{DynamicResource Tag.StyledAction}">
-              <b:InputIcon Name="ActionIcon" Theme="{DynamicResource Tag.StyledActionIcon}" />
+              <b:InputIcon Name="ActionIcon" Theme="{DynamicResource Tag.StyledActionIcon}" AutomationProperties.AccessibilityView="Raw" />
             </b:TagAction>
           </StackPanel>
         </b:TagRoot>

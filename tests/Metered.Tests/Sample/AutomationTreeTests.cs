@@ -3,6 +3,7 @@ using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
 using Metered.Sample;
 using Metered.Sample.Pages;
 using Metered.Tests.Controls;
@@ -33,6 +34,30 @@ public class AutomationTreeTests
         using var scene = PopoverTests.Show(page);
         scene.Pump();
         AssertHoldsTogether(scene.Window);
+    }
+
+    // A hit test hands UI Automation the peer of the control under the point (Avalonia's WindowBaseAutomationPeer.GetPeerFromPoint,
+    // 12.1.4), and Windows finds its fragment root by following GetParent: every control's peer, listed or not (a part kept out
+    // of the control view, a tag's aria-hidden action), reaches the window's.
+    [AvaloniaTheory]
+    [MemberData(nameof(Pages))]
+    public void Every_Controls_Peer_As_A_Hit_Test_Gives_It_Reaches_The_Window(string title)
+    {
+        var page = SampleShell.Pages.Single(p => p.Title == title).Create();
+        using var scene = PopoverTests.Show(page);
+        scene.Pump();
+        var top = ControlAutomationPeer.CreatePeerForElement(scene.Window);
+        var controls = scene.Window.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible).ToList();
+        Assert.True(controls.Count > 10, $"only {controls.Count} controls");
+        var bad = new List<string>();
+        foreach (var c in controls)
+        {
+            var up = ControlAutomationPeer.CreatePeerForElement(c);
+            for (var hops = 0; up.GetProvider<IRootProvider>() is null && up.GetParent() is { } next && hops < 1000; hops++) up = next;
+            if (!ReferenceEquals(up, top)) bad.Add($"{c.GetType().Name} '{c.Name}' under {c.GetVisualParent()?.GetType().Name}: ends at {up.GetClassName()}");
+        }
+
+        Assert.True(bad.Count == 0, $"{bad.Count} of {controls.Count} controls:\n" + string.Join("\n", bad.GroupBy(b => b).Select(g => $"{g.Count()} x {g.Key}").Take(20)));
     }
 
     // A child menu, in its popover over the page, holds together too.

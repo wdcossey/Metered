@@ -93,9 +93,12 @@ internal sealed class InputIconAutomationPeer(InputIcon owner) : ControlAutomati
         Owner.Focusable ? AutomationControlType.Button : AutomationControlType.Image;
 
     // ControlAutomationPeer's own leave a control out of UI Automation's control view (LESSONS: Metered #56).
-    protected override bool IsControlElementCore() => Owner.IsVisible;
+    // An icon put in the raw view (a tag's action's, aria-hidden) is neither.
+    protected override bool IsControlElementCore() => Owner.IsVisible && !Raw;
 
-    protected override bool IsContentElementCore() => Owner.IsVisible && Owner.Focusable;
+    protected override bool IsContentElementCore() => Owner.IsVisible && Owner.Focusable && !Raw;
+
+    private bool Raw => AutomationProperties.GetAccessibilityView(Owner) == AccessibilityView.Raw;
 
     public void Invoke()
     {

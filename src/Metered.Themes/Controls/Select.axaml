@@ -113,7 +113,7 @@
             </ContentPresenter>
             <!-- aria-hidden, as tag.js's (TagAction). -->
             <b:TagAction Name="Action" Theme="{DynamicResource SelectTag.StyledAction}">
-              <b:InputIcon Name="ActionIcon" Theme="{DynamicResource SelectTag.StyledActionIcon}" />
+              <b:InputIcon Name="ActionIcon" Theme="{DynamicResource SelectTag.StyledActionIcon}" AutomationProperties.AccessibilityView="Raw" />
             </b:TagAction>
           </StackPanel>
         </b:TagRoot>
