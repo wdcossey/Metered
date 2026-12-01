@@ -1202,13 +1202,6 @@ public class Select : TemplatedControl
     private void OnControlTapped(object? sender, TappedEventArgs e)
     {
         var source = e.Source as Visual;
-        if (_tags.Any(t => t.Clicked))
-        {
-            // A tag's action: its click went no further (stopPropagation).
-            foreach (var t in _tags) t.Clicked = false;
-            return;
-        }
-
         Batch(() => HandleClick(source));
         _focusOwed = false;
     }
