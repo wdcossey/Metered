@@ -159,3 +159,7 @@ tab with stand-ins for the buttons: nothing of tabs.js is ported to get the expe
     to right.
 14. **Fonts**: Base Web's stack starts with Uber Move, which can't ship ([ADR 0003](../../decisions/0003-font.md)).
 15. **Not yet on a phone or in a real window** (#159): built and tested headless only.
+16. **The mount's centring waits for a size**: Base Web centres the active tab once, in a layout effect, and a list with
+    no size then is never centred. Metered centres a list laid out with no size when it first has one, unless the key has
+    changed by then: on Android a page is laid out before its view has its surface, with no size, and Base Web's
+    centring would never happen there (#192). A list in a container that is shown later is centred then too.

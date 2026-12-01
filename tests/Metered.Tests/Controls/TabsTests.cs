@@ -241,11 +241,35 @@ public class TabsTests
         var host = new Border { Width = 0, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, Child = tabs };
         using var scene = new Scene(new StackPanel { Children = { host } });
         var list = (TabList)tabs.Part(Tabs.TabListPart)!;
-        tabs.ActiveKey = "0";
+        // The sixth: centred, the list would move; already in view at the start, scrollIntoView nearest moves nothing.
+        tabs.ActiveKey = "5";
         host.Width = double.NaN;
         host.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
         scene.Pump();
+        var b = Buttons(tabs)[5];
+        Assert.True(b.Bounds.X + b.Bounds.Width / 2 - list.Viewport.Width / 2 > 1, "the sixth tab's centring would move the list");
+        Assert.True(b.Bounds.Right <= list.Viewport.Width, "the sixth tab is in view at the start");
         Assert.Equal(0, list.Offset.X, 0);
+    }
+
+    // A template applied again while the mount's centring waits for a size: the new list is centred when it has one.
+    [AvaloniaFact]
+    public void A_new_template_while_waiting_for_a_width_is_centred_when_it_has_one()
+    {
+        var tabs = Many("8");
+        var host = new Border { Width = 0, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, Child = tabs };
+        using var scene = new Scene(new StackPanel { Children = { host } });
+        // The theme's own template applied again: a theme based on the default one.
+        var theme = (Avalonia.Styling.ControlTheme)tabs.FindResource(typeof(Tabs))!;
+        tabs.Theme = new Avalonia.Styling.ControlTheme(typeof(Tabs)) { BasedOn = theme };
+        scene.Pump();
+        host.Width = double.NaN;
+        host.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
+        scene.Pump();
+        var list = (TabList)tabs.Part(Tabs.TabListPart)!;
+        var b = Buttons(tabs)[8];
+        Assert.True(list.Viewport.Width > 0);
+        Assert.Equal(b.Bounds.X + b.Bounds.Width / 2 - list.Viewport.Width / 2, list.Offset.X, 0);
     }
 
     // scrollIntoView nearest on a change: the new active tab brought into the list's view.

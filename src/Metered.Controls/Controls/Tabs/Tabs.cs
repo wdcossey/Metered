@@ -100,6 +100,7 @@ public class Tabs : TemplatedControl
     private bool _mounted;
     private bool _reanimate;
     private bool _centrePending;
+    private int _mounts;
 
     /// <summary>What it made of a tab: its button, its artwork's container, its title's presenter, its panel, their parts.</summary>
     private sealed class Built(Tab tab, TabButton button, Grid content, ContentPresenter title, ContentPresenter panel, Parts parts)
@@ -221,8 +222,11 @@ public class Tabs : TemplatedControl
         _parts.SetOverrides(Overrides);
         _line = e.NameScope.Find<TabListPanel>(TabsPart);
         _panels = e.NameScope.Find<Panel>(PanelsPart);
+        // A new list while the mount's centring waits for a size: it waits for the new list's (#192).
+        var waiting = _centrePending;
         StopWaitingToCentre();
         _list = e.NameScope.Find<TabList>(TabListPart);
+        if (waiting && _mounted && _keyUpdated == 0) WaitToCentre();
         _endEnhancer = e.NameScope.Find<ContentPresenter>(EndEnhancerContainerPart);
         _highlight = e.NameScope.Find<TabHighlight>(TabHighlightPart);
         // Once the key has changed, a new template's highlight moves too: once it has been placed, so it doesn't slide in.
@@ -253,6 +257,7 @@ public class Tabs : TemplatedControl
         if (!_mounted)
         {
             _mounted = true;
+            _mounts++;
             CentreActive();
         }
     }
@@ -588,8 +593,14 @@ public class Tabs : TemplatedControl
         var view = Orientation == Orientation.Vertical ? _list.Viewport.Height : _list.Viewport.Width;
         if (view <= 0) return;
         StopWaitingToCentre();
-        // After this layout pass, when the list's extent and the tabs' bounds are this size's.
-        Dispatcher.UIThread.Post(() => { if (_mounted && _keyUpdated == 0) CentreActive(); }, DispatcherPriority.Loaded);
+        // After this layout pass, when the list's extent and the tabs' bounds are this size's; not if it was unmounted, mounted
+        // again (which centres on its own) or given a new list in the meantime.
+        var list = _list;
+        var mount = _mounts;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (_mounted && _mounts == mount && ReferenceEquals(_list, list) && _keyUpdated == 0) CentreActive();
+        }, DispatcherPriority.Loaded);
     }
 
     /// <summary>
@@ -600,6 +611,8 @@ public class Tabs : TemplatedControl
     {
         if (_list is null || Active is not { } tab || !this.IsAttachedToVisualTree()) return;
         var vertical = Orientation == Orientation.Vertical;
+        // A list with no size yet shows nothing to bring a tab into: a browser's scrollIntoView on a box of no size moves nothing.
+        if ((vertical ? _list.Viewport.Height : _list.Viewport.Width) <= 0) return;
         var overflows = vertical ? _list.Extent.Height > _list.Viewport.Height : _list.Extent.Width > _list.Viewport.Width;
         if (overflows) tab.BringIntoView();
     }
