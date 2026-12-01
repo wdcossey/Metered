@@ -189,8 +189,9 @@ public class PopoverPageTests
 
     // #199: Metered's own example, a click popover with an Input and a Textarea in it, for a phone's soft keyboard over an
     // open popover. In the shell, scrolled to the page's end, its anchor is in the screen's lower half, where a keyboard
-    // comes up, and the open overrides example's body, above its own anchor there, covers none of it. With METERED_FRAMES
-    // naming a folder, it is drawn open there: popover-text-field.png.
+    // comes up, and the open overrides example's body, above its own anchor there, covers none of it; a tap opens it with
+    // its Input focused, and Back closes it with the Input focused, the shell staying on the page (#123). With
+    // METERED_FRAMES naming a folder, it is drawn open there: popover-text-field.png.
     [AvaloniaFact]
     public void The_Text_Field_Example_Sits_Low_On_The_Page()
     {
@@ -222,6 +223,10 @@ public class PopoverPageTests
             Directory.CreateDirectory(folder);
             scene.Capture().Save(Path.Combine(folder, "popover-text-field.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
         }
+
+        Assert.True(ShellFrames.Back(scene.Window));
+        Assert.False(page.TextField.IsOpen);
+        Assert.True(shell.IsShowingPage);
     }
 
     // A finger's tap opens it and its Input takes the focus (autoFocus); typing, a tap on the Textarea and typing there,

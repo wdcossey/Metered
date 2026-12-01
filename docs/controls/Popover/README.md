@@ -213,8 +213,9 @@ theme's entrance, so its opacity goes over them the moment the state changes.
   toggling the hover example, the dismiss example, each placement; in the shell, Back closing the overrides example (brought into view: hidden below it, #166) and
   then a popover a tap opened, passing over the always-open example, then going back; Metered's own text field example
   (#199, for a phone's soft keyboard over an open popover): in the shell, low on the page at its end, opened by a tap with
-  its Input focused; typed into, its Textarea tapped and typed into with Enter, open throughout, and closed by a tap
-  outside; by mouse and keys, opened by a click with its Input focused, typed into and closed by a click outside.
+  its Input focused and closed by Back, the shell staying on its page; on the page alone, opened by a tap with its Input
+  focused, typed into, its Textarea tapped and typed into with Enter, open throughout, and closed by a tap outside; by
+  mouse and keys, opened by a click with its Input focused, typed into and closed by a click outside.
 
 The oracle: `tools/reference/tether.js` runs popper.js 1.16.1 (`node_modules/popper.js`) in headless Chromium on plain
 boxes in a 390 × 844 page with `TetherBehavior`'s and `Popover`'s options and the margin Base Web's Body has before

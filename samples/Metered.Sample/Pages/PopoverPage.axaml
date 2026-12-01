@@ -85,8 +85,9 @@
 
       <TextBlock Classes="heading" Text="With a text field" />
       <!-- Not one of Base Web's examples: a click popover whose content holds an Input and a Textarea, low on the page, so
-           what a phone's soft keyboard does to an open popover with a focused field in it can be tried (#199). Its
-           defaults, as stateful-click.tsx's: focus goes to the Input when it opens (autoFocus). Base Web's Input and
+           what a phone's soft keyboard does to an open popover with a focused field in it can be tried (#199). It keeps
+           Popover's own defaults (a click trigger, the accessibility type menu, autoFocus), so focus goes to the Input
+           when it opens; a tooltip, as the click examples above are, would take none. Base Web's Input and
            Textarea are as wide as their container; the content is given a width, as a body sized to its content has
            none to give them. Room below it for the overrides example's body, which opens above its anchor at the page's
            end, so it covers none of this one's anchor. -->
