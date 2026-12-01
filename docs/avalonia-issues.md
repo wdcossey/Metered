@@ -119,7 +119,8 @@ the Popover and Tooltip pages. On Android it shows: the Android emulator's acces
 Avalonia's Android helper makes a node of every child a peer lists (`AvaloniaAccessHelper`). Whether TalkBack reads it
 twice is for a phone (#119).
 
-**Metered's work round.** None needed in the controls. `AutomationTreeTests`, which checks that each peer's parent lists it,
-allows this one case.
+**Metered's work round.** None yet. `AutomationTreeTests`, which checks that each peer's parent lists it, allows this one
+case. If TalkBack reads a popover's content twice on the Pixel (#119), a peer of Metered's own for the popup's host, listed
+by the popup alone, is the likely work round.
 
-**Look again** when Avalonia is upgraded, or if an overlay popup is ever walked by a screen reader.
+**Look again** when Avalonia is upgraded, and when #119's TalkBack check is done.
