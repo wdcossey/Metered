@@ -7,7 +7,8 @@
        popover closes it; a drag that scrolls the page doesn't; a finger never hovers, so a tap on the hover example's
        anchor opens it and another closes it (#123). Back closes the top popover that Escape would close before the shell
        goes back (#123). An open popover whose anchor is scrolled wholly out of the page's view is hidden until
-       it comes back, as "Always open" is when the page scrolls (AnchorOutOfViewMode, #166). -->
+       it comes back, as "Always open" is when the page scrolls (AnchorOutOfViewMode, #166). "With a text field" is
+       Metered's own, for a phone's soft keyboard over an open popover (#199). -->
   <UserControl.Styles>
     <!-- Base Web's ParagraphSmall, padded scale500, the examples' content. -->
     <Style Selector="TextBlock.paragraph">
@@ -81,6 +82,25 @@
       <!-- placements.tsx: each placement (PopoverPage.axaml.cs). Base Web's open on hover; these on a click, so a finger
            can open them too. -->
       <WrapPanel x:Name="Placements" />
+
+      <TextBlock Classes="heading" Text="With a text field" />
+      <!-- Not one of Base Web's examples: a click popover whose content holds an Input and a Textarea, low on the page, so
+           what a phone's soft keyboard does to an open popover with a focused field in it can be tried (#199). It keeps
+           Popover's own defaults (a click trigger, the accessibility type menu, autoFocus), so focus goes to the Input
+           when it opens; a tooltip, as the click examples above are, would take none. Base Web's Input and
+           Textarea are as wide as their container; the content is given a width, as a body sized to its content has
+           none to give them. Room below it for the overrides example's body, which opens above its anchor at the page's
+           end, so it covers none of this one's anchor. -->
+      <b:Popover x:Name="TextField" HorizontalAlignment="Left" Margin="0,0,0,56">
+        <b:Popover.Content>
+          <!-- scale500 round it, scale300 between them. -->
+          <StackPanel Width="280" Margin="12" Spacing="8">
+            <b:Input x:Name="TextFieldInput" PlaceholderText="Type here" AutomationProperties.Name="Input in a popover" />
+            <b:Textarea x:Name="TextFieldTextarea" PlaceholderText="And here" AutomationProperties.Name="Textarea in a popover" />
+          </StackPanel>
+        </b:Popover.Content>
+        <b:Button Content="Edit" />
+      </b:Popover>
 
       <TextBlock Classes="heading" Text="Overrides" />
       <!-- overrides.tsx: open at first (initialState), the body, arrow and inner in the warning colour, a smaller

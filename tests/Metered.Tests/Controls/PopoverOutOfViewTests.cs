@@ -36,7 +36,7 @@ public class PopoverOutOfViewTests
 
     /// <summary>
     /// Hidden: its layer open, its body not drawn. The body is what is hidden, its host left shown and empty (#195: a host
-    /// hidden breaks Avalonia's UI Automation tree, docs/avalonia-issues.md §6).
+    /// hidden breaks Avalonia's UI Automation tree, docs/avalonia-issues.md §7).
     /// </summary>
     private static bool Hidden(Popover p) => p.PopupHost!.IsOpen && Host(p).IsVisible && !Body(p).IsVisible;
 
@@ -378,7 +378,7 @@ public class PopoverOutOfViewTests
     // #195: what is hidden is the body, not its popup's host, which stays shown, empty and listed by the overlay layer; and
     // the UI Automation tree holds together as Windows walks it (Sample/AutomationTreeTests' contract) through a hiding and
     // a showing, with a walk while it is hidden: Avalonia's tree loses a host hidden after the overlay layer has listed it
-    // (docs/avalonia-issues.md §6). Shown again, the body's content's peer, as a hit test or the focus gives it, reaches the
+    // (docs/avalonia-issues.md §7). Shown again, the body's content's peer, as a hit test or the focus gives it, reaches the
     // window before anything walks the tree again. The scene's own geometry; Base Web has no counterpart.
     [AvaloniaFact]
     public void Its_UI_Automation_tree_holds_together_as_it_is_hidden_and_shown()

@@ -160,6 +160,14 @@ public class SelectStructureTests
         }).ToList();
         Assert.Equal(order, got);
 
+        // The empty state, the menu's, as menu.js marks it: a live region the dropdown list's control view shows (#184).
+        if (c.Elements.SingleOrDefault(e => e.Part == "EmptyState") is { } empty)
+        {
+            var state = MenuKit.AssertLiveRegion(menu, empty.Text, empty.AriaLive, empty.AriaAtomic);
+            Assert.Same(MenuKit.Peer(((ContentPresenter)menu.Part(Menu.EmptyStatePart)!).Child!), state);
+            Assert.Empty(MenuKit.ControlChildren(state));
+        }
+
         // Its height: maxDropdownHeight, 40vh of the window's height by default; as wide as the select.
         var listPart = (MenuList)menu.Part(Menu.ListPart)!;
         var max = c.MaxHeight!.EndsWith("vh", StringComparison.Ordinal) ? scene.Window.ClientSize.Height * double.Parse(c.MaxHeight[..^2], System.Globalization.CultureInfo.InvariantCulture) / 100

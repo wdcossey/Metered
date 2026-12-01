@@ -58,7 +58,7 @@ public class AutomationTreeTests
     // out of the page's view and back, and the page's end bringing the overrides example's anchor in (open from the start,
     // hidden until then): at each step the tree holds together, before and after a walk. A popover hidden is its body, not
     // its popup's host: a host hidden after the overlay layer has listed it loses its parent, and Windows' whole-tree
-    // search fails (docs/avalonia-issues.md §6). The real-window run's raw-view FindAll failed here.
+    // search fails (docs/avalonia-issues.md §7). The real-window run's raw-view FindAll failed here.
     [AvaloniaFact]
     public void The_Popover_Pages_Tree_Holds_Together_As_Its_Popovers_Are_Hidden_And_Shown()
     {

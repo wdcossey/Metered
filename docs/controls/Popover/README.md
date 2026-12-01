@@ -86,7 +86,7 @@ The template is the anchor's presenter and a `Popup` whose child is `Body`, its 
 - **Hidden while its anchor is out of view** (#166): one whose anchor has scrolled wholly out of its scroll viewer's view
   is hidden, by default, until the anchor comes back (known difference 3). What is hidden is the body, not the popup's
   host, which stays shown and empty: Avalonia's UI Automation tree loses a host hidden after the overlay layer has listed
-  it, and Windows' whole-tree search fails ([Avalonia's issues](../../avalonia-issues.md), 6; #195).
+  it, and Windows' whole-tree search fails ([Avalonia's issues](../../avalonia-issues.md), 7; #195).
 
 ### For Select and Menu
 
@@ -220,9 +220,14 @@ theme's entrance, so its opacity goes over them the moment the state changes.
   a press there not the body's, and still following its anchor; a flip near the navigation bar as `Tether` places it in
   the safe area; the safe area changing while it is shown, to none, to side bars; opened again; Select's dropdown
   flipped above the navigation bar and cut, and Menu's child menu cut off at it.
-- `Sample/PopoverPageTests`: the sample's page, 10: its place, the examples as set, a tap opening and closing, a tap
+- `Sample/PopoverPageTests`: the sample's page, 13: its place, the examples as set, a tap opening and closing, a tap
   toggling the hover example, the dismiss example, each placement; in the shell, Back closing the overrides example (brought into view: hidden below it, #166) and
-  then a popover a tap opened, passing over the always-open example, then going back; the overrides example, open from
+  then a popover a tap opened, passing over the always-open example, then going back; Metered's own text field example
+  (#199, for a phone's soft keyboard over an open popover): in the shell, low on the page at its end, opened by a tap with
+  its Input focused and closed by Back, and by Android's Back (its Escape key first, #191) with the Input typed into, the
+  shell staying on its page; on the page alone, opened by a tap with its Input
+  focused, typed into, its Textarea tapped and typed into with Enter, open throughout, and closed by a tap outside; by
+  mouse and keys, opened by a click with its Input focused, typed into and closed by a click outside; the overrides example, open from
   the start and hidden, shown beside its anchor and drawn in its fill when the page's end brings the anchor in, and
   closed by a press on the shell's footer or a tap on another popover's anchor, each a press outside it (#195).
 - `Sample/AutomationTreeTests` (#169, #195): with the Popover page in the shell, its always-open example hidden and shown

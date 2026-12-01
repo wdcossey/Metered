@@ -79,7 +79,7 @@ public sealed record SelectPopoverProps(string AccessibilityType, bool AutoFocus
 public sealed record SelectElement(
     string Part, string? Text, bool? Disabled, string? AriaLabel, string? Role, int? TabIndex, bool? Action, double? ActionIconSize,
     double? Size, string? Title, bool? Highlighted, bool? Selected, bool? AriaSelected, bool? AriaExpanded, string? AriaHaspopup,
-    bool? AriaMultiselectable, bool? AriaRequired, string? Value);
+    bool? AriaMultiselectable, bool? AriaRequired, string? Value, string? AriaLive, bool? AriaAtomic);
 
 public sealed record SelectStructure(
     string Name, string[] Value, bool? Clearable, bool? Disabled, bool? IsLoading, bool? Searchable, string? Type, bool? Multi, string? Unclearable,

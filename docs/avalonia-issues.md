@@ -117,7 +117,7 @@ template's `Popup` asks for the overlay layer (`ShouldUseOverlayLayer`, so a des
 and every popup in the headless tests and a single-view app such as a phone's. A desktop window's other popups (Avalonia's
 own menus) are windows of their own, listed once. Listed twice, the host's parents still reach the window, so Windows'
 whole-tree searches pass on the Popover and Tooltip pages in the real-window run (corrected by #195, which found the
-popovers in the overlay layer there too; a host hidden is another matter, §6). On Android it shows: the Android emulator's accessibility tree (uiautomator, Android 15,
+popovers in the overlay layer there too; a host hidden is another matter, §7). On Android it shows: the Android emulator's accessibility tree (uiautomator, Android 15,
 2026-12-01) lists each open popover's content twice, the Popover page's "hello world" and a tooltip's text alike, as
 Avalonia's Android helper makes a node of every child a peer lists (`AvaloniaAccessHelper`). Whether TalkBack reads it
 twice is for a phone (#119).
@@ -169,7 +169,29 @@ hardware keyboard for the last.
 **Look again** when Avalonia is upgraded (a backend that sends Back as `Key.BrowserBack`, or no key at all, makes the
 work round unneeded; one that gives Back a symbol breaks it), and on the emulator and the Pixel after #191.
 
-## 6. A popup's host hidden after the overlay layer has listed it loses its parent in the UI Automation tree (#195)
+## 6. A live setting reaches no Android accessibility node, and Windows hears a live region only when its name changes (#184)
+
+**Seen** in the 12.1.4 assemblies, read for Menu's empty state (2026-12-01), which menu.js marks `aria-live="polite"`.
+
+**Why.** On Android, `AvaloniaAccessHelper.OnPopulateNodeForVirtualView` makes a node of every peer and never reads
+`GetLiveSetting`: the only node it makes a live region is a value provider's (`ValueNodeInfoProvider`, a text box's, always
+polite), so TalkBack is told of no other live region, whatever its peer says. On Windows, `AutomationNode` gives UI
+Automation a peer's live setting, and raises `LiveRegionChanged` only from a peer's own name change
+(`OnPeerPropertyChanged`, when the name changes and the live setting isn't off): a live element that appears with its text,
+as the empty state does when a menu or Select's dropdown becomes empty, raises only the list's structure change.
+
+**Where it matters.** Menu's empty state, in a menu and in Select's dropdown: its live region is an element of the
+control view (#184), but whether Narrator says "No results" as it appears, and TalkBack anything at all, is for a real
+window and a phone (#202).
+
+**Metered's work round.** For a change in place: a text message's text block raises its own name's change as its text
+changes (Avalonia's `TextBlockAutomationPeer`), and a control message's group follows its elements' names and raises its
+own (`MenuEmptyStateAutomationPeer`). Nothing yet for a live region that appears: if Narrator says nothing then, the
+element could raise its name's change once it is shown. On Android, nothing short of a helper of Metered's own.
+
+**Look again** when Avalonia is upgraded, and after the device check.
+
+## 7. A popup's host hidden after the overlay layer has listed it loses its parent in the UI Automation tree (#195)
 
 **Seen** in the real-window run (a Windows machine, Debug, 2026-12-01): on the Popover page, after the always-open
 example had been hidden while its anchor was scrolled out of the page's view (#166), UI Automation's whole-tree search in

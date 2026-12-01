@@ -14,7 +14,7 @@ namespace Metered.Tests.Controls;
 /// examples (basic, compact, dividers, grouped, empty, href, profile) and the states they show. The parts in order, each
 /// option's label, size, its parts' states (<c>:is-highlighted</c>, <c>:is-focused</c>, <c>:is-disabled</c>, the props
 /// Base Web gave the option's box), its link, and what UI Automation reads for its role, <c>aria-selected</c> and
-/// <c>aria-disabled</c>; the list's role, name and tab stop.
+/// <c>aria-disabled</c>; the empty state's <c>aria-live</c> and <c>aria-atomic</c>; the list's role, name and tab stop.
 /// </summary>
 public class MenuStructureTests
 {
@@ -53,8 +53,12 @@ public class MenuStructureTests
                 case "EmptyState":
                     Assert.Contains(element, menu.Elements(Menu.EmptyStatePart));
                     Assert.Equal(e.Text, ((ContentPresenter)element).Content);
-                    Assert.Equal("polite", e.AriaLive);
-                    Assert.Equal(Avalonia.Automation.AutomationLiveSetting.Polite, Avalonia.Automation.AutomationProperties.GetLiveSetting(element));
+                    // A live region the control view shows, its text once: the text block the presenter makes from the
+                    // text, the presenter passed over (#184).
+                    var state = MenuKit.AssertLiveRegion(menu, e.Text, e.AriaLive, e.AriaAtomic);
+                    Assert.Same(MenuKit.Peer(((ContentPresenter)element).Child!), state);
+                    Assert.False(MenuKit.Peer(element).IsControlElement());
+                    Assert.Empty(MenuKit.ControlChildren(state));
                     break;
                 case "ListItem":
                 case "ListItemProfile":
@@ -65,10 +69,9 @@ public class MenuStructureTests
             }
         }
 
-        // UI Automation's control view of the listbox: its options, each group's header and the empty state's message, in
-        // order, a divider nothing of its own; each one's parent the list (#169).
-        var expected = rendered.Where(r => r is not Border and not ContentPresenter { Child: null })
-            .Select(r => MenuKit.Peer(r is ContentPresenter { Child: { } message } ? message : r)).ToList();
+        // UI Automation's control view of the listbox: its options, each group's header and the empty state, in order, a
+        // divider nothing of its own; each one's parent the list (#169).
+        var expected = rendered.Where(r => r is not Border).Select(r => MenuKit.Peer(r is ContentPresenter { Child: { } message } ? message : r)).ToList();
         var children = MenuKit.ControlChildren(listPeer).ToList();
         Assert.Equal(expected, children);
         Assert.All(children, p => Assert.Same(listPeer, MenuKit.ControlParent(p)));

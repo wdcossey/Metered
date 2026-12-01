@@ -684,7 +684,7 @@ public class Popover : TemplatedControl
     /// <para>What is hidden is the body, the popup's host's one child, not the host (#195). Avalonia 12.1.4's UI Automation
     /// tree loses a host hidden after the window's overlay layer has listed it: the layer's peer, reading its children again,
     /// takes itself off as the host's parent, and the host's <c>Popup</c>, which still lists it, never sets itself back
-    /// (docs/avalonia-issues.md §6). The host stays shown, empty, with no size; the body leaves the tree as any hidden
+    /// (docs/avalonia-issues.md §7). The host stays shown, empty, with no size; the body leaves the tree as any hidden
     /// control does, listed by nothing.</para>
     /// </remarks>
     private void HideOutOfView(Visual anchor, Rect box)
@@ -733,7 +733,7 @@ public class Popover : TemplatedControl
         _hidden = null;
         // UI Automation: a peer that read its children while the body was hidden took itself off as the body's parent, and
         // nothing sets it back until they are read again (Avalonia 12.1.4's ControlAutomationPeer). Read now, so a hit test,
-        // or the focus given back inside, finds the body's parents up to the window at once (docs/avalonia-issues.md §6).
+        // or the focus given back inside, finds the body's parents up to the window at once (docs/avalonia-issues.md §7).
         // Only a peer already made: with none, nothing has read them.
         if (body.GetVisualParent() is Control parent) ControlAutomationPeer.FromElement(parent)?.GetChildren();
         var focus = _hiddenFocus;
