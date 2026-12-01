@@ -441,6 +441,8 @@ public class TagTests
         Assert.Equal(AccessibilityView.Content, AutomationProperties.GetAccessibilityView(icon));
     }
 
+    // Avalonia's own peers apply the accessibility view over InputIcon's peer (12.1.4): a raw icon, a tag's action's, is
+    // neither element, and one in the control view no content element. Held here, as the hidden parts rely on it.
     [AvaloniaFact]
     public void An_icon_in_the_control_view_is_no_content_element()
     {

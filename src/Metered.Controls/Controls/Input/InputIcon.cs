@@ -93,13 +93,9 @@ internal sealed class InputIconAutomationPeer(InputIcon owner) : ControlAutomati
         Owner.Focusable ? AutomationControlType.Button : AutomationControlType.Image;
 
     // ControlAutomationPeer's own leave a control out of UI Automation's control view (LESSONS: Metered #56).
-    // Its accessibility view as Avalonia's own peers read it: in the raw view (a tag's action's, aria-hidden) neither, in the
-    // control view no content element.
-    protected override bool IsControlElementCore() => Owner.IsVisible && View != AccessibilityView.Raw;
+    protected override bool IsControlElementCore() => Owner.IsVisible;
 
-    protected override bool IsContentElementCore() => Owner.IsVisible && Owner.Focusable && View is AccessibilityView.Default or AccessibilityView.Content;
-
-    private AccessibilityView View => AutomationProperties.GetAccessibilityView(Owner);
+    protected override bool IsContentElementCore() => Owner.IsVisible && Owner.Focusable;
 
     public void Invoke()
     {
