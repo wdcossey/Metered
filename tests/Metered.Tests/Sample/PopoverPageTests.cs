@@ -16,7 +16,9 @@ namespace Metered.Tests.Sample;
 /// The sample's Popover page: its place in the catalogue (its issue's number, 106, after FormControl and before the
 /// theme), the documentation's examples as set; a finger's tap opening a popover and its tap outside closing it; a tap
 /// toggling the hover example (#123); the dismiss example closed from its content and by nothing else; each placement;
-/// in the shell, Back closing the open popovers Escape would close before it goes back (#123).
+/// in the shell, Back closing the open popovers Escape would close before it goes back (#123); the text field example,
+/// low on the page, its Input focused as it opens and both fields typed into with it open, closed by a tap or a click
+/// outside (#199).
 /// </summary>
 public class PopoverPageTests
 {
@@ -55,8 +57,9 @@ public class PopoverPageTests
         using var scene = Show(page);
         PopoverTests.Settle(scene);
         var popovers = page.GetVisualDescendants().OfType<Popover>().ToList();
-        // stateless, stateful-click, with-arrow, stateful-hover, dismiss, the 13 placements, overrides.
-        Assert.Equal(19, popovers.Count);
+        // stateless, stateful-click, with-arrow, stateful-hover, dismiss, the 13 placements, Metered's text field (#199),
+        // overrides.
+        Assert.Equal(20, popovers.Count);
         Assert.True(page.AlwaysOpen.IsOpen);
         Assert.True(page.Overridden.IsOpen);
         Assert.True(page.Arrow.ShowArrow);
@@ -182,5 +185,122 @@ public class PopoverPageTests
             PopoverTests.Settle(scene, 60);
             Assert.False(popover.IsOpen, $"{popover.Placement}");
         }
+    }
+
+    // #199: Metered's own example, a click popover with an Input and a Textarea in it, for a phone's soft keyboard over an
+    // open popover. In the shell, scrolled to the page's end, its anchor is in the screen's lower half, where a keyboard
+    // comes up, and the open overrides example's body, above its own anchor there, covers none of it; a tap opens it with
+    // its Input focused, and Back closes it with the Input focused, the shell staying on the page (#123), and so does
+    // Android's Back, its Escape key first (#191). With
+    // METERED_FRAMES naming a folder, it is drawn open there: popover-text-field.png.
+    [AvaloniaFact]
+    public void The_Text_Field_Example_Sits_Low_On_The_Page()
+    {
+        var shell = new SampleShell { Report = _ => { }, ShowsCost = false };
+        using var scene = PopoverTests.Show(shell);
+        shell.Open("Popover");
+        ShellFrames.Draw();
+        var page = Assert.IsType<PopoverPage>(shell.Shown);
+        var anchor = (MeteredButton)page.TextField.Anchor!;
+        var scroller = page.GetVisualDescendants().OfType<ScrollViewer>().First();
+        PopoverTests.Settle(scene);
+        scroller.Offset = new Vector(0, scroller.Extent.Height - scroller.Viewport.Height);
+        PopoverTests.Settle(scene);
+        Assert.True(scroller.Offset.Y > 0);
+        Assert.True(scene.CentreOf(anchor).Y > scene.Window.Bounds.Height / 2, $"{scene.CentreOf(anchor).Y}");
+        Assert.True(page.Overridden.IsOpen);
+        Assert.True(Layers.IsWithin(scene.Window.GetVisualAt(scene.CentreOf(anchor)), anchor));
+
+        Tap(scene, scene.CentreOf(anchor));
+        PopoverTests.Settle(scene);
+        Assert.True(page.TextField.IsOpen);
+        var inner = (Control)page.TextField.Part(Popover.InnerPart)!;
+        Assert.Same(page.TextFieldInput, inner.GetVisualDescendants().OfType<Input>().Single());
+        Assert.Same(page.TextFieldTextarea, inner.GetVisualDescendants().OfType<Textarea>().Single());
+        Assert.True(page.TextFieldInput.IsFocused);
+
+        if (Environment.GetEnvironmentVariable(ButtonFrames.Variable) is { Length: > 0 } folder)
+        {
+            Directory.CreateDirectory(folder);
+            scene.Capture().Save(Path.Combine(folder, "popover-text-field.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        }
+
+        Assert.True(ShellFrames.Back(scene.Window));
+        Assert.False(page.TextField.IsOpen);
+        Assert.True(shell.IsShowingPage);
+
+        // Android's one Back (#191), an Escape key down and up and then the back request, with the Input focused and
+        // typed into: it closes the popover alone, the text kept, the shell staying on its page.
+        PopoverTests.Settle(scene, 60);
+        AndroidBackKey.Fake(scene.Window, true);
+        Tap(scene, scene.CentreOf(anchor));
+        PopoverTests.Settle(scene);
+        Assert.True(page.TextField.IsOpen);
+        Assert.True(page.TextFieldInput.IsFocused);
+        scene.Window.KeyTextInput("typed");
+        Assert.True(ShellFrames.AndroidBack(scene.Window));
+        Assert.False(page.TextField.IsOpen);
+        Assert.Equal("typed", page.TextFieldInput.Text);
+        Assert.True(shell.IsShowingPage);
+    }
+
+    // A finger's tap opens it and its Input takes the focus (autoFocus); typing, a tap on the Textarea and typing there,
+    // Enter among it, leave it open; a tap outside closes it.
+    [AvaloniaFact]
+    public void A_Tap_Opens_The_Text_Field_Example_Focused_And_It_Stays_Open_While_Typed_In()
+    {
+        var page = new PopoverPage();
+        using var scene = Show(page);
+        var anchor = (MeteredButton)page.TextField.Anchor!;
+        Into(scene, anchor);
+        PopoverTests.Settle(scene);
+        Tap(scene, scene.CentreOf(anchor));
+        PopoverTests.Settle(scene);
+        Assert.True(page.TextField.IsOpen);
+        Assert.True(page.TextFieldInput.IsFocused);
+
+        foreach (var ch in "hello") scene.Window.KeyTextInput(ch.ToString());
+        scene.Key(Key.Back);
+        PopoverTests.Settle(scene);
+        Assert.Equal("hell", page.TextFieldInput.Text);
+        Assert.True(page.TextField.IsOpen);
+
+        Tap(scene, scene.CentreOf(page.TextFieldTextarea));
+        PopoverTests.Settle(scene);
+        Assert.True(page.TextField.IsOpen);
+        Assert.True(page.TextFieldTextarea.IsFocused);
+        scene.Window.KeyTextInput("one");
+        scene.Key(Key.Enter);
+        scene.Window.KeyTextInput("two");
+        PopoverTests.Settle(scene);
+        Assert.Equal("one" + page.TextFieldTextarea.NewLine + "two", page.TextFieldTextarea.Text);
+        Assert.True(page.TextField.IsOpen);
+
+        Tap(scene, new Point(370, 830));
+        PopoverTests.Settle(scene, 60);
+        Assert.False(page.TextField.IsOpen);
+    }
+
+    // The same by mouse and keys: a click opens it with its Input focused, typing leaves it open, a click outside closes it.
+    [AvaloniaFact]
+    public void A_Click_Opens_The_Text_Field_Example_Focused_And_A_Click_Outside_Closes_It()
+    {
+        var page = new PopoverPage();
+        using var scene = Show(page);
+        var anchor = (MeteredButton)page.TextField.Anchor!;
+        Into(scene, anchor);
+        PopoverTests.Settle(scene);
+        scene.Click(anchor);
+        PopoverTests.Settle(scene);
+        Assert.True(page.TextField.IsOpen);
+        Assert.True(page.TextFieldInput.IsFocused);
+        scene.Window.KeyTextInput("typed");
+        PopoverTests.Settle(scene);
+        Assert.Equal("typed", page.TextFieldInput.Text);
+        Assert.True(page.TextField.IsOpen);
+        scene.Window.MouseDown(new Point(370, 830), MouseButton.Left);
+        scene.Window.MouseUp(new Point(370, 830), MouseButton.Left);
+        PopoverTests.Settle(scene, 60);
+        Assert.False(page.TextField.IsOpen);
     }
 }
