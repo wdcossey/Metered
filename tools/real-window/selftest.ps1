@@ -20,6 +20,14 @@ Check 'TitleOf reads the title to the end, spaces and all' ((TitleOf $line) -ceq
 Check 'WithinAPixel takes 389.6 for 390 at 1.25' (WithinAPixel 389.6 390 1.25)
 Check 'but not 388.8 (a pixel and a half)' (-not (WithinAPixel 388.8 390 1.25))
 Check 'Literal escapes a pattern' (('a*b' -like (Literal 'a*b')) -and -not ('axb' -like (Literal 'a*b')))
+# FirstOf takes what Select-Object -First takes (#182).
+$taken = @(FirstOf @('a', 'b', 'c'))
+Check 'FirstOf takes the first of several' (($taken.Count -eq 1) -and ($taken[0] -ceq 'a')) ($taken -join ', ')
+Check 'FirstOf takes the one there is, and nothing of none' (((FirstOf @('a')) -ceq 'a') -and (@(FirstOf @()).Count -eq 0))
+$taken = @(FirstOf (1..20) 12)
+Check 'FirstOf takes the first $count in order, or all of fewer' (($taken.Count -eq 12) -and ($taken[0] -eq 1) -and ($taken[11] -eq 12) -and (@(FirstOf @(1, 2, 3) 12).Count -eq 3)) ($taken -join ' ')
+$taken = @(FirstOf @(@(1, 2), @(3, 4)))
+Check 'FirstOf keeps an item that is a list whole' (($taken.Count -eq 1) -and ($taken[0].Count -eq 2) -and ($taken[0][1] -eq 2)) "$($taken.Count) items"
 # The Android head's line, from tools/android/fixtures: the same fields, so one reader serves both.
 $phone = 'METERED ready open=1265ms scaling=2.625 view=411.43x914.29 raw=1080x2400 safe=0,50.29,0,24 page=411.43x784 title=Button'
 $pw, $ph = PageOf $phone
@@ -169,6 +177,21 @@ $drive = Join-Path $PSScriptRoot 'drive.ps1'
 $errors = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile($drive, [ref]$null, [ref]$errors)
 Check 'it parses' ($errors.Count -eq 0) (($errors | ForEach-Object { "line $($_.Extent.StartLineNumber): $($_.Message)" }) -join '; ')
+
+# No Select-Object that stops its pipeline early, with -First or -Index (by any abbreviation, or its alias select), in the
+# driver or its helpers: under the run's transcript a stop is a line of its own in report.txt, "The pipeline has been
+# stopped" (#182). helpers.ps1's FirstOf, or a foreach that returns, takes the first instead. Only a parameter written
+# out is seen, not one splatted or a command named by a variable, which the script doesn't do.
+function Stoppers($file) {
+    $tree = [System.Management.Automation.Language.Parser]::ParseFile($file, [ref]$null, [ref]$null)
+    $tree.FindAll({ param($n)
+            $n -is [System.Management.Automation.Language.CommandAst] -and ("$($n.GetCommandName())" -replace '^.*\\', '') -in 'Select-Object', 'select' -and
+            [bool]@($n.CommandElements | Where-Object { $_ -is [System.Management.Automation.Language.CommandParameterAst] -and
+                    (('First' -like "$($_.ParameterName)*") -or ($_.ParameterName.Length -ge 3 -and 'Index' -like "$($_.ParameterName)*")) })
+        }, $true) | ForEach-Object { "$(Split-Path -Leaf $file) line $($_.Extent.StartLineNumber): $($_.Extent.Text)" }
+}
+$stoppers = @(Stoppers $drive) + @(Stoppers (Join-Path $PSScriptRoot 'helpers.ps1'))
+Check 'no Select-Object -First or -Index in it or its helpers, which stops a pipeline and writes an error line in the report' ($stoppers.Count -eq 0) ($stoppers -join '; ')
 
 # The first argument of each call to a command, where it is a string.
 function ArgumentsOf($name) {
