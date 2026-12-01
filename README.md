@@ -12,14 +12,14 @@ by Uber or the AvaloniaUI team.
 
 The sample's pages, drawn headless. More in [PREVIEW.md](PREVIEW.md).
 
-> **Status: early, not yet published.** 19 of Base Web's components are built, on the tokens, the parts and states,
-> Base Web's overrides API and its theme builder; [Components](#components) lists them all, and
-> [`docs/ROADMAP.md`](docs/ROADMAP.md) says how each was built.
+> **Status: early, not yet published.** The controls built so far stand on the tokens, the parts and states, Base Web's
+> overrides API and its theme builder; [Components](#components) lists every Base Web component and where each stands,
+> and [`docs/ROADMAP.md`](docs/ROADMAP.md) has what comes next.
 
 ## Components
 
-Every component of `baseui` 18.2.0: 19 done, 3 follow-ups to them, 56 not started, 3 not
-planned. The packages that aren't components (`a11y`, `helpers`, `layer`, `locale`, `styles`, `themes`, `tokens`,
+Every component of `baseui` 18.2.0: 19 done, 2 planned, 1 blocked, 56 not started, 3 not planned. **Done** means
+built and tested headless against Base Web; a check still open on a phone or in a real window is named in its comment. The packages that aren't components (`a11y`, `helpers`, `layer`, `locale`, `styles`, `themes`, `tokens`,
 `types`, `utils`) are left out; Metered has its own theme builder and layers. Two helpers of Metered's own stand in for
 what Base Web leaves to the browser: `KeyboardInset` and the overflow scroll bars.
 
