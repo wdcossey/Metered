@@ -28,7 +28,9 @@ each run, which it prints, unless you pass `-Out`; the sample's standard output 
 run's own report, every line it prints from the sample's start, as `report.txt` (#136), closed even when the run stops
 on an error or Ctrl+C, so a failure can be read after the run
 however much of its output a terminal or a tool kept. Every failure is listed again at the end, with its section. It
-exits 1 if a check fails.
+exits 1 if a check fails. The script never ends a pipeline with `Select-Object -First`, which stops it, as the transcript
+records in a line of its own, `PS>TerminatingError(): "The pipeline has been stopped."`, once for each search (#182):
+`helpers.ps1`'s `FirstOf`, or a `foreach` that returns, takes the first.
 
 `-Only` runs the sections whose title is like the pattern, or like one of its comma-separated parts (`'switch*'`,
 `'checkbox*,radio*'`); it fails if none is. The whole run is the gate.
@@ -168,7 +170,7 @@ values, the whole lines of a growing file, the pixel thresholds and the tap's ve
 input's start enhancer and its text are and where a textarea's grip is, from Base Web's lengths; a text's lines, where a
 letter was typed, how much a box grew, and how far, in the scroll pattern's percent, a page has to scroll to show a box;
 whether a box is centred, a scroll a browser's page, a sampled motion slid rather than jumped and when it arrived, and
-how many frames of a motion are between its ends.
+how many frames of a motion are between its ends; and the first of a list (`FirstOf`).
 `selftest.ps1` checks them on known answers, checks those sizes against `MainWindow.axaml` and `SampleShell.axaml` and
 those lengths against the generated `Input.Parts.g.axaml` and `Textarea.Parts.g.axaml` and `Textarea.axaml`'s grip, and
 checks the script as parsed: that it parses, that each section's title selects it alone, that every page it opens is in
@@ -177,7 +179,8 @@ the sample, and that every control a section finds is on that section's page or 
 also set in the page's own code) for `Named`; for `Among`, `Nearest` and `Named`'s list items, any string in the page's
 own code too, where it lists options and menus; that every
 part `Inner` finds inside a control is named by a constant in `Metered.Controls` (BaseInput's `Clear value`, `Show password
-text`); and that every part `PartOf` and `PartNear` find is a `Name` in a control's template. It takes no input and opens no window, so it runs on any OS, under pwsh 7 (and Windows PowerShell 5.1, as
+text`); that every part `PartOf` and `PartNear` find is a `Name` in a control's template; and that neither it nor
+`helpers.ps1` has a `Select-Object -First` or `-Index`. It takes no input and opens no window, so it runs on any OS, under pwsh 7 (and Windows PowerShell 5.1, as
 `helpers.ps1` has to, since `drive.ps1` loads it under both). CI's `generated` job runs it on Linux, and its `real-window`
 job on Windows under both:
 
