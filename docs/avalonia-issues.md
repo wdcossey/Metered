@@ -120,3 +120,36 @@ the Popover and Tooltip pages. Windows' UI Automation walks only desktop windows
 allows this one case.
 
 **Look again** when Avalonia is upgraded, or if an overlay popup is ever walked by a screen reader.
+
+## 5. Android's Back comes as an Escape key before the back request (#191)
+
+**Seen** on the Android emulator (Android 15, Debug, main `93fae47`, 2026-11-30): one Back, by the navigation bar's key
+or the edge-swipe gesture, with a popover open (the Popover page's click example), a child menu open (the Menu page's Open
+Recent) or Select's dropdown open (the Select page's basic select, the keyboard hidden), both closed it and took the
+sample's shell back to the list, where #123 and #131 close only what is open.
+
+**Why.** Read in the 12.1.4 source: `AndroidKeyboardDevice.cs` maps `Keycode.Back` to `Key.Escape`, and
+`AndroidKeyboardEventsHelper.cs` raises it as a key down and a key up, then passes the key up on to Android whether it was
+handled or not ("nothing to do here more call base"). So Metered's Escape handlers saw an Escape (`Layers` closes the top
+popover on Escape's release, as Base Web's layers-manager.js does; Select and the menu act on its press), and then
+Android's own back handling ran (`OnBackPressedDispatcher`, `BackPressedCallback.cs`), which has the top level raise
+`BackRequested` (`AvaloniaActivity.OnBackInvoked`, `AndroidSystemNavigationManager.cs`, `TopLevel.cs`). By then nothing
+was left open for `Layers` to close, and the shell went back. A browser on Android sends a page no Escape for Back, so
+Base Web's Escape handling never sees it.
+
+**Telling them apart.** The helper gives a key the physical key of its evdev scan code (`AndroidKeyInterop.cs`) and the
+symbol of its character (`GetKeySymbol`). Back has no character, so no symbol, and no scan code when it comes from the
+navigation bar, the gesture or an injected key (`PhysicalKey.None`), or `KEY_BACK` (0x9E) from a hardware back key,
+which reads as `PhysicalKey.BrowserBack`. A keyboard's Escape key has `PhysicalKey.Escape` (0x01) and the symbol
+`"\u001B"`.
+
+**Metered's work round.** `AndroidBackKey.Is`: on Android, an Escape with no symbol and a physical key of `None` or
+`BrowserBack` is the back key, and every Escape handler in Metered (`Layers`, `Select`, the menu's type-ahead,
+`BaseInput`'s `ClearOnEscape`) leaves it alone, so one Back is the back request alone, which `Layers` gives to the top
+layer. Tested headless by replaying the backend's order through a fake platform (`AndroidBackKey.Fake`;
+`AndroidBackKeyTests`, `Sample/AndroidBackTests`). What it can't tell: a soft keyboard that sends `KEYCODE_ESCAPE` has no
+scan code and no character either, so its Escape is taken as Back. Avalonia's own controls still take Back as Escape
+(a menu's `DefaultMenuInteractionHandler` closes it on Escape's press, for one); that is theirs, not Metered's.
+
+**Look again** when Avalonia is upgraded (a backend that sends Back as `Key.BrowserBack`, or no key at all, makes the
+work round unneeded; one that gives Back a symbol breaks it), and on the emulator and the Pixel after #191.
