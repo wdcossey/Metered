@@ -84,7 +84,9 @@ The template is the anchor's presenter and a `Popup` whose child is `Body`, its 
   again when the safe area changes (`SafeAreaChanged`: a rotation, the bars shown or hidden); with no bars (a desktop
   window), no clip. Select's dropdown and Menu's child menu, both Popovers, are cut the same.
 - **Hidden while its anchor is out of view** (#166): one whose anchor has scrolled wholly out of its scroll viewer's view
-  is hidden, by default, until the anchor comes back (known difference 3).
+  is hidden, by default, until the anchor comes back (known difference 3). What is hidden is the body, not the popup's
+  host, which stays shown and empty: Avalonia's UI Automation tree loses a host hidden after the overlay layer has listed
+  it, and Windows' whole-tree search fails ([Avalonia's issues](../../avalonia-issues.md), 6; #195).
 
 ### For Select and Menu
 
@@ -209,16 +211,21 @@ theme's entrance, so its opacity goes over them the moment the state changes.
   entrance; closed while hidden and opened again; no scroll viewer, never hidden; an anchor in a strip the page scrolled
   away; a popover in a hidden popover's content; focus inside taken off and given back, or left where it went; Back
   passing over it while hidden; set by a style; a Tooltip, Select's
-  dropdown and a Menu's child menu (its option scrolled out of its parent's list) hidden the same.
+  dropdown and a Menu's child menu (its option scrolled out of its parent's list) hidden the same; its body hidden, its
+  host left shown, empty, and the UI Automation tree holding together through a hiding and a showing (#195).
 - `Controls/PopoverSafeAreaTests`: the safe area, through a fake the tests set (`SafeArea.Fake`, as KeyboardInset's
   tests fake the input pane: Avalonia.Headless has no bars), the Pixel 8's bars: an anchor scrolled out of view below
   (the issue's case) and one under the status bar, each body cut off at the bar, its drawn pixels the window's there and
   a press there not the body's, and still following its anchor; a flip near the navigation bar as `Tether` places it in
   the safe area; the safe area changing while it is shown, to none, to side bars; opened again; Select's dropdown
   flipped above the navigation bar and cut, and Menu's child menu cut off at it.
-- `Sample/PopoverPageTests`: the sample's page, 7: its place, the examples as set, a tap opening and closing, a tap
+- `Sample/PopoverPageTests`: the sample's page, 9: its place, the examples as set, a tap opening and closing, a tap
   toggling the hover example, the dismiss example, each placement; in the shell, Back closing the overrides example (brought into view: hidden below it, #166) and
-  then a popover a tap opened, passing over the always-open example, then going back.
+  then a popover a tap opened, passing over the always-open example, then going back; the overrides example, open from
+  the start and hidden, shown beside its anchor and drawn in its fill when the page's end brings the anchor in, and
+  closed by a press on the shell's footer, a press outside it (#195).
+- `Sample/AutomationTreeTests` (#169, #195): with the Popover page in the shell, its always-open example hidden and shown
+  again and the overrides example shown at the page's end, the tree holding together at each step.
 - `Sample/AndroidBackTests` (#191): in the shell, Android's one Back (an Escape key down and up, then the request)
   closing the Popover page's click example, the Menu page's child menu and the Select page's dropdown, each alone, the
   shell staying on its page; the second Back leaving it.
@@ -265,8 +272,8 @@ entrance's transition and the hover body's pointer as Base Web's.
    **Hidden while its anchor is out of view** (decided on the 2026-11-28 decisions page, card 1; #166; its choices kept on the 2026-11-30 decisions page, cards 1 to 5).
    `AnchorOutOfViewMode`, a styled property (a style or a theme sets it; a `Popover` selector reaches Select's dropdown
    and Menu's child menus too, `Tooltip` the tooltip), is `Hide` by default: while the anchor is wholly outside its
-   scroll viewer's view (the `ScrollContentPresenter`'s box), the popover's layer, its popup's host, is hidden:
-   not drawn, not hit. It stays open (`IsOpen` doesn't change, no `Open` or `Close`), keeps its layer (Escape and a press
+   scroll viewer's view (the `ScrollContentPresenter`'s box), the popover's layer is hidden (its body; its popup's host
+   stays shown, empty, #195): not drawn, not hit. It stays open (`IsOpen` doesn't change, no `Open` or `Close`), keeps its layer (Escape and a press
    outside still reach it and close it; Avalonia's back request passes over it, to the layer below or the app, as there
    is nothing seen to close), loses the focus it held while hidden (Avalonia takes focus off an element hidden, as a
    browser's focus fixup does) and gets it back as it is shown, unless the focus has gone elsewhere meanwhile; a

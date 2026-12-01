@@ -1,9 +1,12 @@
+using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
+using Metered.Controls;
 using Metered.Sample;
 using Metered.Sample.Pages;
 using Metered.Tests.Controls;
@@ -18,9 +21,10 @@ namespace Metered.Tests.Sample;
 /// whose parent doesn't list it, or whose parents stop short of the window, fails UI Automation's whole-tree search
 /// (<c>FindAll</c>) with E_FAIL, as the Menu page's did in the real-window run. Not Base Web's: the platform's contract,
 /// checked on each page's own tree. One exception, Avalonia's own: an overlay popup's host (an <c>OverlayPopupHost</c>, a popup
-/// drawn in the window, as the headless window and a phone draw them) is listed both by its <c>Popup</c>, its parent, and
-/// by the window's overlay layer, its visual parent (docs/avalonia-issues.md §4); a desktop window's popup is a window of
-/// its own, and listed once.
+/// drawn in the window, as every Popover's is on every platform, and every popup is in the headless window and on a phone)
+/// is listed both by its <c>Popup</c>, its parent, and by the window's overlay layer, its visual parent
+/// (docs/avalonia-issues.md §4); a desktop window's other popups (Avalonia's own menus) are windows of their own, and
+/// listed once.
 /// </summary>
 public class AutomationTreeTests
 {
@@ -47,8 +51,57 @@ public class AutomationTreeTests
         var page = SampleShell.Pages.Single(p => p.Title == title).Create();
         using var scene = PopoverTests.Show(page);
         scene.Pump();
-        var top = ControlAutomationPeer.CreatePeerForElement(scene.Window);
-        var controls = scene.Window.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible).ToList();
+        AssertEveryShownControlReachesTheWindow(scene.Window);
+    }
+
+    // #195: the Popover page in the shell, as the real-window run had it. The always-open example's anchor scrolled wholly
+    // out of the page's view and back, and the page's end bringing the overrides example's anchor in (open from the start,
+    // hidden until then): at each step the tree holds together, before and after a walk. A popover hidden is its body, not
+    // its popup's host: a host hidden after the overlay layer has listed it loses its parent, and Windows' whole-tree
+    // search fails (docs/avalonia-issues.md §6). The real-window run's raw-view FindAll failed here.
+    [AvaloniaFact]
+    public void The_Popover_Pages_Tree_Holds_Together_As_Its_Popovers_Are_Hidden_And_Shown()
+    {
+        var shell = new SampleShell { Report = _ => { } };
+        using var scene = PopoverTests.Show(shell);
+        shell.Open("Popover");
+        ShellFrames.Draw();
+        var page = Assert.IsType<PopoverPage>(shell.Shown);
+        PopoverTests.Settle(scene);
+        var scroller = page.GetVisualDescendants().OfType<ScrollViewer>().First();
+        var view = page.GetVisualDescendants().OfType<ScrollContentPresenter>().First();
+        Rect Box(Visual v) => new(v.TranslatePoint(default, scene.Window)!.Value, v.Bounds.Size);
+        var always = (Control)page.AlwaysOpen.Anchor!;
+        var overrides = (Control)page.Overridden.Anchor!;
+        Assert.True(Box(overrides).Top > Box(view).Bottom, "the overrides example's anchor starts below the view");
+        AssertHoldsTogether(scene.Window);
+
+        void Step(Vector offset)
+        {
+            scroller.Offset = offset;
+            PopoverTests.Settle(scene, 400);
+            AssertEveryShownControlReachesTheWindow(scene.Window);
+            AssertHoldsTogether(scene.Window);
+        }
+
+        // The always-open example's anchor wholly above the view, then back; then the page's end.
+        Step(new Vector(0, Box(always).Bottom - Box(view).Top + 8));
+        Assert.True(Box(always).Bottom < Box(view).Top);
+        Step(default);
+        Step(new Vector(0, scroller.Extent.Height - scroller.Viewport.Height));
+        Assert.True(Box(overrides).Bottom <= Box(view).Bottom && Box(overrides).Top >= Box(view).Top, "the overrides example's anchor is in view");
+        Assert.True(page.Overridden.IsOpen);
+        Assert.True(((Visual)page.Overridden.Part(Popover.BodyPart)!).IsEffectivelyVisible);
+    }
+
+    /// <summary>
+    /// The peer of every control shown in the window, as a hit test or the focus gives it, reaches the window's by its
+    /// parents, as Windows finds the fragment root, with nothing walked from the top first.
+    /// </summary>
+    internal static void AssertEveryShownControlReachesTheWindow(Window window)
+    {
+        var top = ControlAutomationPeer.CreatePeerForElement(window);
+        var controls = window.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible).ToList();
         Assert.True(controls.Count > 10, $"only {controls.Count} controls");
         var bad = new List<string>();
         foreach (var c in controls)

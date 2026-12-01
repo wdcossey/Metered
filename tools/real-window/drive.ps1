@@ -1431,9 +1431,11 @@ try {
     # Avalonia's back request passes over a hidden popover, to the shell. The page scrolls only some 150 view px, so the
     # one popover it can scroll away is "Always open", at its top: by UI Automation, which sends no input, just past its
     # anchor. The overrides example, open from the start at the page's foot, is hidden until the page's end shows it.
+    # Nothing is pressed here, the footer left as it is: any press in the window is a press outside the overrides example,
+    # the top layer, and closes it (Base Web's click outside; a hidden popover keeps its layer), as NoFooter's did (#195).
+    # The footer lies over the page's foot, below the overrides example's body.
     Section 'popover: hidden while its anchor is scrolled under the bar, shown again as it comes back, passed over by Back' {
         Open 'Popover'
-        NoFooter
         $always = RawById 'AlwaysOpen'
         $overrides = RawById 'Overridden'
         $body = (PartNear 'Body' $always).Current.BoundingRectangle
@@ -1477,6 +1479,14 @@ try {
             }
             $ob = try { (PartNear 'Body' $overrides).Current.BoundingRectangle } catch { $null }
             Check 'and its body is shown beside it' ($ob -and [math]::Abs(($ob.Y + $ob.Height / 2) - ($o.Y + $o.Height / 2)) -le (Px 120)) "the nearest Body shown: '$ob', the anchor's row $o"
+            # Drawn there: its fill (colors.warning) inside its top edge, clear of its rounded corner and its text, isn't the
+            # page's, read in the page's left margin at the same height.
+            if ($ob) {
+                $fy = [int]($ob.Y + (Px 2))
+                $fill = Pixel ([int]($ob.X + (Px 8))) $fy
+                $page = Pixel ([int]($v.X + (Px 4))) $fy
+                Check 'and drawn there' ($fill -ne $page) ('its fill {0:X8}, the page {1:X8}' -f $fill, $page)
+            }
             $scroll.SetScrollPercent(-1, 0)
             Start-Sleep -Milliseconds 400
             $o = $overrides.Current.BoundingRectangle
