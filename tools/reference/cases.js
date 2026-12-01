@@ -160,6 +160,8 @@ const files = {
   'tooltip.oracle.json': require('./tooltip').oracle(version),
   // Base Web's Link: its style function in each state, in the order styletron writes its rules (link.js).
   'link.oracle.json': require('./link').oracle(version),
+  // Base Web's Badge, NotificationCircle and HintDot: rendered, their style functions, the Positioner placed (badge.js).
+  'badge.oracle.json': require('./badge').oracle(version),
   // Base Web's Menu: rendered, its stateful container driven, its scrollItemIntoView (menu.js).
   'menu.oracle.json': require('./menu').oracle(version),
   // Base Web's Select: rendered with its dropdown and tags, its own class driven, its filter (select.js).

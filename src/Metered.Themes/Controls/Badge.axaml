@@ -1,0 +1,71 @@
+<!--
+  Base Web's Badge, NotificationCircle and HintDot (baseui 18.2.0, badge/), as templates of their three named parts.
+  Each part's look is its own theme, {Component}.Styled{Part} (Badge.Parts.g.axaml), which the control's Overrides merge
+  over: this file holds only the structure.
+
+  Root                       (Base Web's StyledRoot: the anchor's box, position: relative)
+    PART_AnchorPresenter     (the anchor, Base Web's children)
+    Positioner               (Base Web's StyledPositioner: absolutely positioned over the anchor)
+      Badge                  (StyledBadge, StyledNotificationCircle or StyledHintDot: the badge, and its content)
+
+  With no anchor, a Badge's or a NotificationCircle's Root holds the part alone at its own size, inline (BadgeRoot).
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:b="https://github.com/wdcossey/Metered">
+
+  <!-- The Root is display: inline-block, the part alone inline-flex: as wide and tall as its content, at its line's start.
+       Nothing clips (CSS's overflow: visible): the part may lie outside the anchor. Avalonia's templated control clips by
+       default. -->
+  <ControlTheme x:Key="{x:Type b:Badge}" TargetType="b:Badge">
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="ClipToBounds" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <b:BadgeRoot Name="Root" Theme="{DynamicResource Badge.StyledRoot}">
+          <ContentPresenter Name="PART_AnchorPresenter" Content="{TemplateBinding Anchor}"
+                            IsVisible="{Binding $parent[b:BadgeRoot].IsAnchored}" />
+          <b:BadgePositioner Name="Positioner" Theme="{DynamicResource Badge.StyledPositioner}">
+            <b:BadgeBox Name="Badge" Theme="{DynamicResource Badge.StyledBadge}" Content="{TemplateBinding Content}" />
+          </b:BadgePositioner>
+        </b:BadgeRoot>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type b:NotificationCircle}" TargetType="b:NotificationCircle">
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="ClipToBounds" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <b:BadgeRoot Name="Root" Theme="{DynamicResource NotificationCircle.StyledRoot}">
+          <ContentPresenter Name="PART_AnchorPresenter" Content="{TemplateBinding Anchor}"
+                            IsVisible="{Binding $parent[b:BadgeRoot].IsAnchored}" />
+          <b:BadgePositioner Name="Positioner" Theme="{DynamicResource NotificationCircle.StyledPositioner}">
+            <b:BadgeBox Name="Badge" Theme="{DynamicResource NotificationCircle.StyledBadge}"
+                        Content="{TemplateBinding Content, Converter={x:Static b:NotificationCircle.ContentConverter}}" />
+          </b:BadgePositioner>
+        </b:BadgeRoot>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type b:HintDot}" TargetType="b:HintDot">
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="ClipToBounds" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <b:BadgeRoot Name="Root" Theme="{DynamicResource HintDot.StyledRoot}">
+          <ContentPresenter Name="PART_AnchorPresenter" Content="{TemplateBinding Anchor}" />
+          <b:BadgePositioner Name="Positioner" Theme="{DynamicResource HintDot.StyledPositioner}">
+            <b:BadgeBox Name="Badge" Theme="{DynamicResource HintDot.StyledBadge}" />
+          </b:BadgePositioner>
+        </b:BadgeRoot>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+</ResourceDictionary>

@@ -1,0 +1,164 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="https://github.com/wdcossey/Metered"
+             xmlns:sys="using:System"
+             x:Class="Metered.Sample.Pages.BadgePage">
+  <!-- Base Web's badge, as its documentation and its scenarios show it: the inline badges (inline-badge.scenario.tsx and
+       the documentation's primary and secondary examples), the placements over a box (badge.scenario.tsx), the offsets
+       (the documentation's and the scenario's), notification circles (notification-circle.scenario.tsx) and hint dots
+       (hint-dot.scenario.tsx). Headings are the shell's. The scenario's boxes are 220 × 140; here they are 160 × 100, two
+       to a row, to fit a phone's width. -->
+  <UserControl.Styles>
+    <!-- badge.scenario.tsx's Box: primaryA, its top corners surfaceBorderRadius, white text in its middle. -->
+    <Style Selector="Border.box">
+      <Setter Property="Width" Value="160" />
+      <Setter Property="Height" Value="100" />
+      <Setter Property="Background" Value="{DynamicResource colors.primaryA}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource borders.surfaceBorderRadius}" />
+    </Style>
+    <Style Selector="Border.box TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource colors.white}" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+    <!-- The scenarios' rows: spaced apart, 50 below each (here 24, as the pages' rows are). -->
+    <Style Selector="WrapPanel.row">
+      <Setter Property="ItemSpacing" Value="24" />
+      <Setter Property="LineSpacing" Value="32" />
+      <Setter Property="Margin" Value="0,16,0,16" />
+    </Style>
+    <Style Selector="StackPanel.paragraph">
+      <Setter Property="TextElement.FontSize" Value="{DynamicResource typography.ParagraphMedium.fontSize}" />
+      <Setter Property="TextBlock.LineHeight" Value="{DynamicResource typography.ParagraphMedium.lineHeight}" />
+    </Style>
+  </UserControl.Styles>
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="16,0,16,32">
+      <TextBlock Classes="heading" Text="Inline" />
+      <!-- The documentation's primary inline example: text, and a positive badge after it. -->
+      <StackPanel Classes="paragraph" Orientation="Horizontal" Spacing="4">
+        <TextBlock Text="Dining nearby" VerticalAlignment="Center" />
+        <b:Badge x:Name="PrimaryInline" Color="Positive" Content="New" VerticalAlignment="Center" />
+      </StackPanel>
+      <!-- The documentation's secondary inline example: the first badge's margin by its Badge override. -->
+      <StackPanel Classes="paragraph" Margin="0,16,0,0">
+        <TextBlock Text="Mohamed Naguib Station" />
+        <StackPanel Orientation="Horizontal">
+          <b:Badge x:Name="SecondaryInline" Hierarchy="Secondary" Content="7 min">
+            <b:Badge.Overrides>
+              <b:OverrideCollection>
+                <b:Override Part="Badge">
+                  <b:Override.Style>
+                    <ControlTheme TargetType="b:BadgeBox">
+                      <Setter Property="Margin" Value="0,0,8,0" />
+                    </ControlTheme>
+                  </b:Override.Style>
+                </b:Override>
+              </b:OverrideCollection>
+            </b:Badge.Overrides>
+          </b:Badge>
+          <b:Badge Hierarchy="Secondary" Content="Closest stop" />
+        </StackPanel>
+      </StackPanel>
+      <!-- inline-badge.scenario.tsx: rectangles, secondary rectangles and pills in each colour. -->
+      <WrapPanel x:Name="Rectangles" Classes="row">
+        <b:Badge Content="Rect" />
+        <b:Badge Content="Rect" Color="Primary" />
+        <b:Badge Content="Rect" Color="Positive" />
+        <b:Badge Content="Rect" Color="Negative" />
+        <b:Badge Content="Rect" Color="Warning" />
+      </WrapPanel>
+      <WrapPanel x:Name="Secondary" Classes="row">
+        <b:Badge Content="Rect" Hierarchy="Secondary" />
+        <b:Badge Content="Rect" Hierarchy="Secondary" Color="Primary" />
+        <b:Badge Content="Rect" Hierarchy="Secondary" Color="Positive" />
+        <b:Badge Content="Rect" Hierarchy="Secondary" Color="Negative" />
+        <b:Badge Content="Rect" Hierarchy="Secondary" Color="Warning" />
+      </WrapPanel>
+      <WrapPanel x:Name="Pills" Classes="row">
+        <b:Badge Content="Pill" Shape="Pill" />
+        <b:Badge Content="Pill" Shape="Pill" Color="Primary" />
+        <b:Badge Content="Pill" Shape="Pill" Color="Positive" />
+        <b:Badge Content="Pill" Shape="Pill" Color="Negative" />
+        <b:Badge Content="Pill" Shape="Pill" Color="Warning" />
+      </WrapPanel>
+
+      <TextBlock Classes="heading" Text="Placement" />
+      <!-- badge.scenario.tsx: a badge at each of the fourteen placements. -->
+      <WrapPanel x:Name="Placements" Classes="row">
+        <b:Badge Placement="TopLeft" Content="Badge"><Border Classes="box"><TextBlock Text="topLeft" /></Border></b:Badge>
+        <b:Badge Placement="TopRight" Content="Badge"><Border Classes="box"><TextBlock Text="topRight" /></Border></b:Badge>
+        <b:Badge Placement="BottomRight" Content="Badge"><Border Classes="box"><TextBlock Text="bottomRight" /></Border></b:Badge>
+        <b:Badge Placement="BottomLeft" Content="Badge"><Border Classes="box"><TextBlock Text="bottomLeft" /></Border></b:Badge>
+        <b:Badge Placement="TopLeftEdge" Content="Badge"><Border Classes="box"><TextBlock Text="topLeftEdge" /></Border></b:Badge>
+        <b:Badge Placement="TopEdge" Content="Badge"><Border Classes="box"><TextBlock Text="topEdge" /></Border></b:Badge>
+        <b:Badge Placement="TopRightEdge" Content="Badge"><Border Classes="box"><TextBlock Text="topRightEdge" /></Border></b:Badge>
+        <b:Badge Placement="BottomRightEdge" Content="Badge"><Border Classes="box"><TextBlock Text="bottomRightEdge" /></Border></b:Badge>
+        <b:Badge Placement="BottomEdge" Content="Badge"><Border Classes="box"><TextBlock Text="bottomEdge" /></Border></b:Badge>
+        <b:Badge Placement="BottomLeftEdge" Content="Badge"><Border Classes="box"><TextBlock Text="bottomLeftEdge" /></Border></b:Badge>
+        <b:Badge Placement="LeftTopEdge" Content="Badge"><Border Classes="box"><TextBlock Text="leftTopEdge" /></Border></b:Badge>
+        <b:Badge Placement="RightTopEdge" Content="Badge"><Border Classes="box"><TextBlock Text="rightTopEdge" /></Border></b:Badge>
+        <b:Badge Placement="RightBottomEdge" Content="Badge"><Border Classes="box"><TextBlock Text="rightBottomEdge" /></Border></b:Badge>
+        <b:Badge Placement="LeftBottomEdge" Content="Badge"><Border Classes="box"><TextBlock Text="leftBottomEdge" /></Border></b:Badge>
+      </WrapPanel>
+
+      <TextBlock Classes="heading" Text="Offsets" />
+      <!-- badge.scenario.tsx's offsets, then the documentation's: a positive pill at the bottom edge, 8px over a box's foot. -->
+      <WrapPanel x:Name="Offsets" Classes="row">
+        <b:Badge Placement="TopLeft" HorizontalOffset="0" VerticalOffset="0" Content="Badge"><Border Classes="box"><TextBlock Text="topLeft&#10;Offsets: 0, 0" /></Border></b:Badge>
+        <b:Badge Placement="TopRight" HorizontalOffset="0" VerticalOffset="-10px" Content="Badge"><Border Classes="box"><TextBlock Text="topRight&#10;Offsets: 0, -10px" /></Border></b:Badge>
+        <b:Badge Placement="BottomLeft" HorizontalOffset="10%" VerticalOffset="10%" Content="Badge"><Border Classes="box"><TextBlock Text="bottomLeft&#10;Offsets: 10%, 10%" /></Border></b:Badge>
+        <b:Badge Placement="BottomRight" VerticalOffset="30px" Content="Badge"><Border Classes="box"><TextBlock Text="bottomRight&#10;Offsets: default, 30px" /></Border></b:Badge>
+        <b:Badge x:Name="Promotion" Content="Promotion" Shape="Pill" Color="Positive" Placement="BottomEdge" VerticalOffset="8px">
+          <Border Width="140" Height="140" BorderThickness="1" BorderBrush="{DynamicResource colors.borderOpaque}">
+            <TextBlock Text="user" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+        </b:Badge>
+      </WrapPanel>
+
+      <TextBlock Classes="heading" Text="Notification circle" />
+      <!-- inline-badge.scenario.tsx's circles: 5, 8, 24 (9+), 5, 34 (9+), then Base Web's check icon in each colour (set by
+           the page: BadgePage.CheckIcon). -->
+      <WrapPanel x:Name="Circles" Classes="row">
+        <b:NotificationCircle><b:NotificationCircle.Content><sys:Int32>5</sys:Int32></b:NotificationCircle.Content></b:NotificationCircle>
+        <b:NotificationCircle Color="Primary"><b:NotificationCircle.Content><sys:Int32>8</sys:Int32></b:NotificationCircle.Content></b:NotificationCircle>
+        <b:NotificationCircle Color="Positive"><b:NotificationCircle.Content><sys:Int32>24</sys:Int32></b:NotificationCircle.Content></b:NotificationCircle>
+        <b:NotificationCircle Color="Negative"><b:NotificationCircle.Content><sys:Int32>5</sys:Int32></b:NotificationCircle.Content></b:NotificationCircle>
+        <b:NotificationCircle Color="Warning"><b:NotificationCircle.Content><sys:Int32>34</sys:Int32></b:NotificationCircle.Content></b:NotificationCircle>
+      </WrapPanel>
+      <WrapPanel x:Name="Checks" Classes="row">
+        <b:NotificationCircle />
+        <b:NotificationCircle Color="Primary" />
+        <b:NotificationCircle Color="Positive" />
+        <b:NotificationCircle Color="Negative" />
+        <b:NotificationCircle Color="Warning" />
+      </WrapPanel>
+      <!-- notification-circle.scenario.tsx: the top left and right of a box (150 × 100), with the check icon. -->
+      <WrapPanel x:Name="PlacedCircles" Classes="row">
+        <b:NotificationCircle Placement="TopLeft">
+          <Border Classes="box" Width="150"><TextBlock Text="Top Left" /></Border>
+        </b:NotificationCircle>
+        <b:NotificationCircle Placement="TopRight">
+          <Border Classes="box" Width="150"><TextBlock Text="Top Right" /></Border>
+        </b:NotificationCircle>
+      </WrapPanel>
+
+      <TextBlock Classes="heading" Text="Hint dot" />
+      <!-- hint-dot.scenario.tsx: over a button in each colour (its tags are Metered's buttons here), over text with its
+           default offsets, and right to left, at the top left. -->
+      <WrapPanel x:Name="Dots" Classes="row">
+        <b:HintDot Color="Negative"><b:Button Size="Small" Kind="Secondary" Content="Default" /></b:HintDot>
+        <b:HintDot Color="Positive"><b:Button Size="Small" Kind="Secondary" Content="Default" /></b:HintDot>
+        <b:HintDot Color="Accent"><b:Button Size="Small" Kind="Secondary" Content="Default" /></b:HintDot>
+        <b:HintDot Color="Warning"><b:Button Size="Small" Kind="Secondary" Content="Default" /></b:HintDot>
+        <b:HintDot Color="Primary"><b:Button Size="Small" Kind="Secondary" Content="Default" /></b:HintDot>
+      </WrapPanel>
+      <WrapPanel Classes="row">
+        <b:HintDot x:Name="TextDot">This is some text</b:HintDot>
+        <b:HintDot x:Name="ButtonDot"><b:Button Content="Button" /></b:HintDot>
+        <b:HintDot x:Name="RightToLeftDot" FlowDirection="RightToLeft"><b:Button Content="Button" /></b:HintDot>
+      </WrapPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
