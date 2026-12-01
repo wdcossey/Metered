@@ -170,8 +170,11 @@ state, `componentDidUpdate`); and its own `scrollItemIntoView` on the geometry i
    raises a focus event that calls it again before React has applied the first's state, so Base Web's reducer sees
    `focus` twice; Avalonia applies the state at once. The state is the same.
 5. **`ItemSelect` gives the item, not a DOM event** (forced): the routed event is Avalonia's.
-6. **No scroll bars** (chosen, as Metered's other scrollers): a desktop browser draws `overflow: auto`'s bar in the list,
-   narrowing its options; a phone's is drawn over them while they move.
+6. **The scroll bar is `MeteredConfig.OverflowScrollbars`'** (#200; none before it): a desktop browser draws
+   `overflow: auto`'s bar in the list, narrowing its options; a phone's is drawn over them while they move. The list
+   follows the setting: by default a phone's overlay bar on Android and iOS, Chromium's, and the app's theme's bar
+   elsewhere, narrowing the options as a desktop browser's does (docs/controls/OverflowScrollbars). The theme's bar is
+   the app's, not a browser's.
 7. **A pen never hovers, and the profile option's `:hover` is a mouse's** (chosen, ADR 0001): Base Web's `:hover` on
    `ListItemProfile` has no `@media (hover: hover)`, so a phone's browser keeps it after a tap.
 8. **A profile picture given as a string is loaded from a resource (`avares://`) or a file** (chosen): Base Web's `<img src>`

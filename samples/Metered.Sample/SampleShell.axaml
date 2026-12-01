@@ -54,7 +54,7 @@
       -->
       <b:KeyboardInset x:Name="Keyboard">
         <Border x:Name="Host">
-          <ScrollViewer x:Name="Index" HorizontalScrollBarVisibility="Disabled">
+          <ScrollViewer x:Name="Index" b:MeteredConfig.FollowsOverflowScrollbars="True" HorizontalScrollBarVisibility="Disabled">
             <StackPanel x:Name="PageList" Margin="16" Spacing="8" />
           </ScrollViewer>
         </Border>

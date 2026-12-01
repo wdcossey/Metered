@@ -6,7 +6,7 @@
        multi, its sizes, grouped options, a select that isn't searchable, and its states. Headings are the shell's. A tap
        on a select opens its dropdown; a finger's drag over it scrolls the page; a tap on an option chooses it. The
        options are set by the page (SelectPage.axaml.cs). -->
-  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+  <ScrollViewer b:MeteredConfig.FollowsOverflowScrollbars="True" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="16,0,16,320" Spacing="8">
       <TextBlock Classes="heading" Text="Basic" />
       <!-- controlled.tsx: a colour, placeholder "Select color". -->

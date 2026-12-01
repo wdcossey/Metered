@@ -6,7 +6,7 @@
        enhancer, vertical, fixed fill, disabled, a leading icon; and its scroll scenario's twenty tabs, the ninth (key 8) active.
        Headings are the shell's. A tap chooses a tab; a finger's drag sideways along tabs that overflow scrolls them; the
        highlight moves to the tab chosen. -->
-  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+  <ScrollViewer b:MeteredConfig.FollowsOverflowScrollbars="True" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="16,0,16,32">
       <TextBlock Classes="heading" Text="Basics" />
       <b:Tabs x:Name="Basic">

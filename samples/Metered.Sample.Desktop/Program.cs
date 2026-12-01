@@ -15,6 +15,14 @@ public static class Program
         // Avalonia's own meter (docs/performance/README.md).
         PerformanceMonitor.EnableDiagnostics();
 #endif
+        // `--scrollbars <value>`: the scroll bars' setting, for checking each in a real window; with none, the platform's.
+        var at = Array.IndexOf(args, "--" + App.ScrollbarsExtra);
+        if (at >= 0)
+        {
+            App.UseScrollbars(at + 1 < args.Length ? args[at + 1] : throw new ArgumentException($"--{App.ScrollbarsExtra} needs a value."));
+            args = [.. args[..at], .. args[(at + 2)..]];
+        }
+
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 

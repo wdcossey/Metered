@@ -6,7 +6,7 @@
        list, links and dividers, and its empty state. Headings are the shell's. A finger's drag over a menu scrolls it; a
        tap highlights an option and chooses it; a mouse over a menu focuses it and highlights the option under it. A CSS
        height is the list's content box: its 16 px of padding are added to it here. -->
-  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+  <ScrollViewer b:MeteredConfig.FollowsOverflowScrollbars="True" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="16,0,16,32">
       <TextBlock Classes="heading" Text="Basic" />
       <!-- basic.tsx: 250 px high (266 with its padding); 350 wide there, the column's width here. Item Three and Item Four

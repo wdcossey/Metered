@@ -156,7 +156,8 @@ clearable, a password with its mask toggle, and the overrides example's root.
 ## Textarea
 
 Base Web's textarea, as its documentation's examples: basic with its value under it, the states, the sizes, one the user
-can resize (its grip in the corner), its scenario's clearable one, and a long text that scrolls inside its three rows.
+can resize (its grip in the corner), its scenario's clearable one, and a long text that scrolls inside its three rows,
+with the theme's scroll bar beside it, as on a desktop (#200).
 
 <p>
 <img src="docs/preview/light__textarea-1.png" width="270" alt="Textarea, light: basic, the states, the sizes">
@@ -228,7 +229,8 @@ closes it; a hover popover opens under a mouse or by keyboard focus.
 ## Menu
 
 Base Web's menu, as its documentation's examples: basic (250 px high, two options disabled), compact, the profile option,
-a child menu, grouped, a long list, links, dividers, and the empty state. A finger's drag over a menu scrolls it; a tap
+a child menu, grouped, a long list, links, dividers, and the empty state; a list that scrolls has the theme's scroll bar,
+as on a desktop (#200). A finger's drag over a menu scrolls it; a tap
 highlights an option and chooses it, and a tap on Open Recent or New Breakpoint opens its child menu beside it.
 
 <p>
@@ -349,5 +351,6 @@ The pages at rest only. Hover, press and the keyboard's focus ring are in the Bu
 ([`docs/controls/Button/`](docs/controls/Button/)); the Button's loading spinner and the Spinner's rings turn (held still at 0° for the pictures by `:metered-still`; the Button page's `Loading` button is drawn loading), and the background's 200 ms
 transition moves, which still pictures can't show. The shell's Debug footer (what a page cost to open,
 [`docs/performance/README.md`](docs/performance/README.md)) is turned off for the pictures, as its times change on
-every run. The scroll bar is Avalonia's Simple theme, which the sample puts under Metered's for the controls Metered
-doesn't theme yet.
+every run. The scroll bars are Avalonia's Simple theme's, which the sample puts under Metered's for the controls Metered
+doesn't theme yet: `MeteredConfig.OverflowScrollbars`' `Default` on a desktop. A phone's overlay bar
+([`docs/controls/OverflowScrollbars/`](docs/controls/OverflowScrollbars/)) shows only while a page scrolls.

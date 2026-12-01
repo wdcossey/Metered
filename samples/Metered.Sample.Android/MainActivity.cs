@@ -29,6 +29,8 @@ public class MainActivity : AvaloniaMainActivity
         // Before Avalonia makes the view, which opens this page: `run.ps1 -Page <title>` starts the activity with
         // `--es page <title>`; with no extra, as from the launcher, the list.
         App.StartPage = Intent?.GetStringExtra(App.PageExtra);
+        // `--es scrollbars <value>`: the scroll bars' setting, for checking each on a phone; with none, the platform's.
+        App.UseScrollbars(Intent?.GetStringExtra(App.ScrollbarsExtra));
         base.OnCreate(savedInstanceState);
     }
 

@@ -34,7 +34,7 @@
       <Setter Property="TextBlock.LineHeight" Value="{DynamicResource typography.ParagraphMedium.lineHeight}" />
     </Style>
   </UserControl.Styles>
-  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+  <ScrollViewer b:MeteredConfig.FollowsOverflowScrollbars="True" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="16,0,16,32">
       <TextBlock Classes="heading" Text="Inline" />
       <!-- The documentation's primary inline example: text, and a positive badge after it. -->

@@ -50,6 +50,10 @@ Done since the pilot (2026-11-16):
       and brings the focused control into view, as a browser does, which Base Web relies on; the sample's shell uses it
       (`docs/controls/KeyboardInset/`). Tested headless through a fake pane, and on the Pixel 8 on 2026-11-23 (Gboard's height changing and the focus moved
       with the keyboard up not yet)
+- [x] Scroll bars (#200): `MeteredConfig.OverflowScrollbars`, one setting for the bars of the scrollers that follow it
+      (the menu's list, the textarea, the sample's pages, an app's own once marked): by default a phone's overlay bar
+      on Android and iOS, as Chromium draws it, and the app's theme's own bar on a desktop; `WhenScrolling`,
+      `AlwaysVisible`, `AlwaysHidden` (`docs/controls/OverflowScrollbars/`). Not yet seen on a phone
 
 Borrowed from Cornflower and Avonic (2026-11-16):
 
