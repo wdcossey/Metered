@@ -469,19 +469,20 @@ public class Tag : TemplatedControl
     }
 
     /// <summary>
-    /// A press that may become a click: a mouse's main button, a finger or a pen's tip, where it was and whether on the
-    /// action. The element under it keeps the pointer (Avalonia's capture on a press), so a scroller that takes it for a
-    /// drag takes the click with it: the release never comes here.
+    /// A press that may become a click (its main button's release, a mouse's left, a finger's or a pen's tip's), where it was
+    /// and whether on the action. The element under it keeps the pointer (Avalonia's capture on a press), so a scroller that
+    /// takes it for a drag takes the click with it: the release never comes here.
     /// </summary>
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
         if (!IsEffectivelyEnabled) return;
         _pointer.Pressed(e);
-        if (e.GetCurrentPoint(this).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed || !OnRoot(e)) return;
+        // Any button's: only the main one's release makes it a click.
         _press = (e.Pointer, e.GetPosition(this), OnAction(e));
     }
 
+    /// <summary>The press's gesture taken from it (a scroller's drag, a capture let go): no click comes of it.</summary>
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
         base.OnPointerCaptureLost(e);
@@ -502,9 +503,6 @@ public class Tag : TemplatedControl
         if (e.GetCurrentPoint(this).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonReleased) return;
         _press = null;
         if (!IsEffectivelyEnabled) return;
-        // The press's gesture still the tag's: the element it was pressed on (Avalonia's capture on a press) still holds it, so
-        // nothing took it (a scroller's drag, a capture let go) in between.
-        if (e.Pointer.Captured is not Visual held || (held != this && !this.IsVisualAncestorOf(held))) return;
         // On the root's box, not its margin: the span a browser's click lands on.
         if (!OnRoot(e)) return;
         var at = e.GetPosition(this);

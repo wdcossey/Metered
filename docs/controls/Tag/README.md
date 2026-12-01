@@ -140,8 +140,8 @@ it reads and every state a group leaves out for no change.
   an element, none), a title, and an enhancer at each size: the parts shown in order, the button, its tab stop, its name,
   disabled, `aria-hidden` (no peer inside the action or the enhancer's container), the title, the text drawn, the icon's
   and the enhancer's sizes.
-- `TagTests` (19): clicks on the tag and its action, where the press and the release are, the right button, a press or
-  a release in the root's margin, a press whose capture is let go, the whole box of an unfilled tag taking the click and
+- `TagTests` (19): clicks on the tag and its action, where the press and the release are, the right button, a release
+  in the root's margin, a press whose capture is let go, the whole box of an unfilled tag taking the click and
   the hover, taps, a finger's drag along it and one that scrolls the page, an app's `Focusable` kept, a multi select's
   tag's `ActionClick` bubbling before it goes, the keys and which the tag is, the app's `KeyDown` after, disabled,
   the tab stop, UI Automation's invoke and name, the parts following the props and the title, an override over the kind's

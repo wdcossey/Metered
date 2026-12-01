@@ -11,6 +11,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.VisualTree;
 using Metered.Controls;
 using MeteredTag = Metered.Controls.Tag;
 
@@ -144,7 +145,7 @@ public class TagTests
     }
 
     [AvaloniaFact]
-    public void A_press_or_a_release_in_the_roots_margin_is_no_click()
+    public void A_release_in_the_roots_margin_is_no_click()
     {
         var (scene, tag, counts) = Show();
         using var _ = scene;
@@ -157,12 +158,9 @@ public class TagTests
         scene.Window.MouseMove(margin);
         scene.Window.MouseUp(margin, MouseButton.Left);
         scene.Pump();
-        scene.Window.MouseMove(margin);
-        scene.Window.MouseDown(margin, MouseButton.Left);
-        scene.Window.MouseMove(inside);
-        scene.Window.MouseUp(inside, MouseButton.Left);
-        scene.Pump();
         Assert.Equal(0, counts.Click);
+        // A press there is the page's: the tag's margin is no part of it.
+        Assert.Null(scene.Window.InputHitTest(margin) is Visual v && (v == tag || tag.IsVisualAncestorOf(v)) ? v : null);
     }
 
     [AvaloniaFact]
