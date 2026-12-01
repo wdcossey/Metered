@@ -267,7 +267,28 @@ public class TabsTests
         scene.Pump();
         var b = Buttons(tabs)[15];
         Assert.True(list.Viewport.Width > 0);
-        // Nearest: its right edge at the view's right edge, not centred.
+        // Nearest (CSSOM View's scrollIntoView, block and inline "nearest"): its right edge at the view's right edge, not
+        // centred.
+        Assert.Equal(b.Bounds.Right - list.Viewport.Width, list.Offset.X, 0);
+    }
+
+    // A key changed after the list has its width but before the layout pass ends, while the mount's centring is posted: the
+    // changed key's scrollIntoView, not the centring.
+    [AvaloniaFact]
+    public void A_key_changed_as_the_list_gets_its_width_is_brought_into_view_not_centred()
+    {
+        var tabs = Many("8");
+        var host = new Border { Width = 0, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, Child = tabs };
+        using var scene = new Scene(new StackPanel { Children = { host } });
+        var list = (TabList)tabs.Part(Tabs.TabListPart)!;
+        host.Width = double.NaN;
+        host.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
+        host.UpdateLayout();
+        Assert.True(list.Viewport.Width > 0);
+        tabs.ActiveKey = "15";
+        scene.Pump();
+        var b = Buttons(tabs)[15];
+        // Nearest (CSSOM View's scrollIntoView): its right edge at the view's right edge.
         Assert.Equal(b.Bounds.Right - list.Viewport.Width, list.Offset.X, 0);
     }
 

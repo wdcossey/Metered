@@ -296,7 +296,12 @@ public class Tabs : TemplatedControl
             if (_highlight is not null) ((IPseudoClasses)_highlight.Classes).Set(":animate", _keyUpdated > 0);
             UpdateTabs();
             UpdateHighlight();
-            if (_mounted) ScrollActiveIntoView();
+            if (_mounted)
+            {
+                // A changed key owes scrollIntoView, not the mount's centring, whenever it lands (#192).
+                if (_owed == Owed.Centre) _owed = Owed.IntoView;
+                ScrollActiveIntoView();
+            }
         }
         else if (p == DisabledProperty || p == RenderAllProperty) UpdateTabs();
         else if (p == OrientationProperty || p == FillProperty || p == EndEnhancerProperty)
@@ -304,6 +309,8 @@ public class Tabs : TemplatedControl
             UpdateShared();
             UpdateTabs();
             UpdateHighlight();
+            // What's owed waits for a size along the axis it now runs on.
+            if (p == OrientationProperty && _owed != Owed.None) PayWhenSized();
         }
         else if (p == OverridesProperty) _parts.SetOverrides(Overrides);
     }
@@ -601,8 +608,14 @@ public class Tabs : TemplatedControl
 
     private void OnListViewportChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        if (e.Property != ScrollViewer.ViewportProperty || !ReferenceEquals(sender, _list) || _list is null) return;
-        if ((Orientation == Orientation.Vertical ? _list.Viewport.Height : _list.Viewport.Width) <= 0) return;
+        if (e.Property != ScrollViewer.ViewportProperty || !ReferenceEquals(sender, _list)) return;
+        PayWhenSized();
+    }
+
+    /// <summary>Once the list has a size along its axis: what's owed, done after this layout pass.</summary>
+    private void PayWhenSized()
+    {
+        if (_list is null || (Orientation == Orientation.Vertical ? _list.Viewport.Height : _list.Viewport.Width) <= 0) return;
         // After this layout pass, when the list's extent and the tabs' bounds are this size's. What's owed stays owed until it
         // is done: a new list in the meantime waits for its own size, and an unmount owes nothing.
         var list = _list;
@@ -611,8 +624,11 @@ public class Tabs : TemplatedControl
         {
             if (!_mounted || _mounts != mount || !ReferenceEquals(_list, list) || _owed == Owed.None) return;
             var owed = _owed;
-            Settle();
-            if (owed == Owed.Centre) CentreActive();
+            if (owed == Owed.Centre)
+            {
+                Settle();
+                CentreActive();
+            }
             else ScrollActiveIntoView();
         }, DispatcherPriority.Loaded);
     }
@@ -631,6 +647,9 @@ public class Tabs : TemplatedControl
             Owe(Owed.IntoView);
             return;
         }
+
+        // Done now: nothing owed.
+        Settle();
         var overflows = vertical ? _list.Extent.Height > _list.Viewport.Height : _list.Extent.Width > _list.Viewport.Width;
         if (overflows) tab.BringIntoView();
     }
