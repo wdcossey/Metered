@@ -278,10 +278,12 @@ public class TabsTests
         var tabs = Many("8");
         var host = new Border { Width = 0, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, Child = tabs };
         using var scene = new Scene(new StackPanel { Children = { host } });
-        // The theme's own template applied again: a theme based on the default one.
-        var theme = (Avalonia.Styling.ControlTheme)tabs.FindResource(typeof(Tabs))!;
-        tabs.Theme = new Avalonia.Styling.ControlTheme(typeof(Tabs)) { BasedOn = theme };
+        // The theme's own template applied again, as a new instance of it, so the tabs get a new list.
+        var old = (TabList)tabs.Part(Tabs.TabListPart)!;
+        var template = (Avalonia.Markup.Xaml.Templates.ControlTemplate)tabs.Template!;
+        tabs.Template = new Avalonia.Markup.Xaml.Templates.ControlTemplate { Content = template.Content, TargetType = template.TargetType };
         scene.Pump();
+        Assert.NotSame(old, tabs.Part(Tabs.TabListPart));
         host.Width = double.NaN;
         host.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
         scene.Pump();
