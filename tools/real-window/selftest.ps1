@@ -221,11 +221,14 @@ $shellFiles = @('SampleShell.axaml', 'SampleShell.axaml.cs') | ForEach-Object { 
 function XNames($files) { @($files | ForEach-Object { Select-String -Path $_ -Pattern 'x:Name="([^"]+)"' -AllMatches } | ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value }) }
 # Only where a control's text comes from: a Content, a Text or an AutomationProperties.Name, a menu item's Label or a tab's
 # Title, or a C# constant (the shell's IndexTitle): not any quoted value, as Kind="Primary" beside Content="Primary" would
-# let a changed label pass. And any string in a page's own code ($code): the options, menus and buttons it makes there.
-function Quoted($files, $text, $code = @()) {
+# let a changed label pass. In a page's own code ($code), the same properties set there (a button it makes); and with
+# -AnyInCode, any string there, for what a page lists in code (a select's options, a child menu's labels), which Among and
+# Nearest find inside a control or beside another, never Named.
+function Quoted($files, $text, $code = @(), [switch]$AnyInCode) {
     $t = [regex]::Escape($text)
+    $inCode = if ($AnyInCode) { "`"$t`"" } else { "\b(Content|Text|Label|Title)\s*=\s*`"$t`"" }
     [bool]@($files | Where-Object { (Get-Content -Raw $_) -cmatch "(\b(Content|Text|Label|Title|AutomationProperties\.Name)=`"$t`")|(const string \w+ = `"$t`")" }) -or
-        [bool]@($code | Where-Object { (Get-Content -Raw $_) -cmatch "`"$t`"" })
+        [bool]@($code | Where-Object { (Get-Content -Raw $_) -cmatch $inCode })
 }
 function Calls($root, $name) { @($root.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] -and $n.GetCommandName() -eq $name }, $true)) }
 function Literally($call, $at) {
@@ -263,16 +266,19 @@ foreach ($section in (Calls $ast 'Section')) {
     }
     foreach ($call in (Calls $body 'Named')) {
         $text = Literally $call 2
-        if ($text) { $found++; Check "'$title' finds '$text' by its text, on its page or the shell" (Quoted $files $text $code) ($files -join ', ') }
+        # A list item is an option a page may list in code (a select's), so any string there names it; anything else, a
+        # property set there.
+        $listed = $call.CommandElements.Count -gt 1 -and $call.CommandElements[1].Extent.Text -ceq '$CT::ListItem'
+        if ($text) { $found++; Check "'$title' finds '$text' by its text, on its page or the shell" (Quoted $files $text $code -AnyInCode:$listed) ($files -join ', ') }
     }
     # Among finds an element by its name inside a control, and Nearest the one closest to another: both a page's text.
     foreach ($call in (Calls $body 'Among')) {
         $text = Literally $call 3
-        if ($text) { $found++; Check "'$title' finds '$text' inside a control, by its text on its page" (Quoted $files $text $code) ($files -join ', ') }
+        if ($text) { $found++; Check "'$title' finds '$text' inside a control, by its text on its page" (Quoted $files $text $code -AnyInCode) ($files -join ', ') }
     }
     foreach ($call in (Calls $body 'Nearest')) {
         $text = Literally $call 2
-        if ($text) { $found++; Check "'$title' finds the nearest '$text', by its text on its page" (Quoted $files $text $code) ($files -join ', ') }
+        if ($text) { $found++; Check "'$title' finds the nearest '$text', by its text on its page" (Quoted $files $text $code -AnyInCode) ($files -join ', ') }
     }
     foreach ($call in (Calls $body 'PartNear')) {
         $id = Literally $call 1

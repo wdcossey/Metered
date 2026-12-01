@@ -301,7 +301,8 @@ function ReadOut($id) { ById $id }
 # toggle, named by BaseInput's labels (Base Web's aria-labels), which selftest.ps1 finds in Metered.Controls. Find it again
 # once it has been hidden: a part shown again may be a new element.
 function Inner($el, $type, $name) {
-    $found = InsideOf $el $type $name
+    $cond = New-Object Windows.Automation.PropertyCondition $AE::ControlTypeProperty, $type
+    $found = $el.FindAll($TS::Descendants, $cond) | ForEach-Object { $_ } | Where-Object { $_.Current.Name -ceq $name } | Select-Object -First 1
     if (-not $found) { throw "$($el.Current.AutomationId) has no $name inside it" }
     $found
 }
@@ -1368,6 +1369,8 @@ try {
             $clock = [Diagnostics.Stopwatch]::StartNew()
             [RealInput]::EnterUp(); $script:enterHeld = $false
             while ($clock.ElapsedMilliseconds -lt 350) { $frames.Add([pscustomobject]@{ At = $clock.ElapsedMilliseconds; Bitmap = (Region $ax $ay $aw $ah) }) }
+            # Read with no Guard between frames, so as not to slow them: the sample has to have stayed in front all along.
+            if ([RealInput]::GetForegroundWindow() -ne $p.MainWindowHandle) { throw 'The sample lost the front while its entrance was read, so the frames may be another window''s' }
             Start-Sleep -Milliseconds 300
             Guard
             $final = Region $ax $ay $aw $ah

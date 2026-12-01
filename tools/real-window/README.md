@@ -147,7 +147,7 @@ many of a region's sampled pixels differ: under 5 is the same, over 20 a change 
 A control below the fold is brought into view through UI Automation's scroll pattern, which sends no input (`Reveal`,
 just far enough; `ScrollToEnd`). A part inside a control, such as the clear icon or the mask toggle, is found inside it
 by its type and its label (`Inner`); a menu's option, a tab or a popover's anchor inside the control a section found, by
-its text (`Among`). Both search under the control in UI Automation's raw view, else the window's elements whose middle
+its text (`Among`), which searches under the control in UI Automation's raw view, else the window's elements whose middle
 is in the control's box (`InsideOf`, `InBox`): under a control that holds a popup (a Popover, a Tooltip, a Select), a
 control-view search from it came back empty or partial on a real window, where the window's own searches didn't. Of the elements of a text, or a template's parts of a name (a popover's `Body`), the one closest to another (`Nearest`,
 `PartNear`), as a popover's content is in the window's overlay layer, not inside its popover. A touch drag that a scroller
@@ -174,7 +174,8 @@ those lengths against the generated `Input.Parts.g.axaml` and `Textarea.Parts.g.
 checks the script as parsed: that it parses, that each section's title selects it alone, that every page it opens is in
 the sample, and that every control a section finds is on that section's page or the shell: an `x:Name` for `ById` and
 `ReadOut`, a quoted value (a `Content`, a `Text`, an `AutomationProperties.Name`, a menu item's `Label`, a tab's `Title`,
-or any string in the page's own code, where it makes options and menus) for `Named`, `Among` and `Nearest`; that every
+also set in the page's own code) for `Named`; for `Among`, `Nearest` and `Named`'s list items, any string in the page's
+own code too, where it lists options and menus; that every
 part `Inner` finds inside a control is named by a constant in `Metered.Controls` (BaseInput's `Clear value`, `Show password
 text`); and that every part `PartOf` and `PartNear` find is a `Name` in a control's template. It takes no input and opens no window, so it runs on any OS, under pwsh 7 (and Windows PowerShell 5.1, as
 `helpers.ps1` has to, since `drive.ps1` loads it under both). CI's `generated` job runs it on Linux, and its `real-window`
