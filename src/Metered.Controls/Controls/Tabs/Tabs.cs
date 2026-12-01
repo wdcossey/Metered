@@ -296,12 +296,8 @@ public class Tabs : TemplatedControl
             if (_highlight is not null) ((IPseudoClasses)_highlight.Classes).Set(":animate", _keyUpdated > 0);
             UpdateTabs();
             UpdateHighlight();
-            if (_mounted)
-            {
-                // A changed key owes scrollIntoView, not the mount's centring, whenever it lands (#192).
-                if (_owed == Owed.Centre) _owed = Owed.IntoView;
-                ScrollActiveIntoView();
-            }
+            // A changed key's scrollIntoView, owed in place of the mount's centring while the list has no size (#192).
+            if (_mounted) ScrollActiveIntoView();
         }
         else if (p == DisabledProperty || p == RenderAllProperty) UpdateTabs();
         else if (p == OrientationProperty || p == FillProperty || p == EndEnhancerProperty)

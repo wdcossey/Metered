@@ -292,6 +292,28 @@ public class TabsTests
         Assert.Equal(b.Bounds.Right - list.Viewport.Width, list.Offset.X, 0);
     }
 
+    // A list that had a width loses it (a container collapsed), the key changes, and the width comes back: the changed key's
+    // tab brought into view then (CSSOM View's scrollIntoView, nearest).
+    [AvaloniaFact]
+    public void A_key_changed_while_the_list_has_lost_its_width_is_brought_into_view_when_it_comes_back()
+    {
+        var tabs = Many("0");
+        var host = new Border { Child = tabs };
+        using var scene = new Scene(new StackPanel { Children = { host } });
+        var list = (TabList)tabs.Part(Tabs.TabListPart)!;
+        Assert.True(list.Viewport.Width > 0);
+        host.Width = 0;
+        host.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
+        scene.Pump();
+        Assert.Equal(0, list.Viewport.Width);
+        tabs.ActiveKey = "15";
+        host.Width = double.NaN;
+        host.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
+        scene.Pump();
+        var b = Buttons(tabs)[15];
+        Assert.Equal(b.Bounds.Right - list.Viewport.Width, list.Offset.X, 0);
+    }
+
     // A template applied again while the mount's centring waits for a size: the new list is centred when it has one.
     [AvaloniaFact]
     public void A_new_template_while_waiting_for_a_width_is_centred_when_it_has_one()
