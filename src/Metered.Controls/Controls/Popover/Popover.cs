@@ -478,7 +478,7 @@ public class Popover : TemplatedControl
         _animating = false;
         _tethered = null;
         _unclipped = false;
-        // A body left hidden by an opening that ended without closing its popup (the popover left the tree) is shown again.
+        // A body left hidden by the last opening (HideOutOfView) is shown again.
         (_parts[BodyPart] as Visual)?.ClearValue(IsVisibleProperty);
         ActualPlacement = Placement;
         GiveContent();
@@ -551,19 +551,14 @@ public class Popover : TemplatedControl
         if (_top is Window window) window.Closing -= OnWindowClosing;
         if (_safe is not null) _safe.Changed -= OnSafeAreaChanged;
         _safe = null;
-        // The host goes with this opening (a host is made for each), and its cut with it. The body, hidden, is shown again
-        // once its popup is closed, so it is never drawn for a moment where it last was; left in the tree with its popup
-        // still open (closed after the tree is taken down), it stays hidden until the next opening shows it (Mount).
-        var hidden = _hidden;
+        // The host goes with this opening (a host is made for each), and its cut with it. A body hidden stays hidden, so it
+        // is never drawn for a moment where it last was (a popup left open as the popover leaves the tree is closed after
+        // it): the next opening shows it (Mount).
         _hidden = null;
         _hiddenFocus = null;
         _host = null;
         _cut = null;
-        if (closePopup && _popup is not null)
-        {
-            _popup.IsOpen = false;
-            hidden?.ClearValue(IsVisibleProperty);
-        }
+        if (closePopup && _popup is not null) _popup.IsOpen = false;
 
         ActualPlacement = Placement;
         UpdateStates();
