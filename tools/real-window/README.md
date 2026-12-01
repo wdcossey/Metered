@@ -106,8 +106,10 @@ many of a region's sampled pixels differ: under 5 is the same, over 20 a change 
   open (not counted when too few frames were taken in its first 150 ms to see its 0.1 s); its shadow is drawn below its
   body, outside its box. The dismiss example is closed by neither Escape nor a press outside, only by its button. #166
   (the page scrolls only some 150 view px, so "Always open" is the one popover it can scroll away): with the page scrolled
-  just past its anchor, nothing is drawn over the bar, where its body would be had it followed its anchor; scrolled back,
-  it is drawn where it was. The overrides example's body is shown at the page's end; back at the top, its anchor below
+  until its anchor is out of view and its body's middle at the view's top, nothing is drawn over the bar, where its body
+  would partly be had it followed its anchor; scrolled back, it is drawn where it was. At the page's end the overrides
+  example's anchor is in view and its body shown beside it (the report lists every `Body` UI Automation sees, and a frame
+  is kept); back at the top, its anchor below
   the view, Alt+Left passes over it, hidden, to the list (not counted if its anchor shows at the top).
 - **tooltip** (#161): a mouse resting on the inline anchor opens it after 200 ms, not before, and leaving closes it 200 ms
   later, not at once, unless the mouse reaches its body. From the example open from the start, Tab opens the inline
@@ -126,7 +128,8 @@ many of a region's sampled pixels differ: under 5 is the same, over 20 a change 
   highlighted. An option is read as highlighted through UI Automation's selection item pattern (`aria-selected`).
 - **select** (#133, #175): a click opens the basic select and focuses its input, a second closes it, a click on Aqua
   chooses it (its combo box named `Selected Aqua.`), its clear icon clears it, and a click outside closes it and lets the
-  focus go. Escape closes it, focused; ArrowUp, Page Down, Page Up, Home, End and ArrowDown each open it; the arrows and
+  focus go; the clear icon is found by its part, `ClearIcon`, as a select's isn't focusable, so UI Automation reads it as
+  an image. Escape closes it, focused; ArrowUp, Page Down, Page Up, Home, End and ArrowDown each open it; the arrows and
   Enter choose; Escape with it closed clears it; Tab closes it and focuses the next select, which stays closed. Typing
   `aq` leaves Aqua and Aquamarine, and Enter chooses Aqua; the creatable select offers one option for `Teal`, and Enter
   chooses it. The multi select's last tag by Shift+Tab and Backspace, and the other by a click on its action, are removed,

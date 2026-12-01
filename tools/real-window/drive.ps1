@@ -1436,14 +1436,18 @@ try {
             $viewer = PageScroller
             $scroll = $viewer.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern)
             $v = $viewer.Current.BoundingRectangle
+            # Far enough that its anchor is wholly out of view and its body, had it followed, would straddle the bar's foot:
+            # its middle at the view's top (its body sits some 12 view px below its anchor, so just past the anchor leaves
+            # the body below the bar, as the second run showed).
             $before = $always.Current.BoundingRectangle
-            $scroll.SetScrollPercent(-1, (ScrollPercentFor $scroll.Current.VerticalScrollPercent $scroll.Current.VerticalViewSize $v.Height ($before.Bottom - $v.Y + (Px 8))))
+            $want = [math]::Max(($body.Y + $body.Height / 2) - $v.Y, $before.Bottom - $v.Y + (Px 8))
+            $scroll.SetScrollPercent(-1, (ScrollPercentFor $scroll.Current.VerticalScrollPercent $scroll.Current.VerticalViewSize $v.Height $want))
             Start-Sleep -Milliseconds 400
             $after = $always.Current.BoundingRectangle
             $by = $before.Y - $after.Y
             Shot 'popover-hidden'
             Check 'the page scrolls the anchor of "Always open" wholly out of view' ($after.Bottom -lt $v.Y) "$($after.Bottom) against the view's top $($v.Y)"
-            # Where its body would be had it followed its anchor: as far up as the page went, in the bar.
+            # Where its body would be had it followed its anchor: as far up as the page went, partly in the bar.
             Check 'where its body would be drawn over the bar, had it followed' ((($body.Y - $by) -lt ($v.Y - (Px 2))) -and (($body.Bottom - $by) -gt ($v.Y - (Px $BarHeight)))) "$($body.Y - $by) to $($body.Bottom - $by), the bar $($v.Y - (Px $BarHeight)) to $($v.Y)"
             $over = Changed $bar (Bar)
             Check 'nothing is drawn over the bar: hidden, not following' ($over -lt $Same) "$over sampled pixels differ"
@@ -1455,10 +1459,17 @@ try {
             # The overrides example: shown once the page's end brings its anchor into view, so it is open; at the top, its
             # anchor below the view, hidden. Back passes over it there, and over "Always open", which Escape doesn't close
             # (DismissOnEsc false), to the shell.
+            # Headless, in the sample's shell at the page's end, it is placed above its anchor (Top) and drawn.
             ScrollToEnd
+            Shot 'popover-overrides-end'
             $o = $overrides.Current.BoundingRectangle
+            Check 'the page''s end brings the overrides example''s anchor into view' (Wholly $o.Y $o.Bottom $v.Y $v.Bottom) "$o in $v"
+            # Every Body part UI Automation lists, shown or not, for the report.
+            RawAll $win (New-Object Windows.Automation.PropertyCondition $AE::AutomationIdProperty, 'Body') | Unique | ForEach-Object {
+                "        a Body at $($_.Current.BoundingRectangle), offscreen $($_.Current.IsOffscreen)"
+            }
             $ob = try { (PartNear 'Body' $overrides).Current.BoundingRectangle } catch { $null }
-            Check 'at the page''s end the overrides example''s body is shown beside its anchor' ($ob -and [math]::Abs(($ob.Y + $ob.Height / 2) - ($o.Y + $o.Height / 2)) -le (Px 120)) "$ob near $o"
+            Check 'and its body is shown beside it' ($ob -and [math]::Abs(($ob.Y + $ob.Height / 2) - ($o.Y + $o.Height / 2)) -le (Px 120)) "the nearest Body shown: '$ob', the anchor's row $o"
             $scroll.SetScrollPercent(-1, 0)
             Start-Sleep -Milliseconds 400
             $o = $overrides.Current.BoundingRectangle
@@ -1790,7 +1801,10 @@ try {
         Click (Named $CT::ListItem 'Aqua')
         Check 'a click on Aqua chooses it' ((Said) -ceq 'Selected Aqua.') "'$(Said)'"
         Check 'and closes it' ((Expanded $combo) -ceq 'Collapsed') (Expanded $combo)
-        Click (Inner $basic $CT::Button 'Clear value')
+        # Its ClearIcon part: shown once it has a value; not focusable in a select, so an image to UI Automation, not a button.
+        $clear = PartOf $basic 'ClearIcon'
+        Check 'its clear icon, shown with a value, is named Clear value' (Labelled $clear 'Clear value') "'$($clear.Current.Name)'"
+        Click $clear
         Check 'a click on its clear icon clears it' ((Said) -ceq '') "'$(Said)'"
         Check 'and leaves it closed, focused' (((Expanded $combo) -ceq 'Collapsed') -and (IsFocused $combo)) "$(Expanded $combo), $($AE::FocusedElement.Current.Name)"
         Click $basic
