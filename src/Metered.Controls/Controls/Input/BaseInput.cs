@@ -306,7 +306,8 @@ public abstract class BaseInput : TextBox
         if (e.Source != this) return;
         // Another key: the clearing Space's text, if a platform sent one, has come.
         _eatSpace = false;
-        if (e.Key == Key.Escape && Clearable && ClearOnEscape && !IsReadOnly)
+        // Android's back key comes as an Escape (#191): it isn't one, and clears nothing.
+        if (e.Key == Key.Escape && Clearable && ClearOnEscape && !IsReadOnly && !AndroidBackKey.Is(e))
         {
             Clear();
             e.Handled = true;

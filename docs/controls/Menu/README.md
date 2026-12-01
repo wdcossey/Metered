@@ -74,7 +74,8 @@ From `stateful-container.js`, `menu.js` and `utils.js`:
 - **Type-ahead**: every other key is added to the letters typed, by the DOM's name for it (`a`, `B`, a space, and
   `Shift`, `Escape`, `PageDown`: Base Web adds those too, so a capital letter typed with Shift matches nothing); 500 ms
   after the last key they're let go. The first label that starts with them is highlighted, else the first that has them
-  inside. Items with no labels (the first item's) have no type-ahead.
+  inside. Items with no labels (the first item's) have no type-ahead. Android's back key, which Avalonia sends as an
+  Escape key before its back request, isn't one of them (#191, `AndroidBackKey`): a phone's browser sends no key for Back.
 - **Scrolling**: after each key the highlighted option is scrolled into view by Base Web's `scrollItemIntoView` (to the
   list's end for the last, its start for the first), and a first highlight to the list's centre once it is laid out
   (componentDidMount). The list's padding scrolls with its options, as an overflow box's does. Page Up, Page Down and Space
@@ -100,7 +101,8 @@ From `stateful-container.js`, `menu.js` and `utils.js`:
   shallower menu lets a deeper one's highlight go, and 200 ms after it has left them all, every one's. Escape in a child
   resets its parent (onEsc: resetMenu), which closes it; the focus Avalonia's popup gives back as it closes, when the focus
   was in the child, is let go, as a browser leaves it on the page. Avalonia's back request while a child is open is that
-  Escape (Metered's, known difference 15): the parent reset and the child closed, the request handled. Tab stays in a
+  Escape (Metered's, known difference 15): the parent reset and the child closed, the request handled; on Android the
+  Escape key Avalonia sends before the request for Back is no Escape (#191), so one Back closes the child and no more. Tab stays in a
   child menu. A menu hidden when it is shown isn't nested (addMenuToNesting's offsetHeight). A menu taken out of the tree (a child's popover closed) starts again at its first state when it is shown
   again, as Base Web's unmounted container does, and an input method's keys ("Process") are type-ahead's, never Enter's.
 - **UI Automation**: the list is a list named by `aria-label` ("Menu"), its children in the control view the options, the
@@ -142,7 +144,8 @@ state, `componentDidUpdate`); and its own `scrollItemIntoView` on the geometry i
 - `MenuFrames` (2, and the gallery): drawn pixels of the list and a highlighted option. `MenuPageTests` (9): the sample's
   page, a tap on Open Recent near the foot leaving the page where it is, and the child menu closed by Escape or the back
   request with the focus in it leaving it there too, after an exit of 400 ms as well (#132), and in the shell Back closing the child menu before it goes
-  back.
+  back. Android's one Back (an Escape key down and up, then the request, #191): `Sample/AndroidBackTests` closing the
+  page's child menu alone in the shell, which stays, and `Controls/AndroidBackKeyTests` no letter of type-ahead's.
 
 ## Known differences
 
@@ -191,7 +194,10 @@ state, `componentDidUpdate`); and its own `scrollItemIntoView` on the geometry i
     parent menu reset and the child closed, the request handled before any popover below (the one the menu is in) and
     before the app goes back (the sample's shell); with no child open, or one that Escape leaves open (as `ForceHighlight`
     highlights its option again, its Escape run all the same), the request goes on as before, to the popover below or the
-    app. Tried headless (`MenuNestedTests`, `MenuPageTests`), not yet on a phone.
+    app. Tried headless (`MenuNestedTests`, `MenuPageTests`). On the Android emulator (2026-11-30, #191) one Back closed
+    the child and left the page too: Avalonia's Android backend sends Back as an Escape key first, whose release closed
+    the child. Since #191 that key is no Escape on Android (`AndroidBackKey`), tried headless (`AndroidBackTests`); to try
+    again on the emulator and the Pixel.
 16. **The focus a pointer gives the list moves no page round it** (chosen, #132, found on a Pixel 8; kept on the 2026-11-28 decisions page). Base Web's
     focusMenu calls the list's `focus()` as a mouse comes over it, and as a tap's mouseover comes, and a browser's
     `focus()` scrolls the page to show the whole list. Measured in headless Chromium (Base Web's own `StatefulMenu`, its

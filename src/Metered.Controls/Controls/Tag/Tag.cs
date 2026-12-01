@@ -513,7 +513,7 @@ public class Tag : TemplatedControl
         {
             if (!Closeable) return;
             e.Handled = true;
-            OnActionClick(pointer: true);
+            OnActionClick();
         }
         else if (Clickable) RaiseEvent(new RoutedEventArgs(ClickEvent, this));
     }
@@ -525,17 +525,17 @@ public class Tag : TemplatedControl
         Closeable && _parts[ActionPart] is Visual { IsEffectivelyVisible: true } action && new Rect(action.Bounds.Size).Contains(e.GetPosition(action));
 
     /// <summary>The action's click, by the pointer or UI Automation: onActionClick, then what a subclass does after.</summary>
-    private void OnActionClick(bool pointer)
+    private void OnActionClick()
     {
         RaiseEvent(new RoutedEventArgs(ActionClickEvent, this));
-        ActionDone(pointer);
+        ActionDone();
     }
 
     /// <summary>
     /// After the action's events have been raised, while the tag is still in the tree for them to bubble: what a subclass
-    /// does with the action (Select's tag removes its value). By the pointer or not.
+    /// does with the action (Select's tag removes its value).
     /// </summary>
-    private protected virtual void ActionDone(bool pointer)
+    private protected virtual void ActionDone()
     {
     }
 
@@ -566,7 +566,7 @@ public class Tag : TemplatedControl
             e.Handled = true;
             RaiseEvent(new RoutedEventArgs(ActionClickEvent, this));
             RaiseEvent(new TagActionKeyDownEventArgs(ActionKeyDownEvent, e.Key));
-            ActionDone(pointer: false);
+            ActionDone();
         }
     }
 
@@ -574,7 +574,7 @@ public class Tag : TemplatedControl
     internal void Invoke()
     {
         if (Clickable) RaiseEvent(new RoutedEventArgs(ClickEvent, this));
-        else if (Closeable) OnActionClick(pointer: false);
+        else if (Closeable) OnActionClick();
     }
 
     protected override AutomationPeer OnCreateAutomationPeer() => new TagAutomationPeer(this);

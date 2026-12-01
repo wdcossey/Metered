@@ -47,7 +47,8 @@ internal sealed class Layer
 /// only for a tap. A finger that drags (a page scrolled) clicks nothing, and the layer stays.
 /// <para>Back (Metered's, #123: Base Web has none): Avalonia's back request, not yet handled when it reaches the top level,
 /// goes to the layers from the top down, to the first whose back handler takes it, and is handled; none takes it, it is
-/// left for the app (the sample's shell goes back).</para>
+/// left for the app (the sample's shell goes back). Android's back key, which Avalonia sends as an Escape key before the
+/// request, isn't Escape (<see cref="AndroidBackKey"/>, #191), so one Back closes one layer.</para>
 /// </remarks>
 internal sealed class Layers
 {
@@ -97,7 +98,8 @@ internal sealed class Layers
 
     private void OnKeyUp(object? sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Escape) return;
+        // Android's back key comes as an Escape (#191): it isn't one, and is left to the back request that follows it.
+        if (e.Key != Key.Escape || AndroidBackKey.Is(e)) return;
         // layers-manager.js: the last escape handler added, whatever kind of layer it is.
         for (var i = _layers.Count - 1; i >= 0; i--)
         {

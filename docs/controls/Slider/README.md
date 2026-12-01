@@ -82,7 +82,8 @@ thumbs and labels, and places them, and the two ticks, as their parts (`Parts.Pl
 - **Keys** on a focused thumb (react-range's `onKeyDown`): ArrowRight, ArrowUp, `k` and PageUp up a step (PageUp ten),
   ArrowLeft, ArrowDown, `j` and PageDown down; `Change` each time, even at an end; the thumb is dragged (its label shows)
   until the key's release, which makes the change final. `K` (Shift) isn't `k`. Tab, or any other key, makes a change the
-  keys made final. Each thumb is a tab stop.
+  keys made final. Android's back key, which Avalonia sends as an Escape key, isn't one: a phone's browser sends no key for
+  Back (#191, `AndroidBackKey`; `AndroidBackKeyTests`). Each thumb is a tab stop.
 - **Focus**: a keyboard's focus rings its thumb with Base Web's `0 0 0 3px borderAccent` in place of the shadow; a
   pointer's doesn't. A keyboard's ring stays through a drag of the thumb it's on, as react-range's focus of a focused
   thumb raises nothing.
