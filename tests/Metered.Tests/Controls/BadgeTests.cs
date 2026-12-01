@@ -314,6 +314,9 @@ public class BadgeTests
         var width = Part(alone).Bounds.Width;
         Assert.True(width > 30);
         Assert.Equal(width, Part(badge).Bounds.Width);
+        // At the top right (right 16px, badge/styled-components.js): its own width from the anchor's right edge, however
+        // narrow the room the Root is given.
+        Assert.Equal(20 - 16 - width, Part(badge).TranslatePoint(default, Root(badge))!.Value.X);
     }
 
     [AvaloniaFact]
