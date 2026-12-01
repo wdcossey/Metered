@@ -45,6 +45,8 @@ public class MainActivity : AvaloniaMainActivity
     protected override void OnNewIntent(Intent? intent)
     {
         base.OnNewIntent(intent);
+        // A later intent's scroll bars take effect at once, with or without a page.
+        App.UseScrollbars(intent?.GetStringExtra(App.ScrollbarsExtra));
         if (intent?.GetStringExtra(App.PageExtra) is not { } title)
             return;
 

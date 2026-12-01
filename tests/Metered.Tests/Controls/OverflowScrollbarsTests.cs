@@ -513,6 +513,74 @@ public class OverflowScrollbarsTests
         Assert.Equal(scroller.Bounds.Width - Vertical(scroller).Bounds.Width, scroller.Viewport.Width, 6);
     }
 
+    [AvaloniaTheory]
+    [InlineData(OverflowScrollbars.WhenScrolling)]
+    [InlineData(OverflowScrollbars.Default)]
+    public void A_Resizable_Textareas_Bar_Ends_Above_Its_Grip(OverflowScrollbars value)
+    {
+        using var setting = new Setting(value);
+        var text = string.Join("\n", Enumerable.Range(1, 30).Select(i => $"Line {i}"));
+        var resizable = new Textarea { Rows = 3, Text = text, Resize = TextareaResize.Both };
+        var fixedSize = new Textarea { Rows = 3, Text = text, Resize = TextareaResize.None };
+        using var scene = new Scene(new StackPanel { Children = { resizable, fixedSize } }, themes: SampleThemes);
+
+        // The grip is 16 square (Textarea.Resizer): Blink's bar ends at its scroll corner.
+        var grip = resizable.GetVisualDescendants().OfType<TextareaResizer>().Single();
+        Assert.Equal(16, grip.Bounds.Height);
+        var scroller = TextScroller(resizable);
+        Assert.Equal(scroller.Bounds.Height - 16, Vertical(scroller).Bounds.Height, 6);
+        Assert.Equal(scroller.Bounds.Height, scroller.Viewport.Height, 6);
+        var plain = TextScroller(fixedSize);
+        Assert.Equal(plain.Bounds.Height, Vertical(plain).Bounds.Height, 6);
+    }
+
+    [AvaloniaFact]
+    public void The_Bars_Of_A_Menus_List_Are_No_Options_To_UI_Automation()
+    {
+        using var setting = new Setting(OverflowScrollbars.Default);
+        var menu = LongMenu();
+        using var scene = new Scene(menu, themes: SampleThemes);
+        var list = List(menu);
+        Assert.True(Vertical(list).IsVisible);
+
+        var peers = Descendants(Avalonia.Automation.Peers.ControlAutomationPeer.CreatePeerForElement(list)).ToList();
+
+        Assert.Contains(peers, p => p.GetAutomationControlType() == Avalonia.Automation.Peers.AutomationControlType.ListItem);
+        Assert.Contains(peers, p => p.GetAutomationControlType() == Avalonia.Automation.Peers.AutomationControlType.ScrollBar);
+        Assert.DoesNotContain(peers, p => p.GetAutomationControlType() == Avalonia.Automation.Peers.AutomationControlType.ScrollBar
+                                          && (p.IsControlElement() || p.IsContentElement()));
+
+        static IEnumerable<Avalonia.Automation.Peers.AutomationPeer> Descendants(Avalonia.Automation.Peers.AutomationPeer peer) =>
+            peer.GetChildren().SelectMany(c => Descendants(c).Prepend(c));
+    }
+
+    [AvaloniaFact]
+    public void The_Overlay_Bar_Is_No_Control_To_UI_Automation()
+    {
+        using var setting = new Setting(OverflowScrollbars.WhenScrolling);
+        var scroller = PageScroller();
+        using var scene = new Scene(scroller, themes: SampleThemes);
+
+        Assert.Equal(Avalonia.Automation.AccessibilityView.Raw, Avalonia.Automation.AutomationProperties.GetAccessibilityView(Vertical(scroller)));
+        MeteredConfig.OverflowScrollbars = OverflowScrollbars.AlwaysHidden;
+        scene.Pump();
+        Assert.Equal(Avalonia.Automation.AccessibilityView.Raw, Avalonia.Automation.AutomationProperties.GetAccessibilityView(Vertical(scroller)));
+    }
+
+    [AvaloniaFact]
+    public void A_Theme_Added_Later_Gives_The_Bar_Its_Theme_Then()
+    {
+        using var setting = new Setting(OverflowScrollbars.WhenScrolling);
+        var scroller = PageScroller();
+        using var scene = new Scene(scroller, themes: [new SimpleTheme()]);
+        Assert.Null(Vertical(scroller).Theme);
+
+        scene.Window.Styles.Add(new BaseTheme());
+        scene.Pump();
+
+        Assert.Same(Resource(scene, "OverflowScrollbars.WhenScrolling"), Vertical(scroller).Theme);
+    }
+
     [AvaloniaFact]
     public void Tabs_And_A_Button_Group_Never_Show_A_Bar_Whatever_The_Setting()
     {
@@ -610,6 +678,7 @@ public class OverflowScrollbarsTests
     [AvaloniaTheory]
     [InlineData("Sometimes")]
     [InlineData("1")]
+    [InlineData("WhenScrolling,AlwaysVisible")]
     [InlineData("")]
     public void The_Sample_Refuses_A_Name_It_Doesnt_Know(string name)
     {

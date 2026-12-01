@@ -119,7 +119,8 @@ recorder, on the real light and dark themes.
 1. **The scroll bar is `MeteredConfig.OverflowScrollbars`'** (#200; none before it): a `<textarea>` is `overflow: auto`,
    so a phone's browser draws its bar over the text while it moves and a desktop's beside it. The text's scroller follows
    the setting: by default a phone's overlay bar on Android and iOS, Chromium's, and the app's theme's bar elsewhere,
-   taking room beside the text (docs/controls/OverflowScrollbars). The theme's bar is the app's, not a browser's.
+   taking room beside the text (docs/controls/OverflowScrollbars). The theme's bar is the app's, not a browser's. On a
+   resizable textarea the bar ends above the grip, as Blink's ends at its scroll corner.
 2. **The grip is Metered's drawing of a browser's**, 16 px, in `colors.contentTertiary`: Base Web has none of its own.
    Chrome on a phone may draw none; Metered draws it wherever `resize` drags.
 3. **The grip keeps the textarea within its room.** A browser lets a resized textarea overflow its parent; here the root

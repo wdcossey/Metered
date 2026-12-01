@@ -46,6 +46,7 @@ public class OverlayScrollIndicator : Control
 
     private ScrollBar? _bar;
     private ScrollViewer? _scroller;
+    private TopLevel? _top;
     private IDisposable? _delay;
     private int _fade;
     private TimeSpan? _fadeStart;
@@ -106,14 +107,21 @@ public class OverlayScrollIndicator : Control
         _scroller = _bar?.TemplatedParent as ScrollViewer;
         if (_bar is not null) _bar.PropertyChanged += OnBarChanged;
         if (_scroller is not null) _scroller.PropertyChanged += OnScrollerChanged;
+        _top = TopLevel.GetTopLevel(this);
+        if (_top is not null) _top.ScalingChanged += OnScalingChanged;
         InvalidateVisual();
     }
+
+    /// <summary>The thumb is whole device pixels: a new scale (another screen) cuts it again.</summary>
+    private void OnScalingChanged(object? sender, EventArgs e) => InvalidateVisual();
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
         if (_bar is not null) _bar.PropertyChanged -= OnBarChanged;
         if (_scroller is not null) _scroller.PropertyChanged -= OnScrollerChanged;
+        if (_top is not null) _top.ScalingChanged -= OnScalingChanged;
+        _top = null;
         _bar = null;
         _scroller = null;
         Hide();

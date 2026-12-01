@@ -40,9 +40,10 @@ public partial class App : Application
     public static void UseScrollbars(string? name)
     {
         if (name is null) return;
-        if (!Enum.TryParse<OverflowScrollbars>(name, ignoreCase: true, out var value) || !Enum.IsDefined(value) || int.TryParse(name, out _))
-            throw new ArgumentException($"No scroll bars named '{name}'. The values: {string.Join(", ", Enum.GetNames<OverflowScrollbars>())}.", nameof(name));
-        MeteredConfig.OverflowScrollbars = value;
+        // A name, not a number or a list of flags, which Enum.TryParse would also take.
+        var found = Enum.GetNames<OverflowScrollbars>().FirstOrDefault(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase))
+            ?? throw new ArgumentException($"No scroll bars named '{name}'. The values: {string.Join(", ", Enum.GetNames<OverflowScrollbars>())}.", nameof(name));
+        MeteredConfig.OverflowScrollbars = Enum.Parse<OverflowScrollbars>(found);
     }
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);

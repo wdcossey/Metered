@@ -16,6 +16,7 @@
   <ControlTheme x:Key="OverflowScrollbars.WhenScrolling" TargetType="ScrollBar">
     <Setter Property="IsHitTestVisible" Value="False" />
     <Setter Property="Focusable" Value="False" />
+    <Setter Property="(AutomationProperties.AccessibilityView)" Value="Raw" />
     <Setter Property="MinWidth" Value="0" />
     <Setter Property="MinHeight" Value="0" />
     <Setter Property="Template">
@@ -37,6 +38,7 @@
   <ControlTheme x:Key="OverflowScrollbars.AlwaysHidden" TargetType="ScrollBar">
     <Setter Property="IsHitTestVisible" Value="False" />
     <Setter Property="Focusable" Value="False" />
+    <Setter Property="(AutomationProperties.AccessibilityView)" Value="Raw" />
     <Setter Property="Width" Value="0" />
     <Setter Property="Height" Value="0" />
     <Setter Property="MinWidth" Value="0" />

@@ -50,6 +50,7 @@ internal sealed class OverflowScrollbarsFollower
         _hold = new Hold(scroller);
         scroller.AttachedToVisualTree += OnAttached;
         scroller.DetachedFromVisualTree += OnDetached;
+        scroller.ResourcesChanged += OnResourcesChanged;
         if (scroller.IsAttachedToVisualTree()) Live.Add(this);
     }
 
@@ -110,6 +111,12 @@ internal sealed class OverflowScrollbarsFollower
 
     private void OnDetached(object? sender, VisualTreeAttachmentEventArgs e) => Live.Remove(this);
 
+    /// <summary>The resources round it changed (a theme added or taken away): its bar themes are looked up again.</summary>
+    private void OnResourcesChanged(object? sender, ResourcesChangedEventArgs e)
+    {
+        if (Live.Contains(this)) Apply();
+    }
+
     private void Apply()
     {
         FindParts();
@@ -141,6 +148,7 @@ internal sealed class OverflowScrollbarsFollower
     {
         _scroller.AttachedToVisualTree -= OnAttached;
         _scroller.DetachedFromVisualTree -= OnDetached;
+        _scroller.ResourcesChanged -= OnResourcesChanged;
         Live.Remove(this);
         LetParts();
         _hold.LetAll();

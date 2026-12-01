@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Threading;
 
 namespace Metered.Controls;
 
@@ -38,14 +39,17 @@ public static class MeteredConfig
 
     /// <summary>
     /// The scroll bars of every scroller that follows this (<see cref="FollowsOverflowScrollbarsProperty"/>);
-    /// <see cref="Controls.OverflowScrollbars.Default"/>, the platform's, by default.
+    /// <see cref="Controls.OverflowScrollbars.Default"/>, the platform's, by default. Set on Avalonia's UI thread.
     /// </summary>
+    /// <exception cref="InvalidOperationException">Set on another thread.</exception>
     public static OverflowScrollbars OverflowScrollbars
     {
         get => _overflowScrollbars;
         set
         {
             if (!Enum.IsDefined(value)) throw new ArgumentOutOfRangeException(nameof(value), value, "Not an OverflowScrollbars value.");
+            // It changes controls on screen: Avalonia's UI thread only.
+            Dispatcher.UIThread.VerifyAccess();
             if (_overflowScrollbars == value) return;
             _overflowScrollbars = value;
             OverflowScrollbarsFollower.ApplyAll();

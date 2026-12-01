@@ -19,7 +19,7 @@ MeteredConfig.OverflowScrollbars = OverflowScrollbars.Default;
 | `AlwaysHidden` | no bar; the content still scrolls, by a finger, the wheel and the keys | CSS's `scrollbar-width: none` |
 
 A change takes effect at once on every following scroller on screen, and on any other as it comes back into a visual
-tree. `Default` is resolved by the platform the app runs on (`OperatingSystem.IsAndroid()`, `IsIOS()`), not by its
+tree. It is set on Avalonia's UI thread (another thread is refused, `Dispatcher.VerifyAccess`). `Default` is resolved by the platform the app runs on (`OperatingSystem.IsAndroid()`, `IsIOS()`), not by its
 pointer or its window's size.
 
 ## Which scrollers follow it
@@ -62,7 +62,13 @@ themes, held at Avalonia's `Animation` priority so the theme's own comes back wh
 - `OverflowScrollbars.AlwaysHidden`: a bar of no size, with no template.
 
 `AlwaysVisible` gives no theme and holds the scroller's `AllowAutoHide` off; `Default` on a desktop lets everything go.
-A template with no such parts (Input's text) shows nothing in any mode.
+A template with no such parts (Input's text) shows nothing in any mode. The themes are looked up again when the
+resources round the scroller change, so a `BaseTheme` added after the scroller is shown still reaches it.
+
+Both themes, and the bars in the menu's list and the textarea's templates, are raw to UI Automation: a browser lists no
+CSS scroll bar, and a listbox's children are its options, as Base Web's. A resizable textarea keeps its grip's corner
+(16, `TextareaResizerCorner`) below its vertical bar, as Blink ends a bar at its scroll corner, so the grip covers no part
+of the bar and the overlay thumb never runs under it.
 
 ## The overlay bar: Chromium's on Android
 
@@ -95,7 +101,9 @@ Tested in `tests/Metered.Tests/Controls/OverflowScrollbarsTests.cs` against thes
 4. **The menu's list and the textarea now draw a bar** (as built): before #200 they drew none on any platform. On a
    desktop the theme's bar now takes room beside the options or the text, as a desktop browser's does; the textarea's
    width with no `Width` (20 columns) doesn't add the bar's, as Chromium's does.
-5. **The overlay bar isn't dragged** (as Chromium's on Android, which isn't hit), and **a thumb Chromium would shorten
+5. **A resizable textarea's scroll corner is its grip's 16**, Metered's own grip (Textarea 2), where Blink's is the scroll
+   bar's thickness.
+6. **The overlay bar isn't dragged** (as Chromium's on Android, which isn't hit), and **a thumb Chromium would shorten
    at the ends of an overscroll** isn't: Avalonia doesn't overscroll.
 
 ## Trying it
