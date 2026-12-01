@@ -212,7 +212,8 @@ theme's entrance, so its opacity goes over them the moment the state changes.
   away; a popover in a hidden popover's content; focus inside taken off and given back, or left where it went; Back
   passing over it while hidden; set by a style; a Tooltip, Select's
   dropdown and a Menu's child menu (its option scrolled out of its parent's list) hidden the same; its body hidden, its
-  host left shown, empty, and the UI Automation tree holding together through a hiding and a showing (#195).
+  host left shown, empty, and the UI Automation tree holding together through a hiding and a showing; its body shown
+  again once it closes, and when it comes back into the window with its anchor in view (#195).
 - `Controls/PopoverSafeAreaTests`: the safe area, through a fake the tests set (`SafeArea.Fake`, as KeyboardInset's
   tests fake the input pane: Avalonia.Headless has no bars), the Pixel 8's bars: an anchor scrolled out of view below
   (the issue's case) and one under the status bar, each body cut off at the bar, its drawn pixels the window's there and
