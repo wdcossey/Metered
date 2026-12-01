@@ -215,6 +215,39 @@ public class TabsTests
         Assert.Equal(b.Bounds.X + b.Bounds.Width / 2 - list.Viewport.Width / 2, list.Offset.X, 0);
     }
 
+    // Mounted with no width, as a page is on Android before its view has its surface: centred once the list first has a width,
+    // as a browser's layout effect runs on a list laid out at its size (#192).
+    [AvaloniaFact]
+    public void The_active_tab_is_centred_once_the_list_first_has_a_width()
+    {
+        var tabs = Many("8");
+        var host = new Border { Width = 0, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, Child = tabs };
+        using var scene = new Scene(new StackPanel { Children = { host } });
+        var list = (TabList)tabs.Part(Tabs.TabListPart)!;
+        Assert.Equal(0, list.Viewport.Width);
+        host.Width = double.NaN;
+        host.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
+        scene.Pump();
+        var b = Buttons(tabs)[8];
+        Assert.True(list.Viewport.Width > 0);
+        Assert.Equal(b.Bounds.X + b.Bounds.Width / 2 - list.Viewport.Width / 2, list.Offset.X, 0);
+    }
+
+    // A key changed before the list has a width is scrollIntoView's: no centring on the mount's key after it.
+    [AvaloniaFact]
+    public void A_key_changed_before_the_list_has_a_width_isnt_centred_later()
+    {
+        var tabs = Many("8");
+        var host = new Border { Width = 0, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, Child = tabs };
+        using var scene = new Scene(new StackPanel { Children = { host } });
+        var list = (TabList)tabs.Part(Tabs.TabListPart)!;
+        tabs.ActiveKey = "0";
+        host.Width = double.NaN;
+        host.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
+        scene.Pump();
+        Assert.Equal(0, list.Offset.X, 0);
+    }
+
     // scrollIntoView nearest on a change: the new active tab brought into the list's view.
     [AvaloniaFact]
     public void A_new_active_tab_is_brought_into_view()

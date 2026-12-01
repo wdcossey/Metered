@@ -99,6 +99,7 @@ public class Tabs : TemplatedControl
     private int _keyUpdated;
     private bool _mounted;
     private bool _reanimate;
+    private bool _centrePending;
 
     /// <summary>What it made of a tab: its button, its artwork's container, its title's presenter, its panel, their parts.</summary>
     private sealed class Built(Tab tab, TabButton button, Grid content, ContentPresenter title, ContentPresenter panel, Parts parts)
@@ -220,6 +221,7 @@ public class Tabs : TemplatedControl
         _parts.SetOverrides(Overrides);
         _line = e.NameScope.Find<TabListPanel>(TabsPart);
         _panels = e.NameScope.Find<Panel>(PanelsPart);
+        StopWaitingToCentre();
         _list = e.NameScope.Find<TabList>(TabListPart);
         _endEnhancer = e.NameScope.Find<ContentPresenter>(EndEnhancerContainerPart);
         _highlight = e.NameScope.Find<TabHighlight>(TabHighlightPart);
@@ -260,6 +262,7 @@ public class Tabs : TemplatedControl
     {
         base.OnUnloaded(e);
         _mounted = false;
+        StopWaitingToCentre();
         _keyUpdated = 0;
         _reanimate = false;
         if (_highlight is not null) ((IPseudoClasses)_highlight.Classes).Set(":animate", false);
@@ -280,6 +283,8 @@ public class Tabs : TemplatedControl
 
             // keyUpdated: from the first change after mount on, the highlight moves to its place ($animate).
             if (_mounted) _keyUpdated++;
+            // A key changed before the list had a size: scrollIntoView's, not the mount's centring (#192).
+            if (_mounted) StopWaitingToCentre();
             if (_highlight is not null) ((IPseudoClasses)_highlight.Classes).Set(":animate", _keyUpdated > 0);
             UpdateTabs();
             UpdateHighlight();
@@ -546,12 +551,45 @@ public class Tabs : TemplatedControl
         var vertical = Orientation == Orientation.Vertical;
         var extent = vertical ? _list.Extent.Height : _list.Extent.Width;
         var view = vertical ? _list.Viewport.Height : _list.Viewport.Width;
+        if (view <= 0)
+        {
+            // No size of its own yet, as on Android before the view has its surface: a browser's layout effect runs once the
+            // list is laid out at its size, so centre when it first has one (#192).
+            WaitToCentre();
+            return;
+        }
+
         if (extent <= view) return;
         var r = tab.Bounds;
         var target = vertical ? r.Y + r.Height / 2 - view / 2 : r.X + r.Width / 2 - view / 2;
         // Out of bounds is the browser's to manage: it clamps.
         target = Math.Max(0, Math.Min(target, extent - view));
         _list.Offset = vertical ? new Vector(_list.Offset.X, target) : new Vector(target, _list.Offset.Y);
+    }
+
+    /// <summary>Mounted before the list had a viewport: centred, once, when it first has one.</summary>
+    private void WaitToCentre()
+    {
+        if (_centrePending || _list is null) return;
+        _centrePending = true;
+        _list.PropertyChanged += OnListViewportChanged;
+    }
+
+    private void StopWaitingToCentre()
+    {
+        if (!_centrePending) return;
+        _centrePending = false;
+        if (_list is not null) _list.PropertyChanged -= OnListViewportChanged;
+    }
+
+    private void OnListViewportChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property != ScrollViewer.ViewportProperty || _list is null) return;
+        var view = Orientation == Orientation.Vertical ? _list.Viewport.Height : _list.Viewport.Width;
+        if (view <= 0) return;
+        StopWaitingToCentre();
+        // After this layout pass, when the list's extent and the tabs' bounds are this size's.
+        Dispatcher.UIThread.Post(() => { if (_mounted && _keyUpdated == 0) CentreActive(); }, DispatcherPriority.Loaded);
     }
 
     /// <summary>
