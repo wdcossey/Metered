@@ -301,8 +301,7 @@ function ReadOut($id) { ById $id }
 # toggle, named by BaseInput's labels (Base Web's aria-labels), which selftest.ps1 finds in Metered.Controls. Find it again
 # once it has been hidden: a part shown again may be a new element.
 function Inner($el, $type, $name) {
-    $cond = New-Object Windows.Automation.PropertyCondition $AE::ControlTypeProperty, $type
-    $found = $el.FindAll($TS::Descendants, $cond) | ForEach-Object { $_ } | Where-Object { $_.Current.Name -ceq $name } | Select-Object -First 1
+    $found = InsideOf $el $type $name
     if (-not $found) { throw "$($el.Current.AutomationId) has no $name inside it" }
     $found
 }
@@ -464,9 +463,9 @@ function HoldKey([byte]$vk) { Guard; $script:keyHeld = $vk; [RealInput]::KeyDown
 function LetKeyGo { $vk = $script:keyHeld; $script:keyHeld = 0; [RealInput]::KeyUp($vk); Start-Sleep -Milliseconds 400 }
 # A rectangle of the screen as it was read earlier from UI Automation, read again now: the same place, whatever is there.
 function RegionAt($r) { Guard; Region $r.X $r.Y $r.Width $r.Height }
-# The shell's bar less its ends (Back, the Light/Dark switch, the cursor Away leaves in its corner): its title, and
-# what is drawn over it. A popover that followed its anchor under the bar would be drawn there (Popover's known difference 3).
-function Bar { Guard; $r = $win.Current.BoundingRectangle; Region ($r.X + (Px 96)) $r.Y ($r.Width - 2 * (Px 96)) (Px $BarHeight) }
+# The shell's bar, all its width, and what is drawn over it: a popover that followed its anchor under the bar would be drawn
+# there (Popover's known difference 3). Read with the cursor where Away and Off leave it, in the corner, on no button.
+function Bar { Guard; $r = $win.Current.BoundingRectangle; Region $r.X $r.Y $r.Width (Px $BarHeight) }
 # An element's help text, which a tooltip popover gives its anchor while it is open (popover.js's aria-describedby).
 function HelpOf($el) { "$($el.Current.HelpText)" }
 # Whether an element is on the screen to UI Automation: there still, not off the screen, with a size. One that has gone
@@ -481,10 +480,26 @@ function ItemsIn($el, $type) {
     $cond = New-Object Windows.Automation.PropertyCondition $AE::ControlTypeProperty, $type
     $el.FindAll($TS::Descendants, $cond) | ForEach-Object { $_ }
 }
-# One of them by its name, case and all: a menu's option, a tab, a popover's anchor, inside the control a section found,
-# where its page has others of the name. selftest.ps1 finds the name on the section's page.
+# The first element of a type with a name, case and all, inside a control: searched under it in the raw view, else among
+# the window's (a whole-tree search) for one whose middle is inside the control's box. Under a control that holds a popup
+# (a Popover, a Tooltip, a Select), a control-view search from it came back empty or partial on a real window (the first
+# run of #193), though the window's own searches found the same elements; a popup's host has two parents
+# (docs/avalonia-issues.md, 4). Nothing, if neither finds it.
+function InsideOf($el, $type, $name) {
+    $cond = New-Object Windows.Automation.AndCondition (New-Object Windows.Automation.PropertyCondition $AE::ControlTypeProperty, $type), (New-Object Windows.Automation.PropertyCondition $AE::NameProperty, $name)
+    $found = @(RawAll $el $cond | Where-Object { $_.Current.Name -ceq $name }) | Select-Object -First 1
+    if ($found) { return $found }
+    @(InBox $el $type | Where-Object { $_.Current.Name -ceq $name }) | Select-Object -First 1
+}
+# The window's elements of a type whose middle is inside a control's box, in the control view, in order: a select's tags.
+function InBox($el, $type) {
+    $b = $el.Current.BoundingRectangle
+    All $type | Where-Object { $c = $_.Current.BoundingRectangle; Inside ($b.X - 1) ($b.Y - 1) ($b.Right + 1) ($b.Bottom + 1) ($c.X + $c.Width / 2) ($c.Y + $c.Height / 2) }
+}
+# One by its name inside the control a section found, where its page has others of the name: a menu's option, a tab, a
+# popover's anchor. selftest.ps1 finds the name on the section's page.
 function Among($el, $type, $name) {
-    $found = ItemsIn $el $type | Where-Object { $_.Current.Name -ceq $name } | Select-Object -First 1
+    $found = InsideOf $el $type $name
     if (-not $found) { throw "$($el.Current.AutomationId) has no $name inside it" }
     $found
 }
@@ -1404,61 +1419,56 @@ try {
     }
 
     # #166 (AnchorOutOfViewMode, Hide by default): an open popover whose anchor is scrolled wholly out of the page's view
-    # is hidden, not drawn over the shell's bar as one that followed its anchor would be; it stays open, and is shown again
-    # where it was when its anchor comes back. Avalonia's back request passes over a hidden popover to the shell. popper.js's
-    # hide modifier is the test (docs/controls/Popover, known difference 3). The page is scrolled by UI Automation, which
-    # sends no input, just past the click example's anchor: "Always open", above it, is out of view too.
+    # is hidden, not drawn over the shell's bar as one that followed its anchor would be, and is shown again where it was
+    # when its anchor comes back; popper.js's hide modifier is the test (docs/controls/Popover, known difference 3).
+    # Avalonia's back request passes over a hidden popover, to the shell. The page scrolls only some 150 view px, so the
+    # one popover it can scroll away is "Always open", at its top: by UI Automation, which sends no input, just past its
+    # anchor. The overrides example, open from the start at the page's foot, is hidden until the page's end shows it.
     Section 'popover: hidden while its anchor is scrolled under the bar, shown again as it comes back, passed over by Back' {
         Open 'Popover'
         NoFooter
-        $open = Named $CT::Button 'Open'
         $always = RawById 'AlwaysOpen'
-        Click $open
-        Away
-        Check 'a click opens the click example' ((HelpOf $open) -ceq 'hello world') "'$(HelpOf $open)'"
-        $clickBody = (PartNear 'Body' $open).Current.BoundingRectangle
-        $alwaysBody = (PartNear 'Body' $always).Current.BoundingRectangle
-        $shownClick = RegionAt $clickBody
-        $shownAlways = RegionAt $alwaysBody
+        $overrides = RawById 'Overridden'
+        $body = (PartNear 'Body' $always).Current.BoundingRectangle
+        $shown = RegionAt $body
         $bar = Bar
         try {
             $viewer = PageScroller
             $scroll = $viewer.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern)
             $v = $viewer.Current.BoundingRectangle
-            function ScrollAway {
-                $a = $open.Current.BoundingRectangle
-                $scroll.SetScrollPercent(-1, (ScrollPercentFor $scroll.Current.VerticalScrollPercent $scroll.Current.VerticalViewSize $v.Height ($a.Bottom - $v.Y + (Px 8))))
-                Start-Sleep -Milliseconds 400
-            }
-            $before = $open.Current.BoundingRectangle.Y
-            ScrollAway
-            $after = $open.Current.BoundingRectangle
-            $by = $before - $after.Y
+            $before = $always.Current.BoundingRectangle
+            $scroll.SetScrollPercent(-1, (ScrollPercentFor $scroll.Current.VerticalScrollPercent $scroll.Current.VerticalViewSize $v.Height ($before.Bottom - $v.Y + (Px 8))))
+            Start-Sleep -Milliseconds 400
+            $after = $always.Current.BoundingRectangle
+            $by = $before.Y - $after.Y
             Shot 'popover-hidden'
-            Check 'the page scrolls its anchor wholly out of view' ($after.Bottom -lt $v.Y) "$($after.Bottom) against the view's top $($v.Y)"
-            # Where its body would be had it followed its anchor: as far up as the page went.
-            Check 'where the click example''s body would be drawn over the bar, had it followed' (($clickBody.Y - $by) -lt ($v.Y - (Px 2))) "$($clickBody.Y - $by) against $($v.Y)"
+            Check 'the page scrolls the anchor of "Always open" wholly out of view' ($after.Bottom -lt $v.Y) "$($after.Bottom) against the view's top $($v.Y)"
+            # Where its body would be had it followed its anchor: as far up as the page went, in the bar.
+            Check 'where its body would be drawn over the bar, had it followed' ((($body.Y - $by) -lt ($v.Y - (Px 2))) -and (($body.Bottom - $by) -gt ($v.Y - (Px $BarHeight)))) "$($body.Y - $by) to $($body.Bottom - $by), the bar $($v.Y - (Px $BarHeight)) to $($v.Y)"
             $over = Changed $bar (Bar)
             Check 'nothing is drawn over the bar: hidden, not following' ($over -lt $Same) "$over sampled pixels differ"
-            Check 'and the click example stays open all the while' ((HelpOf $open) -ceq 'hello world') "'$(HelpOf $open)'"
             $scroll.SetScrollPercent(-1, 0)
             Start-Sleep -Milliseconds 400
-            $back = Changed $shownClick (RegionAt $clickBody)
-            Check 'scrolled back, the click example is drawn again where it was' ($back -lt $Same) "$back sampled pixels differ"
-            $back = Changed $shownAlways (RegionAt $alwaysBody)
-            Check 'and "Always open" too' ($back -lt $Same) "$back sampled pixels differ"
+            $back = Changed $shown (RegionAt $body)
+            Check 'scrolled back, it is drawn again where it was' ($back -lt $Same) "$back sampled pixels differ"
 
-            # Back passes over the hidden popovers; "Always open" isn't Escape's to close (DismissOnEsc false), and the
-            # overrides example, open from the start at the page's foot, is hidden while its anchor is below the view.
-            ScrollAway
-            $o = (Among (RawById 'Overridden') $CT::Button 'Click Me').Current.BoundingRectangle
-            if ($o.Bottom -le $v.Y -or $o.Y -ge $v.Bottom) {
+            # The overrides example: shown once the page's end brings its anchor into view, so it is open; at the top, its
+            # anchor below the view, hidden. Back passes over it there, and over "Always open", which Escape doesn't close
+            # (DismissOnEsc false), to the shell.
+            ScrollToEnd
+            $o = $overrides.Current.BoundingRectangle
+            $ob = try { (PartNear 'Body' $overrides).Current.BoundingRectangle } catch { $null }
+            Check 'at the page''s end the overrides example''s body is shown beside its anchor' ($ob -and [math]::Abs(($ob.Y + $ob.Height / 2) - ($o.Y + $o.Height / 2)) -le (Px 120)) "$ob near $o"
+            $scroll.SetScrollPercent(-1, 0)
+            Start-Sleep -Milliseconds 400
+            $o = $overrides.Current.BoundingRectangle
+            if ($o.Y -ge $v.Bottom) {
                 Key '%{LEFT}'
-                Check 'Alt+Left with them hidden passes over them and goes back to the list' (OnIndex)
+                Check 'back at the top, Alt+Left passes over it, hidden, and goes back to the list' (OnIndex)
             }
-            else { "        not counted: the overrides example's anchor is in view here, so Back would close it first" }
+            else { "        not counted: the overrides example's anchor is in view at the page's top here ($($o.Y) against $($v.Bottom)), so Back would close it" }
         }
-        finally { $shownClick.Dispose(); $shownAlways.Dispose(); $bar.Dispose() }
+        finally { $shown.Dispose(); $bar.Dispose() }
     }
 
     # Base Web's tooltip (docs/controls/Tooltip): its defaults (tooltip's default-props.js) are a hover trigger with
@@ -1862,7 +1872,8 @@ try {
         Open 'Select'
         $multi = RawById 'SearchMulti'
         $combo = PartOf $multi 'Input'
-        function Tags { @(ItemsIn $multi $CT::Button | Where-Object { $_.Current.Name -clike 'Remove *' }) }
+        # The window's buttons in the select's box, as a search from the select came back partial (InsideOf), left to right.
+        function Tags { @(InBox $multi $CT::Button | Where-Object { $_.Current.Name -clike 'Remove *' } | Unique | Sort-Object { $_.Current.BoundingRectangle.X }) }
         function Names { (Tags | ForEach-Object { $_.Current.Name }) -join ', ' }
         Check 'it starts with two tags' ((Names) -ceq 'Remove Aqua, Remove Azure') (Names)
         # At the empty end of its row of values, past the tags and the input, which is as wide as its text and 2 px.
