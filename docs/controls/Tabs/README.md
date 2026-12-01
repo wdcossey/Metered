@@ -71,7 +71,9 @@ its animated highlight and its WAI-ARIA 1.1 keys. No prop of tabs-motion is mark
   ResizeObserver on each tab).
 - **Scrolling**: when the tabs are first shown, a list that overflows is scrolled so the active tab's centre is its
   centre (`scrollParentToCentreTarget`, clamped); a new active tab is brought into view (`scrollIntoView` nearest, the
-  page round it too).
+  page round it too). Both wait for the list to have a size of its own: a list laid out with none, as a page is on
+  Android before its view has its surface, is centred when it first has one, or, if the key has changed by then, its
+  active tab brought into view (#192).
 - **Keys** (`handleKeyDown`): on a focused tab, Left and Right (Up and Down vertically) move the focus to the previous or
   next tab that isn't disabled, wrapping at the ends, and with `ActivateOnFocus` choose it; with only one such tab
   nothing moves. A vertical list takes its arrows, so the page doesn't scroll; a horizontal one doesn't. Enter and Space
@@ -158,3 +160,8 @@ tab with stand-ins for the buttons: nothing of tabs.js is ported to get the expe
     to right.
 14. **Fonts**: Base Web's stack starts with Uber Move, which can't ship ([ADR 0003](../../decisions/0003-font.md)).
 15. **Not yet on a phone or in a real window** (#159): built and tested headless only.
+16. **The mount's centring waits for a size**: Base Web centres the active tab once, in a layout effect, and a list with
+    no size then is never centred. Metered centres a list laid out with no size when it first has one, or brings the active
+    tab into view if the key has changed by then: on Android a page is laid out before its view has its surface, with no
+    size, and Base Web's centring would never happen there (#192). A list in a container that is shown later is centred
+    then too.
