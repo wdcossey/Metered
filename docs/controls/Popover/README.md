@@ -200,7 +200,7 @@ theme's entrance, so its opacity goes over them the moment the state changes.
 - `Controls/AndroidBackKeyTests` (#191, Android's order for one Back, the platform faked by `AndroidBackKey.Fake`): Back
   closing the top popover alone, then the next, then going back, with no `Esc`; a hardware back key the same; a keyboard's
   Escape on Android still Escape; on another platform the same key Escape; the menu's type-ahead, Select's dropdown and
-  its value, an Input's and a Textarea's `ClearOnEscape` (their READMEs); the check, key by key.
+  its value, an Input's and a Textarea's `ClearOnEscape`, a slider's keyed change (their READMEs); the check, key by key.
 - `Controls/PopoverFrames`: the body and the arrow's tip drawn in Base Web's fill, light and dark; the gallery above.
 - `Controls/PopoverOutOfViewTests` (#166): hidden while its anchor is scrolled wholly out of its scroll viewer's view
   (not drawn, not hit, open all the while, no `Open` or `Close`) and shown where popper.js puts it when it comes back;
@@ -335,5 +335,5 @@ entrance's transition and the hover body's pointer as Base Web's.
     an Escape key with no symbol and no physical key (or `BrowserBack`, a hardware back key), and a soft keyboard's
     `KEYCODE_ESCAPE` comes the same, with no scan code and no character (`AndroidKeyboardEventsHelper`,
     docs/avalonia-issues.md 5), so it can't be told apart: it closes no popover on its release, clears no Input,
-    Textarea or closed Select, and is no letter of a menu's type-ahead, where a phone's browser sends Base Web an Escape
-    for it. A hardware keyboard's Escape key (its scan code, `PhysicalKey.Escape`) is Escape.
+    Textarea or closed Select, and is no letter of a menu's type-ahead; no back request follows it, so it does nothing,
+    where a phone's browser sends Base Web an Escape for it. A hardware keyboard's Escape key (its scan code, `PhysicalKey.Escape`) is Escape.

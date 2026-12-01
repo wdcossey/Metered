@@ -7,7 +7,8 @@ namespace Metered.Controls;
 
 /// <summary>
 /// Android's back key, which Avalonia's Android backend sends as an Escape key before its back request (#191). Every
-/// Escape handler in Metered leaves it alone, so one Back is the back request alone, which <see cref="Layers"/> gives to
+/// key handler in Metered that an Escape reaches leaves it alone (the Escape handlers, and the slider's, which ends a keyed
+/// change on any key), so one Back is the back request alone, which <see cref="Layers"/> gives to
 /// the top layer (#123, #131), as a phone's browser sends Base Web no Escape for Back.
 /// </summary>
 /// <remarks>
@@ -30,7 +31,9 @@ internal static class AndroidBackKey
 
     /// <summary>
     /// The platform a top level's keys are read as, for a test: Android (true) or not (false); null gives the platform's
-    /// back. Avalonia's headless platform isn't Android.
+    /// back. Avalonia's headless platform isn't Android. It is read from the top level of the key's source: a window and
+    /// the popups in its overlay layer, as every popup is on Android; a popup that is a top level of its own (a desktop's)
+    /// needs its own.
     /// </summary>
     internal static void Fake(TopLevel top, bool? android)
     {

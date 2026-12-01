@@ -251,6 +251,9 @@ public class Slider : TemplatedControl
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
+        // Android's back key comes as an Escape (#191): a phone's browser sends react-range no key for Back, so it ends
+        // nothing.
+        if (AndroidBackKey.Is(e)) return;
         if (IndexOf(e.Source) is not (>= 0 and var index) || index >= Value.Count || !HasRange) return;
         var step = Step;
         if (Increases(e))
@@ -280,7 +283,7 @@ public class Slider : TemplatedControl
     protected override void OnKeyUp(KeyEventArgs e)
     {
         base.OnKeyUp(e);
-        if (IndexOf(e.Source) < 0) return;
+        if (IndexOf(e.Source) < 0 || AndroidBackKey.Is(e)) return;
         var changed = _isChanged;
         Drag(-1);
         if (changed) FireFinalChange();

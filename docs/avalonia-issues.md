@@ -145,7 +145,7 @@ which reads as `PhysicalKey.BrowserBack`. A keyboard's Escape key has `PhysicalK
 
 **Metered's work round.** `AndroidBackKey.Is`: on Android, an Escape with no symbol and a physical key of `None` or
 `BrowserBack` is the back key, and every Escape handler in Metered (`Layers`, `Select`, the menu's type-ahead,
-`BaseInput`'s `ClearOnEscape`) leaves it alone, so one Back is the back request alone, which `Layers` gives to the top
+`BaseInput`'s `ClearOnEscape`, and the slider's keys, which end a keyed change on any key) leaves it alone, so one Back is the back request alone, which `Layers` gives to the top
 layer. Tested headless by replaying the backend's order through a fake platform (`AndroidBackKey.Fake`;
 `AndroidBackKeyTests`, `Sample/AndroidBackTests`). What it can't tell: a soft keyboard that sends `KEYCODE_ESCAPE` has no
 scan code and no character either, so its Escape is taken as Back (Popover's known difference 13, docs/deviations.md).

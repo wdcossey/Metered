@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Metered.Controls;
 using Metered.Tests.Sample;
 using Menu = Metered.Controls.Menu;
+using Slider = Metered.Controls.Slider;
 
 namespace Metered.Tests.Controls;
 
@@ -231,6 +232,31 @@ public class AndroidBackKeyTests
 
         EscapeKey(scene);
         Assert.Equal("", textarea.Text);
+    }
+
+    // ---- Slider ----
+
+    // react-range's onKeyDown makes a keyed change final on any other key, and its onKeyUp on any key's release: a phone's
+    // browser sends it none for Back, so the change held by an arrow key stays unfinished until the arrow's release.
+    [AvaloniaFact]
+    public void Back_ends_no_change_a_slider_key_is_making()
+    {
+        var slider = new Slider { Value = [50] };
+        using var scene = Android(new Scene(new StackPanel { Margin = new Thickness(20, 80, 20, 20), Children = { slider } }));
+        var finals = 0;
+        slider.FinalChange += (_, _) => finals++;
+        scene.Key(Key.Tab);
+        Assert.True(slider.Thumbs[0].IsFocused);
+        scene.Window.KeyPress(Key.Right, RawInputModifiers.None, PhysicalKey.None, null);
+        scene.Pump();
+        Assert.Equal([51.0], slider.Value);
+
+        ShellFrames.AndroidBack(scene.Window);
+        Assert.Equal(0, finals);
+
+        scene.Window.KeyRelease(Key.Right, RawInputModifiers.None, PhysicalKey.None, null);
+        scene.Pump();
+        Assert.Equal(1, finals);
     }
 
     // ---- The check ----
