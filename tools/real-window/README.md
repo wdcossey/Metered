@@ -99,14 +99,58 @@ many of a region's sampled pixels differ: under 5 is the same, over 20 a change 
   with the page left where it was (latched); a drag that starts with the text at its end scrolls the page. Where the text
   is, from its own scroller's scroll pattern. The resize grip: a mouse drag makes it 40 wider and 30 taller, a finger's 30
   narrower and 20 shorter, within 2 view px, and neither moves the page.
+- **popover** (#119, #175): the click example opens by a click on its anchor and closes by a second, by a press outside,
+  by Escape's release (held, it stays open: `layers-manager.js`'s `onKeyUp`) and by Alt+Left, the page staying (#123). A
+  mouse resting on the hover example opens it after 200 ms, not before; moved on to its body, it stays open; leaving it,
+  it closes 200 ms later, not at once (`default-props.js`). Opened by Enter, its entrance has frames between closed and
+  open (not counted when too few frames were taken in its first 150 ms to see its 0.1 s); its shadow is drawn below its
+  body, outside its box. The dismiss example is closed by neither Escape nor a press outside, only by its button. #166:
+  with the page scrolled just past the click example's anchor, nothing is drawn over the bar, where its body would be had
+  it followed its anchor, and it stays open; scrolled back, it and "Always open" are drawn where they were; Alt+Left with
+  them hidden goes back to the list (not counted when the overrides example, open at the page's foot, is in view).
+- **tooltip** (#161): a mouse resting on the inline anchor opens it after 200 ms, not before, and leaving closes it 200 ms
+  later, not at once, unless the mouse reaches its body. From the example open from the start, Tab opens the inline
+  anchor's tooltip and closes the first; Tab on to the complex content's opens it (its link shown) and closes the inline
+  one; Shift+Tab opens the inline one again and the complex content's stays open (autoFocus); Escape closes the top one,
+  then the next. A click on a button anchor leaves its tooltip open.
+- **menu** (#126): the mouse over the basic example's Item Two focuses its list and highlights it, Item Three (disabled)
+  doesn't take the highlight, and a click highlights Item One. ArrowDown and ArrowUp (onto a disabled option too), End
+  and Home, each scrolled into the list's view; type-ahead: `x` is Item Six, a capital `V` (with Shift) matches nothing,
+  `v` is Item Five, `ele` Item Eleven. Tab from one list into the next highlights its first option and draws its outline.
+  In the long list, Page Down scrolls a page (Chromium's page step: 87.5 % to all of the view) and moves no highlight,
+  Space then leaves it a page down (a type-ahead letter scrolls the highlight back into view first), Page Up takes it
+  back. The child menu: four ArrowDowns highlight Open Recent, which shows its child at its right; ArrowRight goes into it,
+  ArrowLeft back, Escape in it closes it and resets the parent. By the mouse: over Open Recent shows it, over its option
+  highlights that, back over the parent's first option closes it, and 200 ms after the mouse leaves no option is
+  highlighted. An option is read as highlighted through UI Automation's selection item pattern (`aria-selected`).
+- **select** (#133, #175): a click opens the basic select and focuses its input, a second closes it, a click on Aqua
+  chooses it (its combo box named `Selected Aqua.`), its clear icon clears it, and a click outside closes it and lets the
+  focus go. Escape closes it, focused; ArrowUp, Page Down, Page Up, Home, End and ArrowDown each open it; the arrows and
+  Enter choose; Escape with it closed clears it; Tab closes it and focuses the next select, which stays closed. Typing
+  `aq` leaves Aqua and Aquamarine, and Enter chooses Aqua; the creatable select offers one option for `Teal`, and Enter
+  chooses it. The multi select's last tag by Shift+Tab and Backspace, and the other by a click on its action, are removed,
+  the dropdown left closed. The select that isn't searchable toggles by a click and opens by Space, its value's option
+  highlighted. #166: the wheel scrolls the basic select out of view with its dropdown open: still open, drawn again where
+  it was when the wheel brings it back, and closed by Escape while hidden, which changes nothing drawn. Open and closed is
+  the combo box's expand and collapse state.
+- **tabs** (#159): a click chooses the second tab, the highlight sampled as it moves from under the first to under it,
+  not jumping, there at about 400 ms (`timing400`); a tap chooses the third; a click on a disabled tab chooses nothing.
+  The mouse over a tab tints it, and the tint goes. The arrows move the focus and the choice, looping at the ends; Tab
+  goes on to the next tabs' active tab; there (`activateOnFocus` off) ArrowRight moves the focus and draws the focus
+  ring without choosing, Enter and Space choose. The Scroll example opens with Nine chosen and centred, the highlight
+  under it; a finger's drag sideways scrolls its tabs and chooses nothing, and one mostly up scrolls the page.
 
 A control below the fold is brought into view through UI Automation's scroll pattern, which sends no input (`Reveal`,
 just far enough; `ScrollToEnd`). A part inside a control, such as the clear icon or the mask toggle, is found inside it
-by its type and its label (`Inner`). A touch drag that a scroller shouldn't carry on after the lift is held still for a
-moment first, so it ends with no speed for inertia.
+by its type and its label (`Inner`); a menu's option or a tab inside the control a section found, by its text (`Among`);
+of the elements of a text, or a template's parts of a name (a popover's `Body`), the one closest to another (`Nearest`,
+`PartNear`), as a popover's content is in the window's overlay layer, not inside its popover. A touch drag that a scroller
+shouldn't carry on after the lift is held still for a moment first, so it ends with no speed for inertia. A check timed
+from a mouse's move or a click moves it with no wait after (`MoveTo`, `Off`, `ClickNow`); a key whose press and release
+do different things is held (`HoldKey`, `LetKeyGo`).
 
 The input and textarea sections (#98) haven't been run against a real window yet: the first run is the coordinator's,
-through the device lease.
+through the device lease. Nor have the popover, tooltip, menu, select and tabs sections (#193).
 
 **Look at the frames as well.** Most of what's wrong with a page isn't something it checks.
 
@@ -115,13 +159,17 @@ through the device lease.
 `helpers.ps1` holds the script's pure helpers: the ready line's fields, `-Only`'s match, a page line's
 values, the whole lines of a growing file, the pixel thresholds and the tap's verdict, and the sizes it expects; where an
 input's start enhancer and its text are and where a textarea's grip is, from Base Web's lengths; a text's lines, where a
-letter was typed, how much a box grew, and how far, in the scroll pattern's percent, a page has to scroll to show a box.
+letter was typed, how much a box grew, and how far, in the scroll pattern's percent, a page has to scroll to show a box;
+whether a box is centred, a scroll a browser's page, a sampled motion slid rather than jumped and when it arrived, and
+how many frames of a motion are between its ends.
 `selftest.ps1` checks them on known answers, checks those sizes against `MainWindow.axaml` and `SampleShell.axaml` and
 those lengths against the generated `Input.Parts.g.axaml` and `Textarea.Parts.g.axaml` and `Textarea.axaml`'s grip, and
 checks the script as parsed: that it parses, that each section's title selects it alone, that every page it opens is in
 the sample, and that every control a section finds is on that section's page or the shell: an `x:Name` for `ById` and
-`ReadOut`, a quoted value (a `Content`, a `Text`, an `AutomationProperties.Name`) for `Named`; and that every part `Inner`
-finds inside a control is named by a constant in `Metered.Controls` (BaseInput's `Clear value`, `Show password text`). It takes no input and opens no window, so it runs on any OS, under pwsh 7 (and Windows PowerShell 5.1, as
+`ReadOut`, a quoted value (a `Content`, a `Text`, an `AutomationProperties.Name`, a menu item's `Label`, a tab's `Title`,
+or any string in the page's own code, where it makes options and menus) for `Named`, `Among` and `Nearest`; that every
+part `Inner` finds inside a control is named by a constant in `Metered.Controls` (BaseInput's `Clear value`, `Show password
+text`); and that every part `PartOf` and `PartNear` find is a `Name` in a control's template. It takes no input and opens no window, so it runs on any OS, under pwsh 7 (and Windows PowerShell 5.1, as
 `helpers.ps1` has to, since `drive.ps1` loads it under both). CI's `generated` job runs it on Linux, and its `real-window`
 job on Windows under both:
 

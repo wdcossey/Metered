@@ -137,6 +137,9 @@ public static class RealInput {
   [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
   public static void EnterDown() { keybd_event(0x0D, 0, 0, UIntPtr.Zero); }
   public static void EnterUp() { keybd_event(0x0D, 0, 2, UIntPtr.Zero); }
+  // Any key by its virtual-key code, held and let go on its own: Escape, whose release is what closes a popover.
+  public static void KeyDown(byte vk) { keybd_event(vk, 0, 0, UIntPtr.Zero); }
+  public static void KeyUp(byte vk) { keybd_event(vk, 0, 2, UIntPtr.Zero); }
 }
 '@
 # Under PowerShell 7, System.Drawing is a facade that forwards Bitmap to System.Drawing.Common.
@@ -372,6 +375,7 @@ function Release { [RealInput]::Up(); $script:held = $false }
 function LetGo {
     if ($script:held) { Release }
     if ($script:enterHeld) { $script:enterHeld = $false; try { [RealInput]::EnterUp() } catch { } }
+    if ($script:keyHeld) { $vk = $script:keyHeld; $script:keyHeld = 0; try { [RealInput]::KeyUp($vk) } catch { } }
     if ($script:touching) {
         $script:touching = $false
         try { [RealInput]::TouchUp($script:touchX, $script:touchY) } catch { }
@@ -445,6 +449,91 @@ function WaitForText($like, $seconds = 5) {
         if ($found) { return $found }
         Start-Sleep -Milliseconds 100
     } while ((Get-Date) -lt $until)
+}
+
+# The cursor put on a point, with no wait after, for a check timed from it: a hover's delay.
+function MoveTo($x, $y) { Within $x $y; Guard; [void][RealInput]::SetCursorPos($x, $y) }
+# The cursor to the window's top left corner, as Away, with no wait after: a mouse leaving, timed from it.
+function Off { Guard; $r = $win.Current.BoundingRectangle; [void][RealInput]::SetCursorPos(([int]$r.X + 4), ([int]$r.Y + 4)) }
+# A click with no wait after it, for a check that samples what follows it: a highlight's slide.
+function ClickNow($x, $y) { Within $x $y; Guard; [void][RealInput]::SetCursorPos($x, $y); Start-Sleep -Milliseconds 120; Press; Start-Sleep -Milliseconds 50; Release }
+# A key pressed and held, by its virtual-key code, until LetKeyGo: what its press does can be read before its release. Escape
+# closes a popover on its release (layers-manager.js's onKeyUp). LetGo lets go of it after an error.
+$VkEscape = 0x1B
+function HoldKey([byte]$vk) { Guard; $script:keyHeld = $vk; [RealInput]::KeyDown($vk); Start-Sleep -Milliseconds 300 }
+function LetKeyGo { $vk = $script:keyHeld; $script:keyHeld = 0; [RealInput]::KeyUp($vk); Start-Sleep -Milliseconds 400 }
+# A rectangle of the screen as it was read earlier from UI Automation, read again now: the same place, whatever is there.
+function RegionAt($r) { Guard; Region $r.X $r.Y $r.Width $r.Height }
+# The shell's bar less its ends (Back, the Light/Dark switch, the cursor Away leaves in its corner): its title, and
+# what is drawn over it. A popover that followed its anchor under the bar would be drawn there (Popover's known difference 3).
+function Bar { Guard; $r = $win.Current.BoundingRectangle; Region ($r.X + (Px 96)) $r.Y ($r.Width - 2 * (Px 96)) (Px $BarHeight) }
+# An element's help text, which a tooltip popover gives its anchor while it is open (popover.js's aria-describedby).
+function HelpOf($el) { "$($el.Current.HelpText)" }
+# Whether an element is on the screen to UI Automation: there still, not off the screen, with a size. One that has gone
+# (a closed popover's content) reads as not.
+function Seen($el) {
+    if (-not $el) { return $false }
+    try { $b = $el.Current.BoundingRectangle; (-not $el.Current.IsOffscreen) -and $b.Width -gt 0 -and $b.Height -gt 0 -and -not [double]::IsInfinity($b.Width) }
+    catch { $false }
+}
+# Every element of a type inside a control, in UI Automation's control view, in order: a menu's options, a tab list's tabs.
+function ItemsIn($el, $type) {
+    $cond = New-Object Windows.Automation.PropertyCondition $AE::ControlTypeProperty, $type
+    $el.FindAll($TS::Descendants, $cond) | ForEach-Object { $_ }
+}
+# One of them by its name, case and all: a menu's option, a tab, a popover's anchor, inside the control a section found,
+# where its page has others of the name. selftest.ps1 finds the name on the section's page.
+function Among($el, $type, $name) {
+    $found = ItemsIn $el $type | Where-Object { $_.Current.Name -ceq $name } | Select-Object -First 1
+    if (-not $found) { throw "$($el.Current.AutomationId) has no $name inside it" }
+    $found
+}
+# Once each, as a popup's content can be listed twice (docs/avalonia-issues.md, 4): by UI Automation's runtime id.
+function Unique {
+    $had = @{}
+    foreach ($el in $input) { $id = ($el.GetRuntimeId() -join '.'); if (-not $had.ContainsKey($id)) { $had[$id] = $true; $el } }
+}
+# Every element under $root that meets a condition, in UI Automation's raw view.
+function RawAll($root, $cond) {
+    $request = New-Object Windows.Automation.CacheRequest
+    $request.TreeFilter = [Windows.Automation.Automation]::RawViewCondition
+    $request.Push()
+    try { $root.FindAll($TS::Descendants, $cond) | ForEach-Object { $_ } }
+    finally { $request.Pop() }
+}
+# Of the elements on the screen, the one closest to $to, by their middles; or nothing.
+function Closest($els, $to) {
+    $tx, $ty = Centre $to
+    $els | Where-Object { Seen $_ } | Sort-Object { $b = $_.Current.BoundingRectangle; Apart ($b.X + $b.Width / 2) ($b.Y + $b.Height / 2) $tx $ty } | Select-Object -First 1
+}
+# Of the window's elements of a type with a name, the one closest to $to: a popover's text, among others' of the same text.
+# selftest.ps1 finds the name on the section's page.
+function Nearest($type, $name, $to) { Closest @(All $type | Where-Object { $_.Current.Name -ceq $name }) $to }
+# Of the window's template parts with a name, in the raw view, the one closest to $to: a popover's Body, beside its anchor.
+# selftest.ps1 finds the name in a control's template.
+function PartNear($id, $to) {
+    $found = Closest @(RawAll $win (New-Object Windows.Automation.PropertyCondition $AE::AutomationIdProperty, $id)) $to
+    if (-not $found) { throw "No $id is on the screen near $($to.Current.Name)" }
+    $found
+}
+# Whether an option or a tab is selected to UI Automation: a menu's option while it is highlighted and the menu focused
+# (aria-selected), a tab while it is the active one. Nothing there reads as not.
+function Picked($el) {
+    try { [bool]$el.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected } catch { $false }
+}
+# A select's combo box's state: Expanded while its dropdown is open, Collapsed while it isn't.
+function Expanded($el) { "$($el.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Current.ExpandCollapseState)" }
+# A point on the page with nothing on it, for a press outside: in its 16 view px left margin (every sample page's StackPanel
+# has it), 40 view px from the view's top or its foot, whichever $avoid (an open popover's body) doesn't reach. NoFooter
+# first, as the footer covers the foot.
+function Blank($avoid) {
+    $v = (PageScroller).Current.BoundingRectangle
+    $x = [int]($v.X + (Px 6))
+    $a = if ($avoid) { $avoid.Current.BoundingRectangle } else { $null }
+    foreach ($y in @([int]($v.Bottom - (Px 40)), [int]($v.Y + (Px 40)))) {
+        if (-not $a -or $y -lt $a.Y - (Px 4) -or $y -gt $a.Bottom + (Px 4)) { return $x, $y }
+    }
+    throw "No blank place in the page's margin: $($avoid.Current.Name) reaches from its top to its foot"
 }
 # The sample's standard output, which the app is still writing to.
 function ReadyLines {
@@ -1172,6 +1261,822 @@ try {
         Check 'a finger''s drag on its grip makes it 30 narrower' (Grew $after.Width $touched.Width (-(Px 30)) (Px 2)) "$($after.Width) to $($touched.Width)"
         Check 'and 20 shorter' (Grew $after.Height $touched.Height (-(Px 20)) (Px 2)) "$($after.Height) to $($touched.Height)"
         Check 'and pans nothing' ($touched.Y -eq $after.Y) "$($touched.Y) against $($after.Y)"
+    }
+
+    # Base Web's popover (docs/controls/Popover): stateful-container.js's onClick toggles a click popover; a press outside
+    # closes it (layer.js's onDocumentClick, onClickOutside); Escape closes it on its release, not its press
+    # (layers-manager.js's onKeyUp). The click example is a tooltip to UI Automation, whose text is its anchor's help text
+    # while it is open (popover.js's aria-describedby), so the help text says whether it is open. Avalonia's back request
+    # (Alt+Left) closes the top popover Escape would close before the shell goes back (#123: Metered's, known difference 12).
+    Section 'popover: a click opens it, a click, a press outside, Escape''s release and Alt+Left close it' {
+        Open 'Popover'
+        NoFooter
+        $open = Named $CT::Button 'Open'
+        $message = 'hello world'
+        function Said { HelpOf $open }
+        Check 'the click example starts closed' ((Said) -ceq '') "'$(Said)'"
+        Click $open
+        Shot 'popover-open'
+        Check 'a click on its anchor opens it, its text describing the anchor' ((Said) -ceq $message) "'$(Said)'"
+        Click $open
+        Check 'a second click closes it' ((Said) -ceq '') "'$(Said)'"
+        Click $open
+        $bx, $by = Blank (PartNear 'Body' $open)
+        ClickAt $bx $by
+        Check 'a press outside it closes it' ((Said) -ceq '') "'$(Said)'"
+        Click $open
+        Away
+        HoldKey $VkEscape
+        Check 'Escape held leaves it open' ((Said) -ceq $message) "'$(Said)'"
+        LetKeyGo
+        Check 'and its release closes it' ((Said) -ceq '') "'$(Said)'"
+        Click $open
+        Away
+        Key '%{LEFT}'
+        Check 'Alt+Left closes it' ((Said) -ceq '') "'$(Said)'"
+        Check 'and the page stays' (-not (OnIndex))
+    }
+
+    # stateful-container.js and popover.js: a mouse resting on a hover popover's anchor opens it after onMouseEnterDelay,
+    # and leaving closes it after onMouseLeaveDelay, unless the mouse reaches the body first; both 200 ms (popover's
+    # default-props.js). The hover example is a tooltip to UI Automation, its text its anchor's help text while open.
+    Section 'popover: a mouse resting on the hover example opens it after 200 ms, and its body keeps it open' {
+        Open 'Popover'
+        $anchor = Named $CT::Text 'Hover'
+        Reveal $anchor
+        $message = 'hello world'
+        function Said { HelpOf $anchor }
+        Away
+        $x, $y = Centre $anchor
+        MoveTo $x $y
+        Start-Sleep -Milliseconds 60
+        $early = Said
+        Start-Sleep -Milliseconds 400
+        Check 'a mouse resting on its anchor opens nothing before 200 ms' ($early -ceq '') "'$early'"
+        Check 'and opens it after them' ((Said) -ceq $message) "'$(Said)'"
+        Shot 'popover-hover'
+        $bx, $by = Centre (Nearest $CT::Text 'hello world' $anchor)
+        MoveTo $bx $by
+        Start-Sleep -Milliseconds 500
+        Check 'the mouse moved on to its body keeps it open' ((Said) -ceq $message) "'$(Said)'"
+        Off
+        Start-Sleep -Milliseconds 60
+        $late = Said
+        Start-Sleep -Milliseconds 400
+        Check 'the mouse leaving its body closes it, not at once' ($late -ceq $message) "'$late'"
+        Check 'but after 200 ms' ((Said) -ceq '') "'$(Said)'"
+    }
+
+    # popover.js and its styled-components.js: placed, the body is drawn at opacity 0 at its start (getStartPosition), and
+    # ANIMATE_IN_TIME (20 ms) later it moves to its place and opacity 1 over timing100 (0.1 s, easeOutCurve): frames between
+    # the closed look and the open one. Its shadow, shadow600 (0 4px 16px), is drawn beyond the body's box, as the window's
+    # overlay layer doesn't clip it. Opened and closed by Enter on its focused anchor, so the pointer changes nothing drawn.
+    Section 'popover: its entrance moves it in, and its shadow is drawn outside its body' {
+        Open 'Popover'
+        NoFooter
+        $open = Named $CT::Button 'Open'
+        Click $open
+        $b = (PartNear 'Body' $open).Current.BoundingRectangle
+        Click $open
+        Away
+        Start-Sleep -Milliseconds 300
+        Check 'two clicks leave it closed, its anchor focused' (((HelpOf $open) -ceq '') -and (IsFocused $open)) "'$(HelpOf $open)', $($AE::FocusedElement.Current.Name)"
+        # The body and as far round it as its start (16 view px) and its shadow reach.
+        $ax = [int]$b.X - (Px 24); $ay = [int]$b.Y - (Px 24); $aw = [int]$b.Width + (Px 48); $ah = [int]$b.Height + (Px 48)
+        Guard
+        $closed = Region $ax $ay $aw $ah
+        $frames = New-Object Collections.Generic.List[object]
+        $final = $null
+        try {
+            Guard
+            $script:enterHeld = $true; [RealInput]::EnterDown()
+            $clock = [Diagnostics.Stopwatch]::StartNew()
+            [RealInput]::EnterUp(); $script:enterHeld = $false
+            while ($clock.ElapsedMilliseconds -lt 350) { $frames.Add([pscustomobject]@{ At = $clock.ElapsedMilliseconds; Bitmap = (Region $ax $ay $aw $ah) }) }
+            Start-Sleep -Milliseconds 300
+            Guard
+            $final = Region $ax $ay $aw $ah
+            $fromClosed = [int[]]@($frames | ForEach-Object { [Pixels]::Differ($closed, $_.Bitmap) })
+            $fromOpen = [int[]]@($frames | ForEach-Object { [Pixels]::Differ($final, $_.Bitmap) })
+            $early = @($frames | Where-Object { $_.At -le 150 }).Count
+            $between = MidFrames $fromClosed $fromOpen
+            "        $($frames.Count) frames in 350 ms, $early in the first 150; $between between closed and open"
+            Check 'Enter on its anchor opens it' ((HelpOf $open) -ceq 'hello world') "'$(HelpOf $open)'"
+            Check 'and it is drawn open' ([Pixels]::Differ($closed, $final) -gt $Moved)
+            if ($early -ge 3) { Check 'its entrance has frames between closed and open: it moves in, not appears' ($between -gt 0) "$between of $($frames.Count)" }
+            else { "        not counted: too few frames were taken in its first 150 ms to see its 0.1 s entrance on this PC" }
+            $last = $frames[$frames.Count - 1]
+            Check 'and it is still 0.35 s on' ($fromOpen[$fromOpen.Count - 1] -lt $Same) "$($fromOpen[$fromOpen.Count - 1]) sampled pixels differ at $($last.At) ms"
+        }
+        finally { $closed.Dispose(); $frames | ForEach-Object { $_.Bitmap.Dispose() }; if ($final) { $final.Dispose() } }
+
+        # The strip just below the body, inside its shadow and outside its box: open, then closed by Enter again.
+        $strip = { Guard; Region ([int]$b.X + (Px 8)) ([int]$b.Bottom + (Px 1)) ([int]$b.Width - (Px 16)) (Px 5) }
+        $shaded = & $strip
+        try {
+            Key '{ENTER}'
+            Check 'a second Enter closes it' ((HelpOf $open) -ceq '') "'$(HelpOf $open)'"
+            $shadow = Changed $shaded (& $strip)
+            Check 'and below its body, what its shadow drew is gone: the overlay drew it outside the body' ($shadow -gt $Moved) "$shadow sampled pixels differ"
+        }
+        finally { $shaded.Dispose() }
+    }
+
+    # dismiss.tsx: dismissOnEsc and dismissOnClickOutside false, so neither Escape nor a press outside closes it; the close
+    # function its content is given does, by its button.
+    Section 'popover: the dismiss example is closed by its own button alone' {
+        Open 'Popover'
+        $anchor = Among (RawById 'Dismiss') $CT::Button 'Click Me'
+        Reveal $anchor
+        function Shown { Seen (Named $CT::Button 'Dismiss') }
+        Check 'it starts closed' (-not (Shown))
+        Click $anchor
+        Shot 'popover-dismiss'
+        Check 'a click on its anchor opens it' (Shown)
+        Away
+        Key '{ESC}'
+        Check 'Escape leaves it open' (Shown)
+        $bx, $by = Blank (PartNear 'Body' $anchor)
+        ClickAt $bx $by
+        Check 'a press outside leaves it open' (Shown)
+        Click (Named $CT::Button 'Dismiss')
+        Check 'its Dismiss button closes it' (-not (Shown))
+    }
+
+    # #166 (AnchorOutOfViewMode, Hide by default): an open popover whose anchor is scrolled wholly out of the page's view
+    # is hidden, not drawn over the shell's bar as one that followed its anchor would be; it stays open, and is shown again
+    # where it was when its anchor comes back. Avalonia's back request passes over a hidden popover to the shell. popper.js's
+    # hide modifier is the test (docs/controls/Popover, known difference 3). The page is scrolled by UI Automation, which
+    # sends no input, just past the click example's anchor: "Always open", above it, is out of view too.
+    Section 'popover: hidden while its anchor is scrolled under the bar, shown again as it comes back, passed over by Back' {
+        Open 'Popover'
+        NoFooter
+        $open = Named $CT::Button 'Open'
+        $always = RawById 'AlwaysOpen'
+        Click $open
+        Away
+        Check 'a click opens the click example' ((HelpOf $open) -ceq 'hello world') "'$(HelpOf $open)'"
+        $clickBody = (PartNear 'Body' $open).Current.BoundingRectangle
+        $alwaysBody = (PartNear 'Body' $always).Current.BoundingRectangle
+        $shownClick = RegionAt $clickBody
+        $shownAlways = RegionAt $alwaysBody
+        $bar = Bar
+        try {
+            $viewer = PageScroller
+            $scroll = $viewer.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern)
+            $v = $viewer.Current.BoundingRectangle
+            function ScrollAway {
+                $a = $open.Current.BoundingRectangle
+                $scroll.SetScrollPercent(-1, (ScrollPercentFor $scroll.Current.VerticalScrollPercent $scroll.Current.VerticalViewSize $v.Height ($a.Bottom - $v.Y + (Px 8))))
+                Start-Sleep -Milliseconds 400
+            }
+            $before = $open.Current.BoundingRectangle.Y
+            ScrollAway
+            $after = $open.Current.BoundingRectangle
+            $by = $before - $after.Y
+            Shot 'popover-hidden'
+            Check 'the page scrolls its anchor wholly out of view' ($after.Bottom -lt $v.Y) "$($after.Bottom) against the view's top $($v.Y)"
+            # Where its body would be had it followed its anchor: as far up as the page went.
+            Check 'where the click example''s body would be drawn over the bar, had it followed' (($clickBody.Y - $by) -lt ($v.Y - (Px 2))) "$($clickBody.Y - $by) against $($v.Y)"
+            $over = Changed $bar (Bar)
+            Check 'nothing is drawn over the bar: hidden, not following' ($over -lt $Same) "$over sampled pixels differ"
+            Check 'and the click example stays open all the while' ((HelpOf $open) -ceq 'hello world') "'$(HelpOf $open)'"
+            $scroll.SetScrollPercent(-1, 0)
+            Start-Sleep -Milliseconds 400
+            $back = Changed $shownClick (RegionAt $clickBody)
+            Check 'scrolled back, the click example is drawn again where it was' ($back -lt $Same) "$back sampled pixels differ"
+            $back = Changed $shownAlways (RegionAt $alwaysBody)
+            Check 'and "Always open" too' ($back -lt $Same) "$back sampled pixels differ"
+
+            # Back passes over the hidden popovers; "Always open" isn't Escape's to close (DismissOnEsc false), and the
+            # overrides example, open from the start at the page's foot, is hidden while its anchor is below the view.
+            ScrollAway
+            $o = (Among (RawById 'Overridden') $CT::Button 'Click Me').Current.BoundingRectangle
+            if ($o.Bottom -le $v.Y -or $o.Y -ge $v.Bottom) {
+                Key '%{LEFT}'
+                Check 'Alt+Left with them hidden passes over them and goes back to the list' (OnIndex)
+            }
+            else { "        not counted: the overrides example's anchor is in view here, so Back would close it first" }
+        }
+        finally { $shownClick.Dispose(); $shownAlways.Dispose(); $bar.Dispose() }
+    }
+
+    # Base Web's tooltip (docs/controls/Tooltip): its defaults (tooltip's default-props.js) are a hover trigger with
+    # onMouseEnterDelay and onMouseLeaveDelay of 200 ms, the accessibility type tooltip, no autoFocus; the rest the
+    # popover's. Its text is its anchor's help text while it is open (aria-describedby). The inline example's anchor.
+    Section 'tooltip: a mouse resting on an anchor opens it after 200 ms, and leaving closes it 200 ms later unless it reaches the body' {
+        Open 'Tooltip'
+        $anchor = Among (RawById 'Stateful') $CT::Text 'such as this'
+        Reveal $anchor
+        $message = 'Tooltips display short messages.'
+        function Said { HelpOf $anchor }
+        Away
+        $x, $y = Centre $anchor
+        MoveTo $x $y
+        Start-Sleep -Milliseconds 60
+        $early = Said
+        Start-Sleep -Milliseconds 400
+        Check 'a mouse resting on its anchor opens nothing before 200 ms' ($early -ceq '') "'$early'"
+        Check 'and opens it after them' ((Said) -ceq $message) "'$(Said)'"
+        Shot 'tooltip-hover'
+        Off
+        Start-Sleep -Milliseconds 60
+        $late = Said
+        Start-Sleep -Milliseconds 400
+        Check 'the mouse leaving its anchor closes it, not at once' ($late -ceq $message) "'$late'"
+        Check 'but after 200 ms' ((Said) -ceq '') "'$(Said)'"
+
+        MoveTo $x $y
+        Start-Sleep -Milliseconds 450
+        Check 'resting on it again opens it again' ((Said) -ceq $message) "'$(Said)'"
+        $bx, $by = Centre (Nearest $CT::Text 'Tooltips display short messages.' $anchor)
+        MoveTo $bx $by
+        Start-Sleep -Milliseconds 500
+        Check 'the mouse moved on to its body keeps it open' ((Said) -ceq $message) "'$(Said)'"
+        Off
+        Start-Sleep -Milliseconds 500
+        Check 'and leaving the body closes it' ((Said) -ceq '') "'$(Said)'"
+    }
+
+    # stateful-container.js: keyboard focus on a hover popover's anchor opens it (onFocus, focus-visible), and focus leaving
+    # closes it (onBlur) unless autoFocus or focusLock, as the complex content example's autoFocus keeps it open. Escape
+    # goes to the top layer alone, the last opened (layers-manager.js). The example open from the start is the first tab
+    # stop: focused by UI Automation, then Tab goes on.
+    Section 'tooltip: Tab onto an anchor opens it and Tab away closes it, the complex content''s stays, Escape closes the top one' {
+        Open 'Tooltip'
+        $message = 'Tooltips display short messages.'
+        $first = Among (RawById 'Open') $CT::Text 'anchor'
+        $stateful = Among (RawById 'Stateful') $CT::Text 'such as this'
+        $complex = Among (RawById 'Complex') $CT::Text 'such as this'
+        Reveal $complex
+        Away
+        function ComplexShown { Seen (Named $CT::Hyperlink 'Click Me!') }
+        Check 'the first example starts open' ((HelpOf $first) -ceq $message) "'$(HelpOf $first)'"
+        $first.SetFocus()
+        Start-Sleep -Milliseconds 300
+        Check 'UI Automation focuses its anchor' (IsFocused $first) "$($AE::FocusedElement.Current.Name)"
+        Key '{TAB}'
+        Check 'Tab moves the focus to the inline anchor' (IsFocused $stateful) "$($AE::FocusedElement.Current.Name)"
+        Check 'which opens its tooltip' ((HelpOf $stateful) -ceq $message) "'$(HelpOf $stateful)'"
+        Check 'and the focus leaving the first anchor closes its tooltip' ((HelpOf $first) -ceq '') "'$(HelpOf $first)'"
+        Key '{TAB}'
+        Shot 'tooltip-complex'
+        Check 'Tab moves it on to the complex content''s anchor' (IsFocused $complex) "$($AE::FocusedElement.Current.Name)"
+        Check 'which opens its tooltip, its link in it' (ComplexShown)
+        Check 'and the inline one closes' ((HelpOf $stateful) -ceq '') "'$(HelpOf $stateful)'"
+        Key '+{TAB}'
+        Check 'Shift+Tab takes the focus back to the inline anchor, opening it again' (((HelpOf $stateful) -ceq $message) -and (IsFocused $stateful)) "'$(HelpOf $stateful)', $($AE::FocusedElement.Current.Name)"
+        Check 'and the complex content''s stays open: autoFocus keeps it' (ComplexShown)
+        Key '{ESC}'
+        Check 'Escape closes the top one, the inline tooltip' ((HelpOf $stateful) -ceq '') "'$(HelpOf $stateful)'"
+        Check 'and leaves the complex content''s' (ComplexShown)
+        Key '{ESC}'
+        Check 'a second Escape closes that one' (-not (ComplexShown))
+    }
+
+    # stateful-container.js's onClick toggles only a click trigger: a click on a tooltip's button anchor leaves it as it
+    # was (tooltip-interactive-element.scenario.tsx).
+    Section 'tooltip: a click on a button anchor doesn''t toggle it' {
+        Open 'Tooltip'
+        $button = Named $CT::Button 'Button'
+        Reveal $button
+        $message = 'Tooltips display short messages.'
+        Away
+        $x, $y = Centre $button
+        MoveTo $x $y
+        Start-Sleep -Milliseconds 450
+        Check 'a mouse resting on the button opens its tooltip' ((HelpOf $button) -ceq $message) "'$(HelpOf $button)'"
+        ClickAt $x $y
+        Check 'a click on it leaves it open' ((HelpOf $button) -ceq $message) "'$(HelpOf $button)'"
+        Off
+        Start-Sleep -Milliseconds 450
+        Check 'and the mouse leaving closes it' ((HelpOf $button) -ceq '') "'$(HelpOf $button)'"
+    }
+
+    # Base Web's menu (docs/controls/Menu), stateful-container.js: a mouse over the list focuses the menu (focusMenu, on
+    # mouseover), and over an option highlights it (handleMouseEnter), not a disabled one, which gets no onMouseEnter
+    # (getRequiredItemProps); a click highlights the option it chooses (handleItemClick). UI Automation reads an option as
+    # selected while it is highlighted and the menu focused (aria-selected). The basic example, its third and fourth disabled.
+    Section 'menu: a mouse over an option focuses the menu and highlights it, not a disabled one, and a click highlights it' {
+        Open 'Menu'
+        $basic = RawById 'Basic'
+        $list = PartOf $basic 'List'
+        $one = Among $basic $CT::ListItem 'Item One'
+        $two = Among $basic $CT::ListItem 'Item Two'
+        $three = Among $basic $CT::ListItem 'Item Three'
+        Away
+        Check 'nothing is highlighted at first, nor the list focused' (-not (Picked $one) -and -not (Picked $two) -and -not (IsFocused $list))
+        $x, $y = Centre $two
+        MoveTo $x $y
+        Start-Sleep -Milliseconds 300
+        Shot 'menu-hover'
+        Check 'the mouse over Item Two focuses the list' (IsFocused $list) "$($AE::FocusedElement.Current.Name)"
+        Check 'and highlights it' (Picked $two)
+        $x, $y = Centre $three
+        MoveTo $x $y
+        Start-Sleep -Milliseconds 300
+        Check 'the mouse over Item Three, disabled, leaves the highlight on Item Two' ((Picked $two) -and -not (Picked $three))
+        Click $one
+        Check 'a click on Item One highlights it' ((Picked $one) -and -not (Picked $two))
+        Away
+    }
+
+    # stateful-container.js's keys on the focused list (handleArrowKey): ArrowDown and ArrowUp move the highlight by one, onto
+    # a disabled option too (its index is the items'), Home and End to the ends, each scrolled into the list's view
+    # (utils.js's scrollItemIntoView). Every other key is type-ahead's, by the DOM's name for it (handleAlphaDown): the first
+    # label that starts with the letters typed within 500 ms of each other, else the first with them inside, case ignored;
+    # a capital typed with Shift adds "Shift" to the letters, which then match nothing. The basic example's labels: "x" is
+    # in Item Six alone, "v" first in Item Five, "ele" in Item Eleven alone.
+    Section 'menu: the arrows, Home and End move the highlight, and type-ahead reads the keys'' names' {
+        Open 'Menu'
+        $basic = RawById 'Basic'
+        $list = PartOf $basic 'List'
+        $items = @(ItemsIn $basic $CT::ListItem)
+        Check 'the basic example has its twelve options' ($items.Count -eq 12) "$($items.Count)"
+        function Now { $i = 0; foreach ($item in $items) { if (Picked $item) { return "$i, $($item.Current.Name)" }; $i++ }; 'none' }
+        function At($i) { (Now) -like "$i, *" }
+        function InList($el) { $l = $list.Current.BoundingRectangle; $b = $el.Current.BoundingRectangle; Wholly $b.Y $b.Bottom $l.Y $l.Bottom }
+        Click $items[0]
+        Away
+        Check 'a click highlights the first' (At 0) (Now)
+        Key '{DOWN}'
+        Check 'ArrowDown highlights the next' (At 1) (Now)
+        Key '{DOWN}'
+        Check 'and the next, a disabled one' (At 2) (Now)
+        Key '{UP}'
+        Check 'ArrowUp the one before' (At 1) (Now)
+        Key '{END}'
+        Shot 'menu-end'
+        Check 'End the last' (At 11) (Now)
+        Check 'scrolled into the list''s view' (InList $items[11])
+        Key '{HOME}'
+        Check 'Home the first' (At 0) (Now)
+        Check 'scrolled back into view' (InList $items[0])
+        Key 'x'
+        Check 'type-ahead: "x" highlights Item Six' (At 5) (Now)
+        Start-Sleep -Milliseconds 600
+        Key 'V'
+        Check 'a capital, typed with Shift, matches nothing: the highlight stays' (At 5) (Now)
+        Start-Sleep -Milliseconds 600
+        Key 'v'
+        Check '"v" highlights Item Five' (At 4) (Now)
+        Start-Sleep -Milliseconds 600
+        Key 'ele'
+        Check '"ele", typed at once, highlights Item Eleven' (At 10) (Now)
+    }
+
+    # menu's styled-components.js: the list's :focus outline, 3 px of borderAccent, while its focus is the keyboard's
+    # ($isFocusVisible); the list focused highlights its first option (focusMenu). Tab from the basic example's list,
+    # focused by a click, goes to the compact example's. Read about the list's left edge, below its first option.
+    Section 'menu: Tab into a list highlights its first option and draws its outline' {
+        Open 'Menu'
+        $basic = RawById 'Basic'
+        $compact = RawById 'Compact'
+        $clist = PartOf $compact 'List'
+        $cfirst = Among $compact $CT::ListItem 'Item One'
+        $six = Among $basic $CT::ListItem 'Item Six'
+        Reveal $six
+        Reveal $clist
+        Click $six
+        Away
+        $edge = { Guard; $r = $clist.Current.BoundingRectangle; Region ([int]$r.X - (Px 3)) ([int]($r.Y + $r.Height / 2)) (Px 6) ([int]($r.Height / 4)) }
+        $rest = & $edge
+        try {
+            Key '{TAB}'
+            Shot 'menu-tab'
+            Check 'Tab moves the focus to the next menu''s list' (IsFocused $clist) "$($AE::FocusedElement.Current.Name)"
+            Check 'which highlights its first option' (Picked $cfirst)
+            $ring = Changed $rest (& $edge)
+            Check 'and draws its outline' ($ring -gt $Moved) "$ring sampled pixels differ"
+        }
+        finally { $rest.Dispose() }
+    }
+
+    # A browser scrolls a focused box by Page Down, Page Up and Space, which Base Web lets through; each is a letter of
+    # type-ahead's too ("PageDown", "PageDown "), which matches nothing, keeps the highlight and scrolls it into view
+    # (handleAlphaDown) before the browser's page: so Space after Page Down leaves the list a page down, and Page Up takes
+    # it back to its top (MenuTests' Page_Down_and_Space). A page is Chromium's ScrollableArea::PageStep (APage). The long
+    # list; how far it has scrolled, from where its first option is in it.
+    Section 'menu: Page Down and Space scroll the focused list a page, and Page Up back' {
+        Open 'Menu'
+        $long = RawById 'Long'
+        $list = PartOf $long 'List'
+        Reveal $list
+        $first = $long.FindFirst($TS::Descendants, (New-Object Windows.Automation.PropertyCondition $AE::ControlTypeProperty, $CT::ListItem))
+        function Scrolled { $list.Current.BoundingRectangle.Y - $first.Current.BoundingRectangle.Y }
+        $view = $list.Current.BoundingRectangle.Height
+        $top = $list.Current.BoundingRectangle.Y
+        Click $first
+        Away
+        Check 'a click on its first option highlights it' (Picked $first)
+        $start = Scrolled
+        Key '{PGDN}'
+        $page = (Scrolled) - $start
+        Shot 'menu-page-down'
+        Check 'Page Down scrolls it a page' (APage $page $view (Px 2)) "$page px, of a view $view high"
+        Check 'and moves no highlight' (Picked $first)
+        Check 'nor the page' ($list.Current.BoundingRectangle.Y -eq $top) "$($list.Current.BoundingRectangle.Y) against $top"
+        Key ' '
+        $now = (Scrolled) - $start
+        Check 'Space then leaves it a page down' ([math]::Abs($now - $page) -le 1) "$now px against $page"
+        Key '{PGUP}'
+        $now = (Scrolled) - $start
+        Check 'and Page Up takes it back to its top' ([math]::Abs($now) -le 1) "$now px"
+    }
+
+    # child.tsx's file menu: an option with a child menu shows it at its right (maybe-child-menu.js: rightTop) while it is
+    # highlighted. stateful-container.js: ArrowRight focuses the child menu shown, ArrowLeft the parent (handleArrowKey);
+    # Escape in the child resets its parent (onEsc: resetParentMenu), which closes it. The list is focused by UI Automation,
+    # not the mouse, as nested-menus.js lets every highlight go 200 ms after a mouse leaves the menus. An option with a child
+    # menu is named by Base Web's parentMenuItemAriaLabel, so the options are taken by their place: Open Recent is the fifth.
+    Section 'menu: a child menu by ArrowRight, ArrowLeft and Escape' {
+        Open 'Menu'
+        $child = RawById 'Child'
+        $list = PartOf $child 'List'
+        Reveal $list
+        $options = @(ItemsIn $child $CT::ListItem)
+        Check 'the file menu has its twelve options' ($options.Count -eq 12) "$($options.Count)"
+        $recent = $options[4]
+        Away
+        $list.SetFocus()
+        Start-Sleep -Milliseconds 300
+        Check 'focused, it highlights its first option' (Picked $options[0])
+        Key '{DOWN 4}'
+        Check 'ArrowDown four times highlights Open Recent' (Picked $recent)
+        $reopen = Nearest $CT::ListItem 'Reopen Closed Editor' $recent
+        Shot 'menu-child'
+        Check 'which shows its child menu' (Seen $reopen)
+        if (Seen $reopen) {
+            Check 'at its right' ($reopen.Current.BoundingRectangle.X -ge $recent.Current.BoundingRectangle.Right - (Px 1)) "$($reopen.Current.BoundingRectangle.X) against $($recent.Current.BoundingRectangle.Right)"
+        }
+        $baseui = Nearest $CT::ListItem '~/workspace/baseui' $recent
+        Key '{RIGHT}'
+        Check 'ArrowRight focuses the child menu, its first option highlighted' (Picked $reopen)
+        Check 'and the parent''s isn''t, as the parent isn''t focused' (-not (Picked $recent))
+        Key '{DOWN}'
+        Check 'ArrowDown moves in the child menu' (Picked $baseui)
+        Key '{LEFT}'
+        Check 'ArrowLeft focuses the parent again, Open Recent highlighted' (Picked $recent)
+        Check 'its child menu still shown' (Seen $reopen)
+        Key '{RIGHT}'
+        Check 'ArrowRight back into the child finds its highlight kept' (Picked $baseui)
+        Key '{ESC}'
+        Check 'Escape in the child closes it' (-not (Seen $reopen))
+        Check 'and resets the parent: nothing highlighted' (@($options | Where-Object { Picked $_ }).Count -eq 0)
+    }
+
+    # nested-menus.js and stateful-container.js: the mouse over an option with a child menu highlights it, which shows the
+    # child; over the child's options, the child's; back over the parent, the parent's option, which closes the child; and
+    # 200 ms after the mouse has left every menu, each one's highlight is let go (handleMenuMouseLeave).
+    Section 'menu: a child menu by the mouse, and the nested hover' {
+        Open 'Menu'
+        $child = RawById 'Child'
+        Reveal (PartOf $child 'List')
+        $options = @(ItemsIn $child $CT::ListItem)
+        $recent = $options[4]
+        Away
+        $x, $y = Centre $recent
+        MoveTo $x $y
+        Start-Sleep -Milliseconds 400
+        $reopen = Nearest $CT::ListItem 'Reopen Closed Editor' $recent
+        Check 'the mouse over Open Recent highlights it' (Picked $recent)
+        Check 'and shows its child menu' (Seen $reopen)
+        $x, $y = Centre (Nearest $CT::ListItem '~/workspace/styletron' $recent)
+        MoveTo $x $y
+        Start-Sleep -Milliseconds 400
+        Shot 'menu-child-hover'
+        Check 'the mouse over an option of the child highlights it there' (Picked (Nearest $CT::ListItem '~/workspace/styletron' $recent))
+        Check 'and the child stays shown' (Seen $reopen)
+        $x, $y = Centre $options[0]
+        MoveTo $x $y
+        Start-Sleep -Milliseconds 400
+        Check 'the mouse back over the parent''s first option highlights it' (Picked $options[0])
+        Check 'and closes the child menu' (-not (Seen $reopen))
+        Off
+        Start-Sleep -Milliseconds 500
+        Check '200 ms after the mouse has left the menus, its highlight is let go' (-not (Picked $options[0]))
+    }
+
+    # Base Web's select (docs/controls/Select), select-component.js: a click on the control focuses it and opens it
+    # (openOnClick), and clicked again while focused toggles it (handleClick); a click on an option chooses it and closes it
+    # (selectValue, closeOnSelect); the clear icon clears the value; a click outside closes it and lets the focus go
+    # (handleClickOutside, handleBlur). The input is a combo box to UI Automation, expanded while open, named
+    # "Selected <labels>. " (its aria-label); the dropdown's options are list items named by their labels.
+    Section 'select: a click opens and closes it, a click on an option chooses it, the clear icon clears it, a click outside closes it' {
+        Open 'Select'
+        NoFooter
+        $basic = RawById 'Basic'
+        $combo = PartOf $basic 'Input'
+        function Said { "$($combo.Current.Name)".Trim() }
+        Check 'it starts closed, with no value' (((Expanded $combo) -ceq 'Collapsed') -and ((Said) -ceq '')) "$(Expanded $combo), '$(Said)'"
+        Click $basic
+        Shot 'select-open'
+        Check 'a click opens it' ((Expanded $combo) -ceq 'Expanded') (Expanded $combo)
+        Check 'and focuses its input' (IsFocused $combo) "$($AE::FocusedElement.Current.Name)"
+        Check 'its dropdown lists the options' (Seen (Named $CT::ListItem 'Aqua'))
+        Click $basic
+        Check 'a second click closes it' ((Expanded $combo) -ceq 'Collapsed') (Expanded $combo)
+        Click $basic
+        Click (Named $CT::ListItem 'Aqua')
+        Check 'a click on Aqua chooses it' ((Said) -ceq 'Selected Aqua.') "'$(Said)'"
+        Check 'and closes it' ((Expanded $combo) -ceq 'Collapsed') (Expanded $combo)
+        Click (Inner $basic $CT::Button 'Clear value')
+        Check 'a click on its clear icon clears it' ((Said) -ceq '') "'$(Said)'"
+        Check 'and leaves it closed, focused' (((Expanded $combo) -ceq 'Collapsed') -and (IsFocused $combo)) "$(Expanded $combo), $($AE::FocusedElement.Current.Name)"
+        Click $basic
+        Check 'the next click opens it' ((Expanded $combo) -ceq 'Expanded') (Expanded $combo)
+        $bx, $by = Blank $null
+        ClickAt $bx $by
+        Check 'a click outside closes it' ((Expanded $combo) -ceq 'Collapsed') (Expanded $combo)
+        Check 'and lets the focus go' (-not (IsFocused $combo)) "$($AE::FocusedElement.Current.Name)"
+    }
+
+    # select-component.js's handleKeyDown: the arrows, Page Up and Down, Home and End open it while it is closed; Escape
+    # closes it on its release (the dropdown popover's onEsc: closeMenu), leaving it focused, and while it is closed clears
+    # its value (escapeClearsValue); Tab closes it and moves on. While open the dropdown's menu takes the keys
+    # (keyboardControlNode): it highlights the value's option or the first, the arrows move it, Enter chooses. The next
+    # tab stop is the search example's input: Base Web's select arrow and search icon take no focus.
+    Section 'select: the keys open it, the arrows and Enter choose, Escape closes it and then clears it, Tab leaves it' {
+        Open 'Select'
+        $basic = RawById 'Basic'
+        $combo = PartOf $basic 'Input'
+        function Said { "$($combo.Current.Name)".Trim() }
+        Click $basic
+        Away
+        Key '{ESC}'
+        Check 'Escape closes it' ((Expanded $combo) -ceq 'Collapsed') (Expanded $combo)
+        Check 'and leaves it focused' (IsFocused $combo) "$($AE::FocusedElement.Current.Name)"
+        foreach ($k in '{UP}', '{PGDN}', '{PGUP}', '{HOME}', '{END}') {
+            Key $k
+            $state = Expanded $combo
+            Key '{ESC}'
+            Check "$k opens it" ($state -ceq 'Expanded') $state
+        }
+        Key '{DOWN}'
+        Check 'ArrowDown opens it' ((Expanded $combo) -ceq 'Expanded') (Expanded $combo)
+        Check 'its first option highlighted' (Picked (Named $CT::ListItem 'AliceBlue'))
+        Key '{DOWN}'
+        Check 'ArrowDown highlights the next' (Picked (Named $CT::ListItem 'AntiqueWhite'))
+        Key '{ENTER}'
+        Check 'Enter chooses it' ((Said) -ceq 'Selected AntiqueWhite.') "'$(Said)'"
+        Check 'and closes it' ((Expanded $combo) -ceq 'Collapsed') (Expanded $combo)
+        Key '{ESC}'
+        Check 'Escape with it closed clears its value' ((Said) -ceq '') "'$(Said)'"
+        Click $basic
+        Key '{TAB}'
+        $search = PartOf (RawById 'Search') 'Input'
+        Check 'Tab closes it' ((Expanded $combo) -ceq 'Collapsed') (Expanded $combo)
+        Check 'and moves the focus to the next select''s input' (IsFocused $search) "$($AE::FocusedElement.Current.Name)"
+        Check 'which a focus doesn''t open: openOnClick is a click''s' ((Expanded $search) -ceq 'Collapsed') (Expanded $search)
+    }
+
+    # select-component.js: typing filters the options (defaultFilterOptions: the text, trimmed, anywhere in a label, case
+    # ignored) and Enter chooses the first; a creatable select offers what was typed as an option when nothing has that label
+    # (getOptionLabel: "Create" and the text in quotes), and Enter chooses it.
+    Section 'select: typing filters the options, and a creatable select offers what was typed' {
+        Open 'Select'
+        $basic = RawById 'Basic'
+        $combo = PartOf $basic 'Input'
+        function Shown { @(All $CT::ListItem | Unique | Where-Object { Seen $_ } | ForEach-Object { $_.Current.Name }) }
+        Click $basic
+        Away
+        Key 'aq'
+        Shot 'select-filtered'
+        Check 'typing "aq" leaves Aqua and Aquamarine' (((Shown) -join ', ') -ceq 'Aqua, Aquamarine') ((Shown) -join ', ')
+        Key '{ENTER}'
+        Check 'and Enter chooses Aqua' ("$($combo.Current.Name)".Trim() -ceq 'Selected Aqua.') "'$($combo.Current.Name)'"
+        $creatable = RawById 'Creatable'
+        $made = PartOf $creatable 'Input'
+        Click $creatable
+        Away
+        Key 'Teal'
+        Check 'typing "Teal" in the creatable select offers one option, to create it' (@(Shown).Count -eq 1) ((Shown) -join ', ')
+        Key '{ENTER}'
+        Check 'and Enter chooses Teal' ("$($made.Current.Name)".Trim() -ceq 'Selected Teal.') "'$($made.Current.Name)'"
+    }
+
+    # The multi select's tags (multi-value.js, tag.js): each a button named "Remove <label>", focusable; Backspace on a focused
+    # tag removes it (tag.js; known difference 4: the tag's alone, the same here as it is the last), and so does a click on
+    # its action, which stops the click: the dropdown stays closed.
+    Section 'select: Shift+Tab to a tag and Backspace remove it, and so does a click on its action' {
+        Open 'Select'
+        $multi = RawById 'SearchMulti'
+        $combo = PartOf $multi 'Input'
+        function Tags { @(ItemsIn $multi $CT::Button | Where-Object { $_.Current.Name -clike 'Remove *' }) }
+        function Names { (Tags | ForEach-Object { $_.Current.Name }) -join ', ' }
+        Check 'it starts with two tags' ((Names) -ceq 'Remove Aqua, Remove Azure') (Names)
+        # At the empty end of its row of values, past the tags and the input, which is as wide as its text and 2 px.
+        $row = (PartOf $multi 'ValueContainer').Current.BoundingRectangle
+        ClickAt ([int]($row.Right - (Px 8))) ([int]($row.Y + $row.Height / 2))
+        Away
+        Key '{ESC}'
+        Check 'a click on it focuses its input, and Escape closes the dropdown' (((Expanded $combo) -ceq 'Collapsed') -and (IsFocused $combo)) "$(Expanded $combo), $($AE::FocusedElement.Current.Name)"
+        Key '+{TAB}'
+        $azure = Tags | Where-Object { $_.Current.Name -ceq 'Remove Azure' } | Select-Object -First 1
+        Shot 'select-tag-focused'
+        Check 'Shift+Tab focuses the last tag' (IsFocused $azure) "$($AE::FocusedElement.Current.Name)"
+        Key '{BACKSPACE}'
+        Check 'Backspace on it removes it' ((Names) -ceq 'Remove Aqua') (Names)
+        $aqua = Tags | Select-Object -First 1
+        Click (PartOf $aqua 'Action')
+        Check 'a click on the other''s action removes it' ((Names) -ceq '') (Names)
+        Check 'and opens nothing' ((Expanded $combo) -ceq 'Collapsed') (Expanded $combo)
+    }
+
+    # select-component.js, a select that isn't searchable (native.tsx): a click toggles it (handleClick), and Space opens it
+    # (handleKeyDown's 32, for a select that isn't searchable); its dropdown highlights its value's option; the arrows and
+    # Enter choose. Its input's box is the combo box (known difference 8).
+    Section 'select: a select that isn''t searchable opens by a click and by Space' {
+        Open 'Select'
+        $native = RawById 'Native'
+        $box = PartOf $native 'InputContainer'
+        Reveal $native
+        function Said { "$($box.Current.Name)".Trim() }
+        Check 'it starts with Aqua' ((Said) -ceq 'Selected Aqua.') "'$(Said)'"
+        Click $native
+        Check 'a click opens it' ((Expanded $box) -ceq 'Expanded') (Expanded $box)
+        Click $native
+        Check 'a second click closes it' ((Expanded $box) -ceq 'Collapsed') (Expanded $box)
+        Away
+        $box.SetFocus()
+        Start-Sleep -Milliseconds 300
+        Check 'focused, it stays closed' (((Expanded $box) -ceq 'Collapsed') -and (IsFocused $box)) "$(Expanded $box), $($AE::FocusedElement.Current.Name)"
+        Key ' '
+        Shot 'select-native-space'
+        Check 'Space opens it' ((Expanded $box) -ceq 'Expanded') (Expanded $box)
+        Check 'its value''s option highlighted' (Picked (Named $CT::ListItem 'Aqua'))
+        Key '{DOWN}'
+        Key '{ENTER}'
+        Check 'ArrowDown and Enter choose the next' ((Said) -ceq 'Selected Aquamarine.') "'$(Said)'"
+        Check 'and close it' ((Expanded $box) -ceq 'Collapsed') (Expanded $box)
+    }
+
+    # #166 (AnchorOutOfViewMode, Hide by default): an open dropdown whose select the wheel scrolls wholly out of the page's
+    # view is hidden, and stays open, its layer still Escape's; scrolled back, it is drawn again where it was. Hidden, it draws
+    # nothing: closing it changes nothing on the screen. The wheel is turned over the page below the dropdown.
+    Section 'select: the dropdown hides as the wheel scrolls the select away, and shows again' {
+        Open 'Select'
+        NoFooter
+        $basic = RawById 'Basic'
+        $combo = PartOf $basic 'Input'
+        Click $basic
+        Away
+        Check 'a click opens it' ((Expanded $combo) -ceq 'Expanded') (Expanded $combo)
+        $dropdown = (PartNear 'Body' $basic).Current.BoundingRectangle
+        $v = (PageScroller).Current.BoundingRectangle
+        $wx = [int]($v.X + $v.Width / 2); $wy = [int]($v.Bottom - (Px 40))
+        if ($wy -le $dropdown.Bottom) { throw "The dropdown reaches the view's foot ($($dropdown.Bottom)), so the wheel has nowhere to turn but over it" }
+        $shown = RegionAt $dropdown
+        $hidden = $null
+        try {
+            $notches = 0
+            while ($basic.Current.BoundingRectangle.Bottom -ge $v.Y -and $notches -lt 10) { Wheel $wx $wy 1; $notches++ }
+            Shot 'select-dropdown-hidden'
+            Check 'the wheel scrolls the select wholly out of view' ($basic.Current.BoundingRectangle.Bottom -lt $v.Y) "after $notches notches"
+            Check 'and its dropdown stays open' ((Expanded $combo) -ceq 'Expanded') (Expanded $combo)
+            $hidden = RegionAt $dropdown
+            Wheel $wx $wy (-$notches)
+            $back = Changed $shown (RegionAt $dropdown)
+            Check 'the wheel back draws the dropdown again where it was' ($back -lt $Same) "$back sampled pixels differ"
+            Wheel $wx $wy $notches
+            Key '{ESC}'
+            Check 'scrolled away again, Escape closes it' ((Expanded $combo) -ceq 'Collapsed') (Expanded $combo)
+            $closing = Changed $hidden (RegionAt $dropdown)
+            Check 'and changes nothing drawn: hidden, it drew nothing' ($closing -lt $Same) "$closing sampled pixels differ"
+        }
+        finally { $shown.Dispose(); if ($hidden) { $hidden.Dispose() } }
+    }
+
+    # Base Web's tabs-motion (docs/controls/Tabs): a click on a tab chooses it; the highlight, absolutely placed at the active
+    # tab (getLayoutParams), moves to it over timing400 on easeInOutQuinticCurve (StyledTabHighlight's $animate); a
+    # disabled tab is a disabled button, which a click never chooses. UI Automation reads a tab as selected while it is the
+    # active one (aria-selected). Where the highlight is, read from its own box, sampled as it moves.
+    Section 'tabs: a click and a tap choose a tab, the highlight slides to it, and a disabled tab is never chosen' {
+        Open 'Tabs'
+        $basic = RawById 'Basic'
+        $first = Among $basic $CT::TabItem 'First'
+        $second = Among $basic $CT::TabItem 'Second'
+        $third = Among $basic $CT::TabItem 'Third'
+        $highlight = PartOf $basic 'TabHighlight'
+        function Under { $highlight.Current.BoundingRectangle.X }
+        Away
+        $from = Under
+        Check 'the first tab starts chosen, the highlight under it' ((Picked $first) -and [math]::Abs($from - $first.Current.BoundingRectangle.X) -le (Px 1)) "$from against $($first.Current.BoundingRectangle.X)"
+        $to = $second.Current.BoundingRectangle.X
+        $x, $y = Centre $second
+        ClickNow $x $y
+        $clock = [Diagnostics.Stopwatch]::StartNew()
+        $times = New-Object Collections.Generic.List[double]
+        $samples = New-Object Collections.Generic.List[double]
+        while ($clock.ElapsedMilliseconds -lt 900) { $samples.Add((Under)); $times.Add($clock.ElapsedMilliseconds); Start-Sleep -Milliseconds 10 }
+        $reached = ReachedAt $times.ToArray() $samples.ToArray() $to (Px 1)
+        "        the highlight from $from to $to, $($samples.Count) samples; there at $reached ms"
+        Check 'a click on the second tab chooses it' (Picked $second)
+        Check 'and the highlight ends under it' ([math]::Abs($samples[$samples.Count - 1] - $to) -le (Px 1)) "$($samples[$samples.Count - 1]) against $to"
+        Check 'sliding there, not jumping' (Slid $samples.ToArray() $from $to (Px 2)) (($samples | Select-Object -First 12) -join ' ')
+        Check 'over about 400 ms' ($reached -ge 200 -and $reached -le 700) "there at $reached ms"
+        Away
+        $tx, $ty = Centre $third
+        Tap $tx $ty
+        Check 'a tap chooses the third' (Picked $third)
+        $disabled = RawById 'Disabled'
+        $dfirst = Among $disabled $CT::TabItem 'First'
+        $dsecond = Among $disabled $CT::TabItem 'Second'
+        Reveal $dsecond
+        Click $dsecond
+        Check 'a click on a disabled tab chooses nothing' ((Picked $dfirst) -and -not (Picked $dsecond))
+    }
+
+    # tabs-motion's styled-components.js: a tab's :hover fill, backgroundSecondary, over timing200 (a mouse's; a finger never
+    # hovers). Its keys (tabs.js's handleKeyDown): the arrows move the focus along the tabs, looping at the ends, and choose
+    # the tab focused when activateOnFocus is on, as by default; with it off (keyboard-activation.tsx) Enter or Space
+    # chooses, as a button's click. Only the active tab is a tab stop (tabIndex 0): Tab goes on to the next tabs'. A focused
+    # tab's ring ($focusVisible): 3 px of borderAccent inside it.
+    Section 'tabs: the mouse hovers a tab, the arrows move along them, Enter and Space choose, Tab leaves them, and the focus ring shows' {
+        Open 'Tabs'
+        $basic = RawById 'Basic'
+        $first = Among $basic $CT::TabItem 'First'
+        $second = Among $basic $CT::TabItem 'Second'
+        $third = Among $basic $CT::TabItem 'Third'
+        Away
+        $rest = Look $second
+        try {
+            $x, $y = Centre $second
+            MoveTo $x $y
+            Start-Sleep -Milliseconds 400
+            $hovered = Changed $rest (Look $second)
+            Shot 'tabs-hover'
+            Check 'the mouse over a tab tints it' ($hovered -gt $Moved) "$hovered sampled pixels differ"
+            Away
+            Start-Sleep -Milliseconds 300
+            $left = Changed $rest (Look $second)
+            Check 'and the tint goes when it leaves' ($left -lt $Same) "$left sampled pixels differ"
+        }
+        finally { $rest.Dispose() }
+
+        Click $first
+        Away
+        Key '{RIGHT}'
+        Check 'ArrowRight moves the focus to the next tab and chooses it' ((IsFocused $second) -and (Picked $second)) "$($AE::FocusedElement.Current.Name)"
+        Key '{RIGHT}'
+        Key '{RIGHT}'
+        Check 'and from the last loops to the first' ((IsFocused $first) -and (Picked $first)) "$($AE::FocusedElement.Current.Name)"
+        Key '{LEFT}'
+        Check 'ArrowLeft from the first loops to the last' ((IsFocused $third) -and (Picked $third)) "$($AE::FocusedElement.Current.Name)"
+
+        $manual = RawById 'Manual'
+        $mfirst = Among $manual $CT::TabItem 'First'
+        $msecond = Among $manual $CT::TabItem 'Second'
+        $mthird = Among $manual $CT::TabItem 'Third'
+        Key '{TAB}'
+        Check 'Tab goes on to the next tabs'' active tab' (IsFocused $mfirst) "$($AE::FocusedElement.Current.Name)"
+        $plain = Look $msecond
+        try {
+            Key '{RIGHT}'
+            Shot 'tabs-focus-ring'
+            Check 'there ArrowRight moves the focus to the next tab' (IsFocused $msecond) "$($AE::FocusedElement.Current.Name)"
+            Check 'and chooses nothing, as activateOnFocus is off' ((Picked $mfirst) -and -not (Picked $msecond))
+            $ring = Changed $plain (Look $msecond)
+            Check 'and draws its focus ring' ($ring -gt $Moved) "$ring sampled pixels differ"
+        }
+        finally { $plain.Dispose() }
+        Key '{ENTER}'
+        Check 'Enter chooses it' (Picked $msecond)
+        Key '{RIGHT}'
+        Key ' '
+        Check 'ArrowRight and Space choose the next' ((IsFocused $mthird) -and (Picked $mthird)) "$($AE::FocusedElement.Current.Name)"
+    }
+
+    # tabs-motion-scroll.scenario.tsx: twenty tabs, the ninth active, centred in the tab list on mount
+    # (scrollParentToCentreTarget), the highlight under it. A finger's drag sideways along the tabs scrolls them and chooses
+    # nothing; one mostly up that starts on them scrolls the page (docs/controls/Tabs). Each drag is held still before the
+    # lift, so nothing carries on after it.
+    Section 'tabs: the Scroll example opens with Nine centred, and a finger''s sideways drag scrolls the tabs, not the page' {
+        Open 'Tabs'
+        $scroll = RawById 'Scroll'
+        $list = PartOf $scroll 'TabList'
+        $nine = Among $scroll $CT::TabItem 'Nine'
+        Reveal $list
+        $l = $list.Current.BoundingRectangle
+        $n = $nine.Current.BoundingRectangle
+        Check 'Nine is chosen' (Picked $nine)
+        Check 'and centred in the tab list' (Centred $n.X $n.Width $l.X $l.Width (Px 2)) "its middle $($n.X + $n.Width / 2) against $($l.X + $l.Width / 2)"
+        $under = (PartOf $scroll 'TabHighlight').Current.BoundingRectangle.X
+        Check 'the highlight under it' ([math]::Abs($under - $n.X) -le (Px 1)) "$under against $($n.X)"
+        function Top { $list.Current.BoundingRectangle.Y }
+        $top = Top
+        $cx = [int]($l.X + $l.Width / 2 + (Px 80)); $cy = [int]($l.Y + $l.Height / 2)
+        TouchDrag $cx $cy (-(Px 160)) 0 15 16 300
+        Start-Sleep -Milliseconds 400
+        Shot 'tabs-touch-drag'
+        $moved = $n.X - $nine.Current.BoundingRectangle.X
+        Check 'a finger''s drag sideways along the tabs scrolls them with it' ($moved -gt (Px 60) -and $moved -le (Px 170)) "$moved px of a 160 view px drag"
+        Check 'and chooses nothing' (Picked $nine)
+        Check 'and leaves the page' ((Top) -eq $top) "$(Top) against $top"
+        TouchDrag $cx $cy 0 (-(Px 150)) 20 16 300
+        Start-Sleep -Milliseconds 600
+        Check 'a finger''s drag mostly up that starts on them scrolls the page' ((Top) -lt ($top - (Px 60))) "$(Top) against $top"
+        Check 'and still chooses nothing' (Picked $nine)
     }
 
     Section 'The window can be resized' {
