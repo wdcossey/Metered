@@ -220,11 +220,11 @@ theme's entrance, so its opacity goes over them the moment the state changes.
   a press there not the body's, and still following its anchor; a flip near the navigation bar as `Tether` places it in
   the safe area; the safe area changing while it is shown, to none, to side bars; opened again; Select's dropdown
   flipped above the navigation bar and cut, and Menu's child menu cut off at it.
-- `Sample/PopoverPageTests`: the sample's page, 9: its place, the examples as set, a tap opening and closing, a tap
+- `Sample/PopoverPageTests`: the sample's page, 10: its place, the examples as set, a tap opening and closing, a tap
   toggling the hover example, the dismiss example, each placement; in the shell, Back closing the overrides example (brought into view: hidden below it, #166) and
   then a popover a tap opened, passing over the always-open example, then going back; the overrides example, open from
   the start and hidden, shown beside its anchor and drawn in its fill when the page's end brings the anchor in, and
-  closed by a press on the shell's footer, a press outside it (#195).
+  closed by a press on the shell's footer or a tap on another popover's anchor, each a press outside it (#195).
 - `Sample/AutomationTreeTests` (#169, #195): with the Popover page in the shell, its always-open example hidden and shown
   again and the overrides example shown at the page's end, the tree holding together at each step.
 - `Sample/AndroidBackTests` (#191): in the shell, Android's one Back (an Escape key down and up, then the request)

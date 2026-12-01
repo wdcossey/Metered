@@ -199,6 +199,23 @@ public class PopoverPageTests
         Assert.True(shell.IsShowingPage);
     }
 
+    // #195: so is a finger's tap on another popover's anchor, which opens that one: the overrides example, its layer on top,
+    // is closed by it first, as Base Web's layers-manager.js gives the mousedown to the top layer. The Android emulator's
+    // Popover page showed it: another example opened by a tap, and no overrides body at the page's end.
+    [AvaloniaFact]
+    public void A_Tap_On_Another_Popovers_Anchor_Closes_The_Overrides_Example()
+    {
+        var (shell, page, scene) = InShell();
+        using var _ = scene;
+        Assert.True(page.Overridden.IsOpen);
+        Tap(scene, scene.CentreOf((Visual)page.Click.Anchor!));
+        PopoverTests.Settle(scene);
+        Assert.True(page.Click.IsOpen);
+        Assert.False(page.Overridden.IsOpen);
+        Assert.True(page.AlwaysOpen.IsOpen);
+        Assert.True(shell.IsShowingPage);
+    }
+
     /// <summary>The Popover page opened in the sample's shell, the page at its top.</summary>
     private static (SampleShell Shell, PopoverPage Page, Scene Scene) InShell()
     {
