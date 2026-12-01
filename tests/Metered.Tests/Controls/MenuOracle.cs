@@ -112,7 +112,7 @@ internal sealed record MenuInitialState(int? HighlightedIndex, bool? IsFocused);
 /// <summary>A part Base Web rendered, in order: an option's text, size, states and ARIA; a header's or the empty state's text.</summary>
 internal sealed record MenuElement(
     string Part, string? Text, string? Size, bool Highlighted, bool Focused, bool Disabled, bool AriaSelected, bool AriaDisabled,
-    string? Role, string? Href, string? AriaLive);
+    string? Role, string? Href, string? AriaLive, bool? AriaAtomic);
 
 internal sealed record MenuProfileText(string Part, string Text);
 

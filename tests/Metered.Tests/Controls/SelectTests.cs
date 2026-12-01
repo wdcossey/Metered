@@ -622,6 +622,25 @@ public class SelectTests
         Assert.Equal("Clear all", clear.GetName());
     }
 
+    // Typed text that matches nothing leaves the dropdown's menu empty: its empty state, the menu locale's noResultsMsg as Base
+    // Web's dropdown with no options shows it, a polite live region the dropdown list's control view shows, as menu.js marks
+    // it (#184).
+    [AvaloniaFact]
+    public void Text_that_matches_nothing_shows_the_empty_state_as_a_live_region_UI_Automation_shows()
+    {
+        var (select, scene, _) = Make();
+        using var _s = scene;
+        select.FocusTarget!.Focus(NavigationMethod.Tab);
+        scene.Window.KeyTextInput("zzz");
+        scene.Pump();
+        Assert.True(select.IsOpen);
+        Assert.Empty(SelectKit.Shown(select));
+        var empty = SelectOracle.Data.Dropdown.Single(d => d.Name == "no options").Elements.Single(e => e.Part == "EmptyState");
+        var state = MenuKit.AssertLiveRegion(select.DropdownMenu!, empty.Text, empty.AriaLive, empty.AriaAtomic);
+        Assert.Equal(AutomationControlType.Text, state.GetAutomationControlType());
+        Assert.Empty(MenuKit.ControlChildren(state));
+    }
+
     // ---- Motion ----
 
     [AvaloniaFact]

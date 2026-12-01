@@ -1487,7 +1487,8 @@
     {
      "part": "EmptyState",
      "text": "No results",
-     "ariaLive": "polite"
+     "ariaLive": "polite",
+     "ariaAtomic": true
     }
    ],
    "profileText": []
@@ -1513,7 +1514,8 @@
     {
      "part": "EmptyState",
      "text": "No results",
-     "ariaLive": "polite"
+     "ariaLive": "polite",
+     "ariaAtomic": true
     }
    ],
    "profileText": []
@@ -1536,7 +1538,8 @@
     {
      "part": "EmptyState",
      "text": "Nothing here",
-     "ariaLive": "polite"
+     "ariaLive": "polite",
+     "ariaAtomic": true
     }
    ],
    "profileText": []

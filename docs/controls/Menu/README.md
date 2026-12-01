@@ -50,7 +50,7 @@ Read from `node_modules/baseui/menu/` (`menu.js`, `stateful-menu.js`, `stateful-
 
 The menu makes the parts Base Web renders some number of times (`Parts.Place`): an `OptgroupHeader` (a `TextBlock`)
 for each group, an `Option` for each item, a `MenuDivider` (a `Border`) for each divider, and `EmptyState` (a
-`ContentPresenter`) when no group has an item. Unlike any other part's, an option's element type is chosen by its override,
+`MenuEmptyState`, a `ContentPresenter` with a peer of its own) when no group has an item. Unlike any other part's, an option's element type is chosen by its override,
 as Base Web's `component` is: the menu makes the elements itself, of the type the `Option` override's theme targets. Each
 option is a templated control with parts of its own (`ListItem`, a `ContentPresenter`, round its label or its
 `ListItemAnchor`; or the profile's), made in code as its item needs them, which take the menu's overrides (menu.js gives
@@ -104,10 +104,14 @@ From `stateful-container.js`, `menu.js` and `utils.js`:
   child menu. A menu hidden when it is shown isn't nested (addMenuToNesting's offsetHeight). A menu taken out of the tree (a child's popover closed) starts again at its first state when it is shown
   again, as Base Web's unmounted container does, and an input method's keys ("Process") are type-ahead's, never Enter's.
 - **UI Automation**: the list is a list named by `aria-label` ("Menu"), its children in the control view the options, the
-  headers and the empty state's message (its boxes, panel and dividers are no control elements: its peer's children are
+  headers and the empty state (its boxes, panel and dividers are no control elements: its peer's children are
   its visual children, so each one's parent is the peer that lists it, which Windows' UI Automation needs, #169); an option a list item, selected while highlighted and the menu focused (`aria-selected`), not enabled
   when disabled (`aria-disabled`), named by its label or, with a child menu, by Base Web's `parentMenuItemAriaLabel`;
-  selecting it chooses it. The empty state is a polite live region.
+  selecting it chooses it. The empty state is menu.js's live region (`aria-live="polite"`, `aria-atomic`) as an element
+  of the control view itself (#184), its live setting polite and its name its whole message: a text message is a text
+  element (the text block the presenter makes from it is kept in the raw view, so the text is there once), a control a
+  group round it, the control's own elements under it (known difference 17). A plain presenter's peer is no control
+  element, so the view went past it to the message's own element, whose live setting was off.
 
 ## How it is tested
 
@@ -115,11 +119,12 @@ The oracle, `tools/reference/menu.js`, runs Base Web itself: its `StatefulMenu` 
 with every part recorded, and each part's style function evaluated with the props it was given; its own
 `MenuStatefulContainer` driven step by step in Node as a browser and React would drive it (DOM focus, React's batched
 state, `componentDidUpdate`); and its own `scrollItemIntoView` on the geometry its styles give. The themes come from
-`tools/tokens/menu.js`, which checks them against the style functions for every combination of states. 114 tests:
+`tools/tokens/menu.js`, which checks them against the style functions for every combination of states. 115 tests:
 
 - `MenuStructureTests` (14): what each case renders, in order, against Base Web's (basic, its states, compact, dividers,
   grouped, empty, empty groups, a message, href, href not as a link, named, profile): text, size, the parts' states, links,
-  and what UI Automation reads for role, `aria-selected` and `aria-disabled`.
+  and what UI Automation reads for role, `aria-selected` and `aria-disabled`, and the empty state's `aria-live` and
+  `aria-atomic` (the live region the list's control view shows, named by the whole message, its text once).
 - `MenuColourTests` (14): an option in six states, light and dark, its text, fill, cursor and link; the list, its outline on
   keyboard focus, a header, a divider, the empty state and the profile option's hover.
 - `MenuLayoutTests` (5): an option's box by size, the list's padding inside its scroller, a header, a divider (its line and
@@ -127,14 +132,15 @@ state, `componentDidUpdate`); and its own `scrollItemIntoView` on the geometry i
 - `MenuBehaviourTests` (21): Base Web's container's state after each step of 21 sequences, replayed with real keys, focus
   and a real mouse: highlight, focus, the items chosen, the reducer's change types.
 - `MenuScrollTests` (4): the list's offset after each key, against `scrollItemIntoView`'s scrollTop.
-- `MenuTests` (29): a finger's drag and a tap (its changes: focus, mouseEnter, click), a press let go elsewhere, in a page
+- `MenuTests` (30): a finger's drag and a tap (its changes: focus, mouseEnter, click), a press let go elsewhere, in a page
   that scrolls a tap and a mouse's hover and click leaving the page where it is (the list's own bring-into-view after them
   still scrolling it), Tab bringing the list into its view and the arrows scrolling only the list, a tap in a popover's
   menu (#132), a mouse moving on one option, the menu's focus reaching every option, keys while the menu isn't focused, Page Down and Space
   (not the parent's, from a child's content), `keyboardControlNode` as Select uses it (the text's caret kept), overrides (an
   option's own, its template, a theme's template after the option is made again), the profile option by override (a picture that isn't an image: none), links (followed
   whatever `ItemSelect` does), UI Automation, items that change, options made again taking their controls, a menu following
-  its collection only in the tree and letting its letters go out of it, the empty state's content, keys by name.
+  its collection only in the tree and letting its letters go out of it, the empty state's content, a control as its
+  message in its live region (a group named by the whole message, an app's name, and text again), keys by name.
 - `MenuNestedTests` (14): a child open while highlighted, the arrow keys between menus, a child opened again afresh, Escape,
   the back request as that Escape (a child a tap opened, a focused child, a child above the popover the menu is in, a
   child that Escape leaves open, the parent's focus after an unfocused child closed), the nested hover, a hidden menu not
@@ -208,4 +214,15 @@ state, `componentDidUpdate`); and its own `scrollItemIntoView` on the geometry i
     the same 137 px), and the keys' highlight scrolls only the list, by `scrollItemIntoView`, never the page. A menu in a
     popover, and Select's dropdown, are in the window's overlay layer, not in the page, so their focus scrolled no page
     before either. Tried headless (`MenuTests`, `MenuPageTests`, `SelectTests`), not yet on a phone.
+17. **The empty state's live region to UI Automation** (#184; forced, and chosen as built). menu.js marks the empty state
+    `aria-live="polite"` and `aria-atomic`; a browser exposes the element as a live region with the message's text
+    under it. Here the part's own peer (`MenuEmptyStateAutomationPeer`) is the live region, an element of the control view,
+    its live setting polite (the part's `AutomationProperties.LiveSetting`). Forced: UI Automation has no `aria-atomic`,
+    and a screen reader says a live region's name, so the element is named by its whole message, unless an app names it.
+    Chosen: a text message is a text element, the text block made from it kept in the raw view so the text isn't there
+    twice; a control as the message is a group round it, named by the names of the elements the control view shows in
+    it, in order, joined by spaces, its own elements left in their views. Forced too: Avalonia's Android helper (12.1.4)
+    never reads a live setting, and its Windows provider raises a live region's change only when a live element's name
+    changes, not when one appears (docs/avalonia-issues.md §5). Tried headless (`MenuStructureTests`, `MenuTests`,
+    `SelectStructureTests`, `SelectTests`); whether Narrator or TalkBack says "No results" as it appears is not tried yet.
 

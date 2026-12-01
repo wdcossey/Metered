@@ -124,3 +124,24 @@ case. If TalkBack reads a popover's content twice on the Pixel (#119), a peer of
 by the popup alone, is the likely work round.
 
 **Look again** when Avalonia is upgraded, and when #119's TalkBack check is done.
+
+## 5. A live setting reaches no Android accessibility node, and Windows hears a live region only when its name changes (#184)
+
+**Seen** in the 12.1.4 assemblies, read for Menu's empty state (2026-12-01), which menu.js marks `aria-live="polite"`.
+
+**Why.** On Android, `AvaloniaAccessHelper.OnPopulateNodeForVirtualView` makes a node of every peer and never reads
+`GetLiveSetting`: the only node it makes a live region is a value provider's (`ValueNodeInfoProvider`, a text box's, always
+polite), so TalkBack is told of no other live region, whatever its peer says. On Windows, `AutomationNode` gives UI
+Automation a peer's live setting, and raises `LiveRegionChanged` only from a peer's own name change
+(`OnPeerPropertyChanged`, when the name changes and the live setting isn't off): a live element that appears with its text,
+as the empty state does when a menu or Select's dropdown becomes empty, raises only the list's structure change.
+
+**Where it matters.** Menu's empty state, in a menu and in Select's dropdown: its peer is a live region in the control view
+(#184), but whether Narrator says "No results" as it appears, and TalkBack anything at all, is for a real window and a
+phone.
+
+**Metered's work round.** None yet. If Narrator says nothing as the empty state appears, its peer could raise its name's
+change once it is shown, which Avalonia's Windows provider turns into `LiveRegionChanged`. On Android, nothing short of a
+helper of Metered's own.
+
+**Look again** when Avalonia is upgraded, and after the device check.

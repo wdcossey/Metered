@@ -119,7 +119,9 @@ Its state is `select-component.js`'s, its handlers ported one by one, their `set
 - **UI Automation**: the input (or the input's box, not searchable) is a combo box named as Base Web's `aria-label` is
   (`Selected Aqua, Azure. ` and the select's name), expanded and collapsed as the dropdown opens and closes, and expanding
   it opens it; a tag is a button, `Remove Aqua`, invoked to remove it; the clear icon `Clear value` or `Clear all`; the
-  dropdown's list a list, each option named by its label.
+  dropdown's list a list, each option named by its label, and its empty state (no options, or typed text that matches
+  none) the menu's polite live region, an element of the list's control view named by its message (#184, Menu's known
+  difference 17).
 
 ## How it is tested
 
@@ -128,7 +130,7 @@ every part recorded, and each part's style function evaluated with the props it 
 Popover's `content` as the Popover renders it; each tag rendered as Base Web's own Tag with `multi-value.js`'s props; and its
 own `Select` class driven step by step in Node as a browser and React would drive it (focus events, the document's
 listeners, React's batched state). The themes come from `tools/tokens/select.js`, which checks them against the style
-functions for every combination of states. 160 tests:
+functions for every combination of states. 161 tests:
 
 - `SelectBehaviourTests` (30): Base Web's state (open, focused, pseudo-focused, the text) and value after each step of 30
   sequences, replayed with a real mouse, real touch, real keys and typing: the click, the tap and the drag, the keys that
@@ -136,7 +138,8 @@ functions for every combination of states. 160 tests:
   the resets, disabled.
 - `SelectStructureTests` (26): which parts each of 16 cases shows, their text, sizes and what UI Automation reads, and the
   popover's props; and what 10 dropdowns list, in order: each option's label and states, which is highlighted first, the
-  groups' headers, the empty state, the list's height and width, where it is placed.
+  groups' headers, the empty state (and its `aria-live` and `aria-atomic`: the live region the list's control view shows),
+  the list's height and width, where it is placed.
 - `SelectColourTests` (20): the control's border, fill, colour and cursor, the placeholder, the input, the arrow and the
   search icon in eight states, light and dark; the tag (its hover, its press, its ring, disabled); the loading ring; an
   option's label selected, highlighted and not.
@@ -144,13 +147,14 @@ functions for every combination of states. 160 tests:
   padding, height, fonts, the icons, the input's box and the input, the single value, the search icon, the tags' boxes and
   places; the clear icon's sizes; tags wrapping and a long value cut.
 - `SelectFilterTests` (12): `defaultFilterOptions` against Base Web's.
-- `SelectTests` (31): a finger's drag over the select in a page that scrolls, a tap, a tap on an option leaving a page
+- `SelectTests` (32): a finger's drag over the select in a page that scrolls, a tap, a tap on an option leaving a page
   that scrolls where it is (#132), a drag in the dropdown, a finger down outside; typing and the menu's keys, Space's key and its text, the dropdown opened by a key, a tag's keys, the back request, disabled, `autoFocus`,
   the search icon's click; `controlRef`; labels and creatable; options changing while it is open; the dropdown's width and
   height; overrides (its own parts, the popover's, the dropdown's, a tag's, a collection changed after it is set); a tag's
   content, and a label of the app's own type drawn by the app's data template; opened out of the tree; a new template while open; the caret after a click; grouped options' highlight; tags
   removed one after another while focused; a taller value container and a label that wraps; searchable changed at run
-  time to UI Automation; an override based on another theme; UI Automation; the transition and the ring.
+  time to UI Automation; an override based on another theme; UI Automation, and the empty state's live region after typed
+  text matches nothing; the transition and the ring.
 - `SelectFrames` (5, and the gallery): drawn pixels of the control, a tag and a highlighted option; a tag's text drawn whole,
   its line centred in the tag (a string, and a number under another culture). `SelectPageTests` (4):
   the sample's page.

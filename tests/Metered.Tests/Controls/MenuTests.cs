@@ -730,6 +730,36 @@ public class MenuTests
         Assert.True(message.IsVisible && message.Bounds.Width > 0);
     }
 
+    // menu.js marks the empty state aria-live="polite" and aria-atomic whatever its message (#184): a control as the message
+    // is under an element the control view shows, a group, polite, named by the whole message; the control's own elements
+    // keep their place under it, each one's parent the peer that lists it.
+    [AvaloniaFact]
+    public void An_empty_states_message_that_is_a_control_is_in_a_live_region_UI_Automation_shows()
+    {
+        var text = new TextBlock { Text = "Nothing" };
+        var again = new Avalonia.Controls.Button { Content = "Try again" };
+        var menu = new Menu { NoResultsMsg = new StackPanel { Children = { text, again } } };
+        using var scene = new Scene(menu);
+        var empty = MenuOracle.Data.Structure.Single(c => c.Name == "empty").Elements.Single(e => e.Part == "EmptyState");
+        var state = MenuKit.AssertLiveRegion(menu, "Nothing Try again", empty.AriaLive, empty.AriaAtomic);
+        Assert.Equal(AutomationControlType.Group, state.GetAutomationControlType());
+        Assert.Equal([MenuKit.Peer(text), MenuKit.Peer(again)], MenuKit.ControlChildren(state));
+        Assert.All(MenuKit.ControlChildren(state), p => Assert.Same(state, MenuKit.ControlParent(p)));
+
+        // Named by an app, its own name.
+        AutomationProperties.SetName((Control)menu.Part(Menu.EmptyStatePart)!, "Empty");
+        Assert.Equal("Empty", state.GetName());
+
+        // Its message text again: a text element, the text block made from it in the raw view; the app's own controls never.
+        menu.NoResultsMsg = "None";
+        scene.Pump();
+        var now = MenuKit.AssertLiveRegion(menu, "None", empty.AriaLive, empty.AriaAtomic);
+        Assert.Equal(AutomationControlType.Text, now.GetAutomationControlType());
+        var made = ((ContentPresenter)menu.Part(Menu.EmptyStatePart)!).Child!;
+        Assert.Equal(AccessibilityView.Raw, AutomationProperties.GetAccessibilityView(made));
+        Assert.Equal(AccessibilityView.Default, AutomationProperties.GetAccessibilityView(text));
+    }
+
     // ---- Keys by name ----
 
     // stateful-container.js reads event.key: a printable key's character, any other's name.
