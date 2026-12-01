@@ -213,8 +213,12 @@ function All($type) {
     $cond = New-Object Windows.Automation.PropertyCondition $AE::ControlTypeProperty, $type
     $win.FindAll($TS::Descendants, $cond) | ForEach-Object { $_ }
 }
+# The first of $els whose name is $name, case and all, or nothing; the names after it aren't read, each a call to UI
+# Automation. A foreach that returns, not Select-Object -First, which stops the pipeline and so writes an error line in
+# the report for each search (helpers.ps1's FirstOf, #182).
+function FirstNamed($els, $name) { foreach ($el in $els) { if ($el.Current.Name -ceq $name) { return $el } } }
 # By the exact name, case and all: a page's title is a name, not a pattern.
-function Named($type, $name) { All $type | Where-Object { $_.Current.Name -ceq $name } | Select-Object -First 1 }
+function Named($type, $name) { FirstNamed (All $type) $name }
 # A control on the page by its x:Name, which Avalonia gives UI Automation as its AutomationId.
 function ById($id) {
     $el = $win.FindFirst($TS::Descendants, (New-Object Windows.Automation.PropertyCondition $AE::AutomationIdProperty, $id))
@@ -302,7 +306,7 @@ function ReadOut($id) { ById $id }
 # once it has been hidden: a part shown again may be a new element.
 function Inner($el, $type, $name) {
     $cond = New-Object Windows.Automation.PropertyCondition $AE::ControlTypeProperty, $type
-    $found = $el.FindAll($TS::Descendants, $cond) | ForEach-Object { $_ } | Where-Object { $_.Current.Name -ceq $name } | Select-Object -First 1
+    $found = FirstNamed ($el.FindAll($TS::Descendants, $cond)) $name
     if (-not $found) { throw "$($el.Current.AutomationId) has no $name inside it" }
     $found
 }
@@ -311,7 +315,7 @@ function Inner($el, $type, $name) {
 function Labelled($el, $name) { $el.Current.Name -ceq $name }
 function TextOf($el) { "$($el.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value)" }
 function Texts { (All $CT::Text | ForEach-Object { $_.Current.Name } | Where-Object { $_ }) }
-function FirstText($like) { Texts | Where-Object { $_ -like $like } | Select-Object -First 1 }
+function FirstText($like) { FirstOf @(Texts | Where-Object { $_ -like $like }) }
 # A scroll bar's own buttons, which have no size at its ends and aren't the app's.
 $scrollParts = 'Line up', 'Page up', 'Page down', 'Line down', 'Line left', 'Page left', 'Page right', 'Line right'
 function AppButtons { All $CT::Button | Where-Object { $_.Current.Name -and $_.Current.Name -notin $scrollParts } }
@@ -488,9 +492,9 @@ function ItemsIn($el, $type) {
 # (docs/avalonia-issues.md, 4). Nothing, if neither finds it.
 function InsideOf($el, $type, $name) {
     $cond = New-Object Windows.Automation.AndCondition (New-Object Windows.Automation.PropertyCondition $AE::ControlTypeProperty, $type), (New-Object Windows.Automation.PropertyCondition $AE::NameProperty, $name)
-    $found = @(RawAll $el $cond | Where-Object { $_.Current.Name -ceq $name }) | Select-Object -First 1
+    $found = FirstOf @(RawAll $el $cond | Where-Object { $_.Current.Name -ceq $name })
     if ($found) { return $found }
-    @(InBox $el $type | Where-Object { $_.Current.Name -ceq $name }) | Select-Object -First 1
+    FirstOf @(InBox $el $type | Where-Object { $_.Current.Name -ceq $name })
 }
 # The window's elements of a type whose middle is inside a control's box, in the control view, in order: a select's tags.
 function InBox($el, $type) {
@@ -520,7 +524,7 @@ function RawAll($root, $cond) {
 # Of the elements on the screen, the one closest to $to, by their middles; or nothing.
 function Closest($els, $to) {
     $tx, $ty = Centre $to
-    $els | Where-Object { Seen $_ } | Sort-Object { $b = $_.Current.BoundingRectangle; Apart ($b.X + $b.Width / 2) ($b.Y + $b.Height / 2) $tx $ty } | Select-Object -First 1
+    FirstOf @($els | Where-Object { Seen $_ } | Sort-Object { $b = $_.Current.BoundingRectangle; Apart ($b.X + $b.Width / 2) ($b.Y + $b.Height / 2) $tx $ty })
 }
 # Of the window's elements of a type with a name, the one closest to $to: a popover's text, among others' of the same text.
 # selftest.ps1 finds the name on the section's page.
@@ -1900,12 +1904,12 @@ try {
         Key '{ESC}'
         Check 'a click on it focuses its input, and Escape closes the dropdown' (((Expanded $combo) -ceq 'Collapsed') -and (IsFocused $combo)) "$(Expanded $combo), $($AE::FocusedElement.Current.Name)"
         Key '+{TAB}'
-        $azure = Tags | Where-Object { $_.Current.Name -ceq 'Remove Azure' } | Select-Object -First 1
+        $azure = FirstNamed (Tags) 'Remove Azure'
         Shot 'select-tag-focused'
         Check 'Shift+Tab focuses the last tag' (IsFocused $azure) "$($AE::FocusedElement.Current.Name)"
         Key '{BACKSPACE}'
         Check 'Backspace on it removes it' ((Names) -ceq 'Remove Aqua') (Names)
-        $aqua = Tags | Select-Object -First 1
+        $aqua = FirstOf @(Tags)
         Click (PartOf $aqua 'Action')
         Check 'a click on the other''s action removes it' ((Names) -ceq '') (Names)
         Check 'and opens nothing' ((Expanded $combo) -ceq 'Collapsed') (Expanded $combo)
@@ -2001,7 +2005,7 @@ try {
         "        the highlight from $from to $to, $($samples.Count) samples; there at $reached ms"
         Check 'a click on the second tab chooses it' (Picked $second)
         Check 'and the highlight ends under it' ([math]::Abs($samples[$samples.Count - 1] - $to) -le (Px 1)) "$($samples[$samples.Count - 1]) against $to"
-        Check 'sliding there, not jumping' (Slid $samples.ToArray() $from $to (Px 2)) (($samples | Select-Object -First 12) -join ' ')
+        Check 'sliding there, not jumping' (Slid $samples.ToArray() $from $to (Px 2)) ((FirstOf $samples 12) -join ' ')
         Check 'over about 400 ms' ($reached -ge 200 -and $reached -le 700) "there at $reached ms"
         Away
         $tx, $ty = Centre $third

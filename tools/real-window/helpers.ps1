@@ -37,6 +37,19 @@ function TitleOf($line) { if ($line -match ' title=(.+)$') { $Matches[1].Trim() 
 function WithinAPixel($view, $want, $scaling) { [math]::Abs($view - $want) * $scaling -le 1 }
 # A title as a -like pattern that matches only itself.
 function Literal($text) { [Management.Automation.WildcardPattern]::Escape($text) }
+# The first $count of $items, in order (all of them if there are fewer), or nothing if there are none: what Select-Object
+# -First takes, without stopping a pipeline, which drive.ps1's transcript records as an error, "The pipeline has been
+# stopped", a line in report.txt for each (#182). $items is read whole, as an array or a list already is; a search that
+# should stop at its first match is a foreach that returns it (drive.ps1's FirstNamed). The comma keeps an item that is
+# itself a list whole, as Select-Object keeps it.
+function FirstOf($items, [int]$count = 1) {
+    if ($count -lt 1) { return }
+    $n = 0
+    foreach ($item in $items) {
+        , $item
+        if (++$n -ge $count) { return }
+    }
+}
 
 # Whether a point is inside a rectangle, its edges excluded, so that a point on the window's frame is outside it.
 function Inside([double]$left, [double]$top, [double]$right, [double]$bottom, [double]$x, [double]$y) { $x -gt $left -and $x -lt $right -and $y -gt $top -and $y -lt $bottom }
