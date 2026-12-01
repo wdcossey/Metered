@@ -4,9 +4,9 @@
 
     Root                       (the box, a flex row centred: Metered.Controls.TagRoot, which draws the overlay over its
                                 border and content, and the focus ring)
-      StartEnhancerContainer   (only with a StartEnhancer; aria-hidden)
+      StartEnhancerContainer   (only with a StartEnhancer: Metered.Controls.TagStartEnhancerContainer, aria-hidden)
       Text                     (the tag's Content)
-      Action                   (only while Closeable; aria-hidden)
+      Action                   (only while Closeable: Metered.Controls.TagAction, aria-hidden)
         ActionIcon             (Base Web's delete icon)
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
@@ -18,19 +18,18 @@
       <ControlTemplate>
         <b:TagRoot Name="Root" Theme="{DynamicResource Tag.StyledRoot}">
           <StackPanel Orientation="Horizontal">
-            <ContentPresenter Name="StartEnhancerContainer"
-                              Theme="{DynamicResource Tag.StyledStartEnhancerContainer}"
-                              Content="{TemplateBinding StartEnhancer}"
-                              AutomationProperties.AccessibilityView="Raw" />
+            <b:TagStartEnhancerContainer Name="StartEnhancerContainer"
+                                         Theme="{DynamicResource Tag.StyledStartEnhancerContainer}"
+                                         Content="{TemplateBinding StartEnhancer}" />
             <ContentPresenter Name="Text" Theme="{DynamicResource Tag.StyledText}" Content="{TemplateBinding Content}">
               <ContentPresenter.DataTemplates>
                 <!-- A label that is text (a string, a number): a line centred in the row, drawn whole (Tag.TextTemplate). -->
                 <x:Static Member="b:Tag.TextTemplate" />
               </ContentPresenter.DataTemplates>
             </ContentPresenter>
-            <Border Name="Action" Theme="{DynamicResource Tag.StyledAction}" AutomationProperties.AccessibilityView="Raw">
+            <b:TagAction Name="Action" Theme="{DynamicResource Tag.StyledAction}">
               <b:InputIcon Name="ActionIcon" Theme="{DynamicResource Tag.StyledActionIcon}" />
-            </Border>
+            </b:TagAction>
           </StackPanel>
         </b:TagRoot>
       </ControlTemplate>

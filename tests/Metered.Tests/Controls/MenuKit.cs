@@ -100,4 +100,19 @@ internal static class MenuKit
     }
 
     public static AutomationPeer Peer(Control c) => ControlAutomationPeer.CreatePeerForElement(c);
+
+    /// <summary>
+    /// A peer's children in UI Automation's control view: its children, and in place of one that is no control element (a
+    /// panel, a box, a presenter), that one's children in the control view, as Windows' control view walker gives them.
+    /// </summary>
+    public static IEnumerable<AutomationPeer> ControlChildren(AutomationPeer peer) =>
+        peer.GetChildren().SelectMany(c => c.IsControlElement() ? [c] : ControlChildren(c));
+
+    /// <summary>A peer's parent in UI Automation's control view: its nearest parent that is a control element.</summary>
+    public static AutomationPeer? ControlParent(AutomationPeer peer)
+    {
+        var up = peer.GetParent();
+        while (up is not null && !up.IsControlElement()) up = up.GetParent();
+        return up;
+    }
 }

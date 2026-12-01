@@ -53,12 +53,8 @@ public class TagStructureTests
         Assert.Equal(c.Root.Clickable, tag.Classes.Contains(":clickable"));
         Assert.Equal(c.Root.Closeable, tag.Classes.Contains(":closeable"));
 
-        // aria-hidden: out of UI Automation's view.
-        if (c.Action is { AriaHidden: true }) Assert.Equal(AccessibilityView.Raw, AutomationProperties.GetAccessibilityView((Control)tag.Part(MeteredTag.ActionPart)!));
-        if (c.StartEnhancerContainer is { AriaHidden: true })
-            Assert.Equal(AccessibilityView.Raw, AutomationProperties.GetAccessibilityView((Control)tag.Part(MeteredTag.StartEnhancerContainerPart)!));
-
-        // Nor in its peers: the tag's only child is its text's.
+        // aria-hidden: the action and the enhancer's container, and all in them, are no control or content element; the
+        // text is.
         var peers = new List<AutomationPeer>();
         void Walk(AutomationPeer p)
         {
@@ -70,9 +66,10 @@ public class TagStructureTests
         }
 
         Walk(peer);
-        var owners = peers.OfType<ControlAutomationPeer>().Select(p => p.Owner).ToList();
-        Assert.DoesNotContain(owners, o => o is InputIcon || o == tag.Part(MeteredTag.ActionPart) || o == tag.StartEnhancer);
-        Assert.Contains(tag.Part(MeteredTag.TextPart), owners);
+        var seen = peers.Where(p => p.IsControlElement() || p.IsContentElement()).OfType<ControlAutomationPeer>().Select(p => p.Owner).ToList();
+        Assert.Equal(c.Action is { AriaHidden: true }, tag.Part(MeteredTag.ActionPart) is Visual { IsVisible: true });
+        Assert.DoesNotContain(seen, o => o is InputIcon || o == tag.Part(MeteredTag.ActionPart) || o == tag.Part(MeteredTag.StartEnhancerContainerPart) || o == tag.StartEnhancer);
+        if (c.Text != "") Assert.Contains(seen, o => o is TextBlock);
 
         // The text's title: the title given, else the text's own when it is text.
         var text = (Control)tag.Part(MeteredTag.TextPart)!;

@@ -103,8 +103,9 @@ From `stateful-container.js`, `menu.js` and `utils.js`:
   Escape (Metered's, known difference 15): the parent reset and the child closed, the request handled. Tab stays in a
   child menu. A menu hidden when it is shown isn't nested (addMenuToNesting's offsetHeight). A menu taken out of the tree (a child's popover closed) starts again at its first state when it is shown
   again, as Base Web's unmounted container does, and an input method's keys ("Process") are type-ahead's, never Enter's.
-- **UI Automation**: the list is a list named by `aria-label` ("Menu"), its children the options, the headers and the empty
-  state's message; an option a list item, selected while highlighted and the menu focused (`aria-selected`), not enabled
+- **UI Automation**: the list is a list named by `aria-label` ("Menu"), its children in the control view the options, the
+  headers and the empty state's message (its boxes, panel and dividers are no control elements: its peer's children are
+  its visual children, so each one's parent is the peer that lists it, which Windows' UI Automation needs, #169); an option a list item, selected while highlighted and the menu focused (`aria-selected`), not enabled
   when disabled (`aria-disabled`), named by its label or, with a child menu, by Base Web's `parentMenuItemAriaLabel`;
   selecting it chooses it. The empty state is a polite live region.
 

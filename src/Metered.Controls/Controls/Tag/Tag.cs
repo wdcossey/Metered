@@ -39,9 +39,9 @@ namespace Metered.Controls;
 /// write <c>Metered.Controls.Tag.ClickEvent</c> there.</para>
 /// </remarks>
 [TemplatePart(RootPart, typeof(TagRoot))]
-[TemplatePart(StartEnhancerContainerPart, typeof(Avalonia.Controls.Presenters.ContentPresenter))]
+[TemplatePart(StartEnhancerContainerPart, typeof(TagStartEnhancerContainer))]
 [TemplatePart(TextPart, typeof(Avalonia.Controls.Presenters.ContentPresenter))]
-[TemplatePart(ActionPart, typeof(Control))]
+[TemplatePart(ActionPart, typeof(TagAction))]
 [TemplatePart(ActionIconPart, typeof(InputIcon))]
 [PseudoClasses(":kind-gray", ":kind-custom", ":kind-red", ":kind-orange", ":kind-yellow", ":kind-green", ":kind-blue", ":kind-purple",
     ":kind-magenta", ":kind-teal", ":kind-lime", ":hierarchy-secondary", ":hierarchy-primary", ":size-xsmall", ":size-small",
@@ -616,10 +616,6 @@ internal sealed class TagAutomationPeer(Tag owner) : ControlAutomationPeer(owner
     protected override bool IsControlElementCore() => Owner.IsVisible;
 
     protected override bool IsContentElementCore() => Owner.IsVisible;
-
-    /// <summary>Its text alone: tag.js hides the action and the start enhancer's container (<c>aria-hidden</c>), and all inside them.</summary>
-    protected override IReadOnlyList<AutomationPeer>? GetChildrenCore() =>
-        Owner.Part(Tag.TextPart) is Control { IsVisible: true } text ? [CreatePeerForElement(text)] : [];
 
     public void Invoke()
     {

@@ -111,10 +111,10 @@
                 <x:Static Member="b:Tag.TextTemplate" />
               </ContentPresenter.DataTemplates>
             </ContentPresenter>
-            <!-- aria-hidden, as tag.js's. -->
-            <Border Name="Action" Theme="{DynamicResource SelectTag.StyledAction}" AutomationProperties.AccessibilityView="Raw">
+            <!-- aria-hidden, as tag.js's (TagAction). -->
+            <b:TagAction Name="Action" Theme="{DynamicResource SelectTag.StyledAction}">
               <b:InputIcon Name="ActionIcon" Theme="{DynamicResource SelectTag.StyledActionIcon}" />
-            </Border>
+            </b:TagAction>
           </StackPanel>
         </b:TagRoot>
       </ControlTemplate>

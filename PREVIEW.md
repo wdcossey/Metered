@@ -278,6 +278,17 @@ vertical, fixed fill, disabled, a leading icon, and its scroll scenario's twenty
 <img src="docs/preview/dark__tabs-2.png" width="270" alt="Tabs, dark, at its end: fixed fill, disabled, the leading icon, scroll">
 </p>
 
+## Link
+
+Base Web's link, as its documentation and its scenario show it: the documentation's default, the scenario's plain and
+animated links in a `font450` block, a visited link, and links whose text wraps, an underline under each line
+([`docs/controls/Link/`](docs/controls/Link/)).
+
+<p>
+<img src="docs/preview/light__link-1.png" width="270" alt="Link, light: the default, the scenario's two, visited, wrapped">
+<img src="docs/preview/dark__link-1.png" width="270" alt="Link, dark: the default, the scenario's two, visited, wrapped">
+</p>
+
 ## Tag
 
 Base Web's tag, as its documentation's examples show it: basic, the supported kinds, hierarchy, sizes, closeable and

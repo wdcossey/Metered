@@ -61,10 +61,8 @@
             <b:Tooltip.Content>
               <WrapPanel x:Name="ComplexContent" t:ThemeProvider.Theme="{x:Static t:BaseTheme.DarkTheme}">
                 <TextBlock Text="Please click this link here: " VerticalAlignment="Center" />
-                <HyperlinkButton x:Name="ComplexLink" Padding="0" VerticalAlignment="Center"
-                                 Foreground="{DynamicResource colors.linkText}">
-                  <TextBlock Text="Click Me!" TextDecorations="Underline" />
-                </HyperlinkButton>
+                <!-- Base Web's StyledLink, href="#": Metered's Link, in the dark theme round it. -->
+                <b:Link x:Name="ComplexLink" VerticalAlignment="Center" Content="Click Me!" />
               </WrapPanel>
             </b:Tooltip.Content>
             <TextBlock Classes="paragraph anchor" Text="such as this" />

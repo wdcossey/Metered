@@ -63,6 +63,22 @@ public class TooltipPageTests
         Assert.Equal(2, page.Buttons.Children.OfType<Tooltip>().Count());
     }
 
+    // stateful-complex-content.tsx's StyledLink is Metered's Link (#179), in Base Web's dark theme round it: its linkText.
+    [AvaloniaFact]
+    public void The_Complex_Contents_Link_Is_Metereds_In_The_Dark_Theme()
+    {
+        var page = new TooltipPage();
+        using var scene = PopoverTests.Show(page);
+        page.Complex.IsOpen = true;
+        PopoverTests.Settle(scene);
+        var link = Assert.IsType<Link>(page.ComplexLink);
+        Assert.Equal("Click Me!", link.Content);
+        var part = (LinkPresenter)link.Part(Link.LinkPart)!;
+        var dark = LinkOracle.Value.Cases.First(c => c.Theme == "Dark" && !c.AnimateUnderline && c.State == "rest");
+        Assert.Equal(dark.Foreground, LinkColourTests.Hex(part.Foreground));
+        Assert.True(part.IsUnderlined);
+    }
+
     // A finger never hovers: a tap on an anchor toggles its tooltip, and a tap elsewhere closes one a tap opened (#123).
     [AvaloniaFact]
     public void A_Tap_Toggles_A_Tooltip_And_A_Tap_Elsewhere_Closes_It()
