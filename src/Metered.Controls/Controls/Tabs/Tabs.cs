@@ -99,8 +99,15 @@ public class Tabs : TemplatedControl
     private int _keyUpdated;
     private bool _mounted;
     private bool _reanimate;
-    private bool _centrePending;
+    private Owed _owed;
+    private TabList? _waitingOn;
     private int _mounts;
+
+    /// <summary>
+    /// What the list owes the active tab while it has no size of its own (#192): the mount's centring, or a changed key's
+    /// scrollIntoView; done once the list has a size, as a browser runs both on a box laid out at its size.
+    /// </summary>
+    private enum Owed { None, Centre, IntoView }
 
     /// <summary>What it made of a tab: its button, its artwork's container, its title's presenter, its panel, their parts.</summary>
     private sealed class Built(Tab tab, TabButton button, Grid content, ContentPresenter title, ContentPresenter panel, Parts parts)
@@ -222,11 +229,9 @@ public class Tabs : TemplatedControl
         _parts.SetOverrides(Overrides);
         _line = e.NameScope.Find<TabListPanel>(TabsPart);
         _panels = e.NameScope.Find<Panel>(PanelsPart);
-        // A new list while the mount's centring waits for a size: it waits for the new list's (#192).
-        var waiting = _centrePending;
-        StopWaitingToCentre();
         _list = e.NameScope.Find<TabList>(TabListPart);
-        if (waiting && _mounted && _keyUpdated == 0) WaitToCentre();
+        // What the old list owed, the new one owes: waited for on it (#192).
+        if (_owed != Owed.None) Wait();
         _endEnhancer = e.NameScope.Find<ContentPresenter>(EndEnhancerContainerPart);
         _highlight = e.NameScope.Find<TabHighlight>(TabHighlightPart);
         // Once the key has changed, a new template's highlight moves too: once it has been placed, so it doesn't slide in.
@@ -267,7 +272,7 @@ public class Tabs : TemplatedControl
     {
         base.OnUnloaded(e);
         _mounted = false;
-        StopWaitingToCentre();
+        Settle();
         _keyUpdated = 0;
         _reanimate = false;
         if (_highlight is not null) ((IPseudoClasses)_highlight.Classes).Set(":animate", false);
@@ -288,8 +293,6 @@ public class Tabs : TemplatedControl
 
             // keyUpdated: from the first change after mount on, the highlight moves to its place ($animate).
             if (_mounted) _keyUpdated++;
-            // A key changed before the list had a size: scrollIntoView's, not the mount's centring (#192).
-            if (_mounted) StopWaitingToCentre();
             if (_highlight is not null) ((IPseudoClasses)_highlight.Classes).Set(":animate", _keyUpdated > 0);
             UpdateTabs();
             UpdateHighlight();
@@ -560,7 +563,7 @@ public class Tabs : TemplatedControl
         {
             // No size of its own yet, as on Android before the view has its surface: a browser's layout effect runs once the
             // list is laid out at its size, so centre when it first has one (#192).
-            WaitToCentre();
+            Owe(Owed.Centre);
             return;
         }
 
@@ -572,34 +575,45 @@ public class Tabs : TemplatedControl
         _list.Offset = vertical ? new Vector(_list.Offset.X, target) : new Vector(target, _list.Offset.Y);
     }
 
-    /// <summary>Mounted before the list had a viewport: centred, once, when it first has one.</summary>
-    private void WaitToCentre()
+    /// <summary>Owes the active tab a scroll once the list has a size: a changed key's scrollIntoView replaces the centring.</summary>
+    private void Owe(Owed owed)
     {
-        if (_centrePending || _list is null) return;
-        _centrePending = true;
-        _list.PropertyChanged += OnListViewportChanged;
+        _owed = owed;
+        Wait();
     }
 
-    private void StopWaitingToCentre()
+    /// <summary>Waits for the current list's size, and stops waiting on any other.</summary>
+    private void Wait()
     {
-        if (!_centrePending) return;
-        _centrePending = false;
-        if (_list is not null) _list.PropertyChanged -= OnListViewportChanged;
+        if (ReferenceEquals(_waitingOn, _list)) return;
+        if (_waitingOn is not null) _waitingOn.PropertyChanged -= OnListViewportChanged;
+        _waitingOn = _list;
+        if (_waitingOn is not null) _waitingOn.PropertyChanged += OnListViewportChanged;
+    }
+
+    /// <summary>Owes nothing and waits on nothing.</summary>
+    private void Settle()
+    {
+        _owed = Owed.None;
+        if (_waitingOn is not null) _waitingOn.PropertyChanged -= OnListViewportChanged;
+        _waitingOn = null;
     }
 
     private void OnListViewportChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        if (e.Property != ScrollViewer.ViewportProperty || _list is null) return;
-        var view = Orientation == Orientation.Vertical ? _list.Viewport.Height : _list.Viewport.Width;
-        if (view <= 0) return;
-        StopWaitingToCentre();
-        // After this layout pass, when the list's extent and the tabs' bounds are this size's; not if it was unmounted, mounted
-        // again (which centres on its own) or given a new list in the meantime.
+        if (e.Property != ScrollViewer.ViewportProperty || !ReferenceEquals(sender, _list) || _list is null) return;
+        if ((Orientation == Orientation.Vertical ? _list.Viewport.Height : _list.Viewport.Width) <= 0) return;
+        // After this layout pass, when the list's extent and the tabs' bounds are this size's. What's owed stays owed until it
+        // is done: a new list in the meantime waits for its own size, and an unmount owes nothing.
         var list = _list;
         var mount = _mounts;
         Dispatcher.UIThread.Post(() =>
         {
-            if (_mounted && _mounts == mount && ReferenceEquals(_list, list) && _keyUpdated == 0) CentreActive();
+            if (!_mounted || _mounts != mount || !ReferenceEquals(_list, list) || _owed == Owed.None) return;
+            var owed = _owed;
+            Settle();
+            if (owed == Owed.Centre) CentreActive();
+            else ScrollActiveIntoView();
         }, DispatcherPriority.Loaded);
     }
 
@@ -611,8 +625,12 @@ public class Tabs : TemplatedControl
     {
         if (_list is null || Active is not { } tab || !this.IsAttachedToVisualTree()) return;
         var vertical = Orientation == Orientation.Vertical;
-        // A list with no size yet shows nothing to bring a tab into: a browser's scrollIntoView on a box of no size moves nothing.
-        if ((vertical ? _list.Viewport.Height : _list.Viewport.Width) <= 0) return;
+        // A list with no size yet: brought into view once it has one, the page round it then too (#192).
+        if ((vertical ? _list.Viewport.Height : _list.Viewport.Width) <= 0)
+        {
+            Owe(Owed.IntoView);
+            return;
+        }
         var overflows = vertical ? _list.Extent.Height > _list.Viewport.Height : _list.Extent.Width > _list.Viewport.Width;
         if (overflows) tab.BringIntoView();
     }

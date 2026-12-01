@@ -252,6 +252,25 @@ public class TabsTests
         Assert.Equal(0, list.Offset.X, 0);
     }
 
+    // A key changed before the list has a width, to a tab out of view at the start: brought into view (nearest) once the list
+    // has one, as scrollIntoView on a box laid out at its size.
+    [AvaloniaFact]
+    public void A_key_changed_before_the_list_has_a_width_is_brought_into_view_when_it_has_one()
+    {
+        var tabs = Many("0");
+        var host = new Border { Width = 0, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, Child = tabs };
+        using var scene = new Scene(new StackPanel { Children = { host } });
+        var list = (TabList)tabs.Part(Tabs.TabListPart)!;
+        tabs.ActiveKey = "15";
+        host.Width = double.NaN;
+        host.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
+        scene.Pump();
+        var b = Buttons(tabs)[15];
+        Assert.True(list.Viewport.Width > 0);
+        // Nearest: its right edge at the view's right edge, not centred.
+        Assert.Equal(b.Bounds.Right - list.Viewport.Width, list.Offset.X, 0);
+    }
+
     // A template applied again while the mount's centring waits for a size: the new list is centred when it has one.
     [AvaloniaFact]
     public void A_new_template_while_waiting_for_a_width_is_centred_when_it_has_one()
