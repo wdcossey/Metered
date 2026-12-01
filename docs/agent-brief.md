@@ -27,7 +27,7 @@ You're building one Metered issue while one or two other agents build others. Re
   `docs/spikes/README.md`, `docs/performance/README.md`. Don't change them unless your issue can't be
   done without it; then change only what it needs and say so. A change you'd *like* goes under
   **Proposed for shared files** in the PR, with the exact text.
-- **Docs everyone edits** (`CLAUDE.md`, `docs/ROADMAP.md`): PROCESS §3 asks you to keep them true for your
+- **Docs everyone edits** (`CLAUDE.md`, `docs/ROADMAP.md`, the README's Components table and its counts): PROCESS §3 asks you to keep them true for your
   change. Change only your own rows and paragraphs, in their natural place, never appended at the end of a
   table or list, where two agents collide; the coordinator folds the rest at merge.
 - **Temp files** in your own temp folder, never in the repo or a shared scratchpad.
