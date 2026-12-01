@@ -91,6 +91,19 @@ Check 'ScrollPercentFor stops at either end' (((ScrollPercentFor 90 50 400 100) 
 Check 'RoomLeft: a quarter of the way down a view that scrolls 400, 300 are left' ((RoomLeft 25 50 400) -eq 300) (RoomLeft 25 50 400)
 Check 'RoomLeft is nothing at the end, or for a view that can''t scroll' (((RoomLeft 100 50 400) -eq 0) -and ((RoomLeft 0 100 400) -eq 0) -and ((RoomLeft -1 50 400) -eq 0))
 Check 'ScrollPercentFor leaves a view that can''t scroll' (((ScrollPercentFor 0 100 400 100) -eq 0) -and ((ScrollPercentFor -1 50 400 100) -eq -1))
+Check 'Apart is the distance between two points' ((Apart 0 0 3 4) -eq 5) (Apart 0 0 3 4)
+Check 'Centred takes a box whose middle is the area''s' ((Centred 100 50 0 250 1) -and (Centred 101 50 0 250 1))
+Check 'Centred leaves one off it by more than the tolerance' (-not (Centred 100 50 0 240 1))
+# A view of 516: Chromium's page is the larger of 451.5 and 476.
+Check 'APage takes Chromium''s page step, and the whole view' ((APage 476 516 2) -and (APage 451.5 516 2) -and (APage 516 516 2))
+Check 'APage leaves less than 87.5 % of the view, or more than all of it' (-not (APage 440 516 2) -and -not (APage 520 516 2) -and -not (APage 0 516 2))
+Check 'Slid takes a sample on the way, either way round' ((Slid @(0, 0, 40, 100, 100) 0 100 2) -and (Slid @(100, 60, 0) 100 0 2))
+Check 'Slid leaves a jump, and a sample within the margin of an end' (-not (Slid @(0, 0, 100, 100) 0 100 2) -and -not (Slid @(0, 1.5, 99, 100) 0 100 2))
+Check 'ReachedAt is when it came to stay' ((ReachedAt @(0, 10, 20, 30, 40) @(0, 50, 99.5, 100, 100) 100 1) -eq 20) (ReachedAt @(0, 10, 20, 30, 40) @(0, 50, 99.5, 100, 100) 100 1)
+Check 'ReachedAt counts from its last arrival, not a pass on the way' ((ReachedAt @(0, 10, 20, 30) @(100, 50, 100, 100) 100 1) -eq 20)
+Check 'ReachedAt is -1 when the last sample isn''t there' ((ReachedAt @(0, 10) @(0, 50) 100 1) -eq -1)
+Check 'MidFrames counts the frames unlike both ends' ((MidFrames @(0, 30, 30, 30) @(30, 30, 25, 0)) -eq 2) (MidFrames @(0, 30, 30, 30) @(30, 30, 25, 0))
+Check 'MidFrames is nothing for a jump, or a change of no more than Moved' (((MidFrames @(0, 30) @(30, 0)) -eq 0) -and ((MidFrames @($Moved) @($Moved)) -eq 0))
 
 # A failure is kept for the summary to list again (#136), with its section. Made on a copy of the counts, so the failures
 # made here aren't this run's.
@@ -206,11 +219,16 @@ foreach ($title in $opened) {
 # Content, a Text, an AutomationProperties.Name, or the shell's IndexTitle.
 $shellFiles = @('SampleShell.axaml', 'SampleShell.axaml.cs') | ForEach-Object { Join-Path (Join-Path $sample 'Metered.Sample') $_ }
 function XNames($files) { @($files | ForEach-Object { Select-String -Path $_ -Pattern 'x:Name="([^"]+)"' -AllMatches } | ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value }) }
-# Only where a control's text comes from: a Content, a Text or an AutomationProperties.Name, or a C# constant (the shell's
-# IndexTitle): not any quoted value, as Kind="Primary" beside Content="Primary" would let a changed label pass.
-function Quoted($files, $text) {
+# Only where a control's text comes from: a Content, a Text or an AutomationProperties.Name, a menu item's Label or a tab's
+# Title, or a C# constant (the shell's IndexTitle): not any quoted value, as Kind="Primary" beside Content="Primary" would
+# let a changed label pass. In a page's own code ($code), the same properties set there (a button it makes); and with
+# -AnyInCode, any string there, for what a page lists in code (a select's options, a child menu's labels), which Among and
+# Nearest find inside a control or beside another, never Named.
+function Quoted($files, $text, $code = @(), [switch]$AnyInCode) {
     $t = [regex]::Escape($text)
-    [bool]@($files | Where-Object { (Get-Content -Raw $_) -cmatch "(\b(Content|Text|AutomationProperties\.Name)=`"$t`")|(const string \w+ = `"$t`")" })
+    $inCode = if ($AnyInCode) { "`"$t`"" } else { "\b(Content|Text|Label|Title)\s*=\s*`"$t`"" }
+    [bool]@($files | Where-Object { (Get-Content -Raw $_) -cmatch "(\b(Content|Text|Label|Title|AutomationProperties\.Name)=`"$t`")|(const string \w+ = `"$t`")" }) -or
+        [bool]@($code | Where-Object { (Get-Content -Raw $_) -cmatch $inCode })
 }
 function Calls($root, $name) { @($root.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] -and $n.GetCommandName() -eq $name }, $true)) }
 function Literally($call, $at) {
@@ -236,7 +254,11 @@ foreach ($section in (Calls $ast 'Section')) {
     $body = $section.CommandElements[2]
     $page = @(Calls $body 'Open' | ForEach-Object { Literally $_ 1 } | Where-Object { $_ } | Select-Object -First 1)
     $files = @($shellFiles)
-    if ($page.Count -and $pageFile.ContainsKey($page[0])) { $files += $pageFile[$page[0]] }
+    $code = @()
+    if ($page.Count -and $pageFile.ContainsKey($page[0])) {
+        $files += $pageFile[$page[0]]
+        $code = @("$($pageFile[$page[0]]).cs" | Where-Object { Test-Path $_ })
+    }
     $ids = XNames $files
     foreach ($call in @(@(Calls $body 'ById') + @(Calls $body 'RawById') + @(Calls $body 'ReadOut'))) {
         $id = Literally $call 1
@@ -244,7 +266,23 @@ foreach ($section in (Calls $ast 'Section')) {
     }
     foreach ($call in (Calls $body 'Named')) {
         $text = Literally $call 2
-        if ($text) { $found++; Check "'$title' finds '$text' by its text, on its page or the shell" (Quoted $files $text) ($files -join ', ') }
+        # A list item is an option a page may list in code (a select's), so any string there names it; anything else, a
+        # property set there.
+        $listed = $call.CommandElements.Count -gt 1 -and $call.CommandElements[1].Extent.Text -ceq '$CT::ListItem'
+        if ($text) { $found++; Check "'$title' finds '$text' by its text, on its page or the shell" (Quoted $files $text $code -AnyInCode:$listed) ($files -join ', ') }
+    }
+    # Among finds an element by its name inside a control, and Nearest the one closest to another: both a page's text.
+    foreach ($call in (Calls $body 'Among')) {
+        $text = Literally $call 3
+        if ($text) { $found++; Check "'$title' finds '$text' inside a control, by its text on its page" (Quoted $files $text $code -AnyInCode) ($files -join ', ') }
+    }
+    foreach ($call in (Calls $body 'Nearest')) {
+        $text = Literally $call 2
+        if ($text) { $found++; Check "'$title' finds the nearest '$text', by its text on its page" (Quoted $files $text $code -AnyInCode) ($files -join ', ') }
+    }
+    foreach ($call in (Calls $body 'PartNear')) {
+        $id = Literally $call 1
+        if ($id) { $found++; Check "'$title' finds the nearest part '$id', a Name in a control's template" ($templateNames -ccontains $id) }
     }
     foreach ($call in (Calls $body 'Inner')) {
         $text = Literally $call 3
@@ -292,6 +330,15 @@ $unquoted = @($ast.FindAll({ param($n)
                 $n.CommandElements[2].StringConstantType -eq 'SingleQuoted')
         }, $true) | ForEach-Object { "line $($_.Extent.StartLineNumber): $($_.Extent.Text)" })
 Check 'every label it reads and part it finds by name is named in single quotes' ($unquoted.Count -eq 0) ($unquoted -join '; ')
+# Among's name is its third argument, Nearest's its second, PartNear's its first.
+$at = @{ Among = 3; Nearest = 2; PartNear = 1 }
+$unquoted = @($ast.FindAll({ param($n)
+            $n -is [System.Management.Automation.Language.CommandAst] -and $at.ContainsKey("$($n.GetCommandName())") -and
+            -not ($n.CommandElements.Count -gt $at[$n.GetCommandName()] -and
+                $n.CommandElements[$at[$n.GetCommandName()]] -is [System.Management.Automation.Language.StringConstantExpressionAst] -and
+                $n.CommandElements[$at[$n.GetCommandName()]].StringConstantType -eq 'SingleQuoted')
+        }, $true) | ForEach-Object { "line $($_.Extent.StartLineNumber): $($_.Extent.Text)" })
+Check 'every element it finds among others, or nearest another, is named in single quotes' ($unquoted.Count -eq 0) ($unquoted -join '; ')
 
 # Its own report in -Out (#136), opened once and closed before the exit, so a failure can be read after the run.
 function CallsTo($name) { @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] -and $n.GetCommandName() -eq $name }, $true)) }
