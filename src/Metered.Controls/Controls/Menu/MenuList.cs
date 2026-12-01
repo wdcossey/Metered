@@ -72,17 +72,10 @@ public class MenuList : ScrollViewer
             scope.Register(presenter.Name, presenter);
             // The bars, as Avalonia's own scroller's template lays them out: what they show is MeteredConfig's
             // OverflowScrollbars, as the list follows it (CSS's overflow: auto, docs/controls/OverflowScrollbars). Out of
-            // UI Automation's control and content views: the listbox's children are its options, as Base Web's, and a browser lists no CSS bar.
-            var vertical = new OverflowScrollBar
-            {
-                Name = OverflowScrollbarsFollower.VerticalPart, Orientation = Orientation.Vertical, [Grid.ColumnProperty] = 1,
-                [Avalonia.Automation.AutomationProperties.AccessibilityViewProperty] = Avalonia.Automation.AccessibilityView.Raw,
-            };
-            var horizontal = new OverflowScrollBar
-            {
-                Name = OverflowScrollbarsFollower.HorizontalPart, Orientation = Orientation.Horizontal, [Grid.RowProperty] = 1,
-                [Avalonia.Automation.AutomationProperties.AccessibilityViewProperty] = Avalonia.Automation.AccessibilityView.Raw,
-            };
+            // UI Automation's control and content views: the listbox's children are its options, as Base Web's, and a
+            // browser lists no CSS bar.
+            var vertical = new OverflowScrollBar { Name = OverflowScrollbarsFollower.VerticalPart, Orientation = Orientation.Vertical, [Grid.ColumnProperty] = 1 };
+            var horizontal = new OverflowScrollBar { Name = OverflowScrollbarsFollower.HorizontalPart, Orientation = Orientation.Horizontal, [Grid.RowProperty] = 1 };
             scope.Register(vertical.Name, vertical);
             scope.Register(horizontal.Name, horizontal);
             var fill = new Border
