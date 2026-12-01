@@ -37,8 +37,9 @@ public class AutomationTreeTests
     }
 
     // A hit test hands UI Automation the peer of the control under the point (Avalonia's WindowBaseAutomationPeer.GetPeerFromPoint,
-    // 12.1.4), and Windows finds its fragment root by following GetParent: every control's peer, listed or not (a part kept out
-    // of the control view, a tag's aria-hidden action), reaches the window's.
+    // 12.1.4), and Windows finds its fragment root by following GetParent: the peer of every control shown in the window as the
+    // page opens, listed or not (a part kept out of the control view, a tag's aria-hidden action), reaches the window's. Popups
+    // closed as the page opens aren't visited here.
     [AvaloniaTheory]
     [MemberData(nameof(Pages))]
     public void Every_Controls_Peer_As_A_Hit_Test_Gives_It_Reaches_The_Window(string title)

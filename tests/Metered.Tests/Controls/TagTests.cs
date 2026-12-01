@@ -411,6 +411,51 @@ public class TagTests
     }
 
     [AvaloniaFact]
+    public void The_hidden_parts_children_stay_raw_when_the_template_is_applied_again_and_an_apps_own_view_wins()
+    {
+        var icon = new Border { Width = 12, Height = 12, Background = Brushes.Transparent };
+        var (scene, tag, _) = Show(t => t.StartEnhancer = icon);
+        using var _s = scene;
+        var actionIcon = (Control)tag.Part(MeteredTag.ActionIconPart)!;
+        Assert.Equal(AccessibilityView.Raw, AutomationProperties.GetAccessibilityView(icon));
+        Assert.Equal(AccessibilityView.Raw, AutomationProperties.GetAccessibilityView(actionIcon));
+
+        // The template applied again: its parts new; the enhancer moves to the new container.
+        var template = tag.Template;
+        tag.Template = null;
+        scene.Pump();
+        tag.Template = template;
+        scene.Pump();
+        Assert.NotSame(actionIcon, tag.Part(MeteredTag.ActionIconPart));
+        Assert.Same(tag.Part(MeteredTag.StartEnhancerContainerPart), icon.GetVisualParent());
+        Assert.Equal(AccessibilityView.Raw, AutomationProperties.GetAccessibilityView(icon));
+        Assert.Equal(AccessibilityView.Raw, AutomationProperties.GetAccessibilityView((Control)tag.Part(MeteredTag.ActionIconPart)!));
+
+        // Taken out, its raw view goes with the container's hold; an app's own local view wins over it.
+        tag.StartEnhancer = null;
+        scene.Pump();
+        Assert.Equal(AccessibilityView.Default, AutomationProperties.GetAccessibilityView(icon));
+        AutomationProperties.SetAccessibilityView(icon, AccessibilityView.Content);
+        tag.StartEnhancer = icon;
+        scene.Pump();
+        Assert.Equal(AccessibilityView.Content, AutomationProperties.GetAccessibilityView(icon));
+    }
+
+    [AvaloniaFact]
+    public void An_icon_in_the_control_view_is_no_content_element()
+    {
+        var icon = new InputIcon { Focusable = true, Width = 12, Height = 12 };
+        using var scene = new Scene(new StackPanel { Children = { icon } });
+        var peer = ControlAutomationPeer.CreatePeerForElement(icon);
+        Assert.True(peer.IsControlElement() && peer.IsContentElement());
+        AutomationProperties.SetAccessibilityView(icon, AccessibilityView.Control);
+        Assert.True(peer.IsControlElement());
+        Assert.False(peer.IsContentElement());
+        AutomationProperties.SetAccessibilityView(icon, AccessibilityView.Raw);
+        Assert.False(peer.IsControlElement() || peer.IsContentElement());
+    }
+
+    [AvaloniaFact]
     public void An_override_of_a_part_wins_over_its_kinds_and_states_and_can_hide_it()
     {
         var root = new ControlTheme(typeof(TagRoot)) { Setters = { new Setter(TagRoot.BackgroundProperty, Brushes.Transparent), new Setter(TagRoot.CornerRadiusProperty, new CornerRadius(0)) } };
