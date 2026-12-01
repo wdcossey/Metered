@@ -164,6 +164,7 @@ public class SelectStructureTests
         if (c.Elements.SingleOrDefault(e => e.Part == "EmptyState") is { } empty)
         {
             var state = MenuKit.AssertLiveRegion(menu, empty.Text, empty.AriaLive, empty.AriaAtomic);
+            Assert.Same(MenuKit.Peer(((ContentPresenter)menu.Part(Menu.EmptyStatePart)!).Child!), state);
             Assert.Empty(MenuKit.ControlChildren(state));
         }
 

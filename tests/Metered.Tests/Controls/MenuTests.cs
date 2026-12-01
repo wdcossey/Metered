@@ -758,6 +758,8 @@ public class MenuTests
         Assert.Equal([("Nothing Try again", "Still nothing Try again")], changes);
         Assert.Equal("Still nothing Try again", state.GetName());
 
+        changes.Clear();
+
         // Named by an app, its own name; a blank one is none.
         var part = (Control)menu.Part(Menu.EmptyStatePart)!;
         AutomationProperties.SetName(part, "Empty");
@@ -770,7 +772,10 @@ public class MenuTests
         menu.NoResultsMsg = block;
         scene.Pump();
         var round = MenuKit.AssertLiveRegion(menu, "Gone", empty.AriaLive, empty.AriaAtomic);
+        Assert.Same(MenuKit.Peer((Control)menu.Part(Menu.EmptyStatePart)!), round);
         Assert.Equal(AutomationControlType.Group, round.GetAutomationControlType());
+        // The part let go as the menu is made again raised no empty name.
+        Assert.Empty(changes);
         Assert.Equal([MenuKit.Peer(block)], MenuKit.ControlChildren(round));
         Assert.Equal(AutomationLiveSetting.Off, AutomationProperties.GetLiveSetting(block));
 
@@ -778,15 +783,42 @@ public class MenuTests
         menu.NoResultsMsg = "None";
         scene.Pump();
         var now = MenuKit.AssertLiveRegion(menu, "None", empty.AriaLive, empty.AriaAtomic);
+        Assert.Same(MenuKit.Peer(((ContentPresenter)menu.Part(Menu.EmptyStatePart)!).Child!), now);
         Assert.Equal(AutomationControlType.Text, now.GetAutomationControlType());
         Assert.False(MenuKit.Peer((Control)menu.Part(Menu.EmptyStatePart)!).IsControlElement());
         Assert.Equal(AutomationLiveSetting.Off, AutomationProperties.GetLiveSetting(block));
 
-        // A part let go follows its message no more.
-        var old = new List<object?>();
-        round.PropertyChanged += (_, e) => { if (e.Property == AutomationElementIdentifiers.NameProperty) old.Add(e.NewValue); };
-        block.Text = "Gone again";
-        Assert.Empty(old);
+        // A part let go follows its message no more: the message's peer holds no handler of its peer (Avalonia's event's
+        // field, read by reflection, as nothing it raises shows a handler left behind).
+        static IEnumerable<object?> Listeners(AutomationPeer peer) =>
+            ((Delegate?)typeof(AutomationPeer).GetField(nameof(AutomationPeer.PropertyChanged), System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+                .GetValue(peer))?.GetInvocationList().Select(d => d.Target) ?? [];
+        Assert.DoesNotContain(round, Listeners(MenuKit.Peer(block)));
+        Assert.DoesNotContain(state, Listeners(MenuKit.Peer(text)));
+    }
+
+    // The part taken out of the tree and shown again follows its message's names still (a menu shown again makes its parts
+    // again, so the part alone).
+    [AvaloniaFact]
+    public void An_empty_state_shown_again_follows_its_messages_names()
+    {
+        var text = new TextBlock { Text = "Nothing" };
+        var part = new MenuEmptyState { Content = new StackPanel { Children = { text } } };
+        var host = new StackPanel { Children = { part } };
+        using var scene = new Scene(host);
+        var peer = MenuKit.Peer(part);
+        Assert.Equal("Nothing", peer.GetName());
+        var changes = new List<object?>();
+        peer.PropertyChanged += (_, e) => { if (e.Property == AutomationElementIdentifiers.NameProperty) changes.Add(e.NewValue); };
+        host.Children.Remove(part);
+        text.Text = "Out";
+        Assert.Empty(changes);
+        // Its name read while nothing raised it: raised all the same once it is shown.
+        Assert.Equal("Out", peer.GetName());
+        host.Children.Add(part);
+        scene.Pump();
+        text.Text = "Back";
+        Assert.Equal(["Out", "Back"], changes);
     }
 
     // ---- Keys by name ----

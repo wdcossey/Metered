@@ -39,6 +39,13 @@ public class MenuEmptyState : ContentPresenter
             Hold();
     }
 
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        // Shown again: its message's names followed again.
+        (ControlAutomationPeer.FromElement(this) as MenuEmptyStateAutomationPeer)?.Refresh();
+    }
+
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -69,10 +76,12 @@ public class MenuEmptyState : ContentPresenter
 public class MenuEmptyStateAutomationPeer : ControlAutomationPeer
 {
     private readonly List<AutomationPeer> _watched = [];
+    // The name last raised, or known when it was made.
     private string? _name;
 
     public MenuEmptyStateAutomationPeer(MenuEmptyState owner) : base(owner)
     {
+        _name = Name();
         ChildrenChanged += (_, _) => Refresh();
     }
 
@@ -89,14 +98,19 @@ public class MenuEmptyStateAutomationPeer : ControlAutomationPeer
 
     protected override AutomationLiveSetting GetLiveSettingCore() => IsText ? AutomationLiveSetting.Off : base.GetLiveSettingCore();
 
-    protected override string? GetNameCore() => _name = Name();
+    protected override string? GetNameCore() => Name();
 
-    /// <summary>Its name again, its change raised.</summary>
+    /// <summary>
+    /// Its name again, its change raised; none while its content is let go (the menu made again), which would say an empty
+    /// region just before the new one comes.
+    /// </summary>
     internal void Refresh()
     {
+        var now = Name();
+        if (IsText || Owner.Content is null || now == _name) return;
         var old = _name;
-        var now = _name = Name();
-        if (!IsText && old != now) RaisePropertyChangedEvent(AutomationElementIdentifiers.NameProperty, old, now);
+        _name = now;
+        RaisePropertyChangedEvent(AutomationElementIdentifiers.NameProperty, old, now);
     }
 
     /// <summary>Lets go of the peers whose names it follows.</summary>
