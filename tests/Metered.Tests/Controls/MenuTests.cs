@@ -730,6 +730,97 @@ public class MenuTests
         Assert.True(message.IsVisible && message.Bounds.Width > 0);
     }
 
+    // menu.js marks the empty state aria-live="polite" and aria-atomic whatever its message (#184): a control as the message
+    // is under an element the control view shows, polite, named by the whole message; the control's own elements keep their
+    // place under it, each one's parent the peer that lists it. Base Web leaves the element's type and name to the browser:
+    // a group, and the names joined by spaces, are Metered's own (Menu's known difference 17), as is following a name that
+    // changes in place, which a browser's live region says (Avalonia's Windows provider raises a live region's change on a
+    // name change, docs/avalonia-issues.md §6).
+    [AvaloniaFact]
+    public void An_empty_states_message_that_is_a_control_is_in_a_live_region_UI_Automation_shows()
+    {
+        var text = new TextBlock { Text = "Nothing" };
+        var again = new Avalonia.Controls.Button { Content = "Try again" };
+        var menu = new Menu { NoResultsMsg = new StackPanel { Children = { text, again } } };
+        using var scene = new Scene(menu);
+        var empty = MenuOracle.Data.Structure.Single(c => c.Name == "empty").Elements.Single(e => e.Part == "EmptyState");
+        var state = MenuKit.AssertLiveRegion(menu, "Nothing Try again", empty.AriaLive, empty.AriaAtomic);
+        Assert.Same(MenuKit.Peer((Control)menu.Part(Menu.EmptyStatePart)!), state);
+        Assert.Equal(AutomationControlType.Group, state.GetAutomationControlType());
+        Assert.Equal([MenuKit.Peer(text), MenuKit.Peer(again)], MenuKit.ControlChildren(state));
+        Assert.All(MenuKit.ControlChildren(state), p => Assert.Same(state, MenuKit.ControlParent(p)));
+        Assert.Equal(AutomationLiveSetting.Off, AutomationProperties.GetLiveSetting(text));
+
+        // Its text changed in place: its name follows, its change raised.
+        var changes = new List<(object? Old, object? New)>();
+        state.PropertyChanged += (_, e) => { if (e.Property == AutomationElementIdentifiers.NameProperty) changes.Add((e.OldValue, e.NewValue)); };
+        text.Text = "Still nothing";
+        Assert.Equal([("Nothing Try again", "Still nothing Try again")], changes);
+        Assert.Equal("Still nothing Try again", state.GetName());
+
+        changes.Clear();
+
+        // Named by an app, its own name; a blank one is none.
+        var part = (Control)menu.Part(Menu.EmptyStatePart)!;
+        AutomationProperties.SetName(part, "Empty");
+        Assert.Equal("Empty", state.GetName());
+        AutomationProperties.SetName(part, " ");
+        Assert.Equal("Still nothing Try again", state.GetName());
+
+        // A text block of the app's is a control as any other: a group round it, the text block its own element.
+        var block = new TextBlock { Text = "Gone" };
+        menu.NoResultsMsg = block;
+        scene.Pump();
+        var round = MenuKit.AssertLiveRegion(menu, "Gone", empty.AriaLive, empty.AriaAtomic);
+        Assert.Same(MenuKit.Peer((Control)menu.Part(Menu.EmptyStatePart)!), round);
+        Assert.Equal(AutomationControlType.Group, round.GetAutomationControlType());
+        // The part let go as the menu is made again raised no empty name.
+        Assert.Empty(changes);
+        Assert.Equal([MenuKit.Peer(block)], MenuKit.ControlChildren(round));
+        Assert.Equal(AutomationLiveSetting.Off, AutomationProperties.GetLiveSetting(block));
+
+        // Its message text again: the text block made from it the live region, the part passed over.
+        menu.NoResultsMsg = "None";
+        scene.Pump();
+        var now = MenuKit.AssertLiveRegion(menu, "None", empty.AriaLive, empty.AriaAtomic);
+        Assert.Same(MenuKit.Peer(((ContentPresenter)menu.Part(Menu.EmptyStatePart)!).Child!), now);
+        Assert.Equal(AutomationControlType.Text, now.GetAutomationControlType());
+        Assert.False(MenuKit.Peer((Control)menu.Part(Menu.EmptyStatePart)!).IsControlElement());
+        Assert.Equal(AutomationLiveSetting.Off, AutomationProperties.GetLiveSetting(block));
+
+        // A part let go follows its message no more: the message's peer holds no handler of its peer (Avalonia's event's
+        // field, read by reflection, as nothing it raises shows a handler left behind).
+        static IEnumerable<object?> Listeners(AutomationPeer peer) =>
+            ((Delegate?)typeof(AutomationPeer).GetField(nameof(AutomationPeer.PropertyChanged), System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+                .GetValue(peer))?.GetInvocationList().Select(d => d.Target) ?? [];
+        Assert.DoesNotContain(round, Listeners(MenuKit.Peer(block)));
+        Assert.DoesNotContain(state, Listeners(MenuKit.Peer(text)));
+    }
+
+    // The part taken out of the tree and shown again follows its message's names still (a menu shown again makes its parts
+    // again, so the part alone).
+    [AvaloniaFact]
+    public void An_empty_state_shown_again_follows_its_messages_names()
+    {
+        var text = new TextBlock { Text = "Nothing" };
+        var part = new MenuEmptyState { Content = new StackPanel { Children = { text } } };
+        var host = new StackPanel { Children = { part } };
+        using var scene = new Scene(host);
+        var peer = MenuKit.Peer(part);
+        Assert.Equal("Nothing", peer.GetName());
+        var changes = new List<object?>();
+        peer.PropertyChanged += (_, e) => { if (e.Property == AutomationElementIdentifiers.NameProperty) changes.Add(e.NewValue); };
+        host.Children.Remove(part);
+        text.Text = "Out";
+        Assert.Empty(changes);
+        // Its name read while nothing raised it: raised all the same once it is shown.
+        Assert.Equal("Out", peer.GetName());
+        host.Children.Add(part);
+        scene.Pump();
+        text.Text = "Back";
+        Assert.Equal(["Out", "Back"], changes);
+    }
+
     // ---- Keys by name ----
 
     // stateful-container.js reads event.key: a printable key's character, any other's name.
