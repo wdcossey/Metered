@@ -6,23 +6,24 @@
   <!-- Base Web's badge, as its documentation and its scenarios show it: the inline badges (inline-badge.scenario.tsx and
        the documentation's primary and secondary examples), the placements over a box (badge.scenario.tsx), the offsets
        (the documentation's and the scenario's), notification circles (notification-circle.scenario.tsx) and hint dots
-       (hint-dot.scenario.tsx). Headings are the shell's. The scenario's boxes are 220 × 140; here they are 160 × 100, two
-       to a row, to fit a phone's width. -->
+       (hint-dot.scenario.tsx). Headings are the shell's. badge.scenario.tsx's boxes are 220 × 140; here they are
+       notification-circle.scenario.tsx's 150 × 100, two to a row, to fit a phone's width. -->
   <UserControl.Styles>
-    <!-- badge.scenario.tsx's Box: primaryA, its top corners surfaceBorderRadius, white text in its middle. -->
+    <!-- The scenarios' Box: primaryA, its top corners surfaceBorderRadius, white text in its middle (the light theme's
+         contentInversePrimary, which is primaryA's opposite in the dark theme too). -->
     <Style Selector="Border.box">
-      <Setter Property="Width" Value="160" />
+      <Setter Property="Width" Value="150" />
       <Setter Property="Height" Value="100" />
       <Setter Property="Background" Value="{DynamicResource colors.primaryA}" />
       <Setter Property="CornerRadius" Value="{DynamicResource borders.surfaceBorderRadius}" />
     </Style>
     <Style Selector="Border.box TextBlock">
-      <Setter Property="Foreground" Value="{DynamicResource colors.white}" />
+      <Setter Property="Foreground" Value="{DynamicResource colors.contentInversePrimary}" />
       <Setter Property="HorizontalAlignment" Value="Center" />
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="TextAlignment" Value="Center" />
     </Style>
-    <!-- The scenarios' rows: spaced apart, 50 below each (here 24, as the pages' rows are). -->
+    <!-- The scenarios' rows: spaced apart, 50 below each (here 32). -->
     <Style Selector="WrapPanel.row">
       <Setter Property="ItemSpacing" Value="24" />
       <Setter Property="LineSpacing" Value="32" />
@@ -137,10 +138,10 @@
       <!-- notification-circle.scenario.tsx: the top left and right of a box (150 × 100), with the check icon. -->
       <WrapPanel x:Name="PlacedCircles" Classes="row">
         <b:NotificationCircle Placement="TopLeft">
-          <Border Classes="box" Width="150"><TextBlock Text="Top Left" /></Border>
+          <Border Classes="box"><TextBlock Text="Top Left" /></Border>
         </b:NotificationCircle>
         <b:NotificationCircle Placement="TopRight">
-          <Border Classes="box" Width="150"><TextBlock Text="Top Right" /></Border>
+          <Border Classes="box"><TextBlock Text="Top Right" /></Border>
         </b:NotificationCircle>
       </WrapPanel>
 

@@ -289,6 +289,29 @@ animated links in a `font450` block, a visited link, and links whose text wraps,
 <img src="docs/preview/dark__link-1.png" width="270" alt="Link, dark: the default, the scenario's two, visited, wrapped">
 </p>
 
+## Badge
+
+Base Web's badge, as its documentation and scenarios show it: inline badges in each hierarchy, shape and colour, the
+fourteen placements over a box, the offsets, notification circles with numbers (`9+` over 9) and the check icon, inline
+and over a box, and hint dots over buttons, over text and right to left ([`docs/controls/Badge/`](docs/controls/Badge/)).
+
+<p>
+<img src="docs/preview/light__badge-1.png" width="270" alt="Badge, light: inline badges, rectangles, secondary, pills, the first placements">
+<img src="docs/preview/dark__badge-1.png" width="270" alt="Badge, dark: inline badges, rectangles, secondary, pills, the first placements">
+</p>
+<p>
+<img src="docs/preview/light__badge-2.png" width="270" alt="Badge, light: the edge placements and the scenario's offsets">
+<img src="docs/preview/dark__badge-2.png" width="270" alt="Badge, dark: the edge placements and the scenario's offsets">
+</p>
+<p>
+<img src="docs/preview/light__badge-3.png" width="270" alt="Badge, light: the documentation's pill, notification circles, hint dots">
+<img src="docs/preview/dark__badge-3.png" width="270" alt="Badge, dark: the documentation's pill, notification circles, hint dots">
+</p>
+<p>
+<img src="docs/preview/light__badge-4.png" width="270" alt="Badge, light, at its end: hint dots">
+<img src="docs/preview/dark__badge-4.png" width="270" alt="Badge, dark, at its end: hint dots">
+</p>
+
 ## Theme
 
 Buttons under the app's theme, then the same in a subtree given its own by `ThemeProvider`, built by

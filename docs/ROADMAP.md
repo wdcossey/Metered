@@ -133,6 +133,11 @@ tooltip, popover, menu, select), then the small new ones, then the overlays and 
       keyboard's ring, the animated link's line and the hover colour's sweep over half a second, an `<a>`'s keys and a
       tap that clicks and a drag that doesn't, `NavigateUri` and `IsVisited`, its part and overrides
       (`docs/controls/Link/`); the Tooltip sample's complex content uses it. On the Pixel and in a real window: #183
+- [x] Badge (#181): Base Web's `baseui/badge` (no v2), `Badge`, `NotificationCircle` and `HintDot`: their colours by
+      hierarchy and colour, shapes, fonts and sizes, a circle's `9+`, a hint dot's ring; placed over an anchor at
+      Base Web's fourteen placements and its offsets as CSS places an absolutely positioned box (checked against a headless
+      Chromium), inline with no anchor, a hint dot at the top left right to left, hidden, their three parts and overrides
+      (`docs/controls/Badge/`). On the Pixel and in a real window: #189
 - [x] Menu (#107): Base Web's `baseui/menu` (no v2), `StatefulMenu` and `Menu` in one: items, groups, dividers, the empty
       state, the keyboard highlight, type-ahead and scrolling as its own container and `scrollItemIntoView` do (against
       Base Web's container driven in Node), a mouse's hover and click, a finger's drag that scrolls it and a tap that

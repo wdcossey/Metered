@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -259,6 +260,26 @@ public class BadgeTests
         dot.Anchor = new Border { Width = 10, Height = 10 };
         dot.HorizontalOffset = null;
         Assert.Equal((BadgeLength.Pixels(-4), BadgeLength.Pixels(-4)), (Positioner(dot).Top, Positioner(dot).Right));
+    }
+
+    [AvaloniaFact]
+    public void A_click_on_the_part_over_its_anchor_is_the_parts_not_the_anchors()
+    {
+        // The Positioner is the anchor's sibling in the Root (hint-dot.js), so a click on the dot doesn't reach the button.
+        var clicks = 0;
+        var button = new Metered.Controls.Button { Content = "Button" };
+        button.Click += (_, _) => clicks++;
+        var dot = new HintDot { Anchor = button };
+        using var scene = new Scene(new StackPanel { Margin = new Thickness(40), Children = { dot } });
+        var part = BadgeLayoutTests.OnPage(Part(dot), scene.Window);
+        var inside = BadgeLayoutTests.OnPage(button, scene.Window);
+        Assert.True(inside.Contains(part.Center));
+        scene.Window.MouseDown(part.Center, Avalonia.Input.MouseButton.Left);
+        scene.Window.MouseUp(part.Center, Avalonia.Input.MouseButton.Left);
+        scene.Pump();
+        Assert.Equal(0, clicks);
+        scene.Click(button);
+        Assert.Equal(1, clicks);
     }
 
     [AvaloniaFact]
