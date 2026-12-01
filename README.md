@@ -12,9 +12,100 @@ by Uber or the AvaloniaUI team.
 
 The sample's pages, drawn headless. More in [PREVIEW.md](PREVIEW.md).
 
-> **Status: early, not yet published.** Sixteen controls, from Button to Tabs (see [PREVIEW.md](PREVIEW.md)), on the tokens, the
-> parts and states, Base Web's overrides API and its theme builder. The inventory of controls is
-> next; see [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> **Status: early, not yet published.** 19 of Base Web's components are built, on the tokens, the parts and states,
+> Base Web's overrides API and its theme builder; [Components](#components) lists them all, and
+> [`docs/ROADMAP.md`](docs/ROADMAP.md) says how each was built.
+
+## Components
+
+Every component of `baseui` 18.2.0: 19 done, 3 follow-ups to them, 56 not started, 3 not
+planned. The packages that aren't components (`a11y`, `helpers`, `layer`, `locale`, `styles`, `themes`, `tokens`,
+`types`, `utils`) are left out; Metered has its own theme builder and layers. Two helpers of Metered's own stand in for
+what Base Web leaves to the browser: `KeyboardInset` and the overflow scroll bars.
+
+| Component | Status | Comment |
+|---|---|---|
+| Button (`button`) | Done | Kinds, sizes, shapes, loading, selected, enhancers. The pilot |
+| ButtonGroup (`button-group`) | Done | Radio and checkbox modes, wrap, the keys |
+| Checkbox (`checkbox-v2`) | Done | v2, which Base Web's v1 page says replaces it; indeterminate, error |
+| Radio, RadioGroup (`radio-v2`) | Done | v2, which Base Web recommends for new work; the group's tab stop and arrow keys |
+| Switch (`switch`) | Done | Two sizes, the checkmark |
+| ProgressBar (`progress-bar`) | Done | Sizes, intents, steps, infinite. ProgressBarRounded is a follow-up (#61) |
+| Spinner (`spinner`) | Done | Sizes, border widths, colour |
+| Slider (`slider`) | Done | One thumb or a range, marks, dragged and stepped as react-range does it |
+| Input (`input`) | Done | Enhancers, clearable, the password toggle, a phone's touch menu. On the Pixel: #140 |
+| Textarea (`textarea`) | Done | Rows, the resize grip, its own scrolling under a finger |
+| FormControl (`form-control`) | Done | Label, caption, counter; the label focuses and clicks what it labels |
+| Popover (`popover`) | Done | Placed as popper.js places it, dismissal, Android's Back. On the Pixel and in a real window: #119, #175 |
+| Tooltip (`tooltip`) | Done | On the Pixel and in a real window: #161 |
+| Link (`link`) | Done | Chromium's underline, the animated underline. On the Pixel and in a real window: #183 |
+| Menu (`menu`) | Done | Groups, type-ahead, nested menus, the profile option. On the Pixel and in a real window: #126; Narrator and TalkBack: #202 |
+| Select (`select`) | Done | Single and multi, searchable, creatable, tags. On the Pixel and in a real window: #133 |
+| Tabs (`tabs-motion`) | Done | The animated highlight, vertical, fill. On the Pixel and in a real window: #159 |
+| Tag (`tag`) | Done | Its supported kinds, custom colour, closeable and clickable. On a phone and in a real window: #186 |
+| Badge (`badge`) | Done | Badge, NotificationCircle and HintDot, Base Web's fourteen placements. On the Pixel and in a real window: #189 |
+| MaskedInput (`input`) | Planned | #87 |
+| PhoneInput (`phone-input`) | Blocked | #89: labelled blocked on Select (#97), which is now built |
+| ProgressBarRounded (`progress-bar`) | Planned | #61 |
+| Combobox (`combobox`) | Not started | A text input with a list of suggestions |
+| Datepicker (`datepicker`) | Not started | Calendar, date input and range |
+| TimePicker (`timepicker`) | Not started | A Select of times |
+| TimezonePicker (`timezonepicker`) | Not started | A Select of time zones |
+| PinCode (`pin-code`) | Not started | One input per digit |
+| Rating (`rating`) | Not started | Stars and emoticons |
+| FileUploader (`file-uploader`) | Not started | Drop zone with progress and errors |
+| FileUploaderBasic (`file-uploader-basic`) | Not started | The plain drop zone |
+| SegmentedControl (`segmented-control`) | Not started | A row of choices with a sliding highlight |
+| ButtonTimed (`button-timed`) | Not started | A button that counts down |
+| SlidingButton (`sliding-button`) | Not started | Slide to confirm |
+| Stepper (`stepper`) | Not started | A number with minus and plus |
+| PaymentCard (`payment-card`) | Not started | A card-number input |
+| Modal (`modal`) | Not started | Dialog over the page |
+| Dialog (`dialog`) | Not started | A dialog with a heading and buttons |
+| Drawer (`drawer`) | Not started | Panel from an edge |
+| Sheet (`sheet`) | Not started | Bottom sheet |
+| Toast (`toast`) | Not started | Toaster and toasts |
+| Snackbar (`snackbar`) | Not started | Short message with an action |
+| Notification (`notification`) | Not started | Inline message |
+| Banner (`banner`) | Not started | Message with actions and artwork |
+| SystemBanner (`system-banner`) | Not started | Page-wide banner |
+| Helper (`helper`) | Not started | A Popover for onboarding hints |
+| AppNavBar (`app-nav-bar`) | Not started | App header with navigation and user menu |
+| HeaderNavigation (`header-navigation`) | Not started | Header bar |
+| Navigation (`side-navigation`) | Not started | Side menu |
+| BottomNavigation (`bottom-navigation`) | Not started | Phone's bottom tabs |
+| Breadcrumbs (`breadcrumbs`) | Not started |  |
+| Pagination (`pagination`) | Not started |  |
+| PageControl (`page-control`) | Not started | Dots for pages |
+| MobileHeader (`mobile-header`) | Not started | Phone's top bar |
+| TreeView (`tree-view`) | Not started |  |
+| Accordion (`accordion`) | Not started | Expandable panels |
+| ButtonDock (`button-dock`) | Not started | Buttons fixed at a phone screen's foot |
+| ProgressSteps (`progress-steps`) | Not started | Numbered steps |
+| DataTable (`data-table`) | Not started | Sorting, filtering, selection, virtualised |
+| Table (`table`) | Not started | Base Web's first table; `table-semantic` and `table-grid` are its newer ones |
+| TableBuilder (`table-semantic`) | Not started | An HTML table's semantics |
+| Table grid (`table-grid`) | Not started | Styled grid cells |
+| ListItem (`list`) | Not started | Rows with artwork and enhancers |
+| List (`dnd-list`) | Not started | A list reordered by dragging |
+| Card (`card`) | Not started |  |
+| MessageCard (`message-card`) | Not started | Card with an image and a button |
+| Tile (`tile`) | Not started | Tile and TileGroup |
+| Avatar (`avatar`) | Not started | Image or initials |
+| Skeleton (`skeleton`) | Not started | Placeholder while loading |
+| Divider (`divider`) | Not started |  |
+| Map markers (`map-marker`) | Not started | Fixed and floating markers, location puck |
+| TagGroup (`tag-group`) | Not started | Tags in a row |
+| Icon (`icon`) | Not started | Base Web's icon set. Input, Select, Tag and FormControl draw the few they use |
+| Typography (`typography`) | Not started | Text components by font token |
+| Heading (`heading`) | Not started | Headings levelled by nesting |
+| Block (`block`) | Not started | A CSS box by props; may be left to Avalonia's own panels |
+| FlexGrid (`flex-grid`) | Not started | A CSS layout helper; may be left to Avalonia's own panels |
+| LayoutGrid (`layout-grid`) | Not started | Responsive columns; may be left to Avalonia's own panels |
+| AspectRatioBox (`aspect-ratio-box`) | Not started | A CSS layout helper; may be left to Avalonia's own panels |
+| Checkbox v1 (`checkbox`) | Not planned | Base Web replaces it with checkbox-v2 |
+| Radio v1 (`radio`) | Not planned | Base Web replaces it with radio-v2 |
+| Tabs (`tabs`) | Not planned | Deprecated by Base Web for tabs-motion |
 
 ## What "faithful" means here
 

@@ -97,6 +97,7 @@ When a unit of work runs into one of these it doesn't try it: it finishes the re
    them all ("as built" until the developer has decided it). A PR that lands a control or changes the sample visibly redraws the
    preview (`METERED_PREVIEW`, `tests/Metered.Tests/Sample/PreviewGallery.cs`) into `docs/preview/` and
    updates `PREVIEW.md`, in the same PR or its batch's roll-up.
+   A PR that lands a control, or changes what is left of one, updates its row of the README's Components table.
 
 ## 4. Self-review (the gate before a PR is ready)
 
