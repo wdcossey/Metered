@@ -24,10 +24,11 @@
     <Setter Property="Template">
       <ControlTemplate>
         <b:BadgeRoot Name="Root" Theme="{DynamicResource Badge.StyledRoot}">
-          <ContentPresenter Name="PART_AnchorPresenter" Content="{TemplateBinding Anchor}"
+          <ContentPresenter Name="PART_AnchorPresenter" Content="{TemplateBinding Anchor, Converter={x:Static b:BadgeBox.Rendered}}"
                             IsVisible="{Binding $parent[b:BadgeRoot].IsAnchored}" />
           <b:BadgePositioner Name="Positioner" Theme="{DynamicResource Badge.StyledPositioner}">
-            <b:BadgeBox Name="Badge" Theme="{DynamicResource Badge.StyledBadge}" Content="{TemplateBinding Content}" />
+            <b:BadgeBox Name="Badge" Theme="{DynamicResource Badge.StyledBadge}"
+                        Content="{TemplateBinding Content, Converter={x:Static b:BadgeBox.Rendered}}" />
           </b:BadgePositioner>
         </b:BadgeRoot>
       </ControlTemplate>
@@ -41,7 +42,7 @@
     <Setter Property="Template">
       <ControlTemplate>
         <b:BadgeRoot Name="Root" Theme="{DynamicResource NotificationCircle.StyledRoot}">
-          <ContentPresenter Name="PART_AnchorPresenter" Content="{TemplateBinding Anchor}"
+          <ContentPresenter Name="PART_AnchorPresenter" Content="{TemplateBinding Anchor, Converter={x:Static b:BadgeBox.Rendered}}"
                             IsVisible="{Binding $parent[b:BadgeRoot].IsAnchored}" />
           <b:BadgePositioner Name="Positioner" Theme="{DynamicResource NotificationCircle.StyledPositioner}">
             <b:BadgeBox Name="Badge" Theme="{DynamicResource NotificationCircle.StyledBadge}"
@@ -59,7 +60,7 @@
     <Setter Property="Template">
       <ControlTemplate>
         <b:BadgeRoot Name="Root" Theme="{DynamicResource HintDot.StyledRoot}">
-          <ContentPresenter Name="PART_AnchorPresenter" Content="{TemplateBinding Anchor}" />
+          <ContentPresenter Name="PART_AnchorPresenter" Content="{TemplateBinding Anchor, Converter={x:Static b:BadgeBox.Rendered}}" />
           <b:BadgePositioner Name="Positioner" Theme="{DynamicResource HintDot.StyledPositioner}">
             <b:BadgeBox Name="Badge" Theme="{DynamicResource HintDot.StyledBadge}" />
           </b:BadgePositioner>

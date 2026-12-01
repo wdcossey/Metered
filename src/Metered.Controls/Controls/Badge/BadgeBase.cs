@@ -17,7 +17,8 @@ namespace Metered.Controls;
 /// <c>:placement-*</c> (Base Web's names in kebab case), <c>:hidden</c>, and <c>:has-horizontal-offset</c> and
 /// <c>:has-vertical-offset</c> for an offset JavaScript reads as true, whose length (<see cref="HorizontalLength"/>,
 /// <see cref="VerticalLength"/>) the Positioner's theme then takes for the side the placement gives it.</para>
-/// <para>An anchor JavaScript reads as false (none, <c>false</c>, the number 0 or empty text: badge.js's
+/// <para>An anchor that is none, a boolean, the number 0 or empty text (React's <c>Children.toArray</c> drops none and the
+/// booleans, and badge.js's
 /// <c>if (!anchor)</c>) leaves a <see cref="Badge"/> or a <see cref="NotificationCircle"/> inline: Base Web renders its
 /// part alone, with no Root or Positioner, so their overrides don't apply. A <see cref="HintDot"/> is always anchored.</para>
 /// </remarks>
@@ -107,8 +108,11 @@ public abstract class BadgeBase : TemplatedControl
     /// <summary>A part of the current template by its Base Web name, for tests and tools.</summary>
     internal StyledElement? Part(string name) => _parts[name];
 
-    /// <summary>Whether the part is placed over an anchor: Base Web's <c>if (!anchor)</c> for a badge and a circle.</summary>
-    internal virtual bool IsAnchored => Truthy(Anchor);
+    /// <summary>
+    /// Whether the part is placed over an anchor: for a badge and a circle, not for none or a boolean (React's
+    /// <c>Children.toArray</c> drops them), nor for what JavaScript reads as false (badge.js's <c>if (!anchor)</c>).
+    /// </summary>
+    internal virtual bool IsAnchored => Anchor is not bool && Truthy(Anchor);
 
     /// <summary>The placement Base Web's Positioner is given.</summary>
     private protected abstract BadgePlacement EffectivePlacement { get; }
@@ -116,7 +120,7 @@ public abstract class BadgeBase : TemplatedControl
     /// <summary>The offsets Base Web's Positioner is given: the props, or a hint dot's defaults.</summary>
     private protected virtual (string? Horizontal, string? Vertical) EffectiveOffsets => (HorizontalOffset, VerticalOffset);
 
-    /// <summary>JavaScript's truth of a child: none, <c>false</c>, the number 0 (or NaN) and empty text are false.</summary>
+    /// <summary>JavaScript's truth of a value: none, <c>false</c>, the number 0 (or NaN) and empty text are false.</summary>
     internal static bool Truthy(object? value) => value switch
     {
         null => false,
@@ -179,19 +183,20 @@ public abstract class BadgeBase : TemplatedControl
     private void ApplyOverrides()
     {
         _overridesAnchored = IsAnchored;
-        if (Overrides is null || _overridesAnchored)
+        if (Overrides is null)
         {
-            _parts.SetOverrides(Overrides);
+            _parts.SetOverrides(null);
             return;
         }
 
-        var inline = new OverrideCollection();
+        // A copy of its own, so that only the badge follows the app's collection and the parts take each change once.
+        var taken = new OverrideCollection();
         foreach (var entry in Overrides)
         {
-            if (entry.Part != RootPart && entry.Part != PositionerPart) inline.Add(entry);
+            if (_overridesAnchored || (entry.Part != RootPart && entry.Part != PositionerPart)) taken.Add(entry);
         }
 
-        _parts.SetOverrides(inline);
+        _parts.SetOverrides(taken);
     }
 
     /// <summary>Sets the state of one prop: its pseudoclass in place of the last, or none.</summary>

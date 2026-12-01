@@ -35,11 +35,15 @@ public class NotificationCircle : BadgeBase
     /// <summary>Base Web's <c>placement</c>: the top right by default; only the top left is placed elsewhere.</summary>
     public BadgePlacement Placement { get => GetValue(PlacementProperty); set => SetValue(PlacementProperty, value); }
 
-    /// <summary>notification-circle.js's content: <c>typeof content === 'number' &amp;&amp; content &gt; 9</c> is <c>'9+'</c>.</summary>
+    /// <summary>
+    /// notification-circle.js's content: <c>typeof content === 'number' &amp;&amp; content &gt; 9</c> is <c>'9+'</c>; a boolean,
+    /// as React renders it, nothing.
+    /// </summary>
     public static IValueConverter ContentConverter { get; } = new FuncValueConverter<object?, object?>(Shown);
 
     internal static object? Shown(object? content) => content switch
     {
+        bool => null,
         double d when d > 9 => "9+",
         float f when f > 9 => "9+",
         decimal m when m > 9 => "9+",

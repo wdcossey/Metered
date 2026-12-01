@@ -58,12 +58,14 @@ functions evaluated with them (`tools/reference/badge.js`):
 
 - **The part.** A badge 20 tall (`scale700`), its radius `radius200` (a rectangle) or `radius500` (a pill, drawn round at
   its ends as CSS scales radii that overlap), its padding `scale100` or `scale300` each side, its content at the start
-  and down the middle (`inline-flex`, `align-items: center`); a primary badge's text `LabelSmall`, a secondary one's
+  and down the middle (`inline-flex`, `align-items: center`), at its own size, content larger than the part centred over
+  it and overflowing it evenly; a primary badge's text `LabelSmall`, a secondary one's
   `ParagraphSmall`. A notification circle 20 × 20, round, `LabelXSmall`, its content in its middle. A hint dot 8 × 8 in a
   4 px ring of `backgroundPrimary`, 16 across (`content-box`). The colours by hierarchy and colour, as
   `getColorStyles` gives them; a hint dot's and a circle's the primary hierarchy's.
-- **The anchor.** Base Web's `getAnchorFromChildren` takes the first child; a badge or a circle with none that
-  JavaScript reads as true (none, `false`, the number 0 or empty text) renders its part alone, inline, as wide as its
+- **The anchor.** Base Web's `getAnchorFromChildren` takes the first child React keeps (`Children.toArray` drops none and
+  the booleans); a badge or a circle whose anchor is none, or what JavaScript reads as false (`!anchor`: the number 0 or
+  empty text), renders its part alone, inline, as wide as its
   content: here the Root holds the part alone at its own size, the anchor isn't shown, and the Root's and the
   Positioner's overrides don't apply, as Base Web renders neither. A hint dot's Root is always there, over an empty
   anchor too.
@@ -84,10 +86,11 @@ functions evaluated with them (`tools/reference/badge.js`):
   direction (a badge's `topRight` stays at the right); right to left, Avalonia's mirror is undone for the Positioner's
   place, and a hint dot takes `topLeft`, as `hint-dot.js` does, and a stretched Positioner's part sits at its right.
   `tools/reference/badge.js` solves this in Node; checked by hand against Base Web's components rendered in a headless
-  Chromium 158, each of the 387 placements over a box measured there: the same, every one (2026-12-01).
+  Chromium 158, each of the 445 placements over a box measured there: the same, every one (2026-12-01).
 - **Lengths** as CSS reads an offset (CSS Values and Units 4): a number with `px` or another absolute unit, in any case,
   a percentage, a zero with no unit; text that is no length, or a number with no unit, is a declaration a browser drops,
   which leaves the side `auto`.
+- **A boolean renders nothing**, as React renders `{true}` and `{false}`: as content, an empty part; as an anchor, none.
 - **A number over 9** in a notification circle is `9+` (`typeof content === 'number' && content > 9`): any of .NET's
   number types. Text is text, `"24"` too, as Base Web's string.
 - **Hidden**: `visibility: hidden`, the part drawn as nothing and taking no pointer, keeping its place.
@@ -102,16 +105,18 @@ offset's side is bound to the control's `HorizontalLength` or `VerticalLength`.
 
 ## Held by
 
-- `Controls/BadgeTests`: what each component renders against the oracle (65 cases: the parts over a box, text, none,
-  empty text and 0; the part's text, `9+`; the Positioner's sides), the parts and their themes, the defaults, each prop
+- `Controls/BadgeTests`: what each component renders against the oracle (90 cases: the parts over a box, text, none,
+  empty text, 0 and `true`; the part's text, `9+`, a boolean's nothing; the Positioner's sides), the parts and their themes, the defaults, each prop
   a state on every part, props changed while shown, an anchor given and taken away, Root and Positioner overrides only
   over an anchor (and an override set before the anchor), a hint dot right to left and over text, a click on the part
-  over its anchor, content that is a control, `9+` of every number type, a number written as JavaScript writes it,
+  over its anchor, content that is a control, content larger than the part centred over it, a part wider than its anchor
+  and its room, the Root's and the Positioner's normal line height, the text template the part's own content's only,
+  booleans, an override added while anchored, `9+` of every number type, a number written as JavaScript writes it,
   CSS's lengths (22 cases) and those not read, the text's line centred down the part.
 - `Controls/BadgeColourTests`: each component's part light and dark in every hierarchy, shape and colour (60 cases:
   fill, text colour and font, the text's, size, radius, padding, border, where its content goes, the fill and ring
   drawn); hidden (3); the theme variant switched.
-- `Controls/BadgeLayoutTests`: the placements (407 cases): the Positioner's sides and translation, the part's size, and
+- `Controls/BadgeLayoutTests`: the placements (467 cases): the Positioner's sides and translation, the part's size, and
   over a box the Positioner's and the part's place on the page, left to right and right to left.
 - `Controls/BadgeFrames`: a pill's and a circle's round ends, light and dark; the part drawn and hit outside its anchor,
   for each component; the gallery (`METERED_FRAMES`).

@@ -7,6 +7,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.VisualTree;
 using Metered.Controls;
 
 namespace Metered.Tests.Controls;
@@ -27,6 +28,7 @@ public class BadgeTests
         "text" => "This is some text",
         "empty" => "",
         "zero" => 0,
+        "true" => true,
         _ => null,
     };
 
@@ -34,6 +36,7 @@ public class BadgeTests
     private static object? Value(BadgeContent? c) => c switch
     {
         null => null,
+        { Kind: "boolean" } => bool.Parse(c.Value),
         { Kind: "number" } when int.TryParse(c.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) => n,
         { Kind: "number" } => double.Parse(c.Value, CultureInfo.InvariantCulture),
         _ => c.Value,
@@ -283,6 +286,92 @@ public class BadgeTests
     }
 
     [AvaloniaFact]
+    public void Content_larger_than_the_part_is_centred_over_it_both_ways()
+    {
+        // A notification circle's flex box centres its item both ways (justify-content, align-items: center); one larger
+        // than the box overflows it evenly.
+        var look = BadgeOracle.Value.Looks.First(l => l.Component == "NotificationCircle" && l.Theme == "Light");
+        var circle = new NotificationCircle { Content = "NEW" };
+        using var scene = new Scene(new StackPanel { Margin = new Thickness(40), Children = { circle } });
+        var line = Assert.IsType<TextBlock>(Part(circle).Child);
+        Assert.True(line.Bounds.Width > look.Width);
+        Assert.Equal(look.Width!.Value / 2, line.Bounds.Center.X, 0.5);
+        Assert.Equal((look.Width.Value, look.Height), (Part(circle).Bounds.Width, Part(circle).Bounds.Height));
+        var tall = new Border { Width = 8, Height = 40 };
+        circle.Content = tall;
+        scene.Pump();
+        Assert.Equal(new Rect((look.Width.Value - 8) / 2, (look.Height - 40) / 2, 8, 40), tall.Bounds);
+    }
+
+    [AvaloniaFact]
+    public void A_part_wider_than_its_anchor_and_its_room_keeps_its_own_width()
+    {
+        // CSS's shrink-to-fit: a word doesn't break, whatever room the Positioner has.
+        var alone = new Badge { Content = "Promotion" };
+        var badge = new Badge { Content = "Promotion", Anchor = new Border { Width = 20, Height = 20 } };
+        var host = new StackPanel { Width = 30, Children = { alone, badge } };
+        using var scene = new Scene(new StackPanel { Margin = new Thickness(40), Children = { host } });
+        var width = Part(alone).Bounds.Width;
+        Assert.True(width > 30);
+        Assert.Equal(width, Part(badge).Bounds.Width);
+    }
+
+    [AvaloniaFact]
+    public void The_Root_and_the_Positioner_give_their_line_CSSs_normal_height()
+    {
+        // StyledRoot and StyledPositioner: lineHeight: 'initial', a text anchor's own line height, not the page's.
+        var badge = new Badge { Content = "New", Anchor = "Some text" };
+        var page = new StackPanel { Children = { badge } };
+        TextBlock.SetLineHeight(page, 40);
+        using var scene = new Scene(page);
+        var anchor = AnchorPresenter(badge).GetVisualDescendants().OfType<TextBlock>().Single();
+        Assert.True(double.IsNaN(anchor.LineHeight));
+        Assert.True(double.IsNaN(Positioner(badge).GetValue(TextBlock.LineHeightProperty)));
+        Assert.True(anchor.Bounds.Height < 40);
+    }
+
+    [AvaloniaFact]
+    public void Its_text_template_is_its_own_contents_not_a_presenters_inside_it()
+    {
+        var inner = new ContentControl { Content = "OK" };
+        var badge = new Badge { Content = new StackPanel { Children = { inner } } };
+        using var scene = new Scene(badge);
+        var text = inner.GetVisualDescendants().OfType<TextBlock>().Single();
+        // The badge's template binds its line's height to its line height; the inner presenter's own text has none.
+        Assert.True(double.IsNaN(text.Height));
+        // Its own text has it.
+        badge.Content = "New";
+        scene.Pump();
+        Assert.Equal(Part(badge).LineHeight, Assert.IsType<TextBlock>(Part(badge).Child).Height);
+    }
+
+    [AvaloniaFact]
+    public void A_boolean_renders_nothing_as_React_renders_it()
+    {
+        var badge = new Badge { Content = true, Anchor = false };
+        using var scene = new Scene(badge);
+        Assert.Null(Part(badge).Child);
+        Assert.False(Root(badge).IsAnchored);
+        Assert.Null(AnchorPresenter(badge).Child);
+        var dot = new HintDot { Anchor = true };
+        scene.Window.Content = dot;
+        scene.Pump();
+        Assert.Null(AnchorPresenter(dot).Child);
+        Assert.Equal(BadgeLength.Pixels(-4), Positioner(dot).Right);
+    }
+
+    [AvaloniaFact]
+    public void An_override_added_while_anchored_applies()
+    {
+        var badge = new Badge { Content = "New", Anchor = new Border { Width = 100, Height = 60 }, Overrides = [] };
+        using var scene = new Scene(badge);
+        var part = Part(badge);
+        badge.Overrides.Add(StyleOf("Badge", typeof(BadgeBox), Layoutable.MarginProperty, new Thickness(2)));
+        scene.Pump();
+        Assert.Equal(new Thickness(2), part.Margin);
+    }
+
+    [AvaloniaFact]
     public void Content_that_is_a_control_is_laid_out_as_itself_down_the_middle()
     {
         var icon = new Border { Width = 12, Height = 12 };
@@ -301,6 +390,7 @@ public class BadgeTests
     {
         foreach (var n in new object[] { 10, 10L, (byte)10, (short)10, 10u, 10UL, (sbyte)10, (ushort)10, 9.5, 9.5f, 10m })
             Assert.Equal("9+", NotificationCircle.Shown(n));
+        Assert.Null(NotificationCircle.Shown(true));
         foreach (var n in new object[] { 9, 9.0, -100, 0, "24", "10" })
             Assert.Same(n, NotificationCircle.Shown(n));
         Assert.Null(NotificationCircle.Shown(null));
@@ -317,6 +407,13 @@ public class BadgeTests
             var circle = new NotificationCircle { Content = 2.5 };
             using var scene = new Scene(circle);
             Assert.Equal("2.5", Assert.IsType<TextBlock>(Part(circle).Child).Text);
+            // JavaScript's numbers: a float's own shortest digits, a decimal without its trailing zeros.
+            foreach (var (n, text) in new (object, string)[] { (0.1f, "0.1"), (1.50m, "1.5"), (-3, "-3"), (2.5f, "2.5") })
+            {
+                circle.Content = n;
+                scene.Pump();
+                Assert.Equal(text, Assert.IsType<TextBlock>(Part(circle).Child).Text);
+            }
         }
         finally
         {

@@ -11,7 +11,7 @@
 // moving it by its own width's share (CSS Transforms 1, §20); the Badge inside it, an inline-flex box, at the start of its
 // line (CSS 2.2 §16.2: text-align's initial `start`). `place` below is that, and nothing else. Checked by hand against
 // Base Web's components rendered in a headless Chromium 158, every placement over a box measured there (its part's
-// rectangle in the Root): the same, 387 of 387 (2026-12-01).
+// rectangle in the Root): the same, 445 of 445 (2026-12-01).
 //
 // Kept apart from tools/tokens/badge.js, which writes the themes: the tests compare one with the other. Read by cases.js,
 // which writes tests/Metered.Tests/Reference/badge.oracle.json.
@@ -175,13 +175,14 @@ function visibility() {
   return out;
 }
 
-/** The anchors the cases give: a block, text, none, and JavaScript's other falsy children. */
+/** The anchors the cases give: a block, text, none, JavaScript's other falsy children, and true, which React drops. */
 const ANCHORS = {
   box: () => React.createElement('div', { 'data-anchor': '' }),
   text: () => 'This is some text',
   none: () => undefined,
   empty: () => '',
   zero: () => 0,
+  true: () => true,
 };
 
 const order0 = (parts) => [...parts.matchAll(/data-part="(\w+)"/g)];
@@ -193,7 +194,7 @@ const order0 = (parts) => [...parts.matchAll(/data-part="(\w+)"/g)];
  */
 function rendered() {
   const out = [];
-  const content = { Badge: ['Badge', 'New', 0], NotificationCircle: [5, 9, 10, 24, 9.5, -3, 0, '24', 2.5], HintDot: [undefined] };
+  const content = { Badge: ['Badge', 'New', 0, false], NotificationCircle: [5, 9, 10, 24, 9.5, -3, 0, '24', 2.5, true], HintDot: [undefined] };
   for (const [name, list] of Object.entries(content)) {
     for (const value of list) {
       for (const anchor of Object.keys(ANCHORS)) {
@@ -287,10 +288,11 @@ function place(d, W, H, w, h, rtl) {
 /**
  * The offsets the cases give, as [horizontalOffset, verticalOffset]: unset; the scenarios' (badge.scenario.tsx's 0 and 0,
  * 0 and -10px, 10% and 10%, the default and 30px; hint-dot.scenario.tsx's 2px; hint-dot.js's -14px); empty text, which
- * JavaScript reads as unset; text a browser drops (no length, and a number with no unit); and absolute units.
+ * JavaScript reads as unset; text a browser drops (no length, and a number with no unit); absolute units; and sides
+ * further in than the anchor is wide or tall, which leave a stretched Positioner nothing wide or tall.
  */
 const OFFSETS = [[undefined, undefined], ['0', '0'], ['0', '-10px'], ['10%', '10%'], [undefined, '30px'], ['2px', '2px'],
-  ['-14px', undefined], ['', ''], ['abc', '10'], ['0.5in', '6pt']];
+  ['-14px', undefined], ['', ''], ['abc', '10'], ['0.5in', '6pt'], ['200px', '120px']];
 
 /** The anchors' sizes: badge.scenario.tsx's Box, notification-circle.scenario.tsx's, and a button's for the hint dot. */
 const BOXES = { Badge: [220, 140], NotificationCircle: [150, 100], HintDot: [120, 48] };
@@ -331,7 +333,7 @@ function placements() {
   for (const name of ['Badge', 'NotificationCircle']) {
     for (const placement of Object.values(PLACEMENT)) {
       for (const offsets of OFFSETS) add(name, placement, offsets, 'box', false);
-      for (const offsets of [OFFSETS[0], OFFSETS[1], OFFSETS[3]]) add(name, placement, offsets, 'box', true);
+      for (const offsets of [OFFSETS[0], OFFSETS[1], OFFSETS[3], OFFSETS[10]]) add(name, placement, offsets, 'box', true);
     }
   }
   // A pill's padding, at one placement of each kind: the part's width moves a right-hand or centred badge.
