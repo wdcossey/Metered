@@ -142,14 +142,18 @@ public class AndroidBackKeyTests
     [AvaloniaFact]
     public void Back_is_no_letter_of_a_menus_type_ahead()
     {
-        var menu = new Menu { ItemsSource = MenuOracle.Items("FRUIT", null) };
+        var items = MenuOracle.Items("FRUIT", null);
+        var menu = new Menu { ItemsSource = items };
         using var scene = Android(new Scene(new Border { Child = menu }));
         ((MenuList)menu.Part(Menu.ListPart)!).Focus(NavigationMethod.Tab);
         scene.Pump();
 
         ShellFrames.AndroidBack(scene.Window);
         MenuKit.Press(scene, "b");
-        Assert.Equal(2, menu.HighlightedIndex);
+        // stateful-container.js's handleAlphaDown: the first label that starts with the letters typed, upper-cased.
+        var b = items.FindIndex(i => MenuKeys.Label(i)!.ToUpperInvariant().StartsWith('B'));
+        Assert.True(b > 0);
+        Assert.Equal(b, menu.HighlightedIndex);
     }
 
     // ---- Select ----

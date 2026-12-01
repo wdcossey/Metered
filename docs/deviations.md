@@ -133,6 +133,7 @@ These are the ones to revisit first.
 | **Badge: no line boxes:** the Root is the anchor's box, no inline block on a line (no descent gap, no baseline alignment for an inline badge), and the Positioner the part's own size | Avalonia lays controls out as boxes | [Badge 2](controls/Badge/README.md#known-differences) |
 | **Badge: `visibility: hidden` is an opacity of 0 with no hit test**: an override's `Opacity` shows it; UI Automation reads its text | Avalonia has no visibility of its own | [Badge 3](controls/Badge/README.md#known-differences) |
 | **Badge: a place between two pixels is drawn at the nearer one** | Avalonia's layout rounding | [Badge 6](controls/Badge/README.md#known-differences) |
+| **On Android, a soft keyboard's Escape key is taken as Back** (#191): no Escape to Popover, Select, Menu, Input or Textarea | Avalonia's Android backend sends Back as an Escape key with no symbol and no scan code, as a soft keyboard's Escape comes | [Popover 13](controls/Popover/README.md#known-differences) |
 
 ## Not yet
 

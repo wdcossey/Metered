@@ -1,7 +1,6 @@
 using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 
 namespace Metered.Controls;
@@ -22,7 +21,8 @@ namespace Metered.Controls;
 /// (<c>Platform/Specific/Helpers/AndroidKeyInterop.cs</c>), none for the navigation bar's Back, the back gesture or a key
 /// injected with no scan code, and <see cref="PhysicalKey.BrowserBack"/> for a hardware back key (<c>KEY_BACK</c>, 0x9E);
 /// and its symbol (<c>GetKeySymbol</c>), none for Back (it has no character), where a keyboard's Escape key has
-/// <see cref="PhysicalKey.Escape"/> (0x01) and the symbol <c>"\u001B"</c>.
+/// <see cref="PhysicalKey.Escape"/> (0x01) and the symbol <c>"\u001B"</c>. A soft keyboard's Escape key
+/// (<c>KEYCODE_ESCAPE</c>) has no scan code and no character either, so it is taken as Back (Popover's known difference 13).
 /// </remarks>
 internal static class AndroidBackKey
 {
@@ -48,8 +48,6 @@ internal static class AndroidBackKey
     private static bool OnAndroid(Visual? source)
     {
         var top = source is null ? null : TopLevel.GetTopLevel(source);
-        // A popup that is a top level of its own reads as the top level it belongs to.
-        while (top is PopupRoot { ParentTopLevel: { } parent } && parent != top) top = parent;
         return top is not null && Fakes.TryGetValue(top, out var fake) ? fake.Value : OperatingSystem.IsAndroid();
     }
 }

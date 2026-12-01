@@ -148,8 +148,16 @@ which reads as `PhysicalKey.BrowserBack`. A keyboard's Escape key has `PhysicalK
 `BaseInput`'s `ClearOnEscape`) leaves it alone, so one Back is the back request alone, which `Layers` gives to the top
 layer. Tested headless by replaying the backend's order through a fake platform (`AndroidBackKey.Fake`;
 `AndroidBackKeyTests`, `Sample/AndroidBackTests`). What it can't tell: a soft keyboard that sends `KEYCODE_ESCAPE` has no
-scan code and no character either, so its Escape is taken as Back. Avalonia's own controls still take Back as Escape
-(a menu's `DefaultMenuInteractionHandler` closes it on Escape's press, for one); that is theirs, not Metered's.
+scan code and no character either, so its Escape is taken as Back (Popover's known difference 13, docs/deviations.md).
+
+**Not Metered's, so not worked round** (read in the source, not yet tried on a device): Avalonia's own controls still take
+Back as Escape. A menu's `DefaultMenuInteractionHandler` closes it on Escape's press, Input's and Textarea's cut, copy and
+paste menu (Avalonia's `MenuFlyout`) among them; whether the back request then goes on to the app as well is for the
+emulator. A `Button` with `IsCancel` (Avalonia's property, which Metered's Button inherits) is clicked by any Escape.
+And the converse, for a hardware keyboard: Android's generic key character map gives `ESCAPE` a fallback of `BACK`,
+sent with the Escape's own scan code when the app leaves the Escape's press unhandled, as `Layers` does (Base Web acts
+on the release); if so, one Escape would close the top layer and then be Back as well. Each is for the emulator, with a
+hardware keyboard for the last.
 
 **Look again** when Avalonia is upgraded (a backend that sends Back as `Key.BrowserBack`, or no key at all, makes the
 work round unneeded; one that gives Back a symbol breaks it), and on the emulator and the Pixel after #191.

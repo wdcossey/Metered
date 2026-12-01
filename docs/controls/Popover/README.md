@@ -331,3 +331,9 @@ entrance's transition and the hover body's pointer as Base Web's.
     wouldn't close) goes on to the app, and its press, as any other, closes a click popover outside it, as a browser's
     `mousedown` would. On Android, the Escape key Avalonia sends before the request for Back is no Escape (#191,
     `AndroidBackKey`), so one Back closes one popover, as the request alone does elsewhere.
+13. **On Android, a soft keyboard's Escape key is taken as Back** (forced, #191). Avalonia's Android backend sends Back as
+    an Escape key with no symbol and no physical key (or `BrowserBack`, a hardware back key), and a soft keyboard's
+    `KEYCODE_ESCAPE` comes the same, with no scan code and no character (`AndroidKeyboardEventsHelper`,
+    docs/avalonia-issues.md 5), so it can't be told apart: it closes no popover on its release, clears no Input,
+    Textarea or closed Select, and is no letter of a menu's type-ahead, where a phone's browser sends Base Web an Escape
+    for it. A hardware keyboard's Escape key (its scan code, `PhysicalKey.Escape`) is Escape.
