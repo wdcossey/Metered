@@ -114,7 +114,10 @@ the 12.1.4 source (`PopupAutomationPeer.cs`, `ControlAutomationPeer.cs`).
 
 **Where it matters.** Only where popups are drawn in the window: the headless tests, and a single-view app such as a
 phone's. A desktop window's popup is a window of its own, listed once: the real-window run's whole-tree searches pass on
-the Popover and Tooltip pages. Windows' UI Automation walks only desktop windows.
+the Popover and Tooltip pages. On Android it shows: the Android emulator's accessibility tree (uiautomator, Android 15,
+2026-12-01) lists each open popover's content twice, the Popover page's "hello world" and a tooltip's text alike, as
+Avalonia's Android helper makes a node of every child a peer lists (`AvaloniaAccessHelper`). Whether TalkBack reads it
+twice is for a phone (#119).
 
 **Metered's work round.** None needed in the controls. `AutomationTreeTests`, which checks that each peer's parent lists it,
 allows this one case.
