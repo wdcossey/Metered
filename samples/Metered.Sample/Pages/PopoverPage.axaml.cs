@@ -7,7 +7,8 @@ namespace Metered.Sample.Pages;
 /// <summary>
 /// Base Web's Popover, as its documentation's examples: always open (stateless.tsx), opened by a click
 /// (stateful-click.tsx) and with an arrow (with-arrow.tsx), by a hover (stateful-hover.tsx), closed from its content
-/// (dismiss.tsx), each placement (placements.tsx) and its overrides (overrides.tsx).
+/// (dismiss.tsx), each placement (placements.tsx) and its overrides (overrides.tsx); and Metered's own, a click popover
+/// with an Input and a Textarea in it, for a phone's soft keyboard over an open popover (#199).
 /// </summary>
 [SamplePage("Popover", Order = 106)]
 public partial class PopoverPage : UserControl

@@ -212,7 +212,8 @@ a select's dropdown below it; a tap there chooses; a finger's drag over the page
 ## Popover
 
 Base Web's popover, as its documentation's examples: always open, opened by a click and with an arrow, by a hover, closed
-from its content, each placement, and the overrides example open. A tap on an anchor opens its popover and a tap outside
+from its content, each placement, and the overrides example open; and Metered's own, a popover with an Input and a
+Textarea in it, low on the page, for a phone's soft keyboard. A tap on an anchor opens its popover and a tap outside
 closes it; a hover popover opens under a mouse or by keyboard focus.
 
 <p>
@@ -220,8 +221,8 @@ closes it; a hover popover opens under a mouse or by keyboard focus.
 <img src="docs/preview/dark__popover-1.png" width="270" alt="Popover, dark: always open, the click, hover and dismiss examples' anchors">
 </p>
 <p>
-<img src="docs/preview/light__popover-2.png" width="270" alt="Popover, light, at its end: the placements' anchors and the overrides example, open">
-<img src="docs/preview/dark__popover-2.png" width="270" alt="Popover, dark, at its end: the placements' anchors and the overrides example, open">
+<img src="docs/preview/light__popover-2.png" width="270" alt="Popover, light, at its end: the placements' anchors, the text field example's and the overrides example, open">
+<img src="docs/preview/dark__popover-2.png" width="270" alt="Popover, dark, at its end: the placements' anchors, the text field example's and the overrides example, open">
 </p>
 
 ## Menu

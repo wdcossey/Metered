@@ -209,9 +209,12 @@ theme's entrance, so its opacity goes over them the moment the state changes.
   a press there not the body's, and still following its anchor; a flip near the navigation bar as `Tether` places it in
   the safe area; the safe area changing while it is shown, to none, to side bars; opened again; Select's dropdown
   flipped above the navigation bar and cut, and Menu's child menu cut off at it.
-- `Sample/PopoverPageTests`: the sample's page, 7: its place, the examples as set, a tap opening and closing, a tap
+- `Sample/PopoverPageTests`: the sample's page, 10: its place, the examples as set, a tap opening and closing, a tap
   toggling the hover example, the dismiss example, each placement; in the shell, Back closing the overrides example (brought into view: hidden below it, #166) and
-  then a popover a tap opened, passing over the always-open example, then going back.
+  then a popover a tap opened, passing over the always-open example, then going back; Metered's own text field example
+  (#199, for a phone's soft keyboard over an open popover): in the shell, low on the page at its end, opened by a tap with
+  its Input focused; typed into, its Textarea tapped and typed into with Enter, open throughout, and closed by a tap
+  outside; by mouse and keys, opened by a click with its Input focused, typed into and closed by a click outside.
 
 The oracle: `tools/reference/tether.js` runs popper.js 1.16.1 (`node_modules/popper.js`) in headless Chromium on plain
 boxes in a 390 × 844 page with `TetherBehavior`'s and `Popover`'s options and the margin Base Web's Body has before
