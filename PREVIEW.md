@@ -16,7 +16,8 @@ METERED_PREVIEW=/absolute/folder dotnet test tests/Metered.Tests --filter FullyQ
 ```
 
 Unset, it does nothing; set, it must name an absolute folder that is new or empty. Its pictures replace
-`docs/preview/`.
+`docs/preview/`. Skia rasterises text a little differently on each OS, so the committed pictures are drawn on Linux
+(since 2026-12-01): drawn elsewhere, every picture changes with nothing to see.
 
 ## The list
 
