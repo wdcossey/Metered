@@ -34,8 +34,11 @@ public class PopoverOutOfViewTests
 
     private static OverlayPopupHost Host(Popover p) => Body(p).GetVisualAncestors().OfType<OverlayPopupHost>().First();
 
-    /// <summary>Hidden: its layer open, its host not drawn.</summary>
-    private static bool Hidden(Popover p) => p.PopupHost!.IsOpen && !Host(p).IsVisible;
+    /// <summary>
+    /// Hidden: its layer open, its body not drawn. The body is what is hidden, its host left shown and empty (#195: a host
+    /// hidden breaks Avalonia's UI Automation tree, docs/avalonia-issues.md §7).
+    /// </summary>
+    private static bool Hidden(Popover p) => p.PopupHost!.IsOpen && Host(p).IsVisible && !Body(p).IsVisible;
 
     /// <summary>
     /// A popover in a page that scrolls both ways under a bar, its anchor at (1000, 1000) of a page 2000 square, opened
@@ -207,9 +210,34 @@ public class PopoverOutOfViewTests
         Assert.True(Hidden(popover));
         popover.IsOpen = false;
         PopoverTests.Settle(scene);
+        // Closed, its body is hidden no longer (#195).
+        Assert.True(Body(popover).IsVisible);
         AnchorAt(page, scene, view, new Point(150, 400));
         popover.IsOpen = true;
         PopoverTests.Settle(scene);
+        Assert.False(Hidden(popover));
+        Assert.Equal(Fill, DrawnAt(scene, PopoverTests.BoxOf(Body(popover), scene).Center));
+    }
+
+    // Hidden as the page leaves the window (its popup closed after the tree is taken down, its body left hidden so it is
+    // never drawn where it was), then put back with its anchor already in view: shown as it opens again, and drawn (#195).
+    [AvaloniaFact]
+    public void Hidden_as_it_leaves_the_window_it_is_shown_when_it_comes_back_in_view()
+    {
+        var (popover, page, scene, view) = Open();
+        using var _ = scene;
+        var content = scene.Window.Content;
+        AnchorAt(page, scene, view, new Point(150, view.Bottom + 20));
+        Assert.True(Hidden(popover));
+        scene.Window.Content = null;
+        PopoverTests.Settle(scene);
+        Assert.False(popover.PopupHost!.IsOpen);
+        Assert.False(Body(popover).IsVisible);
+        AnchorAt(page, scene, view, new Point(view.X + 150, view.Y + 400));
+        scene.Window.Content = content;
+        PopoverTests.Settle(scene);
+        Assert.Equal(new Point(view.X + 150, view.Y + 400), PopoverTests.BoxOf((Visual)popover.Anchor!, scene).TopLeft);
+        Assert.True(popover.IsOpen);
         Assert.False(Hidden(popover));
         Assert.Equal(Fill, DrawnAt(scene, PopoverTests.BoxOf(Body(popover), scene).Center));
     }
@@ -224,7 +252,7 @@ public class PopoverOutOfViewTests
         popover.IsOpen = true;
         PopoverTests.Settle(scene);
         Assert.True(popover.PopupHost!.IsOpen);
-        Assert.True(Host(popover).IsVisible);
+        Assert.False(Hidden(popover));
     }
 
     // A style sets it, as a theme's would: every Popover in the window follows.
@@ -345,6 +373,29 @@ public class PopoverOutOfViewTests
         AnchorAt(page, scene, view, new Point(view.X + 150, view.Y + 400));
         Assert.True(Metered.Tests.Sample.ShellFrames.Back(scene.Window));
         Assert.False(popover.IsOpen);
+    }
+
+    // #195: what is hidden is the body, not its popup's host, which stays shown, empty and listed by the overlay layer; and
+    // the UI Automation tree holds together as Windows walks it (Sample/AutomationTreeTests' contract) through a hiding and
+    // a showing, with a walk while it is hidden: Avalonia's tree loses a host hidden after the overlay layer has listed it
+    // (docs/avalonia-issues.md §7). Shown again, the body's content's peer, as a hit test or the focus gives it, reaches the
+    // window before anything walks the tree again. The scene's own geometry; Base Web has no counterpart.
+    [AvaloniaFact]
+    public void Its_UI_Automation_tree_holds_together_as_it_is_hidden_and_shown()
+    {
+        var (popover, page, scene, view) = Open();
+        using var _ = scene;
+        Sample.AutomationTreeTests.AssertHoldsTogether(scene.Window);
+        AnchorAt(page, scene, view, new Point(150, view.Bottom + 20));
+        Assert.True(Hidden(popover));
+        Assert.True(Host(popover).IsVisible);
+        Assert.Equal(default, Host(popover).Bounds.Size);
+        Sample.AutomationTreeTests.AssertHoldsTogether(scene.Window);
+
+        AnchorAt(page, scene, view, new Point(view.X + 150, view.Y + 400));
+        Assert.False(Hidden(popover));
+        Sample.AutomationTreeTests.AssertEveryShownControlReachesTheWindow(scene.Window);
+        Sample.AutomationTreeTests.AssertHoldsTogether(scene.Window);
     }
 
     // When METERED_FRAMES names a folder: the anchor in view, then scrolled up under a bar, hidden and followed.

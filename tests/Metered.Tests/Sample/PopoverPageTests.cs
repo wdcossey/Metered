@@ -1,8 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using Metered.Controls;
 using Metered.Sample;
@@ -141,6 +143,91 @@ public class PopoverPageTests
         PopoverTests.Settle(scene, 60);
         Assert.True(ShellFrames.Back(scene.Window));
         Assert.False(shell.IsShowingPage);
+    }
+
+    // #195: the overrides example, open from the start (overrides.tsx's initialState) with its anchor below the page's
+    // view, is hidden (#166) until the page's end brings its anchor in, then shown beside it and drawn in its override's
+    // fill, Base Web's colors.warning; nothing pressed meanwhile.
+    [AvaloniaFact]
+    public void The_Overrides_Example_Open_From_The_Start_Is_Drawn_When_Its_Anchor_Scrolls_In()
+    {
+        var (shell, page, scene) = InShell();
+        using var _ = scene;
+        var scroller = page.GetVisualDescendants().OfType<ScrollViewer>().First();
+        var view = PopoverTests.BoxOf(page.GetVisualDescendants().OfType<ScrollContentPresenter>().First(), scene);
+        var anchor = (Visual)page.Overridden.Anchor!;
+        var body = (Visual)page.Overridden.Part(Popover.BodyPart)!;
+        Assert.True(PopoverTests.BoxOf(anchor, scene).Top > view.Bottom);
+        Assert.True(page.Overridden.IsOpen);
+        Assert.False(body.IsEffectivelyVisible);
+
+        scroller.Offset = new Vector(0, scroller.Extent.Height - scroller.Viewport.Height);
+        PopoverTests.Settle(scene, 400);
+        var a = PopoverTests.BoxOf(anchor, scene);
+        Assert.True(a.Top >= view.Top && a.Bottom <= view.Bottom, $"the anchor {a} in the view {view}");
+        Assert.True(page.Overridden.IsOpen);
+        Assert.True(body.IsEffectivelyVisible);
+        var b = PopoverTests.BoxOf(body, scene);
+        Assert.True(b.Bottom <= a.Top || b.Top >= a.Bottom, $"the body {b} beside its anchor {a}");
+        Assert.True(view.Contains(b), $"the body {b} in the view {view}");
+        Assert.True(scene.Window.TryFindResource("colors.warning", scene.Window.ActualThemeVariant, out var warning));
+        // Inside its top edge, clear of its rounded corner and of its text.
+        Assert.Equal(((ISolidColorBrush)warning!).Color, Frames.PixelAt(scene.Capture(), (int)b.X + 8, (int)b.Y + 2));
+        Assert.True(shell.IsShowingPage);
+    }
+
+    // #195: a press anywhere outside the overrides example, its layer the top one with a click handler (it is mounted after
+    // the always-open example), closes it, hidden or not (known difference 3: a hidden popover keeps its layer), as Base
+    // Web's layers-manager.js gives a mousedown to the top layer and its popover closes on a click outside: a press on the
+    // shell's footer, which hides it, is one. The real-window run pressed the footer first, so the example was closed by
+    // the time its anchor came into view.
+    [AvaloniaFact]
+    public void A_Press_On_The_Footer_Is_A_Press_Outside_And_Closes_The_Overrides_Example()
+    {
+        var (shell, page, scene) = InShell();
+        using var _ = scene;
+        // A Debug build shows the page's cost there; a test shows one in any build.
+        shell.ShowCost("Popover: 97 ms, 314 elements, 6 rules (6), layout 43.1, render 0.9");
+        PopoverTests.Settle(scene);
+        var footer = ShellFrames.InShell<Border>(shell, "Footer");
+        Assert.True(footer.IsVisible);
+        Assert.False(((Visual)page.Overridden.Part(Popover.BodyPart)!).IsEffectivelyVisible);
+        scene.Click(footer);
+        PopoverTests.Settle(scene);
+        Assert.False(footer.IsVisible);
+        Assert.False(page.Overridden.IsOpen);
+        // The always-open example (dismissOnClickOutside false in Metered's sample, Base Web's stateless.tsx has no
+        // onClickOutside) and the shell stay.
+        Assert.True(page.AlwaysOpen.IsOpen);
+        Assert.True(shell.IsShowingPage);
+    }
+
+    // #195: so is a finger's tap on another popover's anchor, which opens that one: the overrides example, its layer on top,
+    // is closed by it first, as Base Web's layers-manager.js gives the mousedown to the top layer. The Android emulator's
+    // Popover page showed it: another example opened by a tap, and no overrides body at the page's end.
+    [AvaloniaFact]
+    public void A_Tap_On_Another_Popovers_Anchor_Closes_The_Overrides_Example()
+    {
+        var (shell, page, scene) = InShell();
+        using var _ = scene;
+        Assert.True(page.Overridden.IsOpen);
+        Tap(scene, scene.CentreOf((Visual)page.Click.Anchor!));
+        PopoverTests.Settle(scene);
+        Assert.True(page.Click.IsOpen);
+        Assert.False(page.Overridden.IsOpen);
+        Assert.True(page.AlwaysOpen.IsOpen);
+        Assert.True(shell.IsShowingPage);
+    }
+
+    /// <summary>The Popover page opened in the sample's shell, the page at its top.</summary>
+    private static (SampleShell Shell, PopoverPage Page, Scene Scene) InShell()
+    {
+        var shell = new SampleShell { Report = _ => { } };
+        var scene = PopoverTests.Show(shell);
+        shell.Open("Popover");
+        ShellFrames.Draw();
+        PopoverTests.Settle(scene);
+        return (shell, Assert.IsType<PopoverPage>(shell.Shown), scene);
     }
 
     [AvaloniaFact]

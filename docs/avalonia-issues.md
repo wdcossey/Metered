@@ -112,9 +112,12 @@ opens or closes (`TrySetParent`, with a comment on why). A popup drawn in the wi
 child of the overlay layer, whose peer lists its visual children as every control's does, so it lists the host too. Read in
 the 12.1.4 source (`PopupAutomationPeer.cs`, `ControlAutomationPeer.cs`).
 
-**Where it matters.** Only where popups are drawn in the window: the headless tests, and a single-view app such as a
-phone's. A desktop window's popup is a window of its own, listed once: the real-window run's whole-tree searches pass on
-the Popover and Tooltip pages. On Android it shows: the Android emulator's accessibility tree (uiautomator, Android 15,
+**Where it matters.** Wherever popups are drawn in the window: every Metered popover's, on every platform, as its
+template's `Popup` asks for the overlay layer (`ShouldUseOverlayLayer`, so a desktop window draws it in the window too);
+and every popup in the headless tests and a single-view app such as a phone's. A desktop window's other popups (Avalonia's
+own menus) are windows of their own, listed once. Listed twice, the host's parents still reach the window, so Windows'
+whole-tree searches pass on the Popover and Tooltip pages in the real-window run (corrected by #195, which found the
+popovers in the overlay layer there too; a host hidden is another matter, §7). On Android it shows: the Android emulator's accessibility tree (uiautomator, Android 15,
 2026-12-01) lists each open popover's content twice, the Popover page's "hello world" and a tooltip's text alike, as
 Avalonia's Android helper makes a node of every child a peer lists (`AvaloniaAccessHelper`). Whether TalkBack reads it
 twice is for a phone (#119).
@@ -187,3 +190,31 @@ own (`MenuEmptyStateAutomationPeer`). Nothing yet for a live region that appears
 element could raise its name's change once it is shown. On Android, nothing short of a helper of Metered's own.
 
 **Look again** when Avalonia is upgraded, and after the device check.
+
+## 7. A popup's host hidden after the overlay layer has listed it loses its parent in the UI Automation tree (#195)
+
+**Seen** in the real-window run (a Windows machine, Debug, 2026-12-01): on the Popover page, after the always-open
+example had been hidden while its anchor was scrolled out of the page's view (#166), UI Automation's whole-tree search in
+the raw view (`FindAll` on the window's descendants) failed with E_FAIL, as #169's did. Reproduced headless
+(`AutomationTreeTests`, `PopoverOutOfViewTests`): with its host hidden, the host's peer had no parent, though its `Popup`'s
+peer still listed it, and from the host and everything in it the parents stopped short of the window.
+
+**Why.** Read in the 12.1.4 source (`ControlAutomationPeer.cs`, `PopupAutomationPeer.cs`). A peer reading its children
+again (`GetOrCreateChildrenCore`, after a child's `IsVisible` changed) sets the parent of each child it no longer lists to
+none (`TrySetParent(null)`), and a control's peer lists only its visible children. So the overlay layer's peer, reading its
+children once the host is hidden, takes itself off as the host's parent. `PopupAutomationPeer` lists its host whether it
+is shown or not, but sets itself as the host's parent only when the popup opens or closes, and reads its children again
+only then: the host is left listed by its popup with no parent at all (§4's double listing is what lets the layer take it
+over). Windows finds a node's fragment root by following `GetParent` to the window (`AutomationNode`), and a node that
+never gets there fails the search. The same reading leaves any control hidden and shown again with no parent until its
+parent's peer reads its children again: a hit test or a focus change that reaches it first finds no way up to the window.
+
+**Metered's work round** (#195). The popover hides its body, the popup host's one child, not the host: the host stays shown,
+empty, with no size, listed by both as §4 says, and the body leaves the tree as any hidden control does, listed by nothing.
+When it shows the body again it has the body's visual parent's peer, if one was made, read its children at once, so the
+body's parents reach the window before anything walks the tree. Tested headless by `PopoverOutOfViewTests` and
+`AutomationTreeTests` (the Popover page's examples hidden and shown, the tree walked and every shown control's parents
+followed at each step).
+
+**Look again** when Avalonia is upgraded: a `PopupAutomationPeer` that keeps its host's parent, or a peer that doesn't
+unparent a child another peer lists, would let the host be hidden again.
