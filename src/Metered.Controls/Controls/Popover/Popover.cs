@@ -1,4 +1,5 @@
 using System.Collections.Specialized;
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
@@ -166,7 +167,10 @@ public class Popover : TemplatedControl
     private OverlayPopupHost? _host;
     private (OverlayPopupHost Host, Rect Area, Point At)? _cut;
     private ScrollContentPresenter? _scrollParent;
-    private OverlayPopupHost? _hidden;
+    private Visual? _hidden;
+
+    /// <summary>Every popover's body hidden while its anchor is out of view: an anchor inside one is out of view with it.</summary>
+    private static readonly ConditionalWeakTable<Visual, object> HiddenBodies = [];
     private IInputElement? _hiddenFocus;
     private IDisposable? _animateIn, _animateOut, _animateOutComplete, _enter, _leave;
     private (int Time, Easing? Easing, Transitions Transitions)? _exit;
@@ -478,6 +482,9 @@ public class Popover : TemplatedControl
         _animating = false;
         _tethered = null;
         _unclipped = false;
+        // A body left hidden by the last opening, which ended with its popup still open (the popover left the tree), is
+        // shown again.
+        if (_parts[BodyPart] is Visual hiddenBody) Unhide(hiddenBody);
         ActualPlacement = Placement;
         GiveContent();
         UpdateStates();
@@ -549,12 +556,19 @@ public class Popover : TemplatedControl
         if (_top is Window window) window.Closing -= OnWindowClosing;
         if (_safe is not null) _safe.Changed -= OnSafeAreaChanged;
         _safe = null;
-        // The host goes with this opening (a host is made for each), and its cut and its hiding with it.
+        // The host goes with this opening (a host is made for each), and its cut with it. A body hidden is shown again once
+        // its popup is closed, so it is never drawn for a moment where it last was; a popup left open as the popover leaves
+        // the tree is closed after it, so its body stays hidden until the next opening shows it (Mount).
+        var hidden = _hidden;
         _hidden = null;
         _hiddenFocus = null;
         _host = null;
         _cut = null;
-        if (closePopup && _popup is not null) _popup.IsOpen = false;
+        if (closePopup && _popup is not null)
+        {
+            _popup.IsOpen = false;
+            if (hidden is not null) Unhide(hidden);
+        }
 
         ActualPlacement = Placement;
         UpdateStates();
@@ -654,9 +668,9 @@ public class Popover : TemplatedControl
             : null;
 
     /// <summary>
-    /// <see cref="PopoverAnchorOutOfViewMode.Hide"/> (#166): while the anchor is out of view, its popup's host, the layer, is
-    /// hidden: not drawn, not hit, nor laid out. It stays open, and is placed again as it is shown, where popper.js puts it
-    /// against its anchor then.
+    /// <see cref="PopoverAnchorOutOfViewMode.Hide"/> (#166): while the anchor is out of view, the layer is hidden: not drawn,
+    /// not hit, nor laid out. It stays open, and is placed again as it is shown, where popper.js puts it against its anchor
+    /// then.
     /// </summary>
     /// <remarks>
     /// Out of view is popper.js's <c>hide</c> test (<see cref="Tether.OutOfBoundaries"/>): the anchor's rectangle wholly
@@ -667,6 +681,11 @@ public class Popover : TemplatedControl
     /// strip or a list that the page has scrolled away is out of view too. And an anchor in another popover's layer that
     /// is hidden (a child menu's option, its menu's popover hidden) is out of view with it. Tested whatever
     /// <see cref="IgnoreBoundary"/> says, where popper.js runs <c>hide</c> only after <c>preventOverflow</c>.
+    /// <para>What is hidden is the body, the popup's host's one child, not the host (#195). Avalonia 12.1.4's UI Automation
+    /// tree loses a host hidden after the window's overlay layer has listed it: the layer's peer, reading its children again,
+    /// takes itself off as the host's parent, and the host's <c>Popup</c>, which still lists it, never sets itself back
+    /// (docs/avalonia-issues.md §7). The host stays shown, empty, with no size; the body leaves the tree as any hidden
+    /// control does, listed by nothing.</para>
     /// </remarks>
     private void HideOutOfView(Visual anchor, Rect box)
     {
@@ -678,14 +697,15 @@ public class Popover : TemplatedControl
             return;
         }
 
-        if (_host is null || _hidden == _host) return;
-        Show();
+        if (_host is null || _hidden is not null || _parts[BodyPart] is not Visual body) return;
         // The focus inside is taken off as it is hidden (Avalonia's, as a browser's focus leaves a hidden element): given
         // back as it is shown, unless it has gone somewhere since.
         var focused = _top?.FocusManager?.GetFocusedElement();
-        _hiddenFocus = focused is Visual f && Layers.IsWithin(f, _parts[BodyPart] as Visual) ? focused : null;
-        _hidden = _host;
-        _host.IsVisible = false;
+        _hiddenFocus = focused is Visual f && Layers.IsWithin(f, body) ? focused : null;
+        _hidden = body;
+        // Its own value, above any style: an override that shows the body can't keep it on the screen.
+        body.SetValue(IsVisibleProperty, false);
+        HiddenBodies.AddOrUpdate(body, body);
     }
 
     private bool OutOfView(Visual anchor, Rect box)
@@ -693,7 +713,8 @@ public class Popover : TemplatedControl
         if (_top is null) return false;
         foreach (var v in anchor.GetVisualAncestors())
         {
-            if (v is OverlayPopupHost { IsVisible: false }) return true;
+            // In another popover's body, hidden while that one's anchor is out of view.
+            if (HiddenBodies.TryGetValue(v, out _)) return true;
             if (v is ScrollContentPresenter view && view.TranslatePoint(default, _top) is { } at && Tether.OutOfBoundaries(box, new Rect(at, view.Bounds.Size)))
             {
                 return true;
@@ -703,12 +724,18 @@ public class Popover : TemplatedControl
         return false;
     }
 
-    /// <summary>The host hidden by <see cref="HideOutOfView"/> shown again, and the focus it had inside given back.</summary>
+    /// <summary>The body hidden by <see cref="HideOutOfView"/> shown again, and the focus it had inside given back.</summary>
     private void Show()
     {
         if (_hidden is null) return;
-        _hidden.ClearValue(IsVisibleProperty);
+        var body = _hidden;
+        Unhide(body);
         _hidden = null;
+        // UI Automation: a peer that read its children while the body was hidden took itself off as the body's parent, and
+        // nothing sets it back until they are read again (Avalonia 12.1.4's ControlAutomationPeer). Read now, so a hit test,
+        // or the focus given back inside, finds the body's parents up to the window at once (docs/avalonia-issues.md §7).
+        // Only a peer already made: with none, nothing has read them.
+        if (body.GetVisualParent() is Control parent) ControlAutomationPeer.FromElement(parent)?.GetChildren();
         var focus = _hiddenFocus;
         _hiddenFocus = null;
         if (focus is null || !_mounted || !IsOpen) return;
@@ -719,6 +746,13 @@ public class Popover : TemplatedControl
                 e.Focus();
             }
         }, DispatcherPriority.Loaded);
+    }
+
+    /// <summary>A body hidden by <see cref="HideOutOfView"/> shown: its own value taken off.</summary>
+    private static void Unhide(Visual body)
+    {
+        body.ClearValue(IsVisibleProperty);
+        HiddenBodies.Remove(body);
     }
 
     /// <summary>Hidden while its anchor is out of view (<see cref="HideOutOfView"/>).</summary>
