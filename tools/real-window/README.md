@@ -104,10 +104,11 @@ many of a region's sampled pixels differ: under 5 is the same, over 20 a change 
   mouse resting on the hover example opens it after 200 ms, not before; moved on to its body, it stays open; leaving it,
   it closes 200 ms later, not at once (`default-props.js`). Opened by Enter, its entrance has frames between closed and
   open (not counted when too few frames were taken in its first 150 ms to see its 0.1 s); its shadow is drawn below its
-  body, outside its box. The dismiss example is closed by neither Escape nor a press outside, only by its button. #166:
-  with the page scrolled just past the click example's anchor, nothing is drawn over the bar, where its body would be had
-  it followed its anchor, and it stays open; scrolled back, it and "Always open" are drawn where they were; Alt+Left with
-  them hidden goes back to the list (not counted when the overrides example, open at the page's foot, is in view).
+  body, outside its box. The dismiss example is closed by neither Escape nor a press outside, only by its button. #166
+  (the page scrolls only some 150 view px, so "Always open" is the one popover it can scroll away): with the page scrolled
+  just past its anchor, nothing is drawn over the bar, where its body would be had it followed its anchor; scrolled back,
+  it is drawn where it was. The overrides example's body is shown at the page's end; back at the top, its anchor below
+  the view, Alt+Left passes over it, hidden, to the list (not counted if its anchor shows at the top).
 - **tooltip** (#161): a mouse resting on the inline anchor opens it after 200 ms, not before, and leaving closes it 200 ms
   later, not at once, unless the mouse reaches its body. From the example open from the start, Tab opens the inline
   anchor's tooltip and closes the first; Tab on to the complex content's opens it (its link shown) and closes the inline
@@ -142,15 +143,18 @@ many of a region's sampled pixels differ: under 5 is the same, over 20 a change 
 
 A control below the fold is brought into view through UI Automation's scroll pattern, which sends no input (`Reveal`,
 just far enough; `ScrollToEnd`). A part inside a control, such as the clear icon or the mask toggle, is found inside it
-by its type and its label (`Inner`); a menu's option or a tab inside the control a section found, by its text (`Among`);
-of the elements of a text, or a template's parts of a name (a popover's `Body`), the one closest to another (`Nearest`,
+by its type and its label (`Inner`); a menu's option, a tab or a popover's anchor inside the control a section found, by
+its text (`Among`). Both search under the control in UI Automation's raw view, else the window's elements whose middle
+is in the control's box (`InsideOf`, `InBox`): under a control that holds a popup (a Popover, a Tooltip, a Select), a
+control-view search from it came back empty or partial on a real window, where the window's own searches didn't. Of the elements of a text, or a template's parts of a name (a popover's `Body`), the one closest to another (`Nearest`,
 `PartNear`), as a popover's content is in the window's overlay layer, not inside its popover. A touch drag that a scroller
 shouldn't carry on after the lift is held still for a moment first, so it ends with no speed for inertia. A check timed
 from a mouse's move or a click moves it with no wait after (`MoveTo`, `Off`, `ClickNow`); a key whose press and release
 do different things is held (`HoldKey`, `LetKeyGo`).
 
 The input and textarea sections (#98) haven't been run against a real window yet: the first run is the coordinator's,
-through the device lease. Nor have the popover, tooltip, menu, select and tabs sections (#193).
+through the device lease. The popover, tooltip, menu, select and tabs sections (#193) had a first run on a real window:
+all of Menu and Tabs passed, and the rest's failures were the script's own lookups, since changed.
 
 **Look at the frames as well.** Most of what's wrong with a page isn't something it checks.
 
