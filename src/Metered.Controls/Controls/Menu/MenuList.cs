@@ -21,8 +21,10 @@ namespace Metered.Controls;
 /// </summary>
 /// <remarks>
 /// Its template is its own, by default (a theme's <c>Template</c> replaces it): the shadow's box round the fill's, which
-/// clips the options to its round corners, the scroller in it, and the outline over them. It draws no scroll bars, as
-/// Metered's other scrollers. The keys are the menu's: it gives none to the scroller but Page Up and Page Down, which a
+/// clips the options to its round corners, the scroller in it with its two bars, and the outline over them. Its bars are
+/// what <see cref="MeteredConfig.OverflowScrollbars"/> says, as it follows it by default (CSS's <c>overflow: auto</c>):
+/// a phone's overlay bar on Android and iOS, the app's theme's bar elsewhere (docs/controls/OverflowScrollbars). The keys
+/// are the menu's: it gives none to the scroller but Page Up and Page Down, which a
 /// browser's own scrolls a focused box by, as Base Web lets them through (docs/controls/Menu).
 /// <para>The focus a pointer gives it (a mouse coming over it, a press, a tap), and the one a closing child menu's popup
 /// gives back, scroll no page round it, where Avalonia's scrollers would bring the whole list into view and move the option
@@ -46,7 +48,8 @@ public class MenuList : ScrollViewer
         IsTabStopProperty.OverrideDefaultValue<MenuList>(true);
         ClipToBoundsProperty.OverrideDefaultValue<MenuList>(false);
         HorizontalScrollBarVisibilityProperty.OverrideDefaultValue<MenuList>(Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled);
-        VerticalScrollBarVisibilityProperty.OverrideDefaultValue<MenuList>(Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden);
+        VerticalScrollBarVisibilityProperty.OverrideDefaultValue<MenuList>(Avalonia.Controls.Primitives.ScrollBarVisibility.Auto);
+        MeteredConfig.FollowsOverflowScrollbarsProperty.OverrideDefaultValue<MenuList>(true);
         TemplateProperty.OverrideDefaultValue<MenuList>(new FuncControlTemplate<MenuList>((list, scope) =>
         {
             var presenter = new ScrollContentPresenter
@@ -67,13 +70,26 @@ public class MenuList : ScrollViewer
                 [!ScrollGestureRecognizer.ExtentProperty] = presenter[!ScrollContentPresenter.ExtentProperty],
             });
             scope.Register(presenter.Name, presenter);
+            // The bars, as Avalonia's own scroller's template lays them out: what they show is MeteredConfig's
+            // OverflowScrollbars, as the list follows it (CSS's overflow: auto, docs/controls/OverflowScrollbars). Out of
+            // UI Automation's control and content views: the listbox's children are its options, as Base Web's, and a
+            // browser lists no CSS bar.
+            var vertical = new OverflowScrollBar { Name = OverflowScrollbarsFollower.VerticalPart, Orientation = Orientation.Vertical, [Grid.ColumnProperty] = 1 };
+            var horizontal = new OverflowScrollBar { Name = OverflowScrollbarsFollower.HorizontalPart, Orientation = Orientation.Horizontal, [Grid.RowProperty] = 1 };
+            scope.Register(vertical.Name, vertical);
+            scope.Register(horizontal.Name, horizontal);
             var fill = new Border
             {
                 Name = "PART_Fill",
                 ClipToBounds = true,
                 [!Border.BackgroundProperty] = list[!BackgroundProperty],
                 [!Border.CornerRadiusProperty] = list[!CornerRadiusProperty],
-                Child = presenter,
+                Child = new Grid
+                {
+                    ColumnDefinitions = new ColumnDefinitions("*,Auto"),
+                    RowDefinitions = new RowDefinitions("*,Auto"),
+                    Children = { presenter, vertical, horizontal },
+                },
             };
             var shadow = new Border
             {

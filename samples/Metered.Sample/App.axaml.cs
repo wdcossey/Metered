@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Metered.Controls;
 
 namespace Metered.Sample;
 
@@ -23,6 +24,27 @@ public partial class App : Application
     /// the page it names in the running app when a later intent carries it.
     /// </summary>
     public const string PageExtra = "page";
+
+    /// <summary>
+    /// The intent extra an Android start names its scroll bars in (<c>am start --es scrollbars AlwaysVisible</c>), and the
+    /// desktop head's argument (<c>--scrollbars AlwaysVisible</c>): an <see cref="OverflowScrollbars"/> value, in any case,
+    /// for <see cref="MeteredConfig.OverflowScrollbars"/>. Without it, <c>Default</c>, the platform's.
+    /// </summary>
+    public const string ScrollbarsExtra = "scrollbars";
+
+    /// <summary>
+    /// Sets <see cref="MeteredConfig.OverflowScrollbars"/> to the value <paramref name="name"/> names, in any case; null
+    /// leaves it as it is.
+    /// </summary>
+    /// <exception cref="ArgumentException">No <see cref="OverflowScrollbars"/> value has that name.</exception>
+    public static void UseScrollbars(string? name)
+    {
+        if (name is null) return;
+        // A name, not a number or a list of flags, which Enum.TryParse would also take.
+        var found = Enum.GetNames<OverflowScrollbars>().FirstOrDefault(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase))
+            ?? throw new ArgumentException($"No scroll bars named '{name}'. The values: {string.Join(", ", Enum.GetNames<OverflowScrollbars>())}.", nameof(name));
+        MeteredConfig.OverflowScrollbars = Enum.Parse<OverflowScrollbars>(found);
+    }
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 

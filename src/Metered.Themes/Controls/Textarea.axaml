@@ -19,26 +19,43 @@
 
   <!--
     The text's scroller: a long text scrolls in it, by the wheel, by the caret and by a touch's drag (a scroll gesture,
-    flung as a browser's is), with no bars: a phone's scroll bars are drawn over the text while it moves, and Metered
-    draws none.
+    flung as a browser's is). Its bars, laid out as Avalonia's own scroller's, show what MeteredConfig.OverflowScrollbars
+    says, as the scroller follows it (a <textarea> is overflow: auto): a phone's overlay bar on Android and iOS, the app's
+    theme's bar elsewhere (docs/controls/OverflowScrollbars). Out of UI Automation's control and content views
+    (OverflowScrollBar), as a browser lists no CSS bar.
   -->
   <ControlTheme x:Key="Textarea.TextScrollViewer" TargetType="ScrollViewer">
     <Setter Property="Background" Value="Transparent" />
+    <Setter Property="(b:MeteredConfig.FollowsOverflowScrollbars)" Value="True" />
     <Setter Property="Template">
       <ControlTemplate>
-        <ScrollContentPresenter Name="PART_ContentPresenter"
-                                Background="{TemplateBinding Background}"
-                                Padding="{TemplateBinding Padding}"
-                                ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}">
-          <ScrollContentPresenter.GestureRecognizers>
-            <ScrollGestureRecognizer CanHorizontallyScroll="{Binding CanHorizontallyScroll, ElementName=PART_ContentPresenter}"
-                                     CanVerticallyScroll="{Binding CanVerticallyScroll, ElementName=PART_ContentPresenter}"
-                                     IsScrollInertiaEnabled="{Binding (ScrollViewer.IsScrollInertiaEnabled), ElementName=PART_ContentPresenter}"
-                                     Offset="{Binding Offset, ElementName=PART_ContentPresenter}"
-                                     Viewport="{Binding Viewport, ElementName=PART_ContentPresenter}"
-                                     Extent="{Binding Extent, ElementName=PART_ContentPresenter}" />
-          </ScrollContentPresenter.GestureRecognizers>
-        </ScrollContentPresenter>
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="*,Auto">
+          <ScrollContentPresenter Name="PART_ContentPresenter"
+                                  Grid.RowSpan="2"
+                                  Background="{TemplateBinding Background}"
+                                  Padding="{TemplateBinding Padding}"
+                                  ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}">
+            <ScrollContentPresenter.GestureRecognizers>
+              <ScrollGestureRecognizer CanHorizontallyScroll="{Binding CanHorizontallyScroll, ElementName=PART_ContentPresenter}"
+                                       CanVerticallyScroll="{Binding CanVerticallyScroll, ElementName=PART_ContentPresenter}"
+                                       IsScrollInertiaEnabled="{Binding (ScrollViewer.IsScrollInertiaEnabled), ElementName=PART_ContentPresenter}"
+                                       Offset="{Binding Offset, ElementName=PART_ContentPresenter}"
+                                       Viewport="{Binding Viewport, ElementName=PART_ContentPresenter}"
+                                       Extent="{Binding Extent, ElementName=PART_ContentPresenter}" />
+            </ScrollContentPresenter.GestureRecognizers>
+          </ScrollContentPresenter>
+          <b:OverflowScrollBar Name="PART_VerticalScrollBar" Grid.Column="1" Orientation="Vertical" />
+          <b:OverflowScrollBar Name="PART_HorizontalScrollBar" Grid.Row="1" Orientation="Horizontal" />
+          <!--
+            The grip's corner, while the textarea resizes: the vertical bar ends above it, as Blink's ends at its scroll
+            corner (RectForVerticalScrollbar), so the grip covers no part of it; the text runs under it as before.
+          -->
+          <Border Name="PART_ResizerCorner"
+                  Grid.Row="1"
+                  Grid.Column="1"
+                  Width="0"
+                  Height="{Binding $parent[b:TextareaField].Resize, Converter={x:Static b:TextareaResizerCorner.Height}}" />
+        </Grid>
       </ControlTemplate>
     </Setter>
   </ControlTheme>

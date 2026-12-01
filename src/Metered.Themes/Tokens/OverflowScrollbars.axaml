@@ -1,0 +1,11 @@
+<!--
+  Not Base Web's: Base Web leaves scroll bars to the browser (overflow: auto). The colour of a phone's overlay bar
+  (OverflowScrollbars.WhenScrolling, docs/controls/OverflowScrollbars), as Chromium 141 draws a page's on Android:
+  WebThemeEngineHelper::AndroidScrollbarStyle's color, SkColor4f {0.5, 0.5, 0.5, 0.5}
+  (third_party/blink/renderer/platform/theme/web_theme_engine_helper.cc), each channel 0.5 × 255 rounded, 128. The same
+  in light and dark: Chromium has no other.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="overflowScrollbars.overlayThumb" Color="#80808080" />
+</ResourceDictionary>

@@ -16,7 +16,7 @@
       <Setter Property="TextBlock.LineHeight" Value="{DynamicResource typography.ParagraphMedium.lineHeight}" />
     </Style>
   </UserControl.Styles>
-  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+  <ScrollViewer b:MeteredConfig.FollowsOverflowScrollbars="True" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="16,0,16,32">
       <TextBlock Classes="heading" Text="Link" />
       <!-- The documentation's yard: its children and href. -->

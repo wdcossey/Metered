@@ -82,7 +82,7 @@ From the browser, since Base Web renders a `<textarea>`:
   finger's drag doesn't open the soft keyboard over it (#111).
 - Where nothing stretches it (its root `fit-content`), its width is a browser's for HTML's 20 columns (Base Web gives no
   `cols`): Chrome's 20 times the font's average character width (its `OS/2` table's `xAvgCharWidth`, rounded to a pixel)
-  and its padding, with no scroll bar's width, as on a phone.
+  and its padding, with no scroll bar's width, as on a phone (Chrome on a desktop adds its bar's).
 
 From its e2e test: the preset value is shown; typing after a click adds to it; the clear icon's click and Escape clear it.
 Android's back key, which Avalonia sends as an Escape key, clears nothing (#191, as Input's).
@@ -116,8 +116,11 @@ recorder, on the real light and dark themes.
 
 ## Known differences
 
-1. **No scroll bar.** A phone's browser draws its scroll bar over the text while it moves; Metered draws none. A desktop
-   browser's takes room beside the text; Metered's textarea doesn't.
+1. **The scroll bar is `MeteredConfig.OverflowScrollbars`'** (#200; none before it): a `<textarea>` is `overflow: auto`,
+   so a phone's browser draws its bar over the text while it moves and a desktop's beside it. The text's scroller follows
+   the setting: by default a phone's overlay bar on Android and iOS, Chromium's, and the app's theme's bar elsewhere,
+   taking room beside the text (docs/controls/OverflowScrollbars). The theme's bar is the app's, not a browser's. On a
+   resizable textarea the bar ends above the grip, as Blink's ends at its scroll corner.
 2. **The grip is Metered's drawing of a browser's**, 16 px, in `colors.contentTertiary`: Base Web has none of its own.
    Chrome on a phone may draw none; Metered draws it wherever `resize` drags.
 3. **The grip keeps the textarea within its room.** A browser lets a resized textarea overflow its parent; here the root

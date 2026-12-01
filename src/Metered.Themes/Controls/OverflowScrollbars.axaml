@@ -1,0 +1,49 @@
+<!--
+  The bars a scroller that follows MeteredConfig.OverflowScrollbars shows (docs/controls/OverflowScrollbars), given to
+  its template's PART_VerticalScrollBar and PART_HorizontalScrollBar by Metered.Controls.OverflowScrollbarsFollower.
+  Not Base Web's: Base Web leaves scroll bars to the browser.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:b="https://github.com/wdcossey/Metered">
+
+  <!--
+    WhenScrolling: a phone's overlay bar, as Chromium draws a page's on Android, 4 thick with no margin
+    (WebThemeEngineHelper::AndroidScrollbarStyle). Its margin takes back its thickness, so it takes no room beside the
+    content (the scroller's row or column for it is 0) and lies over the content's far edge, drawn after it. Never hit:
+    a touch on it is the content's.
+  -->
+  <ControlTheme x:Key="OverflowScrollbars.WhenScrolling" TargetType="ScrollBar">
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="(AutomationProperties.AccessibilityView)" Value="Raw" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <b:OverlayScrollIndicator Name="PART_Indicator" Fill="{DynamicResource overflowScrollbars.overlayThumb}" />
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:vertical">
+      <Setter Property="Width" Value="4" />
+      <Setter Property="Margin" Value="-4,0,0,0" />
+    </Style>
+    <Style Selector="^:horizontal">
+      <Setter Property="Height" Value="4" />
+      <Setter Property="Margin" Value="0,-4,0,0" />
+    </Style>
+  </ControlTheme>
+
+  <!-- AlwaysHidden: no bar, of no size, as CSS's scrollbar-width: none; the content still scrolls. -->
+  <ControlTheme x:Key="OverflowScrollbars.AlwaysHidden" TargetType="ScrollBar">
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="(AutomationProperties.AccessibilityView)" Value="Raw" />
+    <Setter Property="Width" Value="0" />
+    <Setter Property="Height" Value="0" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Template" Value="{x:Null}" />
+  </ControlTheme>
+
+</ResourceDictionary>
