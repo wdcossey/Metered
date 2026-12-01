@@ -129,7 +129,7 @@ offset's side is bound to the control's `HorizontalLength` or `VerticalLength`.
 
 1. **The part's text is one line.** Base Web's text wraps where the badge's line is narrower than it (an inline badge in a
    narrow column, an anchored one wider than its anchor less its offset), overflowing the badge's fixed height. Here
-   text and numbers never wrap. As built.
+   text and numbers never wrap. Kept on the 2026-12-01 decisions page.
 2. **No line boxes.** The Root is a box of the anchor's size, not an inline block on a line: no gap below it for the
    line's descent, and an inline badge isn't aligned on the baseline of text round it (the sample lays them side by
    side, centred). The Positioner is the part's own size, where Chromium's line box round an inline-flex part can be a
@@ -141,7 +141,7 @@ offset's side is bound to the control's `HorizontalLength` or `VerticalLength`.
 4. **Lengths Metered doesn't read:** relative units (`em`, `rem`, `vw`, `vh`, …) and `calc()` in an offset are `auto`, as a
    length a browser drops, where a browser reads them. Not yet.
 5. **Base Web's development warnings** (a rectangle badge at an edge, a secondary badge placed, a secondary pill, a
-   circle placed elsewhere than the top, text in a circle, more than one child) aren't given. As built.
+   circle placed elsewhere than the top, text in a circle, more than one child) aren't given. Kept on the 2026-12-01 decisions page.
 6. **A place between two pixels** (a percentage of an odd length) is drawn at the nearer whole pixel by Avalonia's layout
    rounding, as Chromium snaps a box's paint. Forced.
 7. **XAML's text is text:** `Content="24"` on a notification circle is the string, shown as `24`, as Base Web's string
