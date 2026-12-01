@@ -153,10 +153,10 @@ public class OverflowScrollbarsTests
     [Fact]
     public void A_Horizontal_Thumb_Lies_Along_The_Foot()
     {
-        // Track 390; length (int)(390 × 390 / 1000) = 152; place (int)(0.5 × 238) = 119; 4 high at the foot.
-        var thumb = OverlayScrollIndicator.Thumb(new Size(390, 4), Orientation.Horizontal, 610, 390, 305, 1, false);
+        // Track 390; length (int)(390 × 390 / 1000) = 152; place (int)(0.5 × 238) = 119; 4 high at the foot of a box 6 high.
+        var thumb = OverlayScrollIndicator.Thumb(new Size(390, 6), Orientation.Horizontal, 610, 390, 305, 1, false);
 
-        Assert.Equal(new Rect(119, 0, 152, 4), thumb);
+        Assert.Equal(new Rect(119, 2, 152, 4), thumb);
     }
 
     // ---- Default on a desktop: the theme's own ----
@@ -375,6 +375,28 @@ public class OverflowScrollbarsTests
         scene.Pump();
         Assert.Same(awayBar, Vertical(away));
         Assert.Null(awayBar.Theme);
+    }
+
+    [AvaloniaFact]
+    public void A_Scroller_Is_Listed_Only_While_It_Is_In_A_Visual_Tree()
+    {
+        using var setting = new Setting(OverflowScrollbars.WhenScrolling);
+        var scroller = PageScroller();
+        var host = new Border { Child = scroller };
+        using var scene = new Scene(host, themes: SampleThemes);
+        Assert.True(OverflowScrollbarsFollower.IsLive(scroller));
+
+        host.Child = null;
+        scene.Pump();
+        Assert.False(OverflowScrollbarsFollower.IsLive(scroller));
+
+        host.Child = scroller;
+        scene.Pump();
+        Assert.True(OverflowScrollbarsFollower.IsLive(scroller));
+
+        MeteredConfig.SetFollowsOverflowScrollbars(scroller, false);
+        Assert.False(OverflowScrollbarsFollower.IsLive(scroller));
+        Assert.Null(OverflowScrollbarsFollower.Of(scroller));
     }
 
     [AvaloniaFact]

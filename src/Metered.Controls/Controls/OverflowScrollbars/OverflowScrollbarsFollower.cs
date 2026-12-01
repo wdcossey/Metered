@@ -94,6 +94,9 @@ internal sealed class OverflowScrollbarsFollower
         foreach (var follower in Live.ToList()) follower.Apply();
     }
 
+    /// <summary>Whether a change of the setting reaches <paramref name="scroller"/> now: it follows it and is in a visual tree.</summary>
+    internal static bool IsLive(ScrollViewer scroller) => Of(scroller) is { } follower && Live.Contains(follower);
+
     /// <summary>The bar part of each axis, as found in the template; null where the template has none.</summary>
     internal ScrollBar? VerticalBar => _vertical?.Bar;
 
