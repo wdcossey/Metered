@@ -190,7 +190,8 @@ public class PopoverPageTests
     // #199: Metered's own example, a click popover with an Input and a Textarea in it, for a phone's soft keyboard over an
     // open popover. In the shell, scrolled to the page's end, its anchor is in the screen's lower half, where a keyboard
     // comes up, and the open overrides example's body, above its own anchor there, covers none of it; a tap opens it with
-    // its Input focused, and Back closes it with the Input focused, the shell staying on the page (#123). With
+    // its Input focused, and Back closes it with the Input focused, the shell staying on the page (#123), and so does
+    // Android's Back, its Escape key first (#191). With
     // METERED_FRAMES naming a folder, it is drawn open there: popover-text-field.png.
     [AvaloniaFact]
     public void The_Text_Field_Example_Sits_Low_On_The_Page()
@@ -226,6 +227,20 @@ public class PopoverPageTests
 
         Assert.True(ShellFrames.Back(scene.Window));
         Assert.False(page.TextField.IsOpen);
+        Assert.True(shell.IsShowingPage);
+
+        // Android's one Back (#191), an Escape key down and up and then the back request, with the Input focused and
+        // typed into: it closes the popover alone, the text kept, the shell staying on its page.
+        PopoverTests.Settle(scene, 60);
+        AndroidBackKey.Fake(scene.Window, true);
+        Tap(scene, scene.CentreOf(anchor));
+        PopoverTests.Settle(scene);
+        Assert.True(page.TextField.IsOpen);
+        Assert.True(page.TextFieldInput.IsFocused);
+        scene.Window.KeyTextInput("typed");
+        Assert.True(ShellFrames.AndroidBack(scene.Window));
+        Assert.False(page.TextField.IsOpen);
+        Assert.Equal("typed", page.TextFieldInput.Text);
         Assert.True(shell.IsShowingPage);
     }
 
