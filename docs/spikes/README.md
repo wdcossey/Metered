@@ -1,6 +1,6 @@
 # Spikes
 
-Questions about Avalonia 12.1.4 that the research raised (`R:\source\baseui-research\README.md`
+Questions about Avalonia 12.1.4 that the research raised (`docs/research.md`
 §8.3), answered by tests in `tests/Metered.Tests/`. Measured 2026-11-15.
 
 | # | Question | Answer | Held by |
