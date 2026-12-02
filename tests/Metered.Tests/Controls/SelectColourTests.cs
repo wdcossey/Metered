@@ -75,7 +75,7 @@ public class SelectColourTests
 
         // The border's and the fill's transition run out first.
         PopoverTests.Settle(scene, 350);
-        var control = select.P<Border>(Select.ControlContainerPart);
+        var control = select.P<RadioMark>(Select.ControlContainerPart);
         Assert.Equal(C(c.Border), Of(control.BorderBrush));
         Assert.Equal(C(c.Background), Of(control.Background));
         Assert.Equal(C(c.Foreground), Of(control.GetValue(TextElement.ForegroundProperty)));

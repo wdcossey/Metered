@@ -33,7 +33,8 @@ examples (`documentation-site/pages/components/textarea.mdx`, `components/yard/c
 `getInputContainerStyles`. So `Textarea` derives from `BaseInput` and reuses `InputField` (as `TextareaField`),
 `InputIcon` and `Input.ContextFlyout` (on a phone without its shortcuts and placed above the selection: Input's
 behaviour, #110); the clear icon, Escape, the states, the parts' guards and the overrides are
-BaseInput's, unchanged.
+BaseInput's, unchanged. Its root is Input's: a `RadioMark`, `overflow: hidden`, its content clipped to its padding box
+with the radius less the border (`PaddingBoxClip`, #220).
 
 ## API
 

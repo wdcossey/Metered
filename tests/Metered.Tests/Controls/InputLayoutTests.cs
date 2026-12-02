@@ -39,7 +39,7 @@ public class InputLayoutTests
         Assert.Equal(c.HasIconTrailing, input.Classes.Contains(":has-icon-trailing"));
 
         // Root: its border, radius, padding and font; the box Base Web lays out, its height its tallest item's.
-        var root = (Border)input.Part(Input.RootPart)!;
+        var root = (RadioMark)input.Part(Input.RootPart)!;
         Assert.Equal(new Thickness(c.RootBorder[0], c.RootBorder[1], c.RootBorder[2], c.RootBorder[3]), root.BorderThickness);
         Assert.Equal(new CornerRadius(c.RootRadius), root.CornerRadius);
         Assert.Equal(new Thickness(c.RootPadding[0], 0, c.RootPadding[1], 0), root.Padding);
