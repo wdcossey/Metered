@@ -111,4 +111,33 @@ public class PopoverKeyboardTests
         PopoverTests.Settle(scene);
         Assert.True(Hidden(popover), "an anchor above the page's top shown");
     }
+
+    // Only the view the keyboard cut gets its inset back: a list of a fixed height at the page's top lost nothing to it, so an
+    // anchor scrolled past its foot is out of view with the keyboard up as without.
+    [AvaloniaFact]
+    public void An_Anchor_Past_The_Foot_Of_A_List_The_Keyboard_Never_Cut_Stays_Out_Of_View()
+    {
+        var pane = new FakeInputPane { Docked = true };
+        var (popover, _, _) = PopoverTests.Fixed(10, 400, height: AnchorHeight);
+        popover.AutoFocus = false;
+        var list = new ScrollViewer { Height = 200, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
+            Content = new Panel { Height = 1000, Children = { popover } } };
+        var page = new ScrollViewer { Content = new Panel { Height = 2000, Children = { list } } };
+        using var scene = PopoverTests.Show(new KeyboardInset { InputPane = pane, Child = page });
+        list.Offset = new Vector(0, 300);
+        PopoverTests.Settle(scene);
+        popover.IsOpen = true;
+        PopoverTests.Settle(scene);
+        Assert.False(Hidden(popover));
+
+        // 100 below the list's foot: out of view.
+        list.Offset = new Vector(0, 100);
+        PopoverTests.Settle(scene);
+        Assert.True(Hidden(popover), "the scene doesn't test the bug: shown with no keyboard");
+
+        pane.Open(Keyboard);
+        PopoverTests.Settle(scene);
+        Assert.True(PopoverTests.BoxOf(list, scene).Bottom < Keyboard.Y, "the list reaches the keyboard");
+        Assert.True(Hidden(popover), "shown as the keyboard opened, its anchor still past the list's foot");
+    }
 }

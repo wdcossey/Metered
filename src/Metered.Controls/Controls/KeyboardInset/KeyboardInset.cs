@@ -292,15 +292,17 @@ public class KeyboardInset : Decorator
     }
 
     /// <summary>
-    /// Whether <paramref name="focused"/> is inside: in the decorator, or in a popup whose owner is (#208), as a popover's
-    /// content is, in the window's overlay layer but logically its popover's. A browser's popover is part of the document,
+    /// Whether <paramref name="focused"/> is inside: in the decorator, or in a popup in the same top level whose owner is
+    /// (#208), as a popover's content is, in the window's overlay layer but logically its popover's. A popup in a top level
+    /// of its own (a desktop's) is left out, as the class's remarks say. A browser's popover is part of the document,
     /// so the browser scrolls a field in one above the keyboard as any other; here the request to bring it into view goes
     /// from the popup's host to its <see cref="Popup"/>, and on to the page's scroll viewer, which scrolls the anchor and
     /// the popover placed against it.
     /// </summary>
     private bool Holds(Control focused) =>
         this.IsVisualAncestorOf(focused)
-        || (focused.GetLogicalAncestors().OfType<Popup>().FirstOrDefault() is { } popup && Holds(popup));
+        || (TopLevel.GetTopLevel(focused) == _top
+            && focused.GetLogicalAncestors().OfType<Popup>().FirstOrDefault() is { } popup && Holds(popup));
 
     /// <summary>
     /// A text box's caret, in the text box's own coordinates, where its text's scroller shows it; else null. Read from its

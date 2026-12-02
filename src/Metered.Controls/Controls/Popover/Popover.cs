@@ -716,7 +716,7 @@ public class Popover : TemplatedControl
             // In another popover's body, hidden while that one's anchor is out of view.
             if (HiddenBodies.TryGetValue(v, out _)) return true;
             if (v is ScrollContentPresenter view && view.TranslatePoint(default, _top) is { } at
-                && Tether.OutOfBoundaries(box, new Rect(at, view.Bounds.Size).Inflate(new Thickness(0, 0, 0, KeyboardInsetBelow(view)))))
+                && Tether.OutOfBoundaries(box, WithNoKeyboard(view, new Rect(at, view.Bounds.Size))))
             {
                 return true;
             }
@@ -726,21 +726,29 @@ public class Popover : TemplatedControl
     }
 
     /// <summary>
-    /// How much a phone's soft keyboard has cut off the foot of <paramref name="view"/>: the insets of the
-    /// <see cref="KeyboardInset"/>s round it. A view is tested as it would be with no keyboard (#208): a phone's browser
-    /// keeps its layout viewport, and the boxes popper.js's boundaries read, when the keyboard opens, and resizes only the
-    /// visual viewport (CSS Viewport Module Level 1, <c>interactive-widget</c>, <c>resizes-visual</c> its default; Chrome
-    /// on Android's since 108), so Base Web's popover is never out of view for a keyboard alone. Read with it, the
-    /// keyboard opened for a text field in a popover whose anchor it covers hid the body, and the focus with it, and so
-    /// the keyboard again. The whole inset is added to the view's foot: exact for a view that ends at the decorator's
-    /// foot, as a page's scroll viewer does; one that ends above it is tested a little long.
+    /// <paramref name="view"/>, at <paramref name="seen"/> in the top level, as it would be with no phone's soft keyboard
+    /// (#208): a view that ends at the foot of the room a <see cref="KeyboardInset"/> round it leaves above the keyboard
+    /// is the view the inset cut, and gets the inset back; any other (a list of a fixed height, a view above a footer)
+    /// lost nothing to it, and is tested as it is. A phone's browser keeps its layout viewport, and the boxes popper.js's
+    /// boundaries read, when the keyboard opens, and resizes only the visual viewport (CSS Viewport Module Level 1,
+    /// <c>interactive-widget</c>, <c>resizes-visual</c> its default; Chrome on Android's since 108), so Base Web's popover
+    /// is never out of view for a keyboard alone. Read with the cut, the keyboard opened for a text field in a popover
+    /// whose anchor it covers hid the body, and the focus with it, and so the keyboard again. The nearest decorator that
+    /// cut it counts: one inside another pads nothing more than the keyboard covers below the outer's room.
     /// </summary>
-    private static double KeyboardInsetBelow(Visual view)
+    private Rect WithNoKeyboard(Visual view, Rect seen)
     {
-        var below = 0.0;
+        if (_top is null) return seen;
         foreach (var inset in view.GetVisualAncestors().OfType<KeyboardInset>())
-            below += inset.Inset;
-        return below;
+        {
+            if (inset.Inset <= 0 || inset.TranslatePoint(default, _top) is not { } origin) continue;
+            var room = origin.Y + inset.Bounds.Height - inset.Padding.Bottom - inset.Inset;
+            // Layout rounds both to device pixels: a view whose foot is within one of the room's ends there.
+            if (Math.Abs(seen.Bottom - room) * _top.RenderScaling < 1)
+                return seen.Inflate(new Thickness(0, 0, 0, inset.Inset));
+        }
+
+        return seen;
     }
 
     /// <summary>The body hidden by <see cref="HideOutOfView"/> shown again, and the focus it had inside given back.</summary>
