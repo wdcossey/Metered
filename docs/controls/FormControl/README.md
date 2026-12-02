@@ -160,6 +160,8 @@ From the browser, since Base Web renders a block flow and a `<label htmlFor>`:
   dark; the gallery above, with a textarea in error (Metered's, known difference 9).
 - `Sample/FormControlPageTests`: the sample's page, 5: its place, its form controls as set, `{x:True}`, a tap on a label
   and on one with `HtmlFor` by name, and on the checkbox's, toggling it; the counters, the validation example.
+- `Sample/AutomationTreeTests`: the caption and the counter hidden while UI Automation reads the tree and shown again,
+  their parents reaching the window before any walk (#206, [Avalonia's issues](../../avalonia-issues.md), 7).
 
 The part themes are generated (`tools/tokens/form-control.js`): `styled-components.js`' functions evaluated on Base
 Web's theme with each colour replaced by its own name for every combination of disabled, error, positive, counter error

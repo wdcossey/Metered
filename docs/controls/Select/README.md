@@ -162,6 +162,9 @@ functions for every combination of states. 161 tests:
 - `SelectFrames` (5, and the gallery): drawn pixels of the control, a tag and a highlighted option; a tag's text drawn whole,
   its line centred in the tag (a string, and a number under another culture). `SelectPageTests` (4):
   the sample's page.
+- `Sample/AutomationTreeTests`: the clear icon, the arrow, the loading indicator and the value hidden while UI Automation
+  reads the tree and shown again, their parents reaching the window before any walk (#206,
+  [Avalonia's issues](../../avalonia-issues.md), 7).
 
 ## Known differences
 

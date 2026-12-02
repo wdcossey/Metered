@@ -124,6 +124,8 @@ offset's side is bound to the control's `HorizontalLength` or `VerticalLength`.
 - `Controls/BadgeFrames`: a pill's and a circle's round ends, light and dark; the part drawn and hit outside its anchor,
   for each component; the gallery (`METERED_FRAMES`).
 - `Sample/BadgePageTests`: the sample's page, 3.
+- `Sample/AutomationTreeTests`: the anchor taken away while UI Automation reads the tree and given back, its presenter's
+  parents reaching the window before any walk (#206, [Avalonia's issues](../../avalonia-issues.md), 7).
 
 ## Known differences
 
