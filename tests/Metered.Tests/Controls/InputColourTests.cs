@@ -42,7 +42,7 @@ public class InputColourTests
             Assert.True(input.IsFocused);
         }
 
-        var root = (Border)input.Part(Input.RootPart)!;
+        var root = (RadioMark)input.Part(Input.RootPart)!;
         Assert.Equal(c.RootBorder, Colour(Base(root, Border.BorderBrushProperty)));
         Assert.Equal(c.RootBackground, Colour(root.Background));
         var start = (ContentPresenter)input.Part(Input.StartEnhancerPart)!;

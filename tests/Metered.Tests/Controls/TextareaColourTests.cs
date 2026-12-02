@@ -39,7 +39,7 @@ public class TextareaColourTests
             Assert.True(textarea.IsFocused);
         }
 
-        var root = (Border)textarea.Part(Textarea.RootPart)!;
+        var root = (RadioMark)textarea.Part(Textarea.RootPart)!;
         Assert.Equal(c.RootBorder, InputColourTests.Colour(Base(root, Border.BorderBrushProperty)));
         Assert.Equal(c.RootBackground, InputColourTests.Colour(root.Background));
         var container = (Border)textarea.Part(BaseInput.InputContainerPart)!;

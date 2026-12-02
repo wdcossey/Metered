@@ -667,7 +667,7 @@ public class SelectTests
     {
         var (select, scene, _) = Make(s => s.IsLoading = true);
         using var _s = scene;
-        var control = select.P<Border>(Select.ControlContainerPart);
+        var control = select.P<RadioMark>(Select.ControlContainerPart);
         Assert.Contains(":loaded", control.Classes);
         var t = SelectOracle.Data.Transition;
         Assert.Equal("border, box-shadow, background-color", t.Property);

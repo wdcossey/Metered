@@ -37,7 +37,7 @@ public class SelectFrames
         var multi = new Select { Options = options, Multi = true, Value = SelectOracle.Value(options, ["Aqua"]) };
         using var scene = SelectKit.Show(new StackPanel { Margin = new Thickness(20), Spacing = 20, Children = { multi, single } }, SelectColourTests.Variant(theme));
         var frame = scene.Capture();
-        var control = single.P<Border>(Select.ControlContainerPart);
+        var control = single.P<RadioMark>(Select.ControlContainerPart);
         Assert.Equal(Color.Parse(rest.Background), At(scene, frame, control, control.Bounds.Width * 0.7, control.Bounds.Height / 2));
         var tag = (Visual)multi.Tags[0].Part(SelectTag.RootPart)!;
         Assert.Equal(Color.Parse(surface.Tag.Background), At(scene, frame, tag, 3, tag.Bounds.Height / 2));

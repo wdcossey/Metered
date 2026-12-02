@@ -10,8 +10,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:b="https://github.com/wdcossey/Metered">
   <!-- Root: the box: its 2 px border, radius and fill by state; the textarea's own width once it can be resized. -->
-  <ControlTheme x:Key="Textarea.StyledRoot" TargetType="Border">
-    <Setter Property="ClipToBounds" Value="True" />
+  <ControlTheme x:Key="Textarea.StyledRoot" TargetType="b:RadioMark">
+    <Setter Property="b:PaddingBoxClip.IsEnabled" Value="True" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="BorderThickness" Value="2" />
     <Setter Property="BorderBrush" Value="{DynamicResource colors.inputBorder}" />

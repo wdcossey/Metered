@@ -52,7 +52,7 @@ public class TagRoot : RadioMark, ICustomHitTest
     internal RoundedRect OverlayShape()
     {
         var box = new Rect(Bounds.Size);
-        var b = BorderThickness;
+        var b = LayoutThickness;
         var c = Clamp(CornerRadius, new Size(Math.Max(0, box.Width - b.Left - b.Right), Math.Max(0, box.Height - b.Top - b.Bottom)));
         // A corner with no radius stays square: CSS grows a box-shadow's corner only where it is rounded.
         static double Grow(double r, double by) => r > 0 ? r + by : 0;
