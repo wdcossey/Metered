@@ -3,7 +3,7 @@
 ## Scope
 
 Base Web 18.2.0 (npm `baseui`, pinned in `package.json`), mobile first, desktop supported. The
-research behind it: `R:\source\baseui-research\README.md`.
+research behind it: `docs/research.md`.
 
 ## Pilot (done, 2026-11-15)
 
@@ -74,7 +74,7 @@ Borrowed from Cornflower and Avonic (2026-11-16):
 
 ## Still to borrow from Cornflower and Avonic
 
-Reviewed 2026-11-16 and left for when each is needed. Paths are in `R:\source\CornflowerUI`
+Reviewed 2026-11-16 and left for when each is needed. Paths are in CornflowerUI's repository
 unless Avonic is named.
 
 | What | Where it is there | Take it when |
@@ -83,7 +83,7 @@ unless Avonic is named.
 
 ## Inventory
 
-By the research's grouping (`R:\source\baseui-research\README.md` §5): first the controls that
+By the research's grouping (`docs/research.md` §5): first the controls that
 theme Avalonia's (checkbox, radio, switch, input, textarea, slider, progress bar, spinner, tabs,
 tooltip, popover, menu, select), then the small new ones, then the overlays and navigation.
 
