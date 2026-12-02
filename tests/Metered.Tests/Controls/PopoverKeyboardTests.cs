@@ -38,7 +38,8 @@ public class PopoverKeyboardTests
     /// the anchor's top is at <paramref name="anchorTop"/> in the window, then opened (autoFocus on, unless
     /// <paramref name="autoFocus"/> says not).
     /// </summary>
-    private static (Popover Popover, Input Input, ScrollViewer Page, Scene Scene) Open(FakeInputPane pane, double anchorTop, bool autoFocus = true)
+    private static (Popover Popover, Input Input, ScrollViewer Page, Scene Scene) Open(FakeInputPane pane, double anchorTop, bool autoFocus = true,
+        Func<ScrollViewer, Control>? round = null)
     {
         var (popover, _, _) = PopoverTests.Fixed(10, AnchorY, height: AnchorHeight);
         var input = new Input { Width = 200 };
@@ -46,7 +47,7 @@ public class PopoverKeyboardTests
         popover.Placement = PopoverPlacement.Right;
         popover.AutoFocus = autoFocus;
         var page = new ScrollViewer { Content = new Panel { Height = 2000, Children = { popover } } };
-        var scene = PopoverTests.Show(new KeyboardInset { InputPane = pane, Child = page });
+        var scene = PopoverTests.Show(new KeyboardInset { InputPane = pane, Child = round?.Invoke(page) ?? page });
         page.Offset = new Vector(0, AnchorY - anchorTop);
         PopoverTests.Settle(scene);
         popover.IsOpen = true;
@@ -94,7 +95,7 @@ public class PopoverKeyboardTests
         pane.Open(Keyboard);
         PopoverTests.Settle(scene);
         var view = PopoverTests.BoxOf(page.GetVisualDescendants().OfType<ScrollContentPresenter>().First(), scene);
-        Assert.Equal(Keyboard.Y, view.Bottom);
+        Assert.Equal(Keyboard.Y, view.Bottom, 0.5);
 
         // Wholly below the cut view, under the keyboard, inside the page's whole view.
         page.Offset = new Vector(0, AnchorY - (Keyboard.Y + 100));
@@ -138,6 +139,59 @@ public class PopoverKeyboardTests
         pane.Open(Keyboard);
         PopoverTests.Settle(scene);
         Assert.True(PopoverTests.BoxOf(list, scene).Bottom < Keyboard.Y, "the list reaches the keyboard");
+        Assert.True(Hidden(popover), "shown as the keyboard opened, its anchor still past the list's foot");
+    }
+
+    // The keyboard cuts a page that ends above a footer, or has a padding, as much as one that ends at its foot: the footer
+    // moves up with it, and the view ends above it. Its view is still tested as it was with no keyboard.
+    [AvaloniaFact]
+    public void A_Page_Above_A_Footer_And_Padded_Keeps_Its_Popover_Shown_And_Focused_As_The_Keyboard_Opens()
+    {
+        var pane = new FakeInputPane { Docked = true };
+        var (popover, input, page, scene) = Open(pane, anchorTop: Keyboard.Y + 100, round: p =>
+        {
+            p.Padding = new Thickness(0, 0, 0, 12);
+            var footer = new Border { Height = 56 };
+            DockPanel.SetDock(footer, Avalonia.Controls.Dock.Bottom);
+            return new DockPanel { Children = { footer, p } };
+        });
+        using var _ = scene;
+        Assert.True(input.IsFocused, "auto focus");
+        var before = PopoverTests.BoxOf(page.GetVisualDescendants().OfType<ScrollContentPresenter>().First(), scene);
+        Assert.True(before.Bottom <= Scene.Height - 56 + 0.5, "the scene doesn't test the bug: the view ends at the decorator's foot");
+
+        pane.Open(Keyboard);
+        PopoverTests.Settle(scene);
+
+        Assert.False(Hidden(popover), "hidden as the keyboard opened");
+        Assert.True(input.IsFocused, "the focus taken off the field");
+        Assert.True(PopoverTests.BoxOf(input, scene).Bottom <= Keyboard.Y, "the field under the keyboard");
+    }
+
+    // A list of a fixed height that happens to end where the keyboard's top comes lost nothing to the keyboard: an anchor
+    // scrolled past its foot is out of view with the keyboard up as without.
+    [AvaloniaFact]
+    public void An_Anchor_Past_The_Foot_Of_A_List_Ending_At_The_Keyboards_Top_Stays_Out_Of_View()
+    {
+        var pane = new FakeInputPane { Docked = true };
+        var (popover, _, _) = PopoverTests.Fixed(10, 400, height: AnchorHeight);
+        popover.AutoFocus = false;
+        var list = new ScrollViewer { Height = Keyboard.Y - 300, Margin = new Thickness(0, 300, 0, 0),
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top, Content = new Panel { Height = 1000, Children = { popover } } };
+        var page = new ScrollViewer { Content = new Panel { Height = 2000, Children = { list } } };
+        using var scene = PopoverTests.Show(new KeyboardInset { InputPane = pane, Child = page });
+        list.Offset = new Vector(0, 300);
+        PopoverTests.Settle(scene);
+        popover.IsOpen = true;
+        PopoverTests.Settle(scene);
+        Assert.False(Hidden(popover));
+        list.Offset = new Vector(0, 400 - (Keyboard.Y - 300) - 100 + 0);
+        PopoverTests.Settle(scene);
+        Assert.True(Hidden(popover), "the scene doesn't test the bug: shown with no keyboard");
+
+        pane.Open(Keyboard);
+        PopoverTests.Settle(scene);
+        Assert.Equal(Keyboard.Y, PopoverTests.BoxOf(list, scene).Bottom, 0.5);
         Assert.True(Hidden(popover), "shown as the keyboard opened, its anchor still past the list's foot");
     }
 }

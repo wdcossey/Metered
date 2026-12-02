@@ -171,6 +171,9 @@ public class Popover : TemplatedControl
 
     /// <summary>Every popover's body hidden while its anchor is out of view: an anchor inside one is out of view with it.</summary>
     private static readonly ConditionalWeakTable<Visual, object> HiddenBodies = [];
+
+    /// <summary>Each scroll viewer's view's height as it was last read with no keyboard (<see cref="WithNoKeyboard"/>).</summary>
+    private static readonly ConditionalWeakTable<ScrollContentPresenter, StrongBox<double>> ViewHeights = [];
     private IInputElement? _hiddenFocus;
     private IDisposable? _animateIn, _animateOut, _animateOutComplete, _enter, _leave;
     private (int Time, Easing? Easing, Transitions Transitions)? _exit;
@@ -727,28 +730,34 @@ public class Popover : TemplatedControl
 
     /// <summary>
     /// <paramref name="view"/>, at <paramref name="seen"/> in the top level, as it would be with no phone's soft keyboard
-    /// (#208): a view that ends at the foot of the room a <see cref="KeyboardInset"/> round it leaves above the keyboard
-    /// is the view the inset cut, and gets the inset back; any other (a list of a fixed height, a view above a footer)
-    /// lost nothing to it, and is tested as it is. A phone's browser keeps its layout viewport, and the boxes popper.js's
-    /// boundaries read, when the keyboard opens, and resizes only the visual viewport (CSS Viewport Module Level 1,
-    /// <c>interactive-widget</c>, <c>resizes-visual</c> its default; Chrome on Android's since 108), so Base Web's popover
-    /// is never out of view for a keyboard alone. Read with the cut, the keyboard opened for a text field in a popover
-    /// whose anchor it covers hid the body, and the focus with it, and so the keyboard again. The nearest decorator that
-    /// cut it counts: one inside another pads nothing more than the keyboard covers below the outer's room.
+    /// (#208). A phone's browser keeps its layout viewport, and the boxes popper.js's boundaries read, when the keyboard
+    /// opens, and resizes only the visual viewport (CSS Viewport Module Level 1, <c>interactive-widget</c>,
+    /// <c>resizes-visual</c> its default; Chrome on Android's since 108), so Base Web's popover is never out of view for a
+    /// keyboard alone. Read with the cut a <see cref="KeyboardInset"/> makes, the keyboard opened for a text field in a
+    /// popover whose anchor it covers hid the body, and the focus with it, and so the keyboard again.
+    /// <para>While no decorator round it has an inset, the view's height is kept (<see cref="ViewHeights"/>); while one
+    /// has, the view is tested as high as that, if it is now less, so whatever the keyboard cut off it (a view above a
+    /// footer, one with padding or a bar) is given back, and a view the keyboard never touched (a list of a fixed height) is
+    /// tested as it is. A view first seen with the keyboard up (a popover opened then) has no height kept: it gets the
+    /// inset back if its foot is at the foot of the room the nearest decorator with an inset leaves above the keyboard,
+    /// the view that decorator cut.</para>
     /// </summary>
-    private Rect WithNoKeyboard(Visual view, Rect seen)
+    private Rect WithNoKeyboard(ScrollContentPresenter view, Rect seen)
     {
         if (_top is null) return seen;
-        foreach (var inset in view.GetVisualAncestors().OfType<KeyboardInset>())
+        var cut = view.GetVisualAncestors().OfType<KeyboardInset>().FirstOrDefault(k => k.Inset > 0);
+        if (cut is null)
         {
-            if (inset.Inset <= 0 || inset.TranslatePoint(default, _top) is not { } origin) continue;
-            var room = origin.Y + inset.Bounds.Height - inset.Padding.Bottom - inset.Inset;
-            // Layout rounds both to device pixels: a view whose foot is within one of the room's ends there.
-            if (Math.Abs(seen.Bottom - room) * _top.RenderScaling < 1)
-                return seen.Inflate(new Thickness(0, 0, 0, inset.Inset));
+            ViewHeights.AddOrUpdate(view, new StrongBox<double>(seen.Height));
+            return seen;
         }
 
-        return seen;
+        if (ViewHeights.TryGetValue(view, out var kept))
+            return kept.Value > seen.Height ? seen.WithHeight(kept.Value) : seen;
+        if (cut.TranslatePoint(default, _top) is not { } origin) return seen;
+        var room = origin.Y + cut.Bounds.Height - cut.Padding.Bottom - cut.Inset;
+        // Layout rounds both to device pixels: a view whose foot is within one of the room's ends there.
+        return Math.Abs(seen.Bottom - room) * _top.RenderScaling < 1 ? seen.Inflate(new Thickness(0, 0, 0, cut.Inset)) : seen;
     }
 
     /// <summary>The body hidden by <see cref="HideOutOfView"/> shown again, and the focus it had inside given back.</summary>
