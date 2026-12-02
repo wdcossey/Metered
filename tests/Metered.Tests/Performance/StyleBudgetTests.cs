@@ -11,10 +11,11 @@ namespace Metered.Tests.Performance;
 
 /// <summary>
 /// The style budget. Avalonia checks every global rule against every element, in any app, even one
-/// that uses none of these controls, at about 30 ns per alternative between commas (Avonic's
-/// measurement). Rules inside a <c>ControlTheme</c> cost only the controls that use it, and all of
-/// Metered's styling is there (ADR 0001), so the limits are Cornflower's, far below Avonic's. Going
-/// over means adding fewer rules, or raising a limit here on purpose and saying so in the commit.
+/// that uses none of these controls, at about 30 ns per alternative between commas (an earlier
+/// measurement on one desktop PC; docs/performance/README.md). Rules inside a <c>ControlTheme</c> cost
+/// only the controls that use it, and all of Metered's styling is there (ADR 0001), so the limits are
+/// low. Going over means adding fewer rules, or raising a limit here on purpose and saying so in the
+/// commit.
 /// What a control's own theme costs isn't counted here: that is the cost spike's. See
 /// docs/performance/README.md.
 /// </summary>
@@ -95,7 +96,7 @@ public class StyleBudgetTests
         _ => throw new ArgumentOutOfRangeException(nameof(name)),
     };
 
-    // 385 ns at a depth of 20, against about 27 (Avonic's measurement).
+    // 385 ns at a depth of 20, against about 27 (an earlier measurement; docs/performance/README.md).
     [AvaloniaTheory]
     [MemberData(nameof(CommonElements))]
     public void No_Rule_Walks_The_Ancestors_Of_A_Common_Element(string name)

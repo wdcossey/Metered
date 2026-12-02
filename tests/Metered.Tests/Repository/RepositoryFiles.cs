@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 namespace Metered.Tests.Repository;
 
-/// <summary>The repository as git sees it, for the guards. From Cornflower's MicrosoftFileGuard.</summary>
+/// <summary>The repository as git sees it, for the guards.</summary>
 internal static class RepositoryFiles
 {
     /// <summary>The files git would commit: tracked, plus untracked files that aren't ignored.</summary>

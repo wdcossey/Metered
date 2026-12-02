@@ -10,7 +10,7 @@ using Metered.Themes;
 namespace Metered.Tests.Performance;
 
 /// <summary>
-/// The sample's line in a Debug build (from Cornflower's). The shell's use of it, with its own time, is held in
+/// The sample's line in a Debug build. The shell's use of it, with its own time, is held in
 /// <c>Sample/PageTimingTests</c>.
 /// </summary>
 public class PerformanceMonitorTests

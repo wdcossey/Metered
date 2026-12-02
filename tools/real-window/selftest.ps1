@@ -3,7 +3,7 @@
 # and that every page it opens and every control it finds by name is in the sample. Takes no input and opens no window, so
 # it runs on any OS, as CI's generated job runs it:
 #   pwsh -NoProfile -File tools/real-window/selftest.ps1
-# Exits 1 if a check fails. From Cornflower's tools/real-window/selftest.ps1.
+# Exits 1 if a check fails.
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'helpers.ps1')
 

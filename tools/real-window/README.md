@@ -1,8 +1,7 @@
 # tools/real-window
 
 The desktop sample in a real window, with real input: the mouse, the keyboard and touch through Windows' touch injection.
-Headless tests can't see everything: in Avonic, the first run of its version of this found a control bug that 1,486
-tests had missed.
+Headless tests can't see everything.
 
 **It takes over the cursor and focus for a few seconds a page, so ask first** (PROCESS §2), and run it through the
 desktop lease, which other projects' sessions share. It puts the cursor back and closes only the window it opened.
@@ -202,7 +201,3 @@ pwsh -NoProfile -File tools/real-window/selftest.ps1
 The frames come from the screen, not `PrintWindow`, which offsets a window by its invisible border, and that looks like a
 bug in the app. They are the window's client area: UI Automation reports that as the window's bounds.
 
-Ported from Cornflower's `tools/real-window/` (`wdcossey/CornflowerUI`), which came from Avonic's: the window, the input,
-touch, the pixel reads, the frames, the every-page loop, `-Only`, the pure helpers and the self-test. Metered's own: the
-sections after the loop, the sizes read from the sample's XAML and the lengths from the themes, `Mark`, `After`,
-`TapVerdict`, `Reveal`, `Inner` and the wheel.

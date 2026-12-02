@@ -17,8 +17,8 @@ namespace Metered.Sample;
 /// The sample's catalogue: the list of <see cref="SamplePageAttribute"/> pages, or one of them, under a bar with Back,
 /// the page's title and the Light/Dark switch. <see cref="MainWindow"/> holds one on desktop, and <see cref="App"/> shows
 /// one as a phone's view. Back is the Back button, or Avalonia's back request (Alt+Left on desktop, the back button or
-/// gesture on a phone) once nothing else on its route has taken it. From Cornflower's, without its page transition and
-/// its rail: Base Web has neither, so a page takes the list's place at once. The list, or the page in its place, is in a
+/// gesture on a phone) once nothing else on its route has taken it. It has no page transition and
+/// no rail: Base Web has neither, so a page takes the list's place at once. The list, or the page in its place, is in a
 /// <see cref="KeyboardInset"/>, so that on a phone it ends above the soft keyboard and its focused input is brought into
 /// view, as a phone's browser does (#108).
 /// <para>
@@ -188,7 +188,7 @@ public partial class SampleShell : UserControl
     /// The page's first frame has drawn. An animation-frame callback runs at the start of a render pass, before that
     /// pass's layout, so a view or safe area that changed since (as a phone's does while it starts) would be in the facts
     /// but not yet in the page's size. So the line waits for this pass to finish: a job just below the render pass's
-    /// priority runs once its layout and frame are done (Cornflower's finding, on its Pixel).
+    /// priority runs once its layout and frame are done (as seen on a Pixel).
     /// </summary>
     private void Drawn(Opening opening, TopLevel top)
     {

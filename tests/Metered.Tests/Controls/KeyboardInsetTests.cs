@@ -148,9 +148,9 @@ public class KeyboardInsetTests
     [AvaloniaFact]
     public void A_Keyboard_Beside_The_Window_Pads_Nothing()
     {
-        // Windows' touch keyboard floating beside the window, as Avonic measured it on Windows 11 at 125% (its #189): at
-        // 547.2, 797.6, 1194.4 x 488 in the client's coordinates, right of a 389.6 wide window. Its top is 46.4 above the
-        // scene's foot, but it covers none of it (#120).
+        // Windows' touch keyboard floating beside the window, as measured on Windows 11 at 125%: at 547.2, 797.6,
+        // 1194.4 x 488 in the client's coordinates, right of a 389.6 wide window. Its top is 46.4 above the scene's
+        // foot, but it covers none of it (#120).
         var pane = new FakeInputPane();
         var child = new Border();
         var inset = new KeyboardInset { InputPane = pane, Child = child };

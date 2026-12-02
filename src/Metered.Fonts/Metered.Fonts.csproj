@@ -21,7 +21,7 @@
     <AvaloniaResource Include="..\..\fonts\*\*.ttf" Link="Assets\%(Filename)%(Extension)" />
   </ItemGroup>
 
-  <!-- Each family's licence travels with its fonts, as Cornflower's does; and Base Web's notice, whose family names the
+  <!-- Each family's licence travels with its fonts; and Base Web's notice, whose family names the
        mapping takes (baseui/themes/shared/typography.js). -->
   <ItemGroup>
     <None Include="..\..\fonts\InstrumentSans\OFL.txt" Link="Licences\InstrumentSans\OFL.txt" Pack="true" PackagePath="fonts/InstrumentSans/OFL.txt" />

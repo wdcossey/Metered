@@ -10,7 +10,7 @@ namespace Metered.Tests.Performance;
 /// Which global style rules an element is checked against, from Avalonia's own diagnostics. See
 /// docs/performance/README.md. Counts are exact, so CI can rely on them. The time of each check
 /// isn't: tracing costs more than the check does; the cost spike (<c>Spikes/StyleCostSpike</c>)
-/// measures time, with tracing off. From Cornflower's and Avonic's StyleTrace.
+/// measures time, with tracing off.
 /// </summary>
 internal static class StyleTrace
 {
@@ -112,10 +112,10 @@ internal static class StyleTrace
 
     /// <summary>
     /// Whether a common element can get as far as a descendant combinator, which then looks at
-    /// every ancestor. A name on the element stops that, because it can't change. Cornflower also
-    /// lets one of its own controls after the combinator stop it; Metered doesn't, as its
-    /// <c>Button</c> shares its name with Avalonia's, and the parts' looks are in
-    /// <c>ControlTheme</c>s (ADR 0001), so no global rule needs one.
+    /// every ancestor. A name on the element stops that, because it can't change. One of Metered's
+    /// own controls after the combinator doesn't stop it, as its <c>Button</c> shares its name with
+    /// Avalonia's, and the parts' looks are in <c>ControlTheme</c>s (ADR 0001), so no global rule needs
+    /// one.
     /// </summary>
     public static bool WalksAncestors(string alternative)
     {

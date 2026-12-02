@@ -90,8 +90,8 @@ public class KeyboardInset : Decorator
     /// The input pane read in place of the top level's, for a test: Avalonia's headless platform has none, and a top
     /// level's <see cref="TopLevel.InputPane"/> can't be set, so a test needs a way in. An interface of its own, as C#
     /// can't implement <see cref="IInputPane"/> (its reference assembly is <c>[NotClientImplementable]</c>, with an
-    /// internal member), and it carries the insets' change too. A pane made at runtime by <c>DispatchProxy</c>, as Avonic's
-    /// tests make one, would also do, with an <see cref="IInsetsManager"/> made the same way. Set before the decorator is
+    /// internal member), and it carries the insets' change too. A pane made at runtime by <c>DispatchProxy</c> would also
+    /// do, with an <see cref="IInsetsManager"/> made the same way. Set before the decorator is
     /// attached.
     /// </summary>
     internal IPane? InputPane { get; set; }
@@ -107,7 +107,7 @@ public class KeyboardInset : Decorator
         /// Whether the keyboard is the screen's own, docked across the view, as on Android and iOS: its rect is then read
         /// for its top alone. Android's spans the client's width as it was when the insets came, which a rotation can leave
         /// stale, and iOS's is UIKit's keyboard frame in the screen's coordinates, which an iPad's window in Split View
-        /// doesn't share (Avonic's <c>KeyboardAssist.CoveredHeight</c>). Elsewhere (Windows' touch keyboard, which can
+        /// doesn't share. Elsewhere (Windows' touch keyboard, which can
         /// float beside the window) its sides are read too.
         /// </summary>
         bool Docked { get; }
