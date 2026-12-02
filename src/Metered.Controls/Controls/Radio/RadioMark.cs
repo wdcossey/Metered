@@ -84,17 +84,24 @@ public class RadioMark : Decorator
         else if (change.Property == OutlineBrushProperty || change.Property == OutlineThicknessProperty) _outlinePen = null;
     }
 
+    /// <summary>
+    /// The border's widths as laid out and drawn: whole device pixels when the layout is rounded, as a
+    /// <see cref="Border"/>'s are and as a browser snaps a border's width.
+    /// </summary>
+    internal Thickness LayoutThickness =>
+        UseLayoutRounding ? LayoutHelper.RoundLayoutThickness(BorderThickness, LayoutHelper.GetLayoutScale(this)) : BorderThickness;
+
     protected override Size MeasureOverride(Size availableSize) =>
-        LayoutHelper.MeasureChild(Child, availableSize, Padding, BorderThickness);
+        LayoutHelper.MeasureChild(Child, availableSize, Padding, LayoutThickness);
 
     protected override Size ArrangeOverride(Size finalSize) =>
-        LayoutHelper.ArrangeChild(Child, finalSize, Padding, BorderThickness);
+        LayoutHelper.ArrangeChild(Child, finalSize, Padding, LayoutThickness);
 
     public override void Render(DrawingContext context)
     {
         var box = new Rect(Bounds.Size);
         var outer = Clamp(CornerRadius, box.Size);
-        var b = BorderThickness;
+        var b = LayoutThickness;
         var inside = box.Deflate(b);
         // The padding box's corners: the border box's, less the border.
         var inner = Clamp(new CornerRadius(
@@ -112,13 +119,14 @@ public class RadioMark : Decorator
                 var half = b.Left / 2;
                 var r = new CornerRadius(Math.Max(0, outer.TopLeft - half), Math.Max(0, outer.TopRight - half),
                     Math.Max(0, outer.BottomRight - half), Math.Max(0, outer.BottomLeft - half));
-                _borderPen ??= new ImmutablePen(border.ToImmutable(), b.Left);
+                if (_borderPen is null || _borderPen.Thickness != b.Left) _borderPen = new ImmutablePen(border.ToImmutable(), b.Left);
                 context.DrawRectangle(null, _borderPen, new RoundedRect(box.Deflate(half), r));
             }
             else
             {
-                // Sides of different widths: the box less its padding box.
-                context.DrawGeometry(border, null, new CombinedGeometry(GeometryCombineMode.Exclude, Box(box, outer), Box(inside, inner)));
+                // Sides of different widths: the box less its padding box, its corners elliptical where the widths beside
+                // them differ (CSS's corner shaping, as PaddingBoxClip clips the content).
+                context.DrawGeometry(border, null, new CombinedGeometry(GeometryCombineMode.Exclude, Box(box, outer), PaddingBoxClip.Geometry(box.Size, b, outer)));
             }
         }
 

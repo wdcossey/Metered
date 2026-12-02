@@ -54,7 +54,7 @@ renders it (`tag/tag.js`, `tag/styled-components.js`), its scenarios and tests (
 
 **Parts**, by Base Web's override keys. The template's: `Popover` (the dropdown's: a `ControlledPopover`, the root its
 anchor), `Root`, `ControlContainer` (a `RadioMark`, drawn as CSS draws its 2 px border and radius, and `overflow:
-hidden`: its content clipped to its padding box, the radius less the border, by `PaddingBoxClip`, #220), `ValueContainer` (a `SelectValueContainer`: CSS's flex row, wrapping for multi),
+hidden`: its content clipped to its padding box, the radius less the border, by `PaddingBoxClip`, #220; an app's override of it targets `RadioMark`, not the `Border` it was before), `ValueContainer` (a `SelectValueContainer`: CSS's flex row, wrapping for multi),
 `SingleValue`, `InputContainer` (a `SelectInputContainer`), `Input` (a `SelectInput`, Base Web's `AutosizeInput`: a bare
 text box as wide as its text and 2 px), `Placeholder`, `IconsContainer`, `LoadingIndicator` (a `SpinnerRing`),
 `ClearIcon`, `SelectArrow`, `SearchIconContainer`, `SearchIcon` (each icon an `InputIcon` with Base Web's own path). The

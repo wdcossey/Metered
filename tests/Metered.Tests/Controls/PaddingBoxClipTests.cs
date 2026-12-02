@@ -85,6 +85,26 @@ public class PaddingBoxClipTests
         }
     }
 
+    [AvaloniaFact]
+    public void At_a_phones_scaling_the_border_is_whole_device_pixels_and_the_clip_follows_it()
+    {
+        // At 2.625, 2 px is 5.25 device pixels: a browser draws a border a whole number of device pixels wide, 5, as an
+        // Avalonia Border lays one out; the container starts 5 device pixels in and the clip at the same edge.
+        var input = new Input { Text = "Value" };
+        using var scene = new Scene(new StackPanel { Margin = new Thickness(20, 40, 20, 20), Children = { input } });
+        scene.Window.SetRenderScaling(2.625);
+        scene.Pump();
+        var root = (RadioMark)input.Part(Input.RootPart)!;
+        var grid = (Control)root.Child!;
+        Assert.Equal(5 / 2.625, grid.Bounds.X, 6);
+        Assert.Equal(5 / 2.625, grid.Bounds.Y, 6);
+        var clip = grid.Clip!.Bounds;
+        Assert.Equal(0, clip.X, 4);
+        Assert.Equal(0, clip.Y, 4);
+        Assert.Equal(root.Bounds.Width - 10 / 2.625, clip.Width, 4);
+        Assert.Equal(root.Bounds.Height - 10 / 2.625, clip.Height, 4);
+    }
+
     // ---- The geometry, against CSS's rules ----
 
     [AvaloniaFact]
@@ -135,6 +155,12 @@ public class PaddingBoxClipTests
         box.Width = 120;
         scene.Pump();
         Assert.Equal(new Rect(-3, -3, 116, 36), child.Clip!.Bounds);
+
+        // Laid out again with nothing changed: the same clip, not a new one.
+        var clip = child.Clip;
+        box.InvalidateMeasure();
+        scene.Pump();
+        Assert.Same(clip, child.Clip);
 
         // Turned off: the clip goes.
         PaddingBoxClip.SetIsEnabled(box, false);

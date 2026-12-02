@@ -19,7 +19,7 @@ namespace Metered.Controls;
 /// child leaves. The radii are <see cref="Border.CornerRadiusProperty"/> as CSS's <c>border-radius</c>, scaled down
 /// together where two on one side add up to more than its length, as CSS scales them (§5.5 "Overlapping Curves"); the
 /// border's widths are <see cref="Border.BorderThicknessProperty"/>, rounded to device pixels as a <see cref="Border"/>
-/// draws them when it rounds its layout. A child whose <see cref="Visual.Clip"/> is someone else's keeps it.</para>
+/// and a <see cref="RadioMark"/> draw them when they round their layout. A child whose <see cref="Visual.Clip"/> is someone else's keeps it.</para>
 /// <para>A <see cref="RadioMark"/> draws its corners as CSS does, its radius the border box's; a <see cref="Border"/>
 /// strokes its border round its radius, so its own corners are half the border's width rounder outside and in, and only
 /// its child's are CSS's. Metered's parts that are Base Web's <c>overflow: hidden</c> boxes are RadioMarks.</para>
@@ -114,6 +114,7 @@ public static class PaddingBoxClip
         private readonly Decorator _box;
         private Control? _child;
         private Geometry? _clip;
+        private (Size, Thickness, CornerRadius, Point) _shape;
 
         public Clipper(Decorator box)
         {
@@ -173,9 +174,13 @@ public static class PaddingBoxClip
             // A clip that isn't ours is left alone.
             if (child.Clip is not null && !ReferenceEquals(child.Clip, _clip)) return;
             var border = _box.GetValue(Border.BorderThicknessProperty);
-            // Where the border's inner edge is drawn: a Border rounds its width to device pixels, a RadioMark doesn't.
-            if (_box is Border && _box.UseLayoutRounding) border = LayoutHelper.RoundLayoutThickness(border, LayoutHelper.GetLayoutScale(_box));
-            _clip = Geometry(_box.Bounds.Size, border, _box.GetValue(Border.CornerRadiusProperty), child.Bounds.Position);
+            // Where the border's inner edge is drawn: a Border and a RadioMark round its width to device pixels.
+            if (_box.UseLayoutRounding) border = LayoutHelper.RoundLayoutThickness(border, LayoutHelper.GetLayoutScale(_box));
+            var shape = (_box.Bounds.Size, border, _box.GetValue(Border.CornerRadiusProperty), child.Bounds.Position);
+            // The same shape where it is: the clip it has.
+            if (_clip is not null && ReferenceEquals(child.Clip, _clip) && shape == _shape) return;
+            _shape = shape;
+            _clip = Geometry(shape.Size, border, shape.Item3, shape.Position);
             child.Clip = _clip;
         }
     }
