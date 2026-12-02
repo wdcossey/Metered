@@ -302,7 +302,7 @@ entrance's transition and the hover body's pointer as Base Web's.
    (popper.js runs `hide` only after `preventOverflow`; a child menu has it off). Built on the overlay layer's host, as
    the safe area's cut is: a template whose popup isn't in the overlay layer hides nothing. Tested in
    `PopoverOutOfViewTests`.
-   **A phone's keyboard doesn't put an anchor out of view** (#208): a scroll viewer's view is tested as it is with no
+   **A phone's keyboard doesn't put an anchor out of view** (#208; kept 2026-12-02): a scroll viewer's view is tested as it is with no
    keyboard: its height read while no `KeyboardInset` round it has an inset is kept, and with the keyboard up it is
    tested as high as that, so whatever the keyboard cut off it (a page ending at the decorator's foot, or above a footer,
    or padded) is given back, and a view the keyboard never touched (a list of a fixed height) is tested as it is. A view
