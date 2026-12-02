@@ -216,7 +216,11 @@ theme's entrance, so its opacity goes over them the moment the state changes.
   popper.js's `hide` test on each side, the anchor touching the edge shown and a pixel past it hidden; `Follow` moving with
   its anchor over the bar; the property changed while hidden; opened while its anchor is out of view, then shown with its
   entrance; closed while hidden and opened again; no scroll viewer, never hidden; an anchor in a strip the page scrolled
-  away; a popover in a hidden popover's content; focus inside taken off and given back, or left where it went; Back
+  away; a popover in a hidden popover's content; focus inside taken off and given back, or left where it went; opened by
+  a click or a tap on a focusable anchor, the focus inside left on nothing as it is hidden (not on the anchor), the page
+  kept where it was scrolled, also as the window is activated again, and the focus given back as it is shown, or left
+  on a button the user clicked meanwhile or where an app moved it as it left, and Escape after it is shown giving the
+  focus back to the anchor (#214); Back
   passing over it while hidden; set by a style; a Tooltip, Select's
   dropdown and a Menu's child menu (its option scrolled out of its parent's list) hidden the same; its body hidden, its
   host left shown, empty, and the UI Automation tree holding together through a hiding and a showing; its body shown
@@ -288,8 +292,13 @@ entrance's transition and the hover body's pointer as Base Web's.
    scroll viewer's view (the `ScrollContentPresenter`'s box), the popover's layer is hidden (its body; its popup's host
    stays shown, empty, #195): not drawn, not hit. It stays open (`IsOpen` doesn't change, no `Open` or `Close`), keeps its layer (Escape and a press
    outside still reach it and close it; Avalonia's back request passes over it, to the layer below or the app, as there
-   is nothing seen to close), loses the focus it held while hidden (Avalonia takes focus off an element hidden, as a
-   browser's focus fixup does) and gets it back as it is shown, unless the focus has gone elsewhere meanwhile; a
+   is nothing seen to close), loses the focus it held while hidden, to nothing, as a browser's focus fixup leaves it on
+   the body (Avalonia would give it to the element its window's focus scope last had, the anchor when a click or a tap
+   on a focusable one opened it, and the page's scroll viewer would bring that into view, snapping the page back: the
+   popover sends that move to nothing, and has the window forget that element while hidden, which its activation would
+   focus too, giving it back as the body is shown or the opening ends, so closing still gives the focus to the anchor,
+   #214, docs/avalonia-issues.md §8) and gets it back as it is shown, unless the
+   focus has gone elsewhere meanwhile; a
    Select's keys still drive its hidden dropdown, as the select keeps the focus, and is placed again as it is shown, as soon as any of the anchor is in view, where
    popper.js puts it then. "Wholly out" is popper.js 1.16.1's own `hide` modifier (`dist/popper.js`, `function hide`): the
    reference's rectangle against `preventOverflow`'s boundaries, which are the anchor's scroll parent's own box when it

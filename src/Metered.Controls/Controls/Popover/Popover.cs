@@ -175,6 +175,9 @@ public class Popover : TemplatedControl
     /// <summary>Each scroll viewer's view's height as it was last read with no keyboard (<see cref="WithNoKeyboard"/>).</summary>
     private static readonly ConditionalWeakTable<ScrollContentPresenter, StrongBox<double>> ViewHeights = [];
     private IInputElement? _hiddenFocus;
+
+    /// <summary>The element the window's focus scope had, forgotten while the body is hidden (<see cref="HideOutOfView"/>, #214).</summary>
+    private object? _scopeFocus;
     private IDisposable? _animateIn, _animateOut, _animateOutComplete, _enter, _leave;
     private (int Time, Easing? Easing, Transitions Transitions)? _exit;
     private Animatable? _exiting;
@@ -563,6 +566,7 @@ public class Popover : TemplatedControl
         // its popup is closed, so it is never drawn for a moment where it last was; a popup left open as the popover leaves
         // the tree is closed after it, so its body stays hidden until the next opening shows it (Mount).
         var hidden = _hidden;
+        GiveScopeFocusBack();
         _hidden = null;
         _hiddenFocus = null;
         _host = null;
@@ -701,14 +705,79 @@ public class Popover : TemplatedControl
         }
 
         if (_host is null || _hidden is not null || _parts[BodyPart] is not Visual body) return;
-        // The focus inside is taken off as it is hidden (Avalonia's, as a browser's focus leaves a hidden element): given
-        // back as it is shown, unless it has gone somewhere since.
+        // The focus inside is taken off as it is hidden: given back as it is shown, unless it has gone somewhere since.
         var focused = _top?.FocusManager?.GetFocusedElement();
         _hiddenFocus = focused is Visual f && Layers.IsWithin(f, body) ? focused : null;
         _hidden = body;
-        // Its own value, above any style: an override that shows the body can't keep it on the screen.
-        body.SetValue(IsVisibleProperty, false);
+        if (_hiddenFocus is null || _top is null)
+        {
+            // Its own value, above any style: an override that shows the body can't keep it on the screen.
+            body.SetValue(IsVisibleProperty, false);
+        }
+        else
+        {
+            // Avalonia 12.1.4 takes the focus off a control as it is hidden and gives it to the element its window's focus
+            // scope last had (InputElement's IsVisible handler, FocusManager.ClearFocusOnElementRemoved, Focus(null)): the
+            // anchor, when a click or a tap on a focusable one opened it. The page's scroll viewer brought that into view,
+            // so the page snapped back to the anchor, and the focus, on the anchor, was never given back (#214). A browser's
+            // focus fixup leaves it on the body, on nothing (HTML's "focus fixup rule"): Avalonia's move is sent there.
+            _top.AddHandler(GettingFocusEvent, FocusToNothing, RoutingStrategies.Bubble, handledEventsToo: true);
+            try
+            {
+                body.SetValue(IsVisibleProperty, false);
+            }
+            finally
+            {
+                _top.RemoveHandler(GettingFocusEvent, FocusToNothing);
+            }
+
+            // And the scope forgets that element while the body is hidden, as a browser's document's focused area is then
+            // its body: a window activated again focuses it too (WindowBase.HandleActivated, FocusManager.SetFocusScope),
+            // which would snap the page back the same way. It is given back as the body is shown or the opening ends
+            // (GiveScopeFocusBack): Avalonia's popup gives the focus back to it as it closes (Known differences 4).
+            if (_top.FocusManager?.GetFocusedElement() is null && ScopeFocusedElement is { } scope)
+            {
+                _scopeFocus = _top.GetValue(scope);
+                _top.ClearValue(scope);
+            }
+        }
+
         HiddenBodies.AddOrUpdate(body, body);
+    }
+
+    /// <summary>
+    /// The element the window's focus scope forgot as the body was hidden given back to it, unless it has had another
+    /// since (the focus moved elsewhere while hidden).
+    /// </summary>
+    private void GiveScopeFocusBack()
+    {
+        var had = _scopeFocus;
+        _scopeFocus = null;
+        if (had is not null && _top is not null && ScopeFocusedElement is { } scope && _top.GetValue(scope) is null) _top.SetValue(scope, had);
+    }
+
+    /// <summary>
+    /// Avalonia 12.1.4's <c>FocusManager.FocusedElementProperty</c>, private: the element a focus scope last had, which
+    /// <c>Focus(null)</c> and a window's activation focus. Found by its public registration; null if a later Avalonia
+    /// drops it (the tests of #214 then fail).
+    /// </summary>
+    private static AvaloniaProperty? ScopeFocusedElement => ScopeFocusedElementLookup.Value;
+
+    private static readonly Lazy<AvaloniaProperty?> ScopeFocusedElementLookup = new(() =>
+    {
+        // Registered by FocusManager's static constructor.
+        RuntimeHelpers.RunClassConstructor(typeof(FocusManager).TypeHandle);
+        return AvaloniaPropertyRegistry.Instance.GetRegisteredAttached(typeof(TopLevel))
+            .FirstOrDefault(p => p.Name == "FocusedElement" && p.OwnerType == typeof(FocusManager));
+    });
+
+    /// <summary>
+    /// The focus Avalonia moves out of a body as it is hidden sent to nothing (<see cref="HideOutOfView"/>, #214). A move an
+    /// app makes as the focus leaves (from <c>LostFocus</c>) starts from nothing, not from inside, and is left as it is.
+    /// </summary>
+    private void FocusToNothing(object? sender, FocusChangingEventArgs e)
+    {
+        if (_hidden is Visual body && e.OldFocusedElement is Visual old && Layers.IsWithin(old, body)) e.TrySetNewFocusedElement(null);
     }
 
     private bool OutOfView(Visual anchor, Rect box)
@@ -772,6 +841,7 @@ public class Popover : TemplatedControl
         // or the focus given back inside, finds the body's parents up to the window at once (docs/avalonia-issues.md §7).
         // Only a peer already made: with none, nothing has read them.
         if (body.GetVisualParent() is Control parent) ControlAutomationPeer.FromElement(parent)?.GetChildren();
+        GiveScopeFocusBack();
         var focus = _hiddenFocus;
         _hiddenFocus = null;
         if (focus is null || !_mounted || !IsOpen) return;
