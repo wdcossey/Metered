@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
@@ -91,6 +92,50 @@ public class ShellKeyboardTests
 
         Assert.Same(InShell<Border>(shell, "Host"), inset.Child);
         Assert.False(inset.IsLogicalAncestorOf(InShell<Border>(shell, "Footer")));
+    }
+
+    // #208: on the Popover page, the "With a text field" example, low on the page, opened by a tap, its Input focused: the
+    // keyboard that opens for it covers the anchor, and the popover stays shown, its Input focused and scrolled above the
+    // keyboard with the page; the Textarea focused next is brought above it too. Found on the Android emulator: the popover
+    // hid as the keyboard opened, the focus with it, and so the keyboard, at every tap.
+    [AvaloniaFact]
+    public void The_Popover_Pages_Text_Field_Stays_Shown_And_Focused_Above_The_Keyboard()
+    {
+        var pane = new FakeInputPane { Docked = true };
+        var shell = new SampleShell { Report = _ => { }, ShowsCost = false };
+        InShell<KeyboardInset>(shell, "Keyboard").InputPane = pane;
+        using var scene = PopoverTests.Show(shell);
+        shell.Open("Popover");
+        Draw();
+        var page = Assert.IsType<Metered.Sample.Pages.PopoverPage>(shell.Shown);
+        var scroller = page.GetVisualDescendants().OfType<ScrollViewer>().First();
+        PopoverTests.Settle(scene);
+        scroller.Offset = new Vector(0, scroller.Extent.Height - scroller.Viewport.Height);
+        PopoverTests.Settle(scene);
+        var anchor = (Control)page.TextField.Anchor!;
+        var touch = scene.Window.TouchBegin(scene.CentreOf(anchor), Avalonia.Input.RawInputModifiers.None);
+        scene.Pump();
+        scene.Window.TouchEnd(touch, scene.CentreOf(anchor), Avalonia.Input.RawInputModifiers.None);
+        PopoverTests.Settle(scene);
+        var input = page.TextFieldInput;
+        Assert.True(page.TextField.IsOpen);
+        Assert.True(input.IsFocused);
+        Assert.True(PopoverTests.BoxOf(anchor, scene).Top > Keyboard.Y, "the scene doesn't test the bug: the anchor is above the keyboard");
+
+        pane.Open(Keyboard);
+        PopoverTests.Settle(scene);
+
+        var body = (Visual)page.TextField.Part(Popover.BodyPart)!;
+        Assert.True(body.IsEffectivelyVisible, "the popover hidden as the keyboard opened");
+        Assert.True(input.IsFocused, "the focus taken off the Input");
+        Assert.True(BottomOf(input, scene) <= Keyboard.Y, $"the Input ends at {BottomOf(input, scene)}, under the keyboard's top at {Keyboard.Y}");
+
+        page.TextFieldTextarea.Focus();
+        PopoverTests.Settle(scene);
+        Assert.True(body.IsEffectivelyVisible);
+        Assert.True(page.TextFieldTextarea.IsFocused);
+        Assert.True(BottomOf(page.TextFieldTextarea, scene) <= Keyboard.Y,
+            $"the Textarea ends at {BottomOf(page.TextFieldTextarea, scene)}, under the keyboard's top at {Keyboard.Y}");
     }
 
     private static double BottomOf(Visual visual, Scene scene) =>

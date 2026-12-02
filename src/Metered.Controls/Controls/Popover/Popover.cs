@@ -715,13 +715,32 @@ public class Popover : TemplatedControl
         {
             // In another popover's body, hidden while that one's anchor is out of view.
             if (HiddenBodies.TryGetValue(v, out _)) return true;
-            if (v is ScrollContentPresenter view && view.TranslatePoint(default, _top) is { } at && Tether.OutOfBoundaries(box, new Rect(at, view.Bounds.Size)))
+            if (v is ScrollContentPresenter view && view.TranslatePoint(default, _top) is { } at
+                && Tether.OutOfBoundaries(box, new Rect(at, view.Bounds.Size).Inflate(new Thickness(0, 0, 0, KeyboardInsetBelow(view)))))
             {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// How much a phone's soft keyboard has cut off the foot of <paramref name="view"/>: the insets of the
+    /// <see cref="KeyboardInset"/>s round it. A view is tested as it would be with no keyboard (#208): a phone's browser
+    /// keeps its layout viewport, and the boxes popper.js's boundaries read, when the keyboard opens, and resizes only the
+    /// visual viewport (CSS Viewport Module Level 1, <c>interactive-widget</c>, <c>resizes-visual</c> its default; Chrome
+    /// on Android's since 108), so Base Web's popover is never out of view for a keyboard alone. Read with it, the
+    /// keyboard opened for a text field in a popover whose anchor it covers hid the body, and the focus with it, and so
+    /// the keyboard again. The whole inset is added to the view's foot: exact for a view that ends at the decorator's
+    /// foot, as a page's scroll viewer does; one that ends above it is tested a little long.
+    /// </summary>
+    private static double KeyboardInsetBelow(Visual view)
+    {
+        var below = 0.0;
+        foreach (var inset in view.GetVisualAncestors().OfType<KeyboardInset>())
+            below += inset.Inset;
+        return below;
     }
 
     /// <summary>The body hidden by <see cref="HideOutOfView"/> shown again, and the focus it had inside given back.</summary>
