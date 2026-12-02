@@ -48,7 +48,7 @@
           <b:OverrideCollection>
             <b:Override Part="Root">
               <b:Override.Style>
-                <ControlTheme TargetType="Border">
+                <ControlTheme TargetType="b:RadioMark">
                   <Setter Property="BorderBrush" Value="{DynamicResource colors.borderOpaque}" />
                   <Style Selector="^:is-focused">
                     <Setter Property="BorderBrush" Value="{DynamicResource colors.positive}" />
