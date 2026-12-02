@@ -456,6 +456,27 @@ public class PopoverOutOfViewTests
         Assert.True(inside.IsFocused);
     }
 
+    // #214: hidden and shown again, the popover closed by Escape gives the focus back to its anchor, as Avalonia's popup
+    // does (docs/controls/Popover, Known differences 4): the window's focus scope still has the anchor once it is shown.
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Hidden_and_shown_again_it_gives_the_focus_back_to_its_anchor_as_it_closes(bool touch)
+    {
+        var (popover, anchor, inside, _, page, scene, view) = OpenByAnchor(touch);
+        using var _ = scene;
+        AnchorAt(page, scene, view, new Point(150, view.Bottom + 20));
+        Assert.True(Hidden(popover));
+        AnchorAt(page, scene, view, new Point(view.X + 150, view.Y + 400));
+        PopoverTests.Settle(scene, 20);
+        Assert.True(inside.IsFocused);
+
+        scene.Key(Key.Escape);
+        PopoverTests.Settle(scene);
+        Assert.False(popover.IsOpen);
+        Assert.True(anchor.IsFocused);
+    }
+
     // #214: an app that moves the focus as it leaves the content (its LostFocus) keeps its move, and the focus isn't taken
     // back as it is shown.
     [AvaloniaFact]

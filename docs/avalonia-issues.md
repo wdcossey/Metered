@@ -241,8 +241,10 @@ move raises and redirects it to nothing (`FocusChangingEventArgs.TrySetNewFocuse
 cancellable). Then it clears the element the window's scope remembers, `FocusManager`'s private attached
 `FocusedElement`, found by its public registration (`AvaloniaPropertyRegistry.GetRegisteredAttached`), so the window's
 activation focuses nothing either, as a browser's window gives the focus back to its document's focused area, then the
-body. The focus is then on nothing, as a browser's, and the popover gives it back as it shows the body, if nothing has
-it. Tested headless by `PopoverOutOfViewTests`, by mouse and by touch, with the window activated again while hidden.
+body. It gives the scope that element back as the body is shown or the opening ends, unless the scope has had another
+since, as the popup's closing gives the focus back to it (`Focus(null)` again, as its host leaves the tree). The focus is then on nothing, as a browser's, and the popover gives it back as it shows the body, if nothing has
+it. Tested headless by `PopoverOutOfViewTests`, by mouse and by touch, with the window activated again while hidden,
+and the popover closed after it is shown again (the focus back on the anchor).
 
 **Look again** when Avalonia is upgraded: a `FocusManager` that leaves the focus on nothing when a focused control is
 hidden, one whose redirect no longer reaches the change, or one that renames or drops the scope's private

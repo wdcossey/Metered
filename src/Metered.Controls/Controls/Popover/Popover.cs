@@ -175,6 +175,9 @@ public class Popover : TemplatedControl
     /// <summary>Each scroll viewer's view's height as it was last read with no keyboard (<see cref="WithNoKeyboard"/>).</summary>
     private static readonly ConditionalWeakTable<ScrollContentPresenter, StrongBox<double>> ViewHeights = [];
     private IInputElement? _hiddenFocus;
+
+    /// <summary>The element the window's focus scope had, forgotten while the body is hidden (<see cref="HideOutOfView"/>, #214).</summary>
+    private object? _scopeFocus;
     private IDisposable? _animateIn, _animateOut, _animateOutComplete, _enter, _leave;
     private (int Time, Easing? Easing, Transitions Transitions)? _exit;
     private Animatable? _exiting;
@@ -563,6 +566,7 @@ public class Popover : TemplatedControl
         // its popup is closed, so it is never drawn for a moment where it last was; a popup left open as the popover leaves
         // the tree is closed after it, so its body stays hidden until the next opening shows it (Mount).
         var hidden = _hidden;
+        GiveScopeFocusBack();
         _hidden = null;
         _hiddenFocus = null;
         _host = null;
@@ -727,13 +731,29 @@ public class Popover : TemplatedControl
                 _top.RemoveHandler(GettingFocusEvent, FocusToNothing);
             }
 
-            // And the scope forgets that element, as a browser's document's focused area is then its body: a window
-            // activated again focuses it too (WindowBase.HandleActivated, FocusManager.SetFocusScope), which would snap
-            // the page back the same way.
-            if (_top.FocusManager?.GetFocusedElement() is null && ScopeFocusedElement is { } scope) _top.ClearValue(scope);
+            // And the scope forgets that element while the body is hidden, as a browser's document's focused area is then
+            // its body: a window activated again focuses it too (WindowBase.HandleActivated, FocusManager.SetFocusScope),
+            // which would snap the page back the same way. It is given back as the body is shown or the opening ends
+            // (GiveScopeFocusBack): Avalonia's popup gives the focus back to it as it closes (Known differences 4).
+            if (_top.FocusManager?.GetFocusedElement() is null && ScopeFocusedElement is { } scope)
+            {
+                _scopeFocus = _top.GetValue(scope);
+                _top.ClearValue(scope);
+            }
         }
 
         HiddenBodies.AddOrUpdate(body, body);
+    }
+
+    /// <summary>
+    /// The element the window's focus scope forgot as the body was hidden given back to it, unless it has had another
+    /// since (the focus moved elsewhere while hidden).
+    /// </summary>
+    private void GiveScopeFocusBack()
+    {
+        var had = _scopeFocus;
+        _scopeFocus = null;
+        if (had is not null && _top is not null && ScopeFocusedElement is { } scope && _top.GetValue(scope) is null) _top.SetValue(scope, had);
     }
 
     /// <summary>
@@ -821,6 +841,7 @@ public class Popover : TemplatedControl
         // or the focus given back inside, finds the body's parents up to the window at once (docs/avalonia-issues.md §7).
         // Only a peer already made: with none, nothing has read them.
         if (body.GetVisualParent() is Control parent) ControlAutomationPeer.FromElement(parent)?.GetChildren();
+        GiveScopeFocusBack();
         var focus = _hiddenFocus;
         _hiddenFocus = null;
         if (focus is null || !_mounted || !IsOpen) return;
