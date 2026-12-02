@@ -2,7 +2,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Platform;
 using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -13,7 +15,8 @@ namespace Metered.Controls;
 /// on (#108). While the platform's input pane (<see cref="TopLevel.InputPane"/>) is open, the child's foot is padded by
 /// as much of this decorator as the keyboard covers, on top of its own <see cref="Decorator.Padding"/>, so a
 /// <see cref="ScrollViewer"/> inside ends above the keyboard and can scroll its last control there. When the keyboard
-/// opens, the focused control is brought into view if it is inside, and then a text box's caret. Opt-in: an app puts
+/// opens, the focused control is brought into view if it is inside, or in a popup whose owner is (a popover's content,
+/// #208), and then a text box's caret. Opt-in: an app puts
 /// one round the content it wants kept clear, its page or its whole view, given its height by its parent. On a platform
 /// with no input pane, as Avalonia's headless one, it does nothing. A popup on a phone is an overlay in the same top
 /// level, and is measured against the keyboard's rect as anything else; one in a top level of its own, as a desktop's,
@@ -281,12 +284,26 @@ public class KeyboardInset : Decorator
     /// </summary>
     private void BringFocusIntoView()
     {
-        if (_top?.FocusManager?.GetFocusedElement() is not Control focused || !this.IsVisualAncestorOf(focused))
+        if (_top?.FocusManager?.GetFocusedElement() is not Control focused || !Holds(focused))
             return;
         focused.BringIntoView();
         if (CaretOf(focused) is { } caret)
             focused.BringIntoView(caret);
     }
+
+    /// <summary>
+    /// Whether <paramref name="focused"/> is inside: in the decorator, or in a <see cref="Popover"/>'s popup in the same
+    /// top level whose popover is (#208), in the window's overlay layer but logically its popover's. Other popups (a
+    /// flyout, a context menu) are left out, as before, and so is a popup in a top level of its own (a desktop's), as the
+    /// class's remarks say. A browser's popover is part of the document,
+    /// so the browser scrolls a field in one above the keyboard as any other; here the request to bring it into view goes
+    /// from the popup's host to its <see cref="Popup"/>, and on to the page's scroll viewer, which scrolls the anchor and
+    /// the popover placed against it.
+    /// </summary>
+    private bool Holds(Control focused) =>
+        this.IsVisualAncestorOf(focused)
+        || (TopLevel.GetTopLevel(focused) == _top
+            && focused.GetLogicalAncestors().OfType<Popup>().FirstOrDefault() is { TemplatedParent: Popover popover } && Holds(popover));
 
     /// <summary>
     /// A text box's caret, in the text box's own coordinates, where its text's scroller shows it; else null. Read from its

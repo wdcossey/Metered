@@ -204,6 +204,13 @@ theme's entrance, so its opacity goes over them the moment the state changes.
   Escape on Android still Escape; on another platform the same key Escape; the menu's type-ahead, Select's dropdown and
   its value, an Input's and a Textarea's `ClearOnEscape`, a slider's keyed change (their READMEs); the check, key by key.
 - `Controls/PopoverFrames`: the body and the arrow's tip drawn in Base Web's fill, light and dark; the gallery above.
+- `Controls/PopoverKeyboardTests` (#208, through `FakeInputPane`): the keyboard opened for an Input in a popover whose
+  anchor it covers leaves the popover shown and the Input focused (Avalonia.Headless has no input method: the focus
+  stands for its client), brought above the keyboard, typed into, and still so once the keyboard closes; with the keyboard
+  up, an anchor under it in view and one past the page's foot or above its top out of view; one past the foot of a list
+  of a fixed height, which the keyboard never cut, out of view with the keyboard up as without, and so for one ending
+  where the keyboard's top comes; a page above a footer, padded, keeping its popover shown and focused; opened with the
+  keyboard up, the page's view given the inset back and a list's not.
 - `Controls/PopoverOutOfViewTests` (#166): hidden while its anchor is scrolled wholly out of its scroll viewer's view
   (not drawn, not hit, open all the while, no `Open` or `Close`) and shown where popper.js puts it when it comes back;
   popper.js's `hide` test on each side, the anchor touching the edge shown and a pixel past it hidden; `Follow` moving with
@@ -295,6 +302,19 @@ entrance's transition and the hover body's pointer as Base Web's.
    (popper.js runs `hide` only after `preventOverflow`; a child menu has it off). Built on the overlay layer's host, as
    the safe area's cut is: a template whose popup isn't in the overlay layer hides nothing. Tested in
    `PopoverOutOfViewTests`.
+   **A phone's keyboard doesn't put an anchor out of view** (#208): a scroll viewer's view is tested as it is with no
+   keyboard: its height read while no `KeyboardInset` round it has an inset is kept, and with the keyboard up it is
+   tested as high as that, so whatever the keyboard cut off it (a page ending at the decorator's foot, or above a footer,
+   or padded) is given back, and a view the keyboard never touched (a list of a fixed height) is tested as it is. A view
+   first read with the keyboard up (a popover opened then) gets the inset back if it ends at the foot of the room the
+   decorator leaves above the keyboard. A phone's browser keeps its layout
+   viewport, which popper.js's boundaries read, as the keyboard opens, and resizes only the visual viewport (CSS Viewport
+   Module Level 1, `interactive-widget`, `resizes-visual` its default; Chrome on Android's since 108). Tested with the
+   keyboard, an anchor under it is in view and one past the view's foot out of it. Found on the Android emulator: the
+   keyboard opened for a text field in a popover whose anchor it covered hid the body, the focus went with it, and Android
+   hid the keyboard again, at every tap. `KeyboardInset` brings the field above the keyboard in a page that scrolls (its
+   README); in one that doesn't, nothing moves it. Tested in
+   `PopoverKeyboardTests` and `ShellKeyboardTests`.
 4. **Focus goes back to the anchor when it closes, with or without a focus lock, whatever `ReturnFocus` says.** Base Web's leaves focus on the page when the
    focused element inside goes; Avalonia's popup gives focus back to what had it before it opened.
 5. **A menu's anchor isn't marked as having a popup or expanded** (`aria-haspopup`, `aria-expanded`,

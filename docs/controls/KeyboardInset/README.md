@@ -29,8 +29,11 @@ browser does, for the content an app puts in it. Opt-in; the sample's shell (`Sa
   doesn't share. Its own
   `Padding` is kept, above the keyboard. A `ScrollViewer` inside ends above the keyboard, so its range grows by the
   inset and its last control can be scrolled clear. `Inset`, read-only, says by how much.
-- **When the keyboard opens, the focused control is brought into view** if it is inside the decorator
-  (`BringIntoView`, which the nearest `ScrollViewer` takes), and then a text box's caret (read from its presenter's
+- **When the keyboard opens, the focused control is brought into view** if it is inside the decorator, or in a `Popover`'s
+  popup in the same top level whose popover is (other popups, a flyout or a context menu, are left out), when a scroll viewer round its anchor can scroll it
+  (#208: a browser's popover is part of the document, and a field in it is
+  scrolled above the keyboard as any other) (`BringIntoView`, which the nearest `ScrollViewer` takes; from a popup, the
+  request goes through its `Popup` to the page's, which scrolls the anchor and the popover placed against it), and then a text box's caret (read from its presenter's
   layout, where its own scroller shows it, and asked of the text box so that the page's scroller takes it), so the line
   being typed in a text taller than the room left is above the keyboard too. Again
   whenever the room left above the keyboard changes (a rotation, a taller keyboard). A focus that moves while the
@@ -118,7 +121,9 @@ inset, a focused control outside it left alone, a keyboard already up when it is
 input brought back into view), a keyboard hidden with no animation, a decorator that moves, one whose height follows
 its child's read again and again, one inside another, detach, and no pane.
 `tests/Metered.Tests/Sample/ShellKeyboardTests.cs`: the shell's host is in one and its footer isn't, and the Input
-page's Clearable input, scrolled to the page's foot, is brought above the keyboard; with `METERED_FRAMES`, a picture of
+page's Clearable input, scrolled to the page's foot, is brought above the keyboard, and so are the Popover page's text
+field example's Input and Textarea, the popover staying shown (#208); `tests/Metered.Tests/Controls/PopoverKeyboardTests.cs`
+the same for an Input in a popover in a scene of its own; with `METERED_FRAMES`, a picture of
 the page under a stand-in keyboard before and after. Base Web has no value for any of these: what each expects is the
 scene's own geometry.
 
