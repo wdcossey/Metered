@@ -194,4 +194,35 @@ public class PopoverKeyboardTests
         Assert.Equal(Keyboard.Y, PopoverTests.BoxOf(list, scene).Bottom, 0.5);
         Assert.True(Hidden(popover), "shown as the keyboard opened, its anchor still past the list's foot");
     }
+
+    // Opened with the keyboard already up, no height kept: the view that ends at the foot of the room above the keyboard
+    // (the page) gets the inset back, so an anchor under the keyboard is in view; a list of a fixed height near the top
+    // doesn't, so an anchor past its foot is out of view.
+    [AvaloniaFact]
+    public void Opened_With_The_Keyboard_Up_Only_The_View_At_The_Rooms_Foot_Gets_The_Inset_Back()
+    {
+        var pane = new FakeInputPane { Docked = true };
+        var (low, _, _) = PopoverTests.Fixed(10, AnchorY, height: AnchorHeight);
+        var (listed, _, _) = PopoverTests.Fixed(10, 400, height: AnchorHeight);
+        low.AutoFocus = listed.AutoFocus = false;
+        // At the window's top once the page is scrolled to put the low anchor under the keyboard.
+        var list = new ScrollViewer { Height = 200, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
+            Margin = new Thickness(0, AnchorY - (Keyboard.Y + 100), 0, 0), Content = new Panel { Height = 1000, Children = { listed } } };
+        var page = new ScrollViewer { Content = new Panel { Height = 2000, Children = { list, low } } };
+        using var scene = PopoverTests.Show(new KeyboardInset { InputPane = pane, Child = page });
+        pane.Open(Keyboard);
+        PopoverTests.Settle(scene);
+        page.Offset = new Vector(0, AnchorY - (Keyboard.Y + 100));
+        list.Offset = new Vector(0, 100);
+        PopoverTests.Settle(scene);
+
+        low.IsOpen = true;
+        listed.IsOpen = true;
+        PopoverTests.Settle(scene);
+
+        Assert.Equal(0, PopoverTests.BoxOf(list, scene).Top, 0.5);
+        Assert.Equal(200, PopoverTests.BoxOf(list, scene).Bottom, 0.5);
+        Assert.False(Hidden(low), "an anchor under the keyboard hidden");
+        Assert.True(Hidden(listed), "an anchor past the list's foot shown");
+    }
 }

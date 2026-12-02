@@ -209,7 +209,8 @@ theme's entrance, so its opacity goes over them the moment the state changes.
   stands for its client), brought above the keyboard, typed into, and still so once the keyboard closes; with the keyboard
   up, an anchor under it in view and one past the page's foot or above its top out of view; one past the foot of a list
   of a fixed height, which the keyboard never cut, out of view with the keyboard up as without, and so for one ending
-  where the keyboard's top comes; a page above a footer, padded, keeping its popover shown and focused.
+  where the keyboard's top comes; a page above a footer, padded, keeping its popover shown and focused; opened with the
+  keyboard up, the page's view given the inset back and a list's not.
 - `Controls/PopoverOutOfViewTests` (#166): hidden while its anchor is scrolled wholly out of its scroll viewer's view
   (not drawn, not hit, open all the while, no `Open` or `Close`) and shown where popper.js puts it when it comes back;
   popper.js's `hide` test on each side, the anchor touching the edge shown and a pixel past it hidden; `Follow` moving with
