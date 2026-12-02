@@ -26,7 +26,7 @@ Button and ButtonGroup, to settle the approach before the inventory:
    allocation) or kind and state in code (at most 32 % and 45 %) would need a new ADR. On a Pixel 8 in
    Release, about 4.4 ms a Button, some seven times the headless cost (#10,
    `tools/android/README.md`); whether to cut it is the developer's decision.
-2. **The sample and the real-window run**, as Cornflower's and Avonic's. The sample is a library
+2. **The sample and the real-window run**. The sample is a library
    with a page per control, shown by a desktop head (`samples/Metered.Sample`, #7) and an Android
    head built in CI (#8) and run on a Pixel 8 (`tools/android/run.ps1`, #29), and a scripted
    real-window run (`tools/real-window/drive.ps1`, #6): every page, the shell, and each control's
@@ -43,7 +43,7 @@ Done since the pilot (2026-11-16):
       baseweb.design (ADR 0003, `tools/reference/fonts.js`)
 - [x] The fonts shipped (#9): `Metered.Fonts`, a package of its own after Avalonia.Fonts.Inter,
       with `WithMeteredFonts()` for the mapping; the tests and the sample use it. Not published
-- [x] The sample as a library (#7, from Cornflower's): a shell that lists a page per control and
+- [x] The sample as a library (#7): a shell that lists a page per control and
       times each to its first frame, `CatalogueTests` and a test per page, `PerformanceMonitor` (the
       Debug line) and the timing benchmark with its trend table (`docs/performance/README.md`)
 - [x] The soft keyboard (#108): `KeyboardInset`, an opt-in decorator that keeps its child clear of a phone's keyboard
@@ -55,14 +55,14 @@ Done since the pilot (2026-11-16):
       on Android and iOS, as Chromium draws it, and the app's theme's own bar on a desktop; `WhenScrolling`,
       `AlwaysVisible`, `AlwaysHidden` (`docs/controls/OverflowScrollbars/`). Not yet seen on a phone
 
-Borrowed from Cornflower and Avonic (2026-11-16):
+The tooling (2026-11-16):
 
 - [x] CI: build, test, the Node tools' syntax, and both `--check` runs (`.github/workflows/ci.yml`)
 - [x] An Android head and its CI job (#8): `samples/Metered.Sample.Android`, the `android` job, and
       `tools/android/run.ps1`, the device run, whose self-test reads fixtures with no phone. First run
       on a Pixel 8 on 2026-11-17 (#29)
-- [x] A real-window driver (#6): `tools/real-window/drive.ps1`, `helpers.ps1` and `selftest.ps1`, from
-      Cornflower's; the self-test runs in CI's `generated` job (Linux) and its `real-window` job (Windows PowerShell
+- [x] A real-window driver (#6): `tools/real-window/drive.ps1`, `helpers.ps1` and `selftest.ps1`; the
+      self-test runs in CI's `generated` job (Linux) and its `real-window` job (Windows PowerShell
       5.1 and pwsh 7). Windows only
 - [x] The literal-colour guard (`tests/Metered.Tests/Repository/`)
 - [x] The style budget for global rules (`tests/Metered.Tests/Performance/`,
@@ -70,16 +70,15 @@ Borrowed from Cornflower and Avonic (2026-11-16):
 - [x] The breakage runner (`tools/breakage/run.js`)
 - [x] The discovery tests (`tests/Metered.Tests/Discovery/`)
 - [x] How work runs: `docs/PROCESS.md`, `docs/agent-brief.md` and the pull request template, from the
-      developer's shared ways of working, which carry Cornflower's and Avonic's loops forward
+      developer's shared ways of working
 
-## Still to borrow from Cornflower and Avonic
+## Still to build in the harness
 
-Reviewed 2026-11-16 and left for when each is needed. Paths are in CornflowerUI's repository
-unless Avonic is named.
+Left for when each is needed.
 
-| What | Where it is there | Take it when |
-|---|---|---|
-| **A manual render timer**: `ManualRenderTimer` (a frame only on a forced tick), and its harness tests. Metered's own `TestClock` (#127) already holds Avalonia's dispatcher, animation and input clocks, so `Transitions` and `Animation` run on the test's time; a frame still comes on the headless render timer's own ticks (a dispatcher timer, so on the test clock during `Scene.Advance`) and whenever the harness forces one (every `Pump`), not only when a test asks for one | `tests/Cornflower.Tests/ManualRenderTimer.cs`, `Harness/` | The first control whose motion must match Base Web frame by frame (#13); the spinner's ring and the progress bar's animations (#53) are the first candidates |
+| What | Build it when |
+|---|---|
+| **A manual render timer**: a `ManualRenderTimer` (a frame only on a forced tick), and its harness tests. Metered's own `TestClock` (#127) already holds Avalonia's dispatcher, animation and input clocks, so `Transitions` and `Animation` run on the test's time; a frame still comes on the headless render timer's own ticks (a dispatcher timer, so on the test clock during `Scene.Advance`) and whenever the harness forces one (every `Pump`), not only when a test asks for one | The first control whose motion must match Base Web frame by frame (#13); the spinner's ring and the progress bar's animations (#53) are the first candidates |
 
 ## Inventory
 

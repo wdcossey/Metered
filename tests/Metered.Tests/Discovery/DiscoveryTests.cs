@@ -7,7 +7,6 @@ namespace Metered.Tests.Discovery;
 /// <summary>
 /// Theme files are found from a build-time manifest (Directory.Build.targets), not a registration
 /// list. A broken manifest would silently unstyle every control, so these tests make it fail CI.
-/// From Cornflower's and Avonic's DiscoveryTests.
 /// </summary>
 public class DiscoveryTests
 {

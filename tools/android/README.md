@@ -1,7 +1,7 @@
 # tools/android
 
-The device run: the sample's Android head (`samples/Metered.Sample.Android`) on a real phone, over ADB. From
-Cornflower's. Anything on the phone is ask-first and goes through the device lease
+The device run: the sample's Android head (`samples/Metered.Sample.Android`) on a real phone, over ADB.
+Anything on the phone is ask-first and goes through the device lease
 ([`docs/PROCESS.md`](../../docs/PROCESS.md) §2); the self-test needs neither.
 
 ```sh
@@ -73,8 +73,8 @@ pages today are `Button`, `ButtonGroup` and `Theme`.
 
 ## What the app writes
 
-The sample's shell writes, on standard output, which .NET for Android sends to logcat under the `DOTNET` tag (as
-Cornflower's runs read it; not yet seen for this head), a line
+The sample's shell writes, on standard output, which .NET for Android sends to logcat under the `DOTNET` tag (not
+yet seen for this head), a line
 for each page it opens, once the frame after the page's first is laid out, so a frame taken after it is the page at
 rest:
 
@@ -123,7 +123,7 @@ timeout). It touches no adb
 and no phone; CI runs it in the `android` job. What it can't reach is adb itself: the order of the steps, the waits,
 the frame.
 
-The fixtures are written in logcat's own format, as a Cornflower run on the Pixel wrote its lines. Their ready and
+The fixtures are written in logcat's own format, as a run on a Pixel writes its lines. Their ready and
 cost lines are held to the app by `tests/Metered.Tests/Sample/AndroidRunTests.cs`: each has the shape the shell writes
 (the same keys in the same order, numbers where it writes numbers), and the script's markers, page extra, package and
 activity are the app's. The crash fixtures are in the shape the script looks for, not yet read from a crash of this
@@ -145,8 +145,8 @@ Run it with `-NoProfile`, so that nothing in a PowerShell profile changes the ru
 A Release build compiles the assemblies ahead of time with Mono's AOT compiler, and on Windows that fails from a clone
 whose folder has a long path: `Precompiling failed for …\linked\Avalonia.Android.dll`, `Failed to load method
 0x6000073`, for every assembly. Measured 2026-11-17 on one commit (.NET SDK 10.0.402, android workload 36.1.118): a
-fresh clone at a 134-character path failed, its `linked\Avalonia.Android.dll` 235 characters long; a fresh clone at
-`R:\source\Metered-wt\ah-clean` (29) built, in Release and in Debug, which has no AOT step. Clone near the drive's root.
+fresh clone at a 134-character path failed, its `linked\Avalonia.Android.dll` 235 characters long; a fresh clone at a
+29-character path built, in Release and in Debug, which has no AOT step. Clone near the drive's root.
 CI builds on Linux, from a short path; Linux and macOS haven't been tried at a long one.
 
 ## On a phone

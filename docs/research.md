@@ -1,13 +1,12 @@
 # Base Web (Uber) for Avalonia: research notes
 
-> **A record, kept as written** (2026-11-13 to 2026-11-16, before the repository's first commit), with local paths
-> and a personal address taken out. What Metered is now is in `CLAUDE.md`, `docs/ROADMAP.md` and `docs/decisions/`;
-> where they differ from this, they win. The README's **Components** table is the current inventory (§5 here was the
-> first).
+> **A record** (2026-11-13 to 2026-11-16, before the repository's first commit), kept as written but for local paths
+> and a personal address taken out, and edited on 2026-12-02 to drop references to other projects. What Metered is
+> now is in `CLAUDE.md`, `docs/ROADMAP.md` and `docs/decisions/`; where they differ from this, they win. The README's
+> **Components** table is the current inventory (§5 here was the first).
 
 Research done 2026-11-13. It covers what is publicly available for building an Avalonia component
-library that faithfully reproduces Uber's Base design system, in the same way as Cornflower (Windows
-Phone 8.1) and Avonic (Ionic md).
+library that faithfully reproduces Uber's Base design system.
 
 ## 1. Which "Base UI"
 
@@ -20,7 +19,7 @@ Phone 8.1) and Avonic (Ionic md).
 
 | Source | Access | Value to us |
 |---|---|---|
-| npm `baseui` **18.2.0** (2026-09-04, 3.6 MB unpacked) | Public, MIT | **The primary reference.** It ships compiled JS plus `.d.ts` files for every component, theme and token. Works like Avonic's `@ionic/core` + `@ionic/docs` |
+| npm `baseui` **18.2.0** (2026-09-04, 3.6 MB unpacked) | Public, MIT | **The primary reference.** It ships compiled JS plus `.d.ts` files for every component, theme and token. |
 | GitHub `uber/baseweb` (last pushed 2026-09-25) | Public, MIT | Original TS source; per-component `__tests__/*.scenario.tsx` (the visual cases), `*.e2e.ts`, `*.stories.tsx`; the docs site source (`documentation-site/`); the Ladle config (`.ladle/`) |
 | [baseweb.design](https://baseweb.design), [/ladle](https://baseweb.design/ladle) | Public | Docs, guides (overrides, theming) and a live component catalogue of the same scenarios |
 | Figma Community: Uber's **"Base Gallery"** | See §2.1 | Design-side reference only; the code is the more precise source |
@@ -53,19 +52,18 @@ should **pin one version** (18.2.0) and treat later versions as a deliberate re-
 ## 3. Licence and attribution
 
 - `baseui` is **MIT** (© Uber Technologies, Inc.). We can port token values and behaviour, and keep
-  Uber's copyright notice in the theme package. This is like Avonic with Ionic, and simpler than
-  Cornflower, which can't ship any Microsoft file.
+  Uber's copyright notice in the theme package.
 - **Uber Move on the reference side:** baseweb.design itself loads Uber Move as web fonts (UberMove 600,
   UberMoveText 400/500/600, UberMoveMono 400, checked 2026-11-15). So a reference rig that renders
   baseweb.design shows the real typeface, which we can **measure** (metrics, widths) to choose a
   substitute, though we can't ship it.
 - **Fonts are the catch:** `primaryFontFamily` is `UberMoveText, system-ui, "Helvetica Neue", Helvetica,
   Arial, sans-serif` and `secondaryFontFamily` is `UberMove, …`. **Uber Move is proprietary**, isn't in
-  the package and can't ship. We'd substitute an OFL font chosen by metrics, as Cornflower did with
-  Selawik. Measure the candidates against what Base's own fallback stack renders.
+  the package and can't ship. We'd substitute an OFL font chosen by metrics. Measure the candidates
+  against what Base's own fallback stack renders.
 - Base's icons (`baseui/icon`, about 40 glyphs: chevrons, check, alert, search, show/hide, …) are MIT
-  SVGs. We can port them, or map them onto Cornflower's Lucide control.
-- Trademark: add the same "not affiliated with or endorsed by Uber" wording that both repos already use.
+  SVGs. We can port them.
+- Trademark: add "not affiliated with or endorsed by Uber" wording.
 
 ## 4. Theme architecture → Avalonia
 
@@ -75,21 +73,20 @@ lighting, mediaQuery, sizing, typography, zIndex`. The values are plain data in 
 | Base | Where | Avalonia mapping |
 |---|---|---|
 | **Primitive colours**, about 268 (`gray50…900`, `red/…/blue…`, `*Dark` sets, deprecated `platinum*`…) | `tokens/color-primitive-tokens.js` | `Color` resources, `Tokens/Primitives.axaml` |
-| **Foundation**: `primaryA/B`, `accent`, `negative`, `warning`, `positive` (light: black/white/blue600; dark: gray900Dark/gray50Dark/blue400Dark) | `themes/*/color-foundation-tokens.js` | The `ThemeVariant` root: Light/Dark dictionaries, like Cornflower's `Colors.axaml` |
-| **Semantic**, about 170 (`backgroundPrimary`, `contentSecondary`, `borderOpaque`, `brand*`, `backgroundStateDisabled`, …) | `color-semantic-tokens.js` | Brushes under the **same keys** (Avonic's "one resource per CSS variable" rule) |
+| **Foundation**: `primaryA/B`, `accent`, `negative`, `warning`, `positive` (light: black/white/blue600; dark: gray900Dark/gray50Dark/blue400Dark) | `themes/*/color-foundation-tokens.js` | The `ThemeVariant` root: Light/Dark dictionaries |
+| **Semantic**, about 170 (`backgroundPrimary`, `contentSecondary`, `borderOpaque`, `brand*`, `backgroundStateDisabled`, …) | `color-semantic-tokens.js` | Brushes under the **same keys** (one resource per CSS variable) |
 | **Component**, about 350 (`buttonPrimaryFill`, `tag*` alone is about 130, `input*`, `calendar*`, `toast*`, …) | `color-component-tokens.js` | Per-control brush keys that templates bind by `DynamicResource` |
 | **Sizing** `scale0` 2px … `scale4800` 192px | `themes/shared/sizing.js` | `x:Double` / `Thickness` resources |
 | **Borders** `border100…600` (1px, black at 0.04…0.24), `radius100…500`, per-family radii (`buttonBorderRadius` 8, `inputBorderRadius` 8, `popoverBorderRadius` 8, `surfaceBorderRadius` 0, `tagBorderRadius` 24, `checkboxBorderRadius` 0), `useRoundedCorners` | `borders.js` | `CornerRadius` and `BoxShadows`/brush resources; `useRoundedCorners` becomes a theme option |
 | **Lighting** `shadow400…700`, `shallow/deep Above/Below` (CSS box-shadow), `overlay0…600` (inset 1000px tints = state layers) | `lighting.js` | `BoxShadows` resources; the "overlay" insets become a tint layer in the template (Avalonia `BoxShadow` supports `inset`, but a tint `Border` is cheaper) |
-| **Animation** `timing0…1000`, `easeOut/easeIn/…Curve` (cubic-bezier) | `animation.js` | `TimeSpan` and `Easing` resources; reuse Avonic's `CubicBezierEasing` |
-| **Typography**: the ramp (`font100…1450` and the named `ParagraphXSmall…DisplayLarge`, `Heading*`, `Label*`, `Mono*`) | `shared/typography.js`, `move-theme/typography.js` | TextBlock `ControlTheme`s under Base's names, like Cornflower's type ramp |
-| Breakpoints, media queries, `grid`, `layout-grid` | `breakpoints.js`, `grid.js` | Small, but needs a container-width helper (Avonic's grid has one) |
+| **Animation** `timing0…1000`, `easeOut/easeIn/…Curve` (cubic-bezier) | `animation.js` | `TimeSpan` and `Easing` resources, with a cubic-bezier `Easing` |
+| **Typography**: the ramp (`font100…1450` and the named `ParagraphXSmall…DisplayLarge`, `Heading*`, `Label*`, `Mono*`) | `shared/typography.js`, `move-theme/typography.js` | TextBlock `ControlTheme`s under Base's names |
+| Breakpoints, media queries, `grid`, `layout-grid` | `breakpoints.js`, `grid.js` | Small, but needs a container-width helper |
 | `zIndex`, `direction` (RTL) | — | Avalonia's `FlowDirection`; overlays decide stacking order |
 | **Move theme** (`LightThemeMove`, `DarkThemeMove`) | `themes/move-theme/` | Only a typography variant, for the Uber Move font. Skip it or fold it in |
 
-The tokens are importable data, so a generator in the style of Cornflower's `tools/tokens/gen.py` can
-`require()` the npm package (installed outside `src/`, as Avonic does with `node_modules`) and write the
-`.axaml` files plus the test expectations. No hand copying.
+The tokens are importable data, so a generator can `require()` the npm package (installed outside
+`src/`, in `node_modules`) and write the `.axaml` files plus the test expectations. No hand copying.
 
 ### 4.1 Overrides (the part with no direct Avalonia equivalent)
 
@@ -128,23 +125,21 @@ Grouped by how they map onto Avalonia. "Theme" means an Avalonia control exists 
   page-control, dnd-list, data-table, table-grid, timezonepicker.
 - **Not controls**: a11y, helpers, locale, styles, themes, tokens, types, utils, icon, overrides.
 
-Base Web is **desktop-web first** (Cornflower and Avonic are both mobile first). It ships some
-mobile components (sheet, bottom-navigation, mobile-header, button-dock, page-control,
-sliding-button), but most of the library assumes a pointer and hover. Decide the target before the
-roadmap.
+Base Web is **desktop-web first**. It ships some mobile components (sheet, bottom-navigation,
+mobile-header, button-dock, page-control, sliding-button), but most of the library assumes a pointer
+and hover. Decide the target before the roadmap.
 
-## 6. A reference rig like Avonic's `tools/ionic-ref`
+## 6. A reference rig
 
 Everything needed for "measured, not remembered" is public:
 
 1. Install `baseui@18.2.0` + `react` + `styletron-react` in a tools folder (outside `src/`).
 2. Render each component's **`__tests__/*.scenario.tsx`** from the GitHub source. Button alone has 16
    (sizes, shapes, kinds, enhancers, loading, min-hit-area, RTL, background-safe, …), and these are
-   exactly the visual cases Uber's own VRT runs. Render them in headless Chromium (Playwright, which
-   Avonic already uses) to get screenshots, boxes and computed styles, then compare against our
-   Avalonia.Headless frames pixel by pixel, the same way as the other two projects.
-3. Generate the API checklist from the **`.d.ts` files** (props and the overrides' part names), the
-   equivalent of Avonic's `tools/ionic-api.js` and Cornflower's `winrt-api checklist`.
+   exactly the visual cases Uber's own VRT runs. Render them in headless Chromium (Playwright) to get
+   screenshots, boxes and computed styles, then compare against our Avalonia.Headless frames pixel by
+   pixel.
+3. Generate the API checklist from the **`.d.ts` files** (props and the overrides' part names).
 4. Render with the **fallback font** on both sides (or with our chosen substitute), so that text
    measurements line up. Uber Move isn't available to either side.
 
@@ -159,7 +154,7 @@ Everything needed for "measured, not remembered" is public:
 | Figma | Start **without** it. The user has an account and can duplicate "Base Gallery" later |
 | Overrides | **Faithful reproduction**: the overrides API is part of what we reproduce (see §8) |
 
-| Target | **Mobile first** (desktop supported), as in Cornflower and Avonic |
+| Target | **Mobile first** (desktop supported) |
 
 On desktop vs mobile in Base Web 18.2.0 itself: **it's mostly the same components**, not desktop
 variants. Breakpoints are `small` 320, `medium` 600, `large` 1136, and only three components read them:
@@ -175,7 +170,7 @@ dropdown popover under the field (328 px wide, matching the field), not a native
 The Datepicker's calendar popover is a fixed **416 px**, wider than the 412 px viewport, so it runs off
 the right edge. The popover menu is the same small anchored popover as on desktop. For a mobile-first
 port, decide per control: faithful (as Base renders it, clipping included) or a documented
-mobile extension, the way Cornflower's ADR 0004 handles larger screens.
+mobile extension.
 
 Still open:
 
@@ -222,12 +217,12 @@ Still open:
 | `style` function of `$props` | The same `Style` with pseudoclass selectors, plus `DynamicResource` for `$theme` |
 | `props` | Setters on the part (Avalonia setters can set any property) |
 | `component` | Replace the part's `ControlTheme`/template, via a per-instance override entry |
-| **Single per-instance API** | A faithful `Overrides` property on every control: a collection of `Override { Part, Style, Props, Component }`, with Base's names. A behaviour applies it when the template is applied (the same `TemplateParts` pattern Cornflower already uses) |
+| **Single per-instance API** | A faithful `Overrides` property on every control: a collection of `Override { Part, Style, Props, Component }`, with Base's names. A behaviour applies it when the template is applied (a `TemplateParts` pattern) |
 | Nested overrides | Fall out naturally: a part that is a BaseUI control has its own `Overrides`, reachable through the entry's `Props` |
 | `mergeOverrides` | Order of application: theme default < app styles < instance `Overrides`; Component replaces, Style/Props merge |
 | `createTheme(overrides)`, `createDarkTheme` | Light/Dark `ThemeVariant` dictionaries; a builder (C#) that deep merges an override dictionary over the primitives and **recomputes the derived layers** |
 | `ThemeProvider` (a subtree theme) | Resources on any container / `ThemeVariantScope` |
-| `BaseProvider` / `LayersManager` | The theme's root + an overlay layer per TopLevel (Avonic's `OverlayLayer` pattern) |
+| `BaseProvider` / `LayersManager` | The theme's root + an overlay layer per TopLevel |
 | Stateful vs controlled (`StatefulSelect`, `stateReducer`) | Avalonia controls are stateful with two-way binding. Mirror `stateReducer` as an event that can rewrite a state change; decide whether `Stateful*` names exist at all |
 
 ### 8.3 Questions for spikes (Avalonia 12.1.4)
@@ -236,8 +231,8 @@ Still open:
    follows `accent`). In Avalonia this means a brush resource whose `Color` is a `DynamicResource`
    to another key, overridable from a subtree. Does that resolve and update per scope? If not, the
    theme builder has to generate whole dictionaries.
-2. **Per-instance part styles.** What does a `Style` on `/template/ #Foo` cost per instance
-   (Cornflower's and Avonic's style budgets), compared with a behaviour that sets values directly?
+2. **Per-instance part styles.** What does a `Style` on `/template/ #Foo` cost per instance,
+   compared with a behaviour that sets values directly?
 3. **Replacing a part's template** after the template is applied, without re-templating the whole
    control.
 4. **Pseudoclass explosion.** Are about 15 state pseudoclasses per control a problem for selector

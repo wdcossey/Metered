@@ -1,17 +1,15 @@
 # Performance
 
-What the theme costs an app, and what stops that creeping up unnoticed. The budget and the breakage
-runner are carried over from Cornflower's
-[`docs/performance/README.md`](https://github.com/wdcossey/CornflowerUI/blob/main/docs/performance/README.md),
-which took them from Avonic; what changed is at the end.
+What the theme costs an app, and what stops that creeping up unnoticed: the style budget, the timing
+trend, the sample's Debug line and the breakage runner. Some choices behind them are at the end.
 
 ## What it costs
 
 Avalonia checks **every global style rule against every element**, in any app, even one that uses
 none of these controls. It keeps no cache by type, and it visits nested rules whether or not the
-parent matched. Avonic measured about **30 ns for each alternative between commas**, and about
-385 ns for a descendant selector on an element at a depth of 20. Those are Avonic's numbers, from
-one desktop PC; they haven't been measured again here.
+parent matched. An earlier measurement, made outside this repository on one desktop PC, found about
+**30 ns for each alternative between commas**, and about 385 ns for a descendant selector on an
+element at a depth of 20; they haven't been measured again here.
 
 **Rules inside a `ControlTheme` aren't global**: they cost only the controls that use the theme.
 All of Metered's styling is in `ControlTheme`s: a control's template, and each part's
@@ -48,7 +46,7 @@ METERED_BENCH=1 dotnet test tests/Metered.Tests -c Release --filter FullyQualifi
 move into the control's `ControlTheme`. If not, raise the limit in `StyleBudgetTests` in that
 commit, on purpose, and say so in its message, with the new total (`CLAUDE.md`, rule 6).
 
-**100 alternatives is a checkpoint,** about 3 µs per element at Avonic's rate. A test stops the
+**100 alternatives is a checkpoint,** about 3 µs per element at that rate. A test stops the
 limit going past it; at that point, measure on a phone before going on.
 
 ## What the budget doesn't cover
@@ -120,7 +118,7 @@ spikes' `1`, leaves the benchmark alone), and leaves Avalonia's diagnostics off,
 METERED_BENCH=/absolute/path/row.md dotnet test tests/Metered.Tests -c Release --filter FullyQualifiedName~StyleCostBenchmark
 ```
 
-`StyleCostBenchmark` (from Cornflower's) alternates with and without `BaseTheme`, 25 rounds after 4 to
+`StyleCostBenchmark` alternates with and without `BaseTheme`, 25 rounds after 4 to
 warm up, attaching 5,000 elements at a depth of 20; times are µs per element, the median. *Rules* and
 *Alternatives* are `BaseTheme`'s global rules. *Button* is a default Metered `Button`, 500 to a window,
 with `BaseTheme` (it has no look without it): what a control's own cost comes to, which the budget
@@ -132,10 +130,9 @@ doesn't see. A row can go straight in the table.
 
 The first row is the pilot's end, with no global rule. Even so, a `TextBlock` or a `Border` costs
 0.3 to 0.5 µs more beside the theme, in both runs made for it (the second: 18.8 to 19.1 (+0.3),
-2.8 to 3.3 (+0.5), 554); not explained yet, and Cornflower's first row shows the same for its
-`Border`. A Button is about half a millisecond, as spike 2 found. Measured on one Windows desktop
-with two other agents building and testing on it, so the absolute times are higher than a quiet
-machine's.
+2.8 to 3.3 (+0.5), 554); not explained yet. A Button is about half a millisecond, as spike 2 found.
+Measured on one Windows desktop with two other agents building and testing on it, so the absolute
+times are higher than a quiet machine's.
 
 ## In a Debug build
 
@@ -193,15 +190,12 @@ Run on 2026-11-16 against the colour guard, the census, the trace, the budget an
 tests: 10 breaks, all caught (one of them on a second run, as its text to find was mistyped in the
 list and the runner reported it not applied).
 
-## From Cornflower
+## Choices
 
-- **`StyleCensus` lives in the sample** (`samples/Metered.Sample/Diagnostics/`), as in Cornflower, for
-  the Debug line; the tests reach it through a global using.
-- **No exemption for our own controls after a descendant combinator.** Cornflower lets
-  `Pivot PivotItem > TextBlock` pass, as its controls are rare. Metered's `Button` shares its name
-  with Avalonia's, so a rule can't be told apart by name, and no global rule is needed.
-- **The trend has a `Button` column** and no *Themed* one: Cornflower counts its themed controls
-  against its holes, which Metered doesn't track, and a Metered control's cost is its own, not
-  global.
+- **`StyleCensus` lives in the sample** (`samples/Metered.Sample/Diagnostics/`), for the Debug line;
+  the tests reach it through a global using.
+- **No exemption for our own controls after a descendant combinator.** Metered's `Button` shares its
+  name with Avalonia's, so a rule can't be told apart by name, and no global rule is needed.
+- **The trend has a `Button` column**: a Metered control's cost is its own, not global.
 - **The ready line has no page transition to wait for**: Base Web has none, so a page takes the
   list's place at once, and the line follows its first frame.

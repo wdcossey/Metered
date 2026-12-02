@@ -76,7 +76,7 @@ thumbs and labels, and places them, and the two ticks, as their parts (`Parts.Pl
   decimals.
 - **Touch first**: a touch that starts on the track (the line, its 16 px band, a thumb or its label) is the slider's.
   Base Web's `touchmove` handler prevents the page's scrolling; here the press skips Avalonia's gesture recognisers
-  (`PreventGestureRecognition`, as Cornflower's `PhoneNoManipulation`), so a drag across, or mostly up the page, moves
+  (`PreventGestureRecognition`), so a drag across, or mostly up the page, moves
   the thumb and never pans a `ScrollViewer`; the same drag off the slider pans it, as does one the slider doesn't take
   (a second finger, or a slider with no range).
 - **Keys** on a focused thumb (react-range's `onKeyDown`): ArrowRight, ArrowUp, `k` and PageUp up a step (PageUp ten),
