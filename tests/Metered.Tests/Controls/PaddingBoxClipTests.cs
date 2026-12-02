@@ -180,9 +180,12 @@ public class PaddingBoxClipTests
         scene.Pump();
         Assert.Equal(new Rect(-3, -3, 116, 36), child.Clip!.Bounds);
 
-        // Laid out again with nothing changed: the same clip, not a new one.
+        // Asked again with nothing changed (whole pixels at a scale of 1 either way): the same clip, not a new one.
         var clip = child.Clip;
-        box.InvalidateMeasure();
+        box.UseLayoutRounding = false;
+        scene.Pump();
+        Assert.Same(clip, child.Clip);
+        box.UseLayoutRounding = true;
         scene.Pump();
         Assert.Same(clip, child.Clip);
 
