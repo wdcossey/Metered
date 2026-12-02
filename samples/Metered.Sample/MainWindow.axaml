@@ -5,6 +5,6 @@
         Title="Metered"
         Width="390" Height="844" WindowStartupLocation="CenterScreen"
         Background="{DynamicResource colors.backgroundPrimary}">
-  <!-- 390 x 844: the tests' phone view. It can be resized, so that a larger screen's layout has somewhere to be seen. -->
+  <!-- 390 x 844: the tests' phone view, a 6.1-inch iPhone's (12 to 14) in CSS pixels. It can be resized, so that a larger screen's layout has somewhere to be seen. -->
   <local:SampleShell x:Name="Shell" />
 </Window>
