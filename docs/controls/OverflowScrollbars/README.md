@@ -93,15 +93,15 @@ Tested in `tests/Metered.Tests/Controls/OverflowScrollbarsTests.cs` against thes
 
 ## Known differences
 
-1. **`Default` on a desktop is the app's theme's bar, not a desktop browser's** (chosen, as built): Chrome on Windows
+1. **`Default` on a desktop is the app's theme's bar, not a desktop browser's** (chosen, kept 2026-12-02): Chrome on Windows
    draws its own (a classic or a Fluent bar), on macOS the system's overlay or legacy scroller by the system's "Show
    scroll bars" setting, on Linux its Aura bar. Metered leaves the app's theme to draw it, as the rest of the app's
    scrollers do. It doesn't read macOS's setting.
-2. **iOS gets Chromium's Android bar** (not yet): WebKit on iOS shows UIKit's scroll indicator, whose size, colour and
+2. **iOS gets Chromium's Android bar** (not yet; kept until measured, 2026-12-02): WebKit on iOS shows UIKit's scroll indicator, whose size, colour and
    timing Apple doesn't document. To measure on a device.
-3. **An app's own scrollers follow only once marked** (chosen, as built), where a browser draws every `overflow: auto`
+3. **An app's own scrollers follow only once marked** (chosen, kept 2026-12-02), where a browser draws every `overflow: auto`
    box's the same way. Marking every one is one app style (above).
-4. **The menu's list and the textarea now draw a bar** (as built): before #200 they drew none on any platform. On a
+4. **The menu's list and the textarea now draw a bar** (kept 2026-12-02): before #200 they drew none on any platform. On a
    desktop the theme's bar now takes room beside the options or the text, as a desktop browser's does; the textarea's
    width with no `Width` (20 columns) doesn't add the bar's, as Chromium's does.
 5. **A resizable textarea's scroll corner is its grip's 16**, Metered's own grip (Textarea 2), where Blink's is the scroll
