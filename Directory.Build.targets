@@ -1,7 +1,7 @@
 <Project>
 
   <!--
-    Auto-discovery of compiled XAML, carried over from Cornflower and Avonic. A project sets
+    Auto-discovery of compiled XAML. A project sets
     MeteredDiscoverXaml to true, declares MeteredDiscoveredXaml globs, and gets an internal
     XamlManifest.Paths listing those files, so a control adds its own .axaml and never edits a
     shared registration.

@@ -5,7 +5,7 @@ namespace Metered.Sample.Diagnostics;
 
 /// <summary>
 /// Counts the global style rules. Avalonia checks every one against every element, and a comma makes a rule cost as much
-/// as that many rules. See docs/performance/README.md. From Cornflower's and Avonic's. In the sample, as its Debug line
+/// as that many rules. See docs/performance/README.md. In the sample, as its Debug line
 /// (<see cref="PerformanceMonitor"/>) counts them; the tests' budget counts them with it too.
 /// </summary>
 public static class StyleCensus

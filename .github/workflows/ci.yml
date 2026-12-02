@@ -55,7 +55,7 @@ jobs:
 
   # The Android head, in a job of its own: it needs the android workload, which build-test doesn't. Build only, so
   # the head can't break unnoticed; the device run is tools/android/run.ps1, on the maintainer's phone, and its
-  # self-test (its parsers on fixtures, no device) runs here. From Cornflower's.
+  # self-test (its parsers on fixtures, no device) runs here.
   android:
     runs-on: ubuntu-latest
     steps:

@@ -19,7 +19,7 @@ namespace Metered.Tests.Sample;
 /// <c>METERED ready</c> line, which a tool that drives the sample reads, so its format is held here: a page has no
 /// timing code of its own. A Debug build also writes a <c>METERED cost</c> line after it and shows it in a footer over
 /// the page's foot, which takes nothing from the page's size.
-/// From Cornflower's, without its page transition. Its scenes are on real time, not the test's clock: the shell times a
+/// The shell has no page transition to wait for. Its scenes are on real time, not the test's clock: the shell times a
 /// page by a stopwatch, and its wait for a view's size is a dispatcher timer these tests run in the dispatcher's own loop.
 /// </summary>
 public class PageTimingTests

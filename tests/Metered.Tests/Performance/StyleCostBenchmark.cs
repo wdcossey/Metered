@@ -9,7 +9,7 @@ using Metered.Themes;
 namespace Metered.Tests.Performance;
 
 /// <summary>
-/// What the theme costs in time, by hand, at each roll-up: a CI machine's timings mean nothing (from Cornflower's). It
+/// What the theme costs in time, by hand, at each roll-up: a CI machine's timings mean nothing. It
 /// does nothing unless <c>METERED_BENCH</c> is the absolute path of a file, which gets a row for the trend table in
 /// docs/performance/README.md. <c>METERED_BENCH</c> also leaves Avalonia's diagnostics off, as an app has them
 /// (<c>TestApp</c>), so this runs on its own. A <see cref="TextBlock"/> and a <see cref="Border"/>, with and without

@@ -7,8 +7,8 @@ namespace Metered.Tests.Repository;
 
 /// <summary>
 /// Rule 5 of CLAUDE.md, made mechanical: no literal colours outside the theme's <c>Tokens/</c>, which are
-/// generated from Base Web's themes. From Cornflower's guard. It checks the
-/// shipped code, everything under <c>src/</c>; tests and tools may hold colours of their own.
+/// generated from Base Web's themes. It checks the shipped code, everything under <c>src/</c>; tests and
+/// tools may hold colours of their own.
 /// </summary>
 /// <remarks>
 /// In XAML, an attribute value or element text that Avalonia parses as a colour (<c>#RRGGBB</c>, <c>Red</c>)

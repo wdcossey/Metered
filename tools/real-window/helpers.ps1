@@ -1,6 +1,5 @@
 # drive.ps1's pure helpers: no window, no input and no Win32, so selftest.ps1 checks them on any OS. drive.ps1 dot-sources
-# this file. See README.md here. From Cornflower's tools/real-window/helpers.ps1 (wdcossey/CornflowerUI), which took them
-# from Avonic's.
+# this file. See README.md here.
 
 # The sample's window and the shell's bar, in view pixels: MainWindow.axaml's Width and Height, and SampleShell.axaml's Bar.
 # selftest.ps1 reads both files and fails if these have drifted from them.
@@ -66,7 +65,7 @@ function WholeLines([string]$text) {
 # 'Clicked' and '1, 2' for 'selected' (the ButtonGroup page). Nothing if the label isn't there.
 function After($text, $label) { if ("$text" -cmatch "(?:^|; )$([regex]::Escape($label)): ([^;]*)") { $Matches[1].Trim() } }
 
-# A drag's points after its start, evenly along it, in whole screen pixels. From Cornflower's.
+# A drag's points after its start, evenly along it, in whole screen pixels.
 function DragPath([double]$x, [double]$y, [double]$dx, [double]$dy, [int]$steps) {
     for ($i = 1; $i -le $steps; $i++) {
         [pscustomobject]@{ X = [int][math]::Round($x + $dx * $i / $steps); Y = [int][math]::Round($y + $dy * $i / $steps) }

@@ -5,7 +5,7 @@ namespace Metered.Sample;
 
 /// <summary>
 /// Lists a page in the sample's catalogue, with no other registration: a control's page is a file added under the
-/// sample's <c>Pages/</c>, and <see cref="SampleShell"/> finds it. From Cornflower's.
+/// sample's <c>Pages/</c>, and <see cref="SampleShell"/> finds it.
 /// </summary>
 [AttributeUsage(AttributeTargets.Class, Inherited = false)]
 public sealed class SamplePageAttribute(string title) : Attribute

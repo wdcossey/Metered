@@ -7,9 +7,7 @@
 #   pwsh -NoProfile -File tools/real-window/drive.ps1
 #   powershell -ExecutionPolicy Bypass -File tools\real-window\drive.ps1
 #
-# Ported from Cornflower's tools/real-window/drive.ps1 (wdcossey/CornflowerUI), which came from Avonic's: the window,
-# the input, touch, the pixel reads, the frames, the every-page loop and -Only. The sections after the loop are
-# Metered's. The pure helpers are in helpers.ps1, which selftest.ps1 checks.
+# The pure helpers are in helpers.ps1, which selftest.ps1 checks.
 param(
     # The build to run, as tools/android/run.ps1 takes it. A Debug build also has the cost line to check.
     [ValidateSet('Debug', 'Release')]
@@ -401,13 +399,13 @@ function Tap($x, $y) {
     TouchMove $x $y; Start-Sleep -Milliseconds 40
     TouchUp; Start-Sleep -Milliseconds 400
 }
-# A touch slid to a point in steps, reported every $ms, as a finger moves. From Cornflower's.
+# A touch slid to a point in steps, reported every $ms, as a finger moves.
 function Slide($x, $y, $steps = 10, $ms = 16) {
     foreach ($at in DragPath $script:touchX $script:touchY ($x - $script:touchX) ($y - $script:touchY) $steps) {
         Start-Sleep -Milliseconds $ms; TouchMove $at.X $at.Y
     }
 }
-# A drag in any direction, in screen pixels, by touch and by the mouse. From Cornflower's. A touch drag may be held still
+# A drag in any direction, in screen pixels, by touch and by the mouse. A touch drag may be held still
 # for $still ms at its end before the lift, so that it ends with no speed for a scroller's inertia to carry on.
 function TouchDrag($x, $y, $dx, $dy, $steps = 15, $ms = 16, $still = 0) {
     # Windows refuses a touch off the screen (87) partway through.
@@ -650,7 +648,7 @@ try {
             if ($ready) { $script:scale = ScalingOf $ready }
             Away
             Shot $title
-            # A control with no size is invisible, as Avonic's fixed slot's button once was.
+            # A control with no size is invisible.
             # Buttons, and the ButtonGroup's pills, which a group gives the check box or radio button type.
             $empty = @(@(AppButtons) + @(All $CT::CheckBox) + @(All $CT::RadioButton) | Where-Object {
                 $b = $_.Current.BoundingRectangle

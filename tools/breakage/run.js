@@ -7,7 +7,7 @@
 // clone lacks, it skips, so the baseline fails rather than call those breakages missed.
 //
 // [test project] is the copy's test project, relative to it. Left out, it's the one `*.Tests.csproj` under `tests/`, so the tool
-// carries to another library unchanged (from Cornflower's and Avonic's tools/breakage/run.js).
+// carries to another library unchanged.
 //
 // <list.js> exports the breakages, each [name, file, text to find, text to put there]:
 //   module.exports = [['the tap band is ignored', 'src/Metered.Controls/Controls/Button/Button.cs', 'text to find', 'text to put there']];

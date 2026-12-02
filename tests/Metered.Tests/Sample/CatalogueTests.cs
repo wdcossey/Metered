@@ -17,7 +17,7 @@ using static Metered.Tests.Sample.ShellFrames;
 namespace Metered.Tests.Sample;
 
 /// <summary>
-/// The sample's catalogue (#7, from Cornflower's): one page per <see cref="SamplePageAttribute"/>, found with no
+/// The sample's catalogue (#7): one page per <see cref="SamplePageAttribute"/>, found with no
 /// registration; the shell that lists them and shows one, with Back, the platform's back request and the Light/Dark
 /// switch; the desktop window; and a phone's view, opened at its start page.
 /// </summary>
