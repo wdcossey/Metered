@@ -837,10 +837,10 @@ public class Popover : TemplatedControl
         Unhide(body);
         _hidden = null;
         // UI Automation: a peer that read its children while the body was hidden took itself off as the body's parent, and
-        // nothing sets it back until they are read again (Avalonia 12.1.4's ControlAutomationPeer). Read now, so a hit test,
-        // or the focus given back inside, finds the body's parents up to the window at once (docs/avalonia-issues.md §7).
-        // Only a peer already made: with none, nothing has read them.
-        if (body.GetVisualParent() is Control parent) ControlAutomationPeer.FromElement(parent)?.GetChildren();
+        // nothing sets it back until they are read again (Avalonia 12.1.4's ControlAutomationPeer). Read now, not in the
+        // job AutomationShownAgain posts for every control shown, so the focus given back inside finds the body's parents
+        // up to the window at once (docs/avalonia-issues.md §7).
+        AutomationShownAgain.ReadParentsChildren(body);
         GiveScopeFocusBack();
         var focus = _hiddenFocus;
         _hiddenFocus = null;
