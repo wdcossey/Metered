@@ -141,7 +141,7 @@ const PARTS = [
     // A box drawn as CSS draws one (RadioMark: the radius the border box's, the border inside it; an Avalonia Border strokes
     // its border round the radius, so its corners come out half the border's width rounder), and overflow: hidden: its
     // content clipped to its padding box, with CSS's inner radii (#220).
-    fixed: { ClipToBounds: 'True', 'b:PaddingBoxClip.IsEnabled': 'True' },
+    fixed: { 'b:PaddingBoxClip.IsEnabled': 'True' },
     styled: (t, c) => declarations(styleOf(sc.StyledControlContainer, T, shared(c)), 'ControlContainer'),
     convert(s) {
       const what = 'ControlContainer';

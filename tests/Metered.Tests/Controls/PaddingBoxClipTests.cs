@@ -105,6 +105,30 @@ public class PaddingBoxClipTests
         Assert.Equal(root.Bounds.Height - 10 / 2.625, clip.Height, 4);
     }
 
+    [AvaloniaTheory]
+    [InlineData(2, 1.25, 2)]
+    [InlineData(2, 2.625, 5)]
+    [InlineData(3, 2.625, 7)]
+    [InlineData(2, 2, 4)]
+    [InlineData(0.2, 1, 1)]
+    [InlineData(0, 2.625, 0)]
+    public void A_border_is_snapped_as_a_browser_snaps_its_width(double width, double scale, double devicePixels)
+    {
+        // CSS Values 4, "snap as a border width": whole device pixels stay; under one device pixel, one; past it, down.
+        Assert.Equal(devicePixels, RadioMark.Snap(new Thickness(width), scale).Left * scale, 6);
+
+        // An input's root at that scale lays its container out inside the snapped border, and clips it there.
+        var input = new Input { Text = "Value" };
+        using var scene = new Scene(new StackPanel { Margin = new Thickness(20, 40, 20, 20), Children = { input } });
+        scene.Window.SetRenderScaling(scale);
+        scene.Pump();
+        var root = (RadioMark)input.Part(Input.RootPart)!;
+        var grid = (Control)root.Child!;
+        var b = RadioMark.Snap(new Thickness(2), scale).Left;
+        Assert.Equal(b, grid.Bounds.X, 4);
+        Assert.Equal(root.Bounds.Width - 2 * b, grid.Clip!.Bounds.Width, 4);
+    }
+
     // ---- The geometry, against CSS's rules ----
 
     [AvaloniaFact]
@@ -168,7 +192,7 @@ public class PaddingBoxClipTests
     }
 
     [AvaloniaFact]
-    public void A_new_child_is_clipped_the_old_one_let_go_and_a_clip_of_its_own_kept()
+    public void A_new_child_is_clipped_the_old_one_let_go_and_a_clip_of_its_own_kept_until_it_goes()
     {
         var first = new Border();
         var box = new Border { Width = 100, Height = 40, BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(8), Child = first };
@@ -183,10 +207,14 @@ public class PaddingBoxClipTests
         Assert.Null(first.Clip);
         Assert.Same(own, second.Clip);
 
+        // Its own clip taken away: ours again.
+        second.Clip = null;
+        Assert.Equal(new Rect(0, 0, 96, 36), second.Clip!.Bounds);
+
         var third = new Border();
         box.Child = third;
         scene.Pump();
-        Assert.Same(own, second.Clip);
+        Assert.Null(second.Clip);
         Assert.Equal(new Rect(0, 0, 96, 36), third.Clip!.Bounds);
     }
 

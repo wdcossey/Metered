@@ -74,7 +74,8 @@ From its style functions (`styled-components.js`):
   enhancers' fill never covers the border's inner curve (#220). The part is a `RadioMark`, which draws its corners as
   CSS does (an Avalonia `Border` strokes its border round its radius, half the border's width rounder outside and in),
   and `PaddingBoxClip` clips its content; an app's override of `Root` targets `RadioMark` (one written for the `Border`
-  it was before #220 no longer applies). Both round the border's width to whole device pixels, as a browser does.
+  it was before #220 no longer applies). The `RadioMark` snaps the border's width as a browser does (CSS Values 4, "snap as a border width": whole device
+  pixels, rounded down past one), and the clip follows it.
 - The enhancers: padded by size (10, 10, 8, 6 a side), centred, their text `contentPrimary` (`inputEnhancerTextDisabled`
   when disabled), their fill the root's; colour and fill move over `timing200`.
 - The container: the rest of the row, its fill by state; the text: padded by size (4, 6, 10, 14 above and below; 14 a

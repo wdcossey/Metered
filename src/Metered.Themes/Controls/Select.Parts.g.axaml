@@ -37,7 +37,6 @@
   </ControlTheme>
   <!-- ControlContainer: the control: its 2 px border, radius, fill and colour by state, its cursor. -->
   <ControlTheme x:Key="Select.StyledControlContainer" TargetType="b:RadioMark">
-    <Setter Property="ClipToBounds" Value="True" />
     <Setter Property="b:PaddingBoxClip.IsEnabled" Value="True" />
     <Setter Property="CornerRadius" Value="{DynamicResource borders.inputBorderRadius}" />
     <Setter Property="BorderThickness" Value="2,2,2,2" />

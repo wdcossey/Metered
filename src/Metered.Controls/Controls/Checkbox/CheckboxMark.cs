@@ -44,7 +44,7 @@ public class CheckboxMark : RadioMark
     public IBrush? Foreground { get => GetValue(ForegroundProperty); set => SetValue(ForegroundProperty, value); }
 
     /// <summary>Where the glyph is drawn: <see cref="GlyphSize"/>, centred on the box inside the border.</summary>
-    internal Rect GlyphRect() => Centred(new Rect(Bounds.Size).Deflate(BorderThickness));
+    internal Rect GlyphRect() => Centred(new Rect(Bounds.Size).Deflate(LayoutThickness));
 
     private Rect Centred(Rect padding)
     {

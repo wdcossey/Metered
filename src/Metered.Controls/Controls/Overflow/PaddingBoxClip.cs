@@ -19,7 +19,7 @@ namespace Metered.Controls;
 /// child leaves. The radii are <see cref="Border.CornerRadiusProperty"/> as CSS's <c>border-radius</c>, scaled down
 /// together where two on one side add up to more than its length, as CSS scales them (§5.5 "Overlapping Curves"); the
 /// border's widths are <see cref="Border.BorderThicknessProperty"/>, rounded to device pixels as a <see cref="Border"/>
-/// and a <see cref="RadioMark"/> draw them when they round their layout. A child whose <see cref="Visual.Clip"/> is someone else's keeps it.</para>
+/// (to the nearest) or a <see cref="RadioMark"/> (as a browser snaps a border's width) draws them. A child whose <see cref="Visual.Clip"/> is someone else's keeps it.</para>
 /// <para>A <see cref="RadioMark"/> draws its corners as CSS does, its radius the border box's; a <see cref="Border"/>
 /// strokes its border round its radius, so its own corners are half the border's width rounder outside and in, and only
 /// its child's are CSS's. Metered's parts that are Base Web's <c>overflow: hidden</c> boxes are RadioMarks.</para>
@@ -91,7 +91,7 @@ public static class PaddingBoxClip
     /// The radii as CSS draws them: where two on one side add up to more than the side, all of them scaled by the
     /// smallest ratio of a side to its two radii.
     /// </summary>
-    private static CornerRadius Scaled(CornerRadius r, Size size)
+    internal static CornerRadius Scaled(CornerRadius r, Size size)
     {
         r = new CornerRadius(Math.Max(0, r.TopLeft), Math.Max(0, r.TopRight), Math.Max(0, r.BottomRight), Math.Max(0, r.BottomLeft));
         var f = 1.0;
@@ -150,7 +150,8 @@ public static class PaddingBoxClip
 
         private void ChildChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
-            if (e.Property == Visual.BoundsProperty) Update();
+            // A clip of someone else's taken away: ours again.
+            if (e.Property == Visual.BoundsProperty || (e.Property == Visual.ClipProperty && e.NewValue is null)) Update();
         }
 
         private void Watch(Control? child)
@@ -174,8 +175,9 @@ public static class PaddingBoxClip
             // A clip that isn't ours is left alone.
             if (child.Clip is not null && !ReferenceEquals(child.Clip, _clip)) return;
             var border = _box.GetValue(Border.BorderThicknessProperty);
-            // Where the border's inner edge is drawn: a Border and a RadioMark round its width to device pixels.
-            if (_box.UseLayoutRounding) border = LayoutHelper.RoundLayoutThickness(border, LayoutHelper.GetLayoutScale(_box));
+            // Where the border's inner edge is drawn: a RadioMark snaps its width as a browser does, a Border rounds it.
+            if (_box is RadioMark mark) border = mark.LayoutThickness;
+            else if (_box.UseLayoutRounding) border = LayoutHelper.RoundLayoutThickness(border, LayoutHelper.GetLayoutScale(_box));
             var shape = (_box.Bounds.Size, border, _box.GetValue(Border.CornerRadiusProperty), child.Bounds.Position);
             // The same shape where it is: the clip it has.
             if (_clip is not null && ReferenceEquals(child.Clip, _clip) && shape == _shape) return;

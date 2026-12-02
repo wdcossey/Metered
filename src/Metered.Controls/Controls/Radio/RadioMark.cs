@@ -16,7 +16,7 @@ namespace Metered.Controls;
 /// <c>outline</c> and <c>outline-offset</c>, the outer mark's focus ring: a line that follows the box's corners outside
 /// it, beyond a gap, taking no room in layout.
 /// </summary>
-/// <remarks>A radius larger than half the box is drawn as half the box, as CSS draws it.</remarks>
+/// <remarks>Radii that add up to more than a side are scaled down together, as CSS draws them.</remarks>
 public class RadioMark : Decorator
 {
     public static readonly StyledProperty<IBrush?> BackgroundProperty =
@@ -85,28 +85,53 @@ public class RadioMark : Decorator
     }
 
     /// <summary>
-    /// The border's widths as laid out and drawn: whole device pixels when the layout is rounded, as a
-    /// <see cref="Border"/>'s are and as a browser snaps a border's width.
+    /// The border's widths as laid out and drawn: when the layout is rounded, snapped as a browser snaps a border's
+    /// width (CSS Values 4, "snap as a border width"): a whole number of device pixels already is one; under one device
+    /// pixel, one; past it, rounded down.
     /// </summary>
     internal Thickness LayoutThickness =>
-        UseLayoutRounding ? LayoutHelper.RoundLayoutThickness(BorderThickness, LayoutHelper.GetLayoutScale(this)) : BorderThickness;
+        UseLayoutRounding ? Snap(BorderThickness, LayoutHelper.GetLayoutScale(this)) : BorderThickness;
+
+    /// <summary>CSS's "snap as a border width" of each side, at <paramref name="scale"/> device pixels to one.</summary>
+    internal static Thickness Snap(Thickness t, double scale)
+    {
+        double Side(double w)
+        {
+            if (w <= 0 || scale <= 0) return Math.Max(0, w);
+            var device = w * scale;
+            var whole = Math.Round(device);
+            if (Math.Abs(device - whole) < 1e-6) return whole / scale;
+            return device < 1 ? 1 / scale : Math.Floor(device) / scale;
+        }
+
+        return new Thickness(Side(t.Left), Side(t.Top), Side(t.Right), Side(t.Bottom));
+    }
+
+    private Thickness _arranged;
 
     protected override Size MeasureOverride(Size availableSize) =>
         LayoutHelper.MeasureChild(Child, availableSize, Padding, LayoutThickness);
 
-    protected override Size ArrangeOverride(Size finalSize) =>
-        LayoutHelper.ArrangeChild(Child, finalSize, Padding, LayoutThickness);
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        // A new scale can snap the border to another width with the box's size unchanged: drawn again.
+        var b = LayoutThickness;
+        if (b != _arranged)
+        {
+            _arranged = b;
+            InvalidateVisual();
+        }
+
+        return LayoutHelper.ArrangeChild(Child, finalSize, Padding, b);
+    }
 
     public override void Render(DrawingContext context)
     {
         var box = new Rect(Bounds.Size);
-        var outer = Clamp(CornerRadius, box.Size);
+        // CSS's radii: scaled down together where two on one side add up to more than it.
+        var outer = PaddingBoxClip.Scaled(CornerRadius, box.Size);
         var b = LayoutThickness;
         var inside = box.Deflate(b);
-        // The padding box's corners: the border box's, less the border.
-        var inner = Clamp(new CornerRadius(
-            Math.Max(0, outer.TopLeft - Math.Max(b.Left, b.Top)), Math.Max(0, outer.TopRight - Math.Max(b.Right, b.Top)),
-            Math.Max(0, outer.BottomRight - Math.Max(b.Right, b.Bottom)), Math.Max(0, outer.BottomLeft - Math.Max(b.Left, b.Bottom))), inside.Size);
 
         if (Background is { } background) context.DrawRectangle(background, null, new RoundedRect(box, outer));
         RenderImage(context, new RoundedRect(box, outer), inside);
@@ -132,7 +157,8 @@ public class RadioMark : Decorator
 
         if (OverlayInside && Overlay is { } overlay && inside.Width > 0 && inside.Height > 0)
         {
-            context.DrawRectangle(overlay, null, new RoundedRect(inside, inner));
+            // The padding box, its corners the border box's less the border on each axis (CSS's corner shaping).
+            context.DrawGeometry(overlay, null, PaddingBoxClip.Geometry(box.Size, b, outer));
         }
 
         if (OutlineBrush is { } brush && OutlineThickness > 0)
