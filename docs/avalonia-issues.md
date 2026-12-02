@@ -218,3 +218,27 @@ followed at each step).
 
 **Look again** when Avalonia is upgraded: a `PopupAutomationPeer` that keeps its host's parent, or a peer that doesn't
 unparent a child another peer lists, would let the host be hidden again.
+
+## 8. A control hidden with the focus inside gives it to the window's last focused element, not to nothing (#214)
+
+**Seen** while fixing #208, on the Android emulator and then headless (`PopoverOutOfViewTests`): a popover opened by a
+click or a tap on a `Button` anchor, which takes the focus, its content focused (autoFocus). Scrolled so its anchor was
+wholly out of the page's view, the popover hid its body (#166); the focus went from the content to the anchor, and the
+page's `ScrollViewer` brought the anchor into view (`BringIntoViewOnFocusChange`), so the page snapped back to the anchor
+and the popover was shown again. A popover holding the focus couldn't be scrolled out of view, and the focus, on the
+anchor, was never given back inside. A browser's focus fixup rule (HTML) leaves the focus on the body: on nothing.
+
+**Why.** Read in the 12.1.4 source (`InputElement.cs`, `FocusManager.cs`). A control whose `IsVisible` turns false with
+the keyboard focus within calls `FocusManager.ClearFocusOnElementRemoved`, which clears the focused element of the
+hidden control's own focus scope (the popup's host) and calls `Focus(null)`. `Focus(null)` focuses the element the focus
+root (the window) last had in its own scope, if it can still be focused, and only otherwise nothing. The anchor, focused
+before the popup's content, is that element.
+
+**Metered's work round** (#214). While the popover hides a body that holds the focus, it handles the `GettingFocus` that
+move raises and redirects it to nothing (`FocusChangingEventArgs.TrySetNewFocusedElement(null)`; the move is
+cancellable). The focus is then on nothing, as a browser's, and the popover gives it back as it shows the body, if
+nothing has it. Tested headless by `PopoverOutOfViewTests`, by mouse and by touch.
+
+**Look again** when Avalonia is upgraded: a `FocusManager` that leaves the focus on nothing when a focused control is
+hidden, or one whose redirect no longer reaches the change, would make the work round needless or broken; the tests say
+which.

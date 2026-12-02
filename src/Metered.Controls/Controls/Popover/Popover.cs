@@ -701,14 +701,40 @@ public class Popover : TemplatedControl
         }
 
         if (_host is null || _hidden is not null || _parts[BodyPart] is not Visual body) return;
-        // The focus inside is taken off as it is hidden (Avalonia's, as a browser's focus leaves a hidden element): given
-        // back as it is shown, unless it has gone somewhere since.
+        // The focus inside is taken off as it is hidden: given back as it is shown, unless it has gone somewhere since.
         var focused = _top?.FocusManager?.GetFocusedElement();
         _hiddenFocus = focused is Visual f && Layers.IsWithin(f, body) ? focused : null;
         _hidden = body;
-        // Its own value, above any style: an override that shows the body can't keep it on the screen.
-        body.SetValue(IsVisibleProperty, false);
+        if (_hiddenFocus is null || _top is null)
+        {
+            // Its own value, above any style: an override that shows the body can't keep it on the screen.
+            body.SetValue(IsVisibleProperty, false);
+        }
+        else
+        {
+            // Avalonia 12.1.4 takes the focus off a control as it is hidden and gives it to the element its window's focus
+            // scope last had (InputElement's IsVisible handler, FocusManager.ClearFocusOnElementRemoved, Focus(null)): the
+            // anchor, when a click or a tap on a focusable one opened it. The page's scroll viewer brought that into view,
+            // so the page snapped back to the anchor, and the focus, on the anchor, was never given back (#214). A browser's
+            // focus fixup leaves it on the body, on nothing (HTML's "focus fixup rule"): Avalonia's move is sent there.
+            _top.AddHandler(GettingFocusEvent, FocusToNothing, RoutingStrategies.Bubble, handledEventsToo: true);
+            try
+            {
+                body.SetValue(IsVisibleProperty, false);
+            }
+            finally
+            {
+                _top.RemoveHandler(GettingFocusEvent, FocusToNothing);
+            }
+        }
+
         HiddenBodies.AddOrUpdate(body, body);
+    }
+
+    /// <summary>The focus Avalonia moves out of a body as it is hidden, sent to nothing (<see cref="HideOutOfView"/>, #214).</summary>
+    private void FocusToNothing(object? sender, FocusChangingEventArgs e)
+    {
+        if (_hidden is Visual body && e.OldFocusedElement is Visual old && Layers.IsWithin(old, body)) e.TrySetNewFocusedElement(null);
     }
 
     private bool OutOfView(Visual anchor, Rect box)
