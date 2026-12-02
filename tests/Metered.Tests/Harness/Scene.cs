@@ -10,7 +10,7 @@ using Metered.Themes;
 namespace Metered.Tests;
 
 /// <summary>
-/// A shown window with <see cref="BaseTheme"/>, at a phone's view (390 × 844) and render
+/// A shown window with <see cref="BaseTheme"/>, at a phone's view (390 × 844: a 6.1-inch iPhone's, 12 to 14, in CSS pixels) and render
 /// scaling 1, light unless dark is asked for. Closed on dispose. The themes are
 /// the window's, not the application's, so a scene changes no other; another list can be given.
 /// Its time is the test's <see cref="TestClock"/>, which moves only by <see cref="Advance"/>, unless the
