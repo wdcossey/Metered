@@ -218,8 +218,8 @@ theme's entrance, so its opacity goes over them the moment the state changes.
   entrance; closed while hidden and opened again; no scroll viewer, never hidden; an anchor in a strip the page scrolled
   away; a popover in a hidden popover's content; focus inside taken off and given back, or left where it went; opened by
   a click or a tap on a focusable anchor, the focus inside left on nothing as it is hidden (not on the anchor), the page
-  kept where it was scrolled, and the focus given back as it is shown, or left on a button the user clicked meanwhile
-  (#214); Back
+  kept where it was scrolled, also as the window is activated again, and the focus given back as it is shown, or left
+  on a button the user clicked meanwhile or where an app moved it as it left (#214); Back
   passing over it while hidden; set by a style; a Tooltip, Select's
   dropdown and a Menu's child menu (its option scrolled out of its parent's list) hidden the same; its body hidden, its
   host left shown, empty, and the UI Automation tree holding together through a hiding and a showing; its body shown
@@ -294,7 +294,8 @@ entrance's transition and the hover body's pointer as Base Web's.
    is nothing seen to close), loses the focus it held while hidden, to nothing, as a browser's focus fixup leaves it on
    the body (Avalonia would give it to the element its window's focus scope last had, the anchor when a click or a tap
    on a focusable one opened it, and the page's scroll viewer would bring that into view, snapping the page back: the
-   popover sends that move to nothing, #214, docs/avalonia-issues.md §8) and gets it back as it is shown, unless the
+   popover sends that move to nothing, and has the window forget that element, which its activation would focus too,
+   #214, docs/avalonia-issues.md §8) and gets it back as it is shown, unless the
    focus has gone elsewhere meanwhile; a
    Select's keys still drive its hidden dropdown, as the select keeps the focus, and is placed again as it is shown, as soon as any of the anchor is in view, where
    popper.js puts it then. "Wholly out" is popper.js 1.16.1's own `hide` modifier (`dist/popper.js`, `function hide`): the

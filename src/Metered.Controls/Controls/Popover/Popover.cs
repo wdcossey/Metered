@@ -726,12 +726,35 @@ public class Popover : TemplatedControl
             {
                 _top.RemoveHandler(GettingFocusEvent, FocusToNothing);
             }
+
+            // And the scope forgets that element, as a browser's document's focused area is then its body: a window
+            // activated again focuses it too (WindowBase.HandleActivated, FocusManager.SetFocusScope), which would snap
+            // the page back the same way.
+            if (_top.FocusManager?.GetFocusedElement() is null && ScopeFocusedElement is { } scope) _top.ClearValue(scope);
         }
 
         HiddenBodies.AddOrUpdate(body, body);
     }
 
-    /// <summary>The focus Avalonia moves out of a body as it is hidden, sent to nothing (<see cref="HideOutOfView"/>, #214).</summary>
+    /// <summary>
+    /// Avalonia 12.1.4's <c>FocusManager.FocusedElementProperty</c>, private: the element a focus scope last had, which
+    /// <c>Focus(null)</c> and a window's activation focus. Found by its public registration; null if a later Avalonia
+    /// drops it (the tests of #214 then fail).
+    /// </summary>
+    private static AvaloniaProperty? ScopeFocusedElement => ScopeFocusedElementLookup.Value;
+
+    private static readonly Lazy<AvaloniaProperty?> ScopeFocusedElementLookup = new(() =>
+    {
+        // Registered by FocusManager's static constructor.
+        RuntimeHelpers.RunClassConstructor(typeof(FocusManager).TypeHandle);
+        return AvaloniaPropertyRegistry.Instance.GetRegisteredAttached(typeof(TopLevel))
+            .FirstOrDefault(p => p.Name == "FocusedElement" && p.OwnerType == typeof(FocusManager));
+    });
+
+    /// <summary>
+    /// The focus Avalonia moves out of a body as it is hidden sent to nothing (<see cref="HideOutOfView"/>, #214). A move an
+    /// app makes as the focus leaves (from <c>LostFocus</c>) starts from nothing, not from inside, and is left as it is.
+    /// </summary>
     private void FocusToNothing(object? sender, FocusChangingEventArgs e)
     {
         if (_hidden is Visual body && e.OldFocusedElement is Visual old && Layers.IsWithin(old, body)) e.TrySetNewFocusedElement(null);

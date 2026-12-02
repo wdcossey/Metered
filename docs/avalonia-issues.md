@@ -232,13 +232,18 @@ anchor, was never given back inside. A browser's focus fixup rule (HTML) leaves 
 the keyboard focus within calls `FocusManager.ClearFocusOnElementRemoved`, which clears the focused element of the
 hidden control's own focus scope (the popup's host) and calls `Focus(null)`. `Focus(null)` focuses the element the focus
 root (the window) last had in its own scope, if it can still be focused, and only otherwise nothing. The anchor, focused
-before the popup's content, is that element.
+before the popup's content, is that element. A window activated again (`WindowBase.HandleActivated`,
+`FocusManager.SetFocusScope`) focuses the same element, so after a hiding left the focus on nothing, switching to another
+window and back would snap the page back the same way.
 
 **Metered's work round** (#214). While the popover hides a body that holds the focus, it handles the `GettingFocus` that
 move raises and redirects it to nothing (`FocusChangingEventArgs.TrySetNewFocusedElement(null)`; the move is
-cancellable). The focus is then on nothing, as a browser's, and the popover gives it back as it shows the body, if
-nothing has it. Tested headless by `PopoverOutOfViewTests`, by mouse and by touch.
+cancellable). Then it clears the element the window's scope remembers, `FocusManager`'s private attached
+`FocusedElement`, found by its public registration (`AvaloniaPropertyRegistry.GetRegisteredAttached`), so the window's
+activation focuses nothing either, as a browser's window gives the focus back to its document's focused area, then the
+body. The focus is then on nothing, as a browser's, and the popover gives it back as it shows the body, if nothing has
+it. Tested headless by `PopoverOutOfViewTests`, by mouse and by touch, with the window activated again while hidden.
 
 **Look again** when Avalonia is upgraded: a `FocusManager` that leaves the focus on nothing when a focused control is
-hidden, or one whose redirect no longer reaches the change, would make the work round needless or broken; the tests say
-which.
+hidden, one whose redirect no longer reaches the change, or one that renames or drops the scope's private
+`FocusedElement` (then nothing is cleared), would make the work round needless or broken; the tests say which.

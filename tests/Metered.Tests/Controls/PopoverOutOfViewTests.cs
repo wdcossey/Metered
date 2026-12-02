@@ -430,6 +430,52 @@ public class PopoverOutOfViewTests
         Assert.True(inside.IsFocused);
     }
 
+    // #214: the window activated again while it is hidden (the user back from another window) gives the focus to nothing,
+    // as a browser's window gives it to its document's focused area, the body: not to the anchor, the window's focus
+    // scope's last element (Avalonia's WindowBase.HandleActivated, FocusManager.SetFocusScope), which the page would bring
+    // into view. Shown again, the focus comes back inside.
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_window_activated_again_while_it_is_hidden_leaves_the_focus_on_nothing(bool touch)
+    {
+        var (popover, anchor, inside, _, page, scene, view) = OpenByAnchor(touch);
+        using var _ = scene;
+        var below = new Point(150, view.Bottom + 20);
+        AnchorAt(page, scene, view, below);
+        Assert.True(Hidden(popover));
+        scene.Window.Activate();
+        PopoverTests.Settle(scene, 20);
+        Assert.Null(scene.Window.FocusManager!.GetFocusedElement());
+        Assert.True(Hidden(popover));
+        Assert.Equal(below.Y, PopoverTests.BoxOf(anchor, scene).Top);
+
+        AnchorAt(page, scene, view, new Point(view.X + 150, view.Y + 400));
+        PopoverTests.Settle(scene, 20);
+        Assert.False(Hidden(popover));
+        Assert.True(inside.IsFocused);
+    }
+
+    // #214: an app that moves the focus as it leaves the content (its LostFocus) keeps its move, and the focus isn't taken
+    // back as it is shown.
+    [AvaloniaFact]
+    public void A_focus_move_an_app_makes_as_the_focus_leaves_is_kept()
+    {
+        var (popover, anchor, inside, outside, page, scene, view) = OpenByAnchor(touch: false);
+        using var _ = scene;
+        inside.LostFocus += (_, _) => outside.Focus();
+        AnchorAt(page, scene, view, new Point(150, view.Top - AnchorHeight - 40));
+        PopoverTests.Settle(scene, 20);
+        Assert.True(Hidden(popover));
+        Assert.True(outside.IsFocused);
+
+        AnchorAt(page, scene, view, new Point(view.X + 150, view.Y + 400));
+        PopoverTests.Settle(scene, 20);
+        Assert.False(Hidden(popover));
+        Assert.True(outside.IsFocused);
+        Assert.False(anchor.IsFocused);
+    }
+
     // #214: focus the user moves elsewhere while it is hidden, a click on another button in view, stays there as it is
     // shown. The popover doesn't close on a click outside here, so it is still open, hidden, as the focus moves.
     [AvaloniaTheory]
