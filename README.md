@@ -18,7 +18,7 @@ The sample's pages, drawn headless. More in [PREVIEW.md](PREVIEW.md).
 
 ## Components
 
-Every component of `baseui` 18.2.0: 19 done, 2 planned, 1 blocked, 56 not started, 3 not planned. **Done** means
+Every component of `baseui` 18.2.0: 19 done, 2 planned, 1 blocked, 53 not started, 6 not planned. **Done** means
 built and tested headless against Base Web; a check still open on a phone or in a real window is named in its comment. The packages that aren't components (`a11y`, `helpers`, `layer`, `locale`, `styles`, `themes`, `tokens`,
 `types`, `utils`) are left out; Metered has its own theme builder and layers. Two helpers of Metered's own stand in for
 what Base Web leaves to the browser: `KeyboardInset` and the overflow scroll bars.
@@ -99,10 +99,10 @@ what Base Web leaves to the browser: `KeyboardInset` and the overflow scroll bar
 | Icon (`icon`) | Not started | Base Web's icon set. Input, Select, Tag and FormControl draw the few they use |
 | Typography (`typography`) | Not started | Text components by font token |
 | Heading (`heading`) | Not started | Headings levelled by nesting |
-| Block (`block`) | Not started | A CSS box by props; may be left to Avalonia's own panels |
-| FlexGrid (`flex-grid`) | Not started | A CSS layout helper; may be left to Avalonia's own panels |
-| LayoutGrid (`layout-grid`) | Not started | Responsive columns; may be left to Avalonia's own panels |
-| AspectRatioBox (`aspect-ratio-box`) | Not started | A CSS layout helper; may be left to Avalonia's own panels |
+| LayoutGrid (`layout-grid`) | Not started | Responsive columns at Base Web's breakpoints (320, 600, 1136) |
+| Block (`block`) | Not planned | A CSS box by props: Avalonia's own panels do it (decided 2026-12-02) |
+| FlexGrid (`flex-grid`) | Not planned | A CSS layout helper: Avalonia's own panels do it (decided 2026-12-02) |
+| AspectRatioBox (`aspect-ratio-box`) | Not planned | A CSS layout helper: Avalonia's own panels do it (decided 2026-12-02) |
 | Checkbox v1 (`checkbox`) | Not planned | Base Web replaces it with checkbox-v2 |
 | Radio v1 (`radio`) | Not planned | Base Web replaces it with radio-v2 |
 | Tabs (`tabs`) | Not planned | Deprecated by Base Web for tabs-motion |
