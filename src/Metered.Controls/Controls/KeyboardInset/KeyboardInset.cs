@@ -15,7 +15,8 @@ namespace Metered.Controls;
 /// on (#108). While the platform's input pane (<see cref="TopLevel.InputPane"/>) is open, the child's foot is padded by
 /// as much of this decorator as the keyboard covers, on top of its own <see cref="Decorator.Padding"/>, so a
 /// <see cref="ScrollViewer"/> inside ends above the keyboard and can scroll its last control there. When the keyboard
-/// opens, the focused control is brought into view if it is inside, and then a text box's caret. Opt-in: an app puts
+/// opens, the focused control is brought into view if it is inside, or in a popup whose owner is (a popover's content,
+/// #208), and then a text box's caret. Opt-in: an app puts
 /// one round the content it wants kept clear, its page or its whole view, given its height by its parent. On a platform
 /// with no input pane, as Avalonia's headless one, it does nothing. A popup on a phone is an overlay in the same top
 /// level, and is measured against the keyboard's rect as anything else; one in a top level of its own, as a desktop's,
