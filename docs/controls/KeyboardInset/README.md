@@ -30,7 +30,7 @@ browser does, for the content an app puts in it. Opt-in; the sample's shell (`Sa
   `Padding` is kept, above the keyboard. A `ScrollViewer` inside ends above the keyboard, so its range grows by the
   inset and its last control can be scrolled clear. `Inset`, read-only, says by how much.
 - **When the keyboard opens, the focused control is brought into view** if it is inside the decorator, or in a `Popover`'s
-  popup in the same top level whose popover is (other popups, a flyout or a context menu, are left out), when a scroll viewer round its anchor can scroll it
+  popup in the same top level whose popover is (other popups, a flyout or a context menu, are left out: kept 2026-12-02), when a scroll viewer round its anchor can scroll it
   (#208: a browser's popover is part of the document, and a field in it is
   scrolled above the keyboard as any other) (`BringIntoView`, which the nearest `ScrollViewer` takes; from a popup, the
   request goes through its `Popup` to the page's, which scrolls the anchor and the popover placed against it), and then a text box's caret (read from its presenter's
