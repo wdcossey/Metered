@@ -98,6 +98,8 @@ public class PaddingBoxClipTests
         // Top left: the ellipse round (10, 10) with radii 6 and 8.
         Assert.True(g.FillContains(new Point(10 - 6 * 0.6, 10 - 8 * 0.6)));
         Assert.False(g.FillContains(new Point(10 - 6 * 0.8, 10 - 8 * 0.8)));
+        // Near its top: inside an ellipse 6 across and 8 down, outside one 8 across and 6 down.
+        Assert.True(g.FillContains(new Point(10 - 6 * 0.2, 10 - 8 * 0.97)));
         // Top right: round (90, 10), radii 10 and 8.
         Assert.True(g.FillContains(new Point(90 + 10 * 0.6, 10 - 8 * 0.6)));
         Assert.False(g.FillContains(new Point(90 + 10 * 0.8, 10 - 8 * 0.8)));
