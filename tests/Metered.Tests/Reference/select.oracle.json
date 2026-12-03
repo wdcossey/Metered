@@ -2278,6 +2278,30 @@
    "emptyState": null
   },
   {
+   "name": "forceHighlight, nothing highlighted",
+   "options": "OPTIONS",
+   "optionsGiven": null,
+   "value": [],
+   "noResultsMsg": null,
+   "props": {
+    "forceHighlight": true,
+    "initialState": {
+     "highlightedIndex": -1
+    }
+   },
+   "menu": {
+    "noResultsMsg": null,
+    "typeAhead": false,
+    "forceHighlight": true,
+    "keyboardControlNode": "select",
+    "initialState": {
+     "highlightedIndex": -1,
+     "isFocused": false
+    }
+   },
+   "emptyState": null
+  },
+  {
    "name": "keyboardControlNode",
    "options": "OPTIONS",
    "optionsGiven": null,
