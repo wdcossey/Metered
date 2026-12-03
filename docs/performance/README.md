@@ -47,7 +47,7 @@ is a least-squares fit over them; a descendant selector's is a fit over the logi
 through the two ends: the cost doesn't grow evenly over the small depths (0 and 1 read the same). Allocation is
 `GC.GetAllocatedBytesForCurrentThread`, the same in every run. The spike takes about six minutes.
 
-Measured 2026-12-03 on Linux with 8 logical processors (an AMD Ryzen AI 9 HX PRO 370),
+Measured 2026-12-03 on Linux with 8 logical processors of a desktop-class x64 CPU,
 .NET 10.0.15, Avalonia 12.1.4, the load average 1 to 2 and nothing else of ours running; five runs,
 whose ranges are the table's. Within a run the quartiles of a point spread by about ±100 ns at the
 small counts (so a point under 10 alternatives stopped by type is within the noise, and the slope
