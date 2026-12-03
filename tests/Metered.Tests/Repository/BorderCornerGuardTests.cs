@@ -82,7 +82,7 @@ public class BorderCornerGuardTests
         const string element = """<Border Name="Root" CornerRadius="8" />""";
         Assert.Single(Check(Templated(element, """<Style Selector="^:error /template/ Border#Root"><Setter Property="BorderThickness" Value="2" /></Style>""")));
         Assert.Single(Check(Templated(element, """<Style Selector="^:error /template/ #Root"><Setter Property="BorderThickness" Value="2" /></Style>""")));
-        Assert.Single(Check(Templated(element, """<Style Selector="^:focus /template/ TextBlock, ^:error /template/ Border"><Setter Property="BorderThickness" Value="2" /></Style>""")));
+        Assert.Single(Check(Templated(element, """<Style Selector="^:error /template/ Border, ^:focus /template/ TextBlock"><Setter Property="BorderThickness" Value="2" /></Style>""")));
         // A style for another element doesn't reach it.
         Assert.Empty(Check(Templated(element, """<Style Selector="^:error /template/ Border#Other"><Setter Property="BorderThickness" Value="2" /></Style>""")));
     }
