@@ -1803,6 +1803,67 @@
    "calls": []
   },
   {
+   "name": "mask-changed-caret",
+   "mask": "(999) 999-9999",
+   "value": "4155550123",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "mask",
+     "mask": "9999 9999 9999"
+    },
+    {
+     "op": "type",
+     "text": "7"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "4155550123",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415) 555-0123",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": true
+    },
+    {
+     "value": "4155 5501 23  ",
+     "selection": [
+      12,
+      12
+     ],
+     "focused": true
+    },
+    {
+     "value": "4155 5501 237 ",
+     "selection": [
+      13,
+      13
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
    "name": "maskchar-underscore",
    "mask": "(999) 999-9999",
    "maskChar": "_",
@@ -2284,6 +2345,67 @@
      "selection": [
       13,
       13
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "maskchar-null-mask-changed",
+   "mask": "9999",
+   "maskChar": null,
+   "value": "1234",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "mask",
+     "mask": "999)"
+    },
+    {
+     "op": "backspace"
+    }
+   ],
+   "given": {
+    "mask": "9999",
+    "maskChar": null,
+    "value": "1234",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "1234",
+    "selection": [
+     4,
+     4
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "1234",
+     "selection": [
+      4,
+      4
+     ],
+     "focused": true
+    },
+    {
+     "value": "123)",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": "123)",
+     "selection": [
+      0,
+      0
      ],
      "focused": true
     }

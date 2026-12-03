@@ -135,6 +135,33 @@ public class MaskedInputTests
         Assert.Equal(3, input.CaretIndex);
     }
 
+    // A paste reads the selection as it is when the paste comes, as a browser's paste event does (react-input-mask's onPaste),
+    // not the one saved a frame before: the selection made and the paste in one frame (MaskedInputOracle's phone-paste-middle,
+    // its fourth and fifth steps with no frame between).
+    [AvaloniaFact]
+    public void A_paste_reads_the_selection_it_comes_with()
+    {
+        var c = MaskedInputOracle.Case("phone-paste-middle");
+        var (input, _, scene) = Show(MaskedInputBehaviourTests.Build(c));
+        using var __ = scene;
+        input.Focus();
+        scene.Advance(20);
+        var select = c.Steps[3];
+        var paste = c.Steps[4];
+        Assert.Equal(("select", "paste"), (select.Op, paste.Op));
+
+        input.CaretIndex = select.End;
+        input.SelectionStart = select.Start;
+        input.SelectionEnd = select.End;
+        MaskedInputBehaviourTests.Clipboard(scene).SetTextAsync(paste.Text!).GetAwaiter().GetResult();
+        input.Paste();
+        scene.Pump();
+        scene.Advance(20);
+
+        Assert.Equal(c.Results[4].Value, input.Text);
+        Assert.Equal((c.Results[4].Selection[0], c.Results[4].Selection[1]), (input.SelectionStart, input.SelectionEnd));
+    }
+
     // Its own menu (a right click's, a hold's on a phone) takes the focus where a browser's leaves it on the input: no blur, so
     // the empty mask stays for the menu's paste, and it goes only when the focus goes elsewhere.
     [AvaloniaFact]

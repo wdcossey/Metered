@@ -367,6 +367,9 @@ const CASES = [
   { name: 'mask-changed', mask: PHONE, value: '4155550123', steps: [
     { op: 'mask', mask: DATE }, { op: 'focus', how: 'script' }, { op: 'mask', mask: '999-999' }, { op: 'type', text: '8' },
     { op: 'mask', mask: '' }, { op: 'type', text: 'x' }, { op: 'mask', mask: PHONE }] },
+  // A new mask whose filled length falls short of the caret, inside the value: the caret moved back to it.
+  { name: 'mask-changed-caret', mask: PHONE, value: '4155550123', steps: [
+    { op: 'focus', how: 'script' }, { op: 'mask', mask: '9999 9999 9999' }, { op: 'type', text: '7' }] },
   // react-input-mask's own default maskChar is never Base Web's: '_' given, a custom one, null (none).
   { name: 'maskchar-underscore', mask: PHONE, maskChar: '_', value: '', steps: [
     { op: 'focus', how: 'script' }, { op: 'type', text: '415' }, { op: 'select', start: 2, end: 2 }, { op: 'backspace' }, { op: 'blur' }] },
@@ -380,6 +383,9 @@ const CASES = [
   { name: 'maskchar-null-filled', mask: PHONE, maskChar: null, value: '4155550123', steps: [
     { op: 'focus', how: 'script' }, { op: 'select', start: 7, end: 7 }, { op: 'backspace' }, { op: 'type', text: '8' },
     { op: 'select', start: 0, end: 0 }, { op: 'type', text: '2' }, { op: 'select', start: 13, end: 13 }, { op: 'delete' }] },
+  // No mask character and a mask that ends in a literal: the filled length stops before it.
+  { name: 'maskchar-null-mask-changed', mask: '9999', maskChar: null, value: '1234', steps: [
+    { op: 'focus', how: 'script' }, { op: 'mask', mask: '999)' }, { op: 'backspace' }] },
   { name: 'maskchar-null-paste', mask: '+7 (999) 999-99-99', maskChar: null, value: '', steps: [
     { op: 'focus', how: 'script' }, { op: 'paste', text: '9161234567' }, { op: 'select', start: 4, end: 4 }, { op: 'paste', text: '8' }] },
   // The rules: a, *, escaped literals, a prefix.
