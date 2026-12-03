@@ -126,8 +126,8 @@ offset's side is bound to the control's `HorizontalLength` or `VerticalLength`.
 - `Controls/BorderCornersTests`: the hint dot's ring drawn as CSS draws it, light and dark (#234): the outer curve its
   8 px radius, the inner 4. The part is a `BadgeBox`, a content presenter, which strokes its border along the middle of
   its width round its radius as an Avalonia `Border` does; on a circle that stroke, its radius clamped to the box, is
-  CSS's ring, so the part was left as it is (`Repository/BorderCornerGuard` names it as the one exception; kept
-  2026-12-03, second decisions page of 2026-12-03).
+  CSS's ring, so the part was left as it is (`Repository/BorderCornerGuard` names it as the one exception,
+  kept 2026-12-03 (second decisions page of 2026-12-03)).
 - `Sample/BadgePageTests`: the sample's page, 3.
 - `Sample/AutomationTreeTests`: the anchor taken away while UI Automation reads the tree and given back, its presenter's
   parents reaching the window before any walk (#206, [Avalonia's issues](../../avalonia-issues.md), 7).
