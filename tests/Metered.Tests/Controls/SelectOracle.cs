@@ -68,7 +68,7 @@ internal static class SelectOracle
 
 public sealed record SelectReference(
     string Baseui, Dictionary<string, JsonElement> Lists, SelectLocale Locale, SelectStructure[] Structure, SelectDropdown[] Dropdown,
-    SelectColour[] Colours, SelectSurfaces[] Surfaces, SelectLayout[] Layout, SelectBehaviour[] Behaviour, SelectFilter[] Filtering,
+    SelectMenuProps[] MenuProps, SelectNested[] Nested, SelectColour[] Colours, SelectSurfaces[] Surfaces, SelectLayout[] Layout, SelectBehaviour[] Behaviour, SelectFilter[] Filtering,
     SelectTransition Transition, Dictionary<string, double> ClearSizes);
 
 public sealed record SelectLocale(string NoResultsMsg, string Placeholder, string Create);
@@ -94,6 +94,37 @@ public sealed record SelectStructure(
 public sealed record SelectDropdown(
     string Name, string? Options, JsonElement? OptionsGiven, string[] Value, bool? Multi, bool? FilterOutSelected, string? NoResultsMsg, string? Size,
     string? MaxDropdownHeight, string? MaxHeight, bool ListId, string ContainerWidth, SelectElement[] Elements)
+{
+    public override string ToString() => Name;
+}
+
+/// <summary>The menu's container state as it starts: dropdown.js's initialState, or the app's, over the container's defaults.</summary>
+public sealed record SelectMenuState(int HighlightedIndex, bool IsFocused);
+
+/// <summary>The props dropdown.js gives its StatefulMenu, a StatefulMenu override's props spread after its own (#227).</summary>
+public sealed record SelectMenuGiven(string? NoResultsMsg, bool TypeAhead, bool ForceHighlight, string KeyboardControlNode, SelectMenuState InitialState);
+
+/// <summary>A StatefulMenu override's props over the select's own, and what the menu is given (#227).</summary>
+public sealed record SelectMenuProps(
+    string Name, string? Options, JsonElement? OptionsGiven, string[] Value, string? NoResultsMsg, JsonElement Props, SelectMenuGiven Menu,
+    string? EmptyState)
+{
+    public override string ToString() => Name;
+}
+
+/// <summary>A style a case gives or Base Web resolves: CSS's opacity, and min-height in pixels.</summary>
+public sealed record SelectItemStyle(double? Opacity, double? MinHeight);
+
+/// <summary>An override a case gives: a style, and <c>app</c> for a component of the app's.</summary>
+public sealed record SelectGivenOverride(string? Component, SelectItemStyle? Style);
+
+/// <summary>
+/// An Option override's nested overrides over dropdown.js's own (#227): DropdownListItem's style, the DropdownOption's and the
+/// StatefulMenu's Option's nested ones; the first option's ListItem as Base Web renders it, its component and its style merged.
+/// </summary>
+public sealed record SelectNested(
+    string Name, SelectGivenOverride ListItem, Dictionary<string, SelectGivenOverride>? DropdownOption,
+    Dictionary<string, SelectGivenOverride>? MenuOption, string Component, string? Role, SelectItemStyle? Style)
 {
     public override string ToString() => Name;
 }

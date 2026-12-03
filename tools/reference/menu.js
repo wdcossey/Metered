@@ -201,6 +201,42 @@ function structure() {
   });
 }
 
+// ---- An Option override's nested overrides (#227) ----
+
+// menu.js gives each option `overrides: props.overrides` (the menu's), then spreads the Option override's props over them:
+// an Option override's own overrides replace the menu's for its options, whole, with no merge. The styles are CSS's
+// opacity and min-height.
+const OPTION_OVERRIDES = [
+  { name: "the menu's ListItem", menu: { ListItem: { style: { opacity: 0.5 } } } },
+  { name: "an Option's nested ListItem in place of the menu's", menu: { ListItem: { style: { opacity: 0.5 } } },
+    option: { ListItem: { style: { minHeight: '50px' } } } },
+  { name: "an Option's nested overrides without a ListItem: the menu's gone", menu: { ListItem: { style: { opacity: 0.5 } } },
+    option: { ListItemAnchor: { style: { opacity: 0.25 } } } },
+];
+
+/** A case's style in Avalonia's units: opacity as it is, min-height in pixels. */
+const units = (style) => (style ? Object.fromEntries(Object.entries(style).map(([k, v]) => [k, k === 'minHeight' ? css.px(v) : v])) : null);
+const overridesUnits = (o) => (o ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { style: units(v.style) }])) : null);
+
+function optionOverrides() {
+  return OPTION_OVERRIDES.map((c) => {
+    const seen = [];
+    // Each ListItem a recorder of where it was given: the menu's or the option's.
+    const given = (o, by) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, {
+      ...v,
+      // eslint-disable-next-line react/display-name
+      component: React.forwardRef((p, ref) => { seen.push({ part: k, by, props: p }); void ref; return React.createElement('div', null, p.children); }),
+    }]));
+    const overrides = { ...given(c.menu, 'menu'), ...(c.option ? { Option: { props: { overrides: given(c.option, 'option') } } } : {}) };
+    markup(React.createElement(StatefulMenu, { items: BASIC, overrides }), THEMES.Light);
+    const item = seen.find((x) => x.part === 'ListItem');
+    return {
+      name: c.name, menu: overridesUnits(c.menu), option: overridesUnits(c.option),
+      listItem: item ? item.by : null, style: item ? units(item.props.$style) : null,
+    };
+  });
+}
+
 // ---- Colours ----
 
 /** The states an option is drawn in, by what menu.js gives it: the item highlighted (by index), the menu focused. */
@@ -564,7 +600,7 @@ function scroll() {
 function oracle(version) {
   return {
     baseui: version, lists: LISTS, colours: colours(), surfaces: surfaces(), layout: layout(), structure: structure(),
-    behaviour: behaviour(), scroll: scroll(),
+    behaviour: behaviour(), scroll: scroll(), optionOverrides: optionOverrides(),
   };
 }
 

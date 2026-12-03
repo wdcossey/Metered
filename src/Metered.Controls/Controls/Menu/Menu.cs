@@ -235,6 +235,9 @@ public class Menu : TemplatedControl
     /// <summary>The state it had when it was first shown: its initialState, which a menu shown again starts from.</summary>
     private MenuState? _initial;
 
+    /// <summary>Its initialState: the state it had when it was first shown, or has now if it hasn't been.</summary>
+    internal MenuState InitialState => _initial ?? State;
+
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -274,13 +277,15 @@ public class Menu : TemplatedControl
         else if (p == HighlightedIndexProperty)
         {
             UpdateHighlight(change.GetOldValue<int>(), change.GetNewValue<int>());
-            if (!_updating) Updated();
+            // Before it is first shown, its state is its initialState (an owner's, or a theme's setter applied as it enters
+            // the tree, #227), which the container's constructor takes with no componentDidUpdate.
+            if (!_updating && _initial is not null) Updated();
         }
         else if (p == IsMenuFocusedProperty)
         {
             foreach (var option in _options) option?.SetValue(MenuOptionBase.IsMenuFocusedProperty, IsMenuFocused, BindingPriority.Template);
             WatchKeyboardNode();
-            if (!_updating) Updated();
+            if (!_updating && _initial is not null) Updated();
         }
         else if (p == ForceHighlightProperty) Updated();
         else if (p == OverridesProperty)
@@ -345,6 +350,36 @@ public class Menu : TemplatedControl
         return sections;
     }
 
+    private OverrideCollection? _optionOverrides;
+
+    /// <summary>
+    /// The overrides an owner gives every option in place of the menu's and its <c>Option</c> override's nested ones: Select's,
+    /// dropdown.js's <c>Option</c> props' own with an app's merged over them (#227).
+    /// </summary>
+    internal OverrideCollection? OptionOverrides
+    {
+        get => _optionOverrides;
+        set
+        {
+            _optionOverrides = value;
+            var overrides = OverridesOfOptions();
+            foreach (var option in _options) option?.SetValue(MenuOptionBase.OverridesProperty, overrides);
+        }
+    }
+
+    /// <summary>
+    /// The overrides each option takes: menu.js gives it <c>overrides: props.overrides</c>, the menu's, and spreads the
+    /// <c>Option</c> override's props after, so a setter of <see cref="MenuOptionBase.OverridesProperty"/> in those props (or
+    /// its style, or their bases) replaces the menu's whole, with no merge (#227); an owner's <see cref="OptionOverrides"/>
+    /// over both. Read as the menu makes its options.
+    /// </summary>
+    private OverrideCollection? OverridesOfOptions()
+    {
+        if (_optionOverrides is not null) return _optionOverrides;
+        var entry = Overrides?.FirstOrDefault(o => o.Part == OptionPart);
+        return OverrideProps.Nested(entry, MenuOptionBase.OverridesProperty) ?? Overrides;
+    }
+
     /// <summary>The type of the menu's options: the one its <c>Option</c> override's theme targets, else Base Web's OptionList.</summary>
     private Type OptionType()
     {
@@ -384,6 +419,7 @@ public class Menu : TemplatedControl
         else
         {
             var type = OptionType();
+            var optionOverrides = OverridesOfOptions();
             var index = -1;
             foreach (var (header, items) in sections)
             {
@@ -413,7 +449,9 @@ public class Menu : TemplatedControl
                     option.SetValue(MenuOptionBase.DisabledProperty, item is MenuItemData { Disabled: true }, BindingPriority.Template);
                     option.SetValue(MenuOptionBase.IsHighlightedProperty, index == HighlightedIndex, BindingPriority.Template);
                     option.SetValue(MenuOptionBase.IsMenuFocusedProperty, IsMenuFocused, BindingPriority.Template);
-                    option.SetValue(MenuOptionBase.OverridesProperty, Overrides, BindingPriority.Template);
+                    // A local value: what the Option override's props give is read here, so no theme's setter of it outranks the menu's
+                    // choice (a theme Parts derives sets at a trigger's priority, which outranks the template's).
+                    option.SetValue(MenuOptionBase.OverridesProperty, optionOverrides);
                     options.Add(option);
                     children.Add(option);
                     _options.Add(option);

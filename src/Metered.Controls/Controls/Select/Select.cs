@@ -924,22 +924,23 @@ public class Select : TemplatedControl
         {
             _contents.Clear();
             // A new menu each time it opens, as Base Web mounts the dropdown: its initialState the first value's index.
-            _menu = new Menu
-            {
-                TypeAhead = false,
-                ForceHighlight = true,
-                KeyboardControlNode = this,
-                IsMenuFocused = true,
-            };
+            _menu = new Menu();
             _menu.ItemSelect += OnItemSelect;
             _dropdown = new Border { Child = _menu };
             // At the template's priority: an override's width (a phone input's maxDropdownWidth) wins, as Base Web's style merged over.
             if (_root is not null) _dropdown.SetValue(WidthProperty, _root.Bounds.Width, BindingPriority.Template);
             ApplyMenuOverrides();
             var first = Grouped(Filtered());
-            _menu.HighlightedIndex = HighlightedIndex(Flat(first));
+            // initialState, read once as the menu mounts: dropdown.js's, unless a StatefulMenu override's props give one, which
+            // replaces it whole, over the menu's container's defaults (#227).
+            var props = Find(StatefulMenuPart);
+            if (!OverrideProps.Sets(props, Menu.HighlightedIndexProperty) && !OverrideProps.Sets(props, Menu.IsMenuFocusedProperty))
+            {
+                _menu.IsMenuFocused = true;
+                _menu.HighlightedIndex = HighlightedIndex(Flat(first));
+            }
+
             _menu.ItemsSource = first;
-            _menu.NoResultsMsg = NoResultsMsg;
             _menu.TemplateApplied += OnMenuTemplated;
             _parts.Place((DropdownContainerPart, [_dropdown]), (StatefulMenuPart, [_menu]));
             _popover.Content = _dropdown;
@@ -956,7 +957,7 @@ public class Select : TemplatedControl
             _menu.ItemsSource = grouped;
             _parts.Place((OptionContentPart, [.. _contents.Values]));
         }
-        _menu.NoResultsMsg = NoResultsMsg;
+        ApplyMenuProps();
         UpdateContents();
     }
 
@@ -1147,7 +1148,9 @@ public class Select : TemplatedControl
 
         var list = _listStyle.Value.Theme;
 
-        var menu = MenuOverrides(Find(StatefulMenuPart)?.Props);
+        // The overrides a StatefulMenu override's props give the menu. The select sets the menu's overrides itself, which
+        // would outrank their setter.
+        IReadOnlyList<Override> menu = OverrideProps.Nested(Find(StatefulMenuPart), Menu.OverridesProperty) ?? [];
         Override? Spread(string part, string own) => menu.FirstOrDefault(o => o.Part == part) ?? Find(own);
         var dropdown = Spread(Menu.ListPart, DropdownPart);
         var option = Spread(Menu.OptionPart, DropdownOptionPart);
@@ -1157,30 +1160,41 @@ public class Select : TemplatedControl
             new Override { Part = Menu.ListPart, Component = dropdown?.Component, Style = Combine(list, dropdown?.Style), Props = dropdown?.Props },
             new Override { Part = Menu.OptionPart, Component = option?.Component, Style = option?.Style, Props = Combine(_optionProps, option?.Props) },
         };
-        // The options' ListItem, dropdown.js's in the Option's own props, which replace the menu's for each option (menu.js
-        // spreads them last): so a StatefulMenu override's ListItem is left out below.
-        if (item is not null) overrides.Add(new Override { Part = MenuOptionList.ListItemPart, Component = item.Component, Style = item.Style, Props = item.Props });
         foreach (var o in menu)
         {
             if (o.Part is Menu.EmptyStatePart or Menu.OptgroupHeaderPart or Menu.MenuDividerPart) overrides.Add(o);
         }
 
+        // Each option's own overrides, which replace the menu's for it (menu.js spreads the Option's props last), so a
+        // StatefulMenu override's ListItem reaches no option: dropdown.js's ListItem, an app's DropdownListItem, with the
+        // overrides nested in the app's Option override's props merged over (mergeOverrides: a nested ListItem's component
+        // replacing, its style and props merged over DropdownListItem's; #227).
+        _menu.OptionOverrides = OverrideProps.Merge(
+            [new Override { Part = MenuOptionList.ListItemPart, Component = item?.Component, Style = item?.Style, Props = item?.Props }],
+            OverrideProps.Nested(option, MenuOptionBase.OverridesProperty));
         _menu.Overrides = overrides;
+        ApplyMenuProps();
     }
 
     /// <summary>
-    /// The overrides a StatefulMenu override's props give the menu: their <see cref="Menu.OverridesProperty"/> setter's, or
-    /// their base's; none without one. The select sets the menu's overrides itself, which would outrank the setter.
+    /// dropdown.js's own props for the menu (<c>noResultsMsg</c>, <c>typeAhead: false</c>, <c>forceHighlight: true</c>,
+    /// <c>keyboardControlNode</c>), each where a StatefulMenu override's props (or their bases) set none: dropdown.js spreads
+    /// those after its own, so the app's win, as their theme's setter does where the select sets no value of its own (#227).
     /// </summary>
-    private static IReadOnlyList<Override> MenuOverrides(ControlTheme? props)
+    private void ApplyMenuProps()
     {
-        for (var theme = props; theme is not null; theme = theme.BasedOn)
-        {
-            if (theme.Setters.OfType<Setter>().LastOrDefault(s => s.Property == Menu.OverridesProperty) is { } setter)
-                return setter.Value as OverrideCollection ?? (IReadOnlyList<Override>)[];
-        }
+        if (_menu is null) return;
+        var props = Find(StatefulMenuPart);
+        Give(Menu.NoResultsMsgProperty, NoResultsMsg);
+        Give(Menu.TypeAheadProperty, false);
+        Give(Menu.ForceHighlightProperty, true);
+        Give(Menu.KeyboardControlNodeProperty, (InputElement)this);
 
-        return [];
+        void Give<T>(StyledProperty<T> property, T value)
+        {
+            if (OverrideProps.Sets(props, property)) _menu.ClearValue(property);
+            else _menu.SetValue(property, value);
+        }
     }
 
     /// <summary>maxDropdownHeight in pixels: a CSS length in vh (of the window's height) or px; anything else none.</summary>
