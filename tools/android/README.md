@@ -69,7 +69,7 @@ in Release and in Debug (whose code differs, for the cost line), after running t
 
 `-Page` takes catalogue titles in any case, comma-separated (`pwsh -File` passes `a,b` as one string, so the script
 splits it); quote a title with a space. A run needs at least one: the list writes no ready line to wait for. The
-pages today are `Button`, `ButtonGroup` and `Theme`.
+titles are the sample's pages, each its `[SamplePage]` title (`samples/Metered.Sample/Pages/`), Theme last.
 
 ## What the app writes
 
