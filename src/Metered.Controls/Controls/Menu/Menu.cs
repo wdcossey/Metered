@@ -221,6 +221,7 @@ public class Menu : TemplatedControl
     {
         base.OnAttachedToLogicalTree(e);
         // Mounted: React renders the items it has, and runs componentDidUpdate only after a change.
+        WatchOverrides();
         ItemsChanged(update: false);
     }
 
@@ -230,6 +231,7 @@ public class Menu : TemplatedControl
         base.OnDetachedFromLogicalTree(e);
         foreach (var w in _watched) w.CollectionChanged -= OnSourceChanged;
         _watched.Clear();
+        WatchOverrides();
     }
 
     /// <summary>The state it had when it was first shown: its initialState, which a menu shown again starts from.</summary>
@@ -277,19 +279,21 @@ public class Menu : TemplatedControl
         else if (p == HighlightedIndexProperty)
         {
             UpdateHighlight(change.GetOldValue<int>(), change.GetNewValue<int>());
-            // Before it is first shown, its state is its initialState (an owner's, or a theme's setter applied as it enters
-            // the tree, #227), which the container's constructor takes with no componentDidUpdate.
-            if (!_updating && _initial is not null) Updated();
+            if (!_updating && !ThemesInitialState(change)) Updated();
         }
         else if (p == IsMenuFocusedProperty)
         {
             foreach (var option in _options) option?.SetValue(MenuOptionBase.IsMenuFocusedProperty, IsMenuFocused, BindingPriority.Template);
             WatchKeyboardNode();
-            if (!_updating && _initial is not null) Updated();
+            if (!_updating && !ThemesInitialState(change)) Updated();
         }
-        else if (p == ForceHighlightProperty) Updated();
+        else if (p == ForceHighlightProperty)
+        {
+            if (!ThemesInitialState(change)) Updated();
+        }
         else if (p == OverridesProperty)
         {
+            WatchOverrides();
             _parts.SetOverrides(Overrides);
             Build();
         }
@@ -297,6 +301,39 @@ public class Menu : TemplatedControl
         else if (p == KeyboardControlNodeProperty) WatchKeyboardNode();
         else if (p == AutomationProperties.NameProperty) UpdateName();
     }
+
+    /// <summary>
+    /// A value a theme's setter gives before the menu is first shown (as it enters the tree): Base Web's prop at mount, so
+    /// its state is its initialState, which the container's constructor takes with no componentDidUpdate (#227). An app's
+    /// own value (local, a binding) is a change, as before.
+    /// </summary>
+    private bool ThemesInitialState(AvaloniaPropertyChangedEventArgs change) => _initial is null && change.Priority > BindingPriority.LocalValue;
+
+    private OverrideCollection? _watchedOverrides;
+
+    /// <summary>
+    /// Its overrides' collection followed while it is in the tree: an entry added or taken away makes the options again, so
+    /// an <c>Option</c> override's nested overrides reach them (#227); out of it, nothing of the app's holds it.
+    /// </summary>
+    private void WatchOverrides()
+    {
+        if (_watchedOverrides is not null) _watchedOverrides.CollectionChanged -= OnOverridesChanged;
+        _watchedOverrides = ((Avalonia.LogicalTree.ILogical)this).IsAttachedToLogicalTree ? Overrides : null;
+        if (_watchedOverrides is not null) _watchedOverrides.CollectionChanged += OnOverridesChanged;
+    }
+
+    /// <summary>
+    /// The collection changed: its parts' themes follow through <see cref="Parts"/>; the options are made again only where
+    /// what they take changed (their type, or the overrides they are given), as React renders the options again with them.
+    /// </summary>
+    private void OnOverridesChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (_options.Count == 0) return;
+        if (OptionType() != _builtOption.Type || !ReferenceEquals(OverridesOfOptions(), _builtOption.Overrides) || OptionOverridesFromTheme() != _builtOption.FromTheme) Build();
+    }
+
+    /// <summary>What the options were made with: their type, their overrides, and whether those are left to the theme.</summary>
+    private (Type? Type, OverrideCollection? Overrides, bool FromTheme) _builtOption;
 
     private void UpdateName()
     {
@@ -370,6 +407,15 @@ public class Menu : TemplatedControl
         return OverrideProps.Nested(entry, MenuOptionBase.OverridesProperty) ?? Overrides;
     }
 
+    /// <summary>
+    /// Whether the options' overrides are the menu's own value for them, or the theme's: a setter of them in the
+    /// <c>Option</c> override whose value is not the collection itself (a resource, a binding) is left to resolve as the
+    /// theme's, over the menu's overrides given at the template's priority.
+    /// </summary>
+    private bool OptionOverridesFromTheme() =>
+        OptionOverrides is null
+        && OverrideProps.Find(Overrides?.FirstOrDefault(o => o.Part == OptionPart), MenuOptionBase.OverridesProperty) is { Value: not OverrideCollection };
+
     /// <summary>The type of the menu's options: the one its <c>Option</c> override's theme targets, else Base Web's OptionList.</summary>
     private Type OptionType()
     {
@@ -410,6 +456,9 @@ public class Menu : TemplatedControl
         {
             var type = OptionType();
             var optionOverrides = OverridesOfOptions();
+            var fromTheme = OptionOverridesFromTheme();
+            var priority = fromTheme ? BindingPriority.Template : BindingPriority.LocalValue;
+            _builtOption = (type, optionOverrides, fromTheme);
             var index = -1;
             foreach (var (header, items) in sections)
             {
@@ -440,8 +489,9 @@ public class Menu : TemplatedControl
                     option.SetValue(MenuOptionBase.IsHighlightedProperty, index == HighlightedIndex, BindingPriority.Template);
                     option.SetValue(MenuOptionBase.IsMenuFocusedProperty, IsMenuFocused, BindingPriority.Template);
                     // A local value: what the Option override's props give is read here, so no theme's setter of it outranks the menu's
-                    // choice (a theme Parts derives sets at a trigger's priority, which outranks the template's).
-                    option.SetValue(MenuOptionBase.OverridesProperty, optionOverrides);
+                    // choice (a theme Parts derives sets at a trigger's priority, which outranks the template's); the template's for
+                    // a setter whose value is a resource or a binding, which the theme resolves over it.
+                    option.SetValue(MenuOptionBase.OverridesProperty, optionOverrides, priority);
                     options.Add(option);
                     children.Add(option);
                     _options.Add(option);

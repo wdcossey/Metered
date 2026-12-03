@@ -965,6 +965,9 @@ public class Select : TemplatedControl
     {
         // The list never takes the focus from the input: a press on it leaves it where it is (a browser's, given back to
         // the input by selectValue's focus(); docs/controls/Select).
+        // keyboardControlNode as the menu was made, the app's theme's or the select's, kept while it is shown, as
+        // stateful-container.js reads it once in its constructor, whatever the overrides become (#227).
+        if (_menu is { } menu) menu.SetValue(Menu.KeyboardControlNodeProperty, menu.KeyboardControlNode);
         if (_menu?.List is { } list)
         {
             list.SetValue(FocusableProperty, false, BindingPriority.Template);
@@ -1178,8 +1181,9 @@ public class Select : TemplatedControl
 
     /// <summary>
     /// dropdown.js's own props for the menu (<c>noResultsMsg</c>, <c>typeAhead: false</c>, <c>forceHighlight: true</c>,
-    /// <c>keyboardControlNode</c>), each where a StatefulMenu override's props (or their bases) set none: dropdown.js spreads
-    /// those after its own, so the app's win, as their theme's setter does where the select sets no value of its own (#227).
+    /// <c>keyboardControlNode</c>, which stateful-container.js reads once, as the menu is made), each where a StatefulMenu
+    /// override's props (or their bases) set none: dropdown.js spreads those after its own, so the app's win, as their theme's
+    /// setter does where the select sets no value of its own (#227).
     /// </summary>
     private void ApplyMenuProps()
     {
@@ -1188,7 +1192,8 @@ public class Select : TemplatedControl
         Give(Menu.NoResultsMsgProperty, NoResultsMsg);
         Give(Menu.TypeAheadProperty, false);
         Give(Menu.ForceHighlightProperty, true);
-        Give(Menu.KeyboardControlNodeProperty, (InputElement)this);
+        // Read once, in the container's constructor: given as the menu is made, not changed while it is shown.
+        if (!((ILogical)_menu).IsAttachedToLogicalTree) Give(Menu.KeyboardControlNodeProperty, (InputElement)this);
 
         void Give<T>(StyledProperty<T> property, T value)
         {

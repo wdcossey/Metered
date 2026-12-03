@@ -63,9 +63,9 @@ public class MenuOptionOverridesTests
                     break;
             }
 
+            // Added to the menu's collection in place, once it is shown: the menu makes its options again.
+            scene.Pump();
             overrides.Add(option);
-            // The collection's change reaches the parts, not the options made: the menu makes them again with the new overrides.
-            menu.Overrides = [.. overrides];
         }
 
         scene.Pump();
@@ -78,5 +78,26 @@ public class MenuOptionOverridesTests
             Assert.True(scene.Window.TryFindResource("Menu.StyledListItem", out var plain));
             Assert.Same(plain, item.Theme);
         }
+    }
+
+    // A setter whose value is a resource (not the collection itself) is left to the theme, which resolves it over the menu's
+    // overrides, so the nested ones still replace the menu's.
+    [AvaloniaFact]
+    public void An_Option_overrides_nested_overrides_by_a_resource_replace_the_menus()
+    {
+        var c = MenuOracle.Data.OptionOverrides.Single(x => x.Option?.ContainsKey(MenuOptionList.ListItemPart) == true);
+        var overrides = Given(c.Menu);
+        var props = new ControlTheme(typeof(MenuOptionList))
+        {
+            Setters = { new Setter(MenuOptionBase.OverridesProperty, new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("nested")) },
+        };
+        overrides.Add(new Override { Part = Menu.OptionPart, Props = props });
+        var menu = MenuKit.Make(MenuOracle.Items("BASIC", null), overrides);
+        menu.Resources["nested"] = Given(c.Option!);
+        using var scene = new Scene(menu);
+        scene.Pump();
+        var item = (ContentPresenter)((MenuOptionList)menu.OptionAt(0)!).Part(MenuOptionList.ListItemPart)!;
+        Assert.Equal(c.Style?.Opacity ?? 1, item.Opacity);
+        Assert.Equal(c.Style?.MinHeight ?? 0, item.MinHeight);
     }
 }

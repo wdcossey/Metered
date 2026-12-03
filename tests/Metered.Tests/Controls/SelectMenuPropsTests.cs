@@ -124,6 +124,66 @@ public class SelectMenuPropsTests
         Assert.Same(select, menu.KeyboardControlNode);
     }
 
+    // stateful-container.js reads keyboardControlNode once, in its constructor: the app's stays while the menu is shown,
+    // whatever the overrides become, and the select's comes with the next menu.
+    [AvaloniaFact]
+    public void An_overrides_keyboardControlNode_is_read_as_the_menu_is_made()
+    {
+        var c = SelectOracle.Data.MenuProps.Single(x => x.Name == "keyboardControlNode");
+        Assert.Equal("app", c.Menu.KeyboardControlNode);
+        var select = new Select { Options = SelectOracle.Options(c.Options) };
+        var (scene, _) = SelectKit.Page(select);
+        using var _s = scene;
+        var app = new TextBox();
+        select.Overrides =
+        [
+            new Override
+            {
+                Part = Select.StatefulMenuPart,
+                Props = new ControlTheme(typeof(Menu)) { Setters = { new Setter(Menu.KeyboardControlNodeProperty, new Avalonia.Data.ReflectionBinding(".") { Source = app }) } },
+            },
+        ];
+        select.SetDropdownOpen(true);
+        scene.Pump();
+        var menu = select.DropdownMenu!;
+        Assert.Same(app, menu.KeyboardControlNode);
+        select.Overrides = null;
+        scene.Pump();
+        Assert.Same(app, menu.KeyboardControlNode);
+        select.SetDropdownOpen(false);
+        scene.Pump();
+        select.SetDropdownOpen(true);
+        scene.Pump();
+        Assert.Same(select, select.DropdownMenu!.KeyboardControlNode);
+    }
+
+    // mergeOverride deep-merges the nested ListItem's style over DropdownListItem's whole: a DropdownListItem theme with a base
+    // of its own (used as it is, ADR 0001) keeps its base's setters under the nested ones.
+    [AvaloniaFact]
+    public void A_DropdownListItem_theme_with_a_base_keeps_it_under_the_nested_style()
+    {
+        var c = SelectOracle.Data.Nested.Single(x => x.Name == "the nested ListItem style wins");
+        var select = new Select { Options = SelectOracle.Options("OPTIONS") };
+        var (scene, _) = SelectKit.Page(select);
+        using var _s = scene;
+        Assert.True(scene.Window.TryFindResource("Menu.StyledListItem", out var listItem));
+        // DropdownListItem's min-height on the base, its opacity on the theme.
+        var baseTheme = new ControlTheme(typeof(ContentPresenter)) { BasedOn = (ControlTheme)listItem!, Setters = { new Setter(Layoutable.MinHeightProperty, c.ListItem.Style!.MinHeight!.Value) } };
+        var dropdownListItem = new ControlTheme(typeof(ContentPresenter)) { BasedOn = baseTheme, Setters = { new Setter(Visual.OpacityProperty, c.ListItem.Style!.Opacity!.Value) } };
+        select.Overrides =
+        [
+            new Override { Part = Select.DropdownListItemPart, Style = dropdownListItem },
+            new Override { Part = Select.DropdownOptionPart, Props = OptionProps(c.DropdownOption!, dropdownListItem) },
+        ];
+        select.SetDropdownOpen(true);
+        scene.Pump();
+        var option = select.DropdownMenu!.Elements(Menu.OptionPart).Cast<MenuOptionList>().First();
+        var item = (ContentPresenter)option.Part(MenuOptionList.ListItemPart)!;
+        Assert.Equal(c.Style!.Opacity, item.Opacity);
+        Assert.Equal(c.Style!.MinHeight, item.MinHeight);
+        Assert.IsType<SelectOptionContent>(item.Content);
+    }
+
     private static ControlTheme ItemStyle(SelectItemStyle? style)
     {
         var theme = new ControlTheme(typeof(ContentPresenter));

@@ -33,10 +33,10 @@ internal static class OverrideProps
 
     /// <summary>
     /// The nested overrides an override gives its part (Base Web's <c>props.overrides</c>): its setter of
-    /// <paramref name="overrides"/>, whose value is the collection itself (not a resource or a binding); none without one.
+    /// <paramref name="overrides"/>, whose value is the collection itself; none without one, or for a resource or a binding.
     /// </summary>
     public static OverrideCollection? Nested(Override? entry, AvaloniaProperty overrides) =>
-        Find(entry, overrides) is { } setter ? setter.Value as OverrideCollection ?? [] : null;
+        Find(entry, overrides)?.Value as OverrideCollection;
 
     /// <summary>
     /// Base Web's <c>mergeOverrides(target, source)</c>: the owner's overrides with an app's over them, part by part: the
@@ -63,7 +63,26 @@ internal static class OverrideProps
         return all;
     }
 
-    /// <summary>Two themes as one, the second's winning (Base Web's mergeConfigurationOverrides).</summary>
-    private static ControlTheme? Both(ControlTheme? first, ControlTheme? second) =>
-        first is null ? second : Select.Combine(first, second);
+    /// <summary>
+    /// Two themes as one, the second's winning (Base Web's mergeConfigurationOverrides). A first with a base of its own is
+    /// used as it is (ADR 0001), so the second is layered over it, keeping its base; a second with a base of its own, as it is.
+    /// </summary>
+    private static ControlTheme? Both(ControlTheme? first, ControlTheme? second)
+    {
+        if (first is null || second is null) return second ?? first;
+        if (first.BasedOn is null || second.BasedOn is not null) return Select.Combine(first, second);
+        var cache = Layered.GetOrCreateValue(first);
+        lock (cache)
+        {
+            if (cache.TryGetValue(second, out var both)) return both;
+            both = new ControlTheme(second.TargetType ?? first.TargetType!) { BasedOn = first };
+            foreach (var s in second.Setters) both.Setters.Add(s);
+            foreach (var c in second.Children) both.Children.Add(c);
+            foreach (var a in second.Animations) both.Animations.Add(a);
+            cache[second] = both;
+            return both;
+        }
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ControlTheme, Dictionary<ControlTheme, ControlTheme>> Layered = new();
 }
