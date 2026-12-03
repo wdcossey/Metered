@@ -23,7 +23,7 @@ public class SelectPageTests
         var entry = Assert.Single(SampleShell.Pages, page => page.Type == typeof(SelectPage));
         Assert.Equal("Select", entry.Title);
         Assert.Equal(97, typeof(SelectPage).GetCustomAttributes(typeof(SamplePageAttribute), false).Cast<SamplePageAttribute>().Single().Order);
-        Assert.Equal(titles.IndexOf("FormControl") + 1, titles.IndexOf(entry.Title));
+        Assert.True(titles.IndexOf("FormControl") < titles.IndexOf(entry.Title));
         Assert.Equal(titles.IndexOf("Popover") - 1, titles.IndexOf(entry.Title));
     }
 

@@ -164,6 +164,8 @@ const files = {
   'menu.oracle.json': require('./menu').oracle(version),
   // Base Web's Select: rendered with its dropdown and tags, its own class driven, its filter (select.js).
   'select.oracle.json': require('./select').oracle(version),
+  // Base Web's PhoneInput: rendered with its select's dropdown and its input, the countries and flags (phone-input.js).
+  'phone-input.oracle.json': require('./phone-input').oracle(version),
   // Base Web's Tabs (tabs-motion): rendered, its keys' handlers driven (tabs.js).
   'tabs.oracle.json': require('./tabs').oracle(version),
   // Base Web's Tag: rendered, its style functions and customOnRamp (tag.js).

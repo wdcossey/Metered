@@ -26,6 +26,7 @@ internal sealed class Parts
     private readonly IReadOnlyDictionary<string, string> _aliases;
     private readonly Dictionary<string, List<StyledElement>> _found = new(StringComparer.Ordinal);
     private readonly Dictionary<StyledElement, IDisposable> _placed = [];
+    private readonly Dictionary<StyledElement, string> _placedAs = [];
     private readonly Dictionary<string, bool> _states = new(StringComparer.Ordinal);
     private readonly HashSet<StyledElement> _themed = [];
     private OverrideCollection? _overrides;
@@ -59,6 +60,8 @@ internal sealed class Parts
         _themed.Clear();
         foreach (var binding in _placed.Values) binding.Dispose();
         _placed.Clear();
+        _placedAs.Clear();
+        _placedAs.Clear();
         _found.Clear();
         foreach (var name in _names)
         {
@@ -83,27 +86,45 @@ internal sealed class Parts
     /// </summary>
     public void Place(params (string Name, IReadOnlyList<StyledElement> Elements)[] parts)
     {
+        var added = new List<(string Name, StyledElement Element)>();
+        // Only what changed: an element placed before and still placed under the same part keeps its theme, its states and
+        // its override, so a control that places its elements one by one (a dropdown's options) costs each one once. What
+        // leaves a part is let go first, so an element moved to another part in the same call is placed again there.
         foreach (var (name, elements) in parts)
         {
+            var keep = new HashSet<StyledElement>(elements);
             foreach (var old in All(name))
             {
+                if (keep.Contains(old)) continue;
                 if (_themed.Remove(old)) old.ClearValue(StyledElement.ThemeProperty);
                 if (_placed.Remove(old, out var binding)) binding.Dispose();
+                _placedAs.Remove(old);
             }
+        }
 
+        foreach (var (name, elements) in parts)
+        {
             _found[name] = [.. elements];
             foreach (var element in elements)
             {
+                if (_placedAs.TryGetValue(element, out var placedAs))
+                {
+                    if (placedAs == name) continue;
+                    // Moved here from a part this call doesn't name: let go there, placed here.
+                    if (_found.TryGetValue(placedAs, out var there)) _found[placedAs] = [.. there.Where(e => e != element)];
+                    if (_themed.Remove(element)) element.ClearValue(StyledElement.ThemeProperty);
+                    if (_placed.Remove(element, out var binding)) binding.Dispose();
+                }
+
+                _placedAs[element] = name;
                 _placed[element] = element.Bind(StyledElement.ThemeProperty,
                     _owner.GetResourceObservable(ThemeKey(name), value => value as ControlTheme), BindingPriority.Template);
                 foreach (var (pseudo, on) in _states) Set(element, pseudo, on);
+                added.Add((name, element));
             }
         }
 
-        foreach (var (name, elements) in parts)
-        {
-            foreach (var element in elements) ApplyOverride(name, element);
-        }
+        foreach (var (name, element) in added) ApplyOverride(name, element);
     }
 
     /// <summary>

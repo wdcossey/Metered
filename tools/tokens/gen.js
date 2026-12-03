@@ -165,6 +165,11 @@ files['../Controls/Select.Parts.g.axaml'] = require('./select').file(version);
 files['../Controls/Tabs.Parts.g.axaml'] = require('./tabs').file(version);
 // The themes of Tag's parts, from Base Web's tag (tag.js).
 files['../Controls/Tag.Parts.g.axaml'] = require('./tag').file(version);
+// PhoneInput's part themes, its country table and Base Web's flags as the PNGs they are (phone-input.js).
+const phoneInput = require('./phone-input');
+files['../Controls/PhoneInput.Parts.g.axaml'] = phoneInput.file(version);
+files['../../Metered.Controls/Controls/PhoneInput/PhoneInputCountries.g.cs'] = phoneInput.countries(version);
+for (const [iso, png] of Object.entries(phoneInput.flagFiles())) files[`../../Metered.Controls/Assets/Flags/${iso}.png`] = png;
 // The themes of the parts of Badge, NotificationCircle and HintDot, from Base Web's badge (badge.js).
 files['../Controls/Badge.Parts.g.axaml'] = require('./badge').file(version);
 
@@ -181,9 +186,10 @@ fs.mkdirSync(outDir, { recursive: true });
 let stale = [];
 for (const [name, text] of Object.entries(files)) {
   const file = path.join(outDir, name);
-  const old = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
-  if (old === text) continue;
+  // A Buffer (a flag's PNG) is compared byte for byte.
+  const old = fs.existsSync(file) ? fs.readFileSync(file, Buffer.isBuffer(text) ? null : 'utf8') : null;
+  if (Buffer.isBuffer(text) ? old !== null && text.equals(old) : old === text) continue;
   if (check) stale.push(name);
-  else { fs.writeFileSync(file, text); console.log('wrote', path.relative(root, file)); }
+  else { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); console.log('wrote', path.relative(root, file)); }
 }
 if (check && stale.length) { console.error('Out of date:', stale.join(', ')); process.exit(1); }
