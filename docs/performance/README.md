@@ -23,9 +23,12 @@ its class can still be added to the element later, so it stays attached to watch
 keeps nothing for one the type rules out). That is why the budget counts the alternatives past a
 common element's type apart, and allows none that looks at every ancestor: a class on an ancestor is
 watched on each one. For scale, a `TextBlock` takes 1.8 to 1.9 µs to join the tree with no rule (a
-`Border` 1.5 to 1.7), and about 19 µs with its layout and drawing (the trend below, on another machine). At the limits,
-10 alternatives of which 5 get past a `TextBlock`'s type, a `TextBlock` would pay about 1 µs: roughly
-5 % of its whole cost.
+`Border` 1.5 to 1.7), and 16.9 to 17.2 µs whole: what the trend's benchmark times, a window of them
+opened, laid out and drawn once, per element, measured on the same machine (#240, below). At the
+limits, 10 alternatives of which 5 get past a `TextBlock`'s type, a `TextBlock` would pay 0.96 to
+1.14 µs by the fitted slopes (5 × 185 to 220 ns, and 5 × 7.5 to 8.5 ns; no point was measured at 5,
+and one under 10 is within the noise): 5.6 to 6.8 % of its whole cost, about 6 %. Both figures are
+from that one machine, though from separate runs (the spike's chain one `Border` deeper).
 
 **How it was measured.** `Spikes/GlobalRuleCostSpike`, by hand, in Release, with Avalonia's
 diagnostics off as an app has them:
@@ -49,8 +52,11 @@ through the two ends: the cost doesn't grow evenly over the small depths (0 and 
 
 Measured 2026-12-03 on Linux with 8 logical processors of a desktop-class x64 CPU,
 .NET 10.0.15, Avalonia 12.1.4, the load average 1 to 2 and nothing else of ours running; five runs,
-whose ranges are the table's. Within a run the quartiles of a point spread by about ±100 ns at the
-small counts (so a point under 10 alternatives stopped by type is within the noise, and the slope
+whose ranges are the table's. The whole `TextBlock` was measured there the same day by the trend's
+benchmark (its command below, Release, headless, the load average 1 to 1.5), five runs: the first
+figure of its `TextBlock` cell, without `BaseTheme`, read 16.9, 17.0, 16.9, 17.2 and 16.9 µs. Those
+runs stay out of the trend, which is another machine's. Within a run the quartiles of a point spread
+by about ±100 ns at the small counts (so a point under 10 alternatives stopped by type is within the noise, and the slope
 comes from the larger counts) and by a few per cent at the large ones. Up to 20 alternatives past
 the type, the slope reads 206 to 246 ns and the intercept below zero: the cost per alternative grows
 a little between 10 and 20 (1.5 to 1.8 µs at 10, 4.2 to 5.0 µs at 20, in every run), not explained
@@ -95,7 +101,7 @@ move into the control's `ControlTheme`. If not, raise the limit in `StyleBudgetT
 commit, on purpose, and say so in its message, with the new total (`CLAUDE.md`, rule 6).
 
 **100 alternatives is a checkpoint**: 0.7 to 0.9 µs per element if every one is stopped by the
-element's type, and 18.7 to 20.3 µs, a `TextBlock`'s whole cost again, for each kind of element they
+element's type, and 18.7 to 20.3 µs, about 1.1 to 1.2 times a `TextBlock`'s whole cost (16.9 to 17.2 µs), for each kind of element they
 all get past (the spike's points at 100, both elements, five runs). A test stops the limit going past it; at that point, measure on a phone
 before going on.
 
