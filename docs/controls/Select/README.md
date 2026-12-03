@@ -236,7 +236,9 @@ functions for every combination of states. 196 tests:
 14. **On a phone and in a real window** (not yet): tested headless only (#133).
 15. **A `StatefulMenu` override's props** (#227, built as Base Web's; what is left, not yet): dropdown.js's own props, the
     options' `ListItem` and the menu's overrides are given as Base Web spreads and merges them (see Parts). Left: its
-    `items` and `onItemSelect` (the select's options and its own handler stay; an event isn't a setter); all of it is read
+    `items` and `onItemSelect` (the select's options and its own handler stay; an event isn't a setter; kept 2026-12-03,
+    second decisions page of 2026-12-03); all of it is read
     when the dropdown opens and when the select's `Overrides` change, not as a nested collection changes; an `Option`
     override's nested overrides given by a resource or a binding are not merged (only the collection itself is); and
-    `keyboardControlNode` is given by a binding, as a control can't be a setter's value.
+    `keyboardControlNode` is given by a binding, as a control can't be a setter's value (kept 2026-12-03, second decisions
+    page of 2026-12-03).

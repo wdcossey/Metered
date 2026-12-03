@@ -298,7 +298,9 @@ with both). The one is HintDot's ring, a `BadgeBox` (a content presenter), which
 `PaddingBoxClipTests` and `BorderCornersTests` check each one's drawn corners against CSS's geometry, light and dark.
 `Repository/BorderCornerGuard` fails on a control theme, template style or template element in
 `src/Metered.Themes/Controls/` for a `Border` or a content presenter with a border and a radius that aren't zero; HintDot's ring, a 16 px circle under a 4 px
-border, is the one exception, as the clamp makes it CSS's.
+border, is the one exception, as the clamp makes it CSS's (kept 2026-12-03, second decisions page of
+2026-12-03). The guard reads the XAML, not a tree: a box made in C# or an app's own styles is not seen (kept
+2026-12-03, second decisions page of 2026-12-03).
 
 **Look again** when Avalonia is upgraded: a `Border` that draws CSS's corners would let parts stay `Border`s; the
 tests and the guard keep holding either way.
