@@ -129,7 +129,7 @@ Measured headless (Release, `Avalonia.Headless` with Skia, on a development mach
 5. **The phone's keypad** (forced): Base Web's `inputMode="tel"` is Avalonia's `TextInputContentType.Digits`, which
    Avalonia documents as the numeric keypad ("i.e. Phone number"); Avalonia has no telephone type. Headless, only the
    content type asked for is tested: which keyboard Android shows, and whether it has `+`, is #230.
-6. **The flags** (not a difference: as a browser; kept 2026-12-03, an optional flag-emoji package is #236): emoji, drawn by the platform's emoji font; on Windows, whose emoji
+6. **The flags** (not a difference: as a browser; kept 2026-12-03, an optional flag-emoji package is #236, proposed in [`docs/proposals/flag-emoji.md`](../../proposals/flag-emoji.md)): emoji, drawn by the platform's emoji font; on Windows, whose emoji
    font has no flags, the two letters, as a browser on Windows shows them. Not yet seen on a device: #230.
 7. **Overrides** (forced, ADR 0001): an override is a theme for the part's element; `CountrySelectContainer` is the
    deprecated CountrySelect's and is not built.
