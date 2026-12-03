@@ -50,7 +50,10 @@ if (project is null) return 1;
 var breakages = ReadList(list);
 if (breakages is null) return 1;
 
-var timeout = int.TryParse(Environment.GetEnvironmentVariable("BREAKAGE_TIMEOUT_MS"), out var ms) && ms > 0 ? ms : 10 * 60 * 1000;
+// Any number, as Node's Number() read it (`1.2e6`); none, or not one, is 10 minutes.
+var timeout = double.TryParse(Environment.GetEnvironmentVariable("BREAKAGE_TIMEOUT_MS"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var ms) && ms >= 1
+    ? (int)Math.Min(ms, int.MaxValue)
+    : 10 * 60 * 1000;
 
 File.WriteAllText(output, "");
 var baseline = Test();
@@ -72,8 +75,10 @@ foreach (var (name, file, from, to) in breakages)
     // Joined, never combined: a rooted name stays in the copy, as Node's path.join kept it.
     var full = Path.Join(clone, file);
     var original = File.ReadAllBytes(full);
-    var bom = original.AsSpan().StartsWith((byte[])[0xEF, 0xBB, 0xBF]);
-    var text = File.ReadAllText(full).Replace("\r\n", "\n");
+    // Written back broken in the encoding it was read in, its byte-order mark kept.
+    using var reader = new StreamReader(new MemoryStream(original), new UTF8Encoding(false), detectEncodingFromByteOrderMarks: true);
+    var text = reader.ReadToEnd().Replace("\r\n", "\n");
+    var encoding = reader.CurrentEncoding is UTF8Encoding && !original.AsSpan().StartsWith((byte[])[0xEF, 0xBB, 0xBF]) ? new UTF8Encoding(false) : reader.CurrentEncoding;
     var at = text.IndexOf(from, StringComparison.Ordinal);
     if (at < 0)
     {
@@ -82,10 +87,17 @@ foreach (var (name, file, from, to) in breakages)
     }
 
     // The first occurrence only, and the text put there as it is.
-    File.WriteAllText(full, string.Concat(text.AsSpan(0, at), to, text.AsSpan(at + from.Length)), new UTF8Encoding(bom));
-    var result = Test();
-    // Its own bytes back, a byte-order mark and all.
-    File.WriteAllBytes(full, original);
+    File.WriteAllText(full, string.Concat(text.AsSpan(0, at), to, text.AsSpan(at + from.Length)), encoding);
+    (bool Built, bool Passed, bool TimedOut, string Text) result;
+    try
+    {
+        result = Test();
+    }
+    finally
+    {
+        // Its own bytes back, a byte-order mark and all, whatever happened.
+        File.WriteAllBytes(full, original);
+    }
     if (result.TimedOut)
     {
         Log($"TIMED OUT    {name}{(result.Built ? "" : " (the build)")}");
@@ -157,8 +169,14 @@ return caught < breakages.Count ? 1 : 0;
         Task.WaitAll([stdout, stderr], TimeSpan.FromSeconds(10));
         return (false, true, Read(stdout) + Read(stderr));
     }
-    Task.WaitAll(stdout, stderr);
-    return process.ExitCode == 0 ? (true, false, stdout.Result) : (false, false, stdout.Result + stderr.Result);
+    // A process it left may hold its output open after it exits: take what has come, and stop what it left in the copy.
+    if (!Task.WaitAll([stdout, stderr], TimeSpan.FromSeconds(10)))
+    {
+        Strays.Kill(clone);
+        Task.WaitAll([stdout, stderr], TimeSpan.FromSeconds(10));
+    }
+    process.WaitForExit();
+    return process.ExitCode == 0 ? (true, false, Read(stdout)) : (false, false, Read(stdout) + Read(stderr));
 }
 
 static string Read(Task<string> text) => text.IsCompletedSuccessfully ? text.Result : "";
@@ -283,7 +301,7 @@ static partial class Strays
         // as before.
         var quoted = where.Replace("'", "''");
         var command = "Get-CimInstance Win32_Process | ForEach-Object { '{0} {1} {2} {3}' -f $_.ProcessId, $_.ParentProcessId, "
-            + $"[int]($_.ExecutablePath -like '{quoted}*' -or $_.CommandLine -like '*{quoted}*'), $_.CreationDate.ToFileTimeUtc() }}";
+            + $"[int]($_.ExecutablePath -like '{quoted}*' -or $_.CommandLine -like '*{quoted}*'), $(if ($_.CreationDate) {{ $_.CreationDate.ToFileTimeUtc() }} else {{ 0 }}) }}";
         var (table, status, query) = Read("powershell", "-NoProfile", "-NonInteractive", "-Command", command);
         if (status != 0)
         {
