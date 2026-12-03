@@ -39,6 +39,8 @@ internal static class AutomationShownAgain
     {
         // A control with no peer was never listed: a peer reading its children makes one for each of them, shown or not.
         if (ControlAutomationPeer.FromElement(control) is null || !control.IsVisible) return;
+        // Shown, not a value under a local true changing: only a change from hidden can have left it unparented.
+        if (e is AvaloniaPropertyChangedEventArgs<bool> { OldValue: { HasValue: true, Value: true } }) return;
         if (control.GetVisualParent() is not Control parent || ControlAutomationPeer.FromElement(parent) is not { } peer) return;
         EventHandler? read = null;
         read = (_, _) =>

@@ -242,6 +242,8 @@ public class AutomationTreeTests
         Assert.All(shown, p => Assert.False(p.IsVisible, $"{p.Name} is hidden"));
         AssertHoldsTogether(scene.Window);
         show();
+        // In the same call, before any job runs: as a hit test or a focus that comes first finds it.
+        AssertEveryShownControlReachesTheWindow(scene.Window);
         scene.Pump();
         shown = parts().Select(p => Assert.IsAssignableFrom<Control>(p)).ToList();
         Assert.All(shown, p => Assert.True(p.IsEffectivelyVisible, $"{p.Name} is shown again"));
