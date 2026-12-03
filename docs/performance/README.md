@@ -15,8 +15,8 @@ alternative gets:
 | An alternative stopped by the element's type (`Image.a` on a `TextBlock` or a `Border`) | **7.5 to 8.5 ns** each, nothing allocated |
 | An alternative past its type (`TextBlock.a` on a `TextBlock`, `Border.a` on a `Border`) | **185 to 220 ns** each, and about 150 bytes |
 | The rule itself, whatever its alternatives | about 15 to 35 ns (the intercept of the fits stopped by type; those past it leave it inside their spread) |
-| A descendant selector, its ancestor a type (`Grid TextBlock`) | **8.5 to 10 ns** an ancestor: 215 to 285 ns at a depth of 20 (23 ancestors), against 70 to 100 ns at 3 |
-| A descendant selector, its ancestor a class (`.a TextBlock`) | **123 to 126 ns** an ancestor and about 140 bytes: 2.9 µs and 3.5 KB at a depth of 20, against 0.6 to 0.7 µs at 3 |
+| A descendant selector, its ancestor a type (`Grid TextBlock`) | **8.5 to 10 ns** an ancestor (the fit over every depth): 215 to 285 ns at a depth of 20 (23 ancestors), against 70 to 100 ns at a depth of 0 (3 ancestors) |
+| A descendant selector, its ancestor a class (`.a TextBlock`) | **123 to 126 ns** an ancestor (the fit over every depth) and about 140 bytes: 2.9 µs and 3.5 KB at a depth of 20 (23 ancestors), against 0.6 to 0.7 µs and 0.7 KB at a depth of 0 (3 ancestors) |
 
 An alternative that gets past the element's type costs some 25 times one that doesn't, and allocates:
 its class can still be added to the element later, so it stays attached to watch for it (Avalonia
@@ -34,18 +34,20 @@ diagnostics off as an app has them:
 METERED_BENCH=1 dotnet test tests/Metered.Tests -c Release --filter FullyQualifiedName~GlobalRuleCost
 ```
 
-5,000 of an element, in a `StackPanel` built off the tree, join a shown headless window under a
-chain of `Border`s (20 for the alternatives, as the trend's benchmark has them; 0 to 20 for the
-descendant selectors), the rule in the window's `Styles`. The stopwatch times only the joining, where
+5,000 of an element, in a `StackPanel` built off the tree, join a shown headless window as the child
+of a host `Border` under a chain of `Border`s (20 for the alternatives, so 21 above the panel, one
+more than the trend's benchmark; 0 to 20 for the descendant selectors, the depth given), the rule in
+the window's `Styles`. The stopwatch times only the joining, where
 Avalonia styles each element, not layout or drawing, which a rule that matches nothing doesn't
 change. Each of 25 rounds, after 4 to warm up, times the same scene without the rule and with it,
 in alternating order; a point is the median of the paired differences per element. The alternatives
 are 1, 2, 5, 10, 20, 50, 100 and 200 classes on one type, in one rule, and the slope per alternative
 is a least-squares fit over them; a descendant selector's is a fit over the logical ancestors (the
-`Border`s, the `StackPanel`, the host `Border` and the window). Allocation is
+`Border`s, the host `Border`, the `StackPanel` and the window), so it is a little steeper than a line
+through the two ends: the cost doesn't grow evenly over the small depths (0 and 1 read the same). Allocation is
 `GC.GetAllocatedBytesForCurrentThread`, the same in every run. The spike takes about six minutes.
 
-Measured 2026-12-03 on a Linux container with 8 logical processors of an AMD Ryzen AI 9 HX PRO 370,
+Measured 2026-12-03 on Linux with 8 logical processors (an AMD Ryzen AI 9 HX PRO 370),
 .NET 10.0.15, Avalonia 12.1.4, the load average about 1 and nothing else of ours running; four runs,
 whose ranges are the table's. Within a run the quartiles of a point spread by about ±100 ns at the
 small counts (so a point under 10 alternatives stopped by type is within the noise, and the slope

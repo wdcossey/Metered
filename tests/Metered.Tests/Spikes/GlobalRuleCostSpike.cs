@@ -24,7 +24,7 @@ namespace Metered.Tests.Spikes;
 /// element's own (past its type, as the budget counts apart). The slope per alternative is a least-squares fit over N, and over N up to 20;
 /// a descendant selector's, over the logical ancestors.
 /// Descendant selectors: <c>Grid TextBlock</c> and <c>.a TextBlock</c>, which match nothing here, on a
-/// <see cref="TextBlock"/> at depths of 0 to 20 <see cref="Border"/>s.</para>
+/// <see cref="TextBlock"/> at depths of 0 to 20 <see cref="Border"/>s round the host.</para>
 /// </remarks>
 public class GlobalRuleCostSpike(ITestOutputHelper output)
 {
@@ -32,7 +32,7 @@ public class GlobalRuleCostSpike(ITestOutputHelper output)
     private const int WarmUpRounds = 4;
     private const int Rounds = 25;
 
-    /// <summary>The <see cref="Border"/>s above the panel for the alternatives, as <c>StyleCostBenchmark</c> has them.</summary>
+    /// <summary>The <see cref="Border"/>s round the host <see cref="Border"/> for the alternatives: 21 above the panel, one more than <c>StyleCostBenchmark</c>'s 20.</summary>
     private const int Depth = 20;
 
     private static readonly int[] Counts = [1, 2, 5, 10, 20, 50, 100, 200];
@@ -151,6 +151,8 @@ public class GlobalRuleCostSpike(ITestOutputHelper output)
 #if DEBUG
         Assert.Fail("Run this in Release: a Debug timing would mean nothing.");
 #endif
+        Assert.False(AppContext.TryGetSwitch(Performance.StyleTrace.DiagnosticsSwitch, out var diagnostics) && diagnostics,
+            "Avalonia's diagnostics are on: an app has them off, and they cost.");
 
         output.WriteLine($"{Environment.ProcessorCount} logical processors, {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}");
         output.WriteLine($"{Elements} elements a scene, {Rounds} rounds after {WarmUpRounds}; ns and bytes per element, the rule less none: median, quartiles.");
