@@ -78,6 +78,11 @@ const BEFORE = {
   log(newState) {
     return { value: newState.value, selection: newState.selection };
   },
+  // A unit after the value, with no mask character: the value is longer than the mask (react-input-mask's slices clamp).
+  kg(newState) {
+    const value = newState.value.replace(/ kg$/, '');
+    return { value: value ? `${value} kg` : value, selection: newState.selection };
+  },
 };
 
 const selectionOf = (s) => (s && s.start !== null && s.start !== undefined ? [s.start, s.end] : null);
@@ -298,7 +303,8 @@ function drive(c) {
       frame();
       results.push(record());
     }
-    if (el.value !== node.value) throw new Error(`${c.name}: InputElement's value ${el.value} isn't the input's ${node.value}`);
+    // react-input-mask keeps its own value only while it masks.
+    if (el.maskOptions.mask && el.value !== node.value) throw new Error(`${c.name}: InputElement's value ${el.value} isn't the input's ${node.value}`);
     return { given: named(rendered, c), initial, results, calls };
   } finally {
     global.window = saved.window;
@@ -425,6 +431,12 @@ const CASES = [
   { name: 'before-zip', mask: '99999-9999', maskChar: null, before: 'zip', value: '', steps: [
     { op: 'focus', how: 'script' }, { op: 'type', text: '94103' }, { op: 'type', text: '-' }, { op: 'type', text: '12' },
     { op: 'backspace' }, { op: 'backspace' }, { op: 'backspace' }] },
+  { name: 'before-kg', mask: '999', maskChar: null, before: 'kg', value: '', steps: [
+    { op: 'focus', how: 'script' }, { op: 'type', text: '12' }, { op: 'select', start: 5, end: 5 }, { op: 'backspace' },
+    { op: 'type', text: '7' }] },
+  // No mask: react-input-mask leaves the input to the browser.
+  { name: 'no-mask', mask: '', value: '', steps: [
+    { op: 'focus', how: 'script' }, { op: 'type', text: 'ab1 (' }, { op: 'backspace' }, { op: 'blur' }] },
   { name: 'before-calls', mask: '99-99', maskChar: '_', before: 'log', value: '1', steps: [
     { op: 'focus', how: 'script' }, { op: 'type', text: '2' }, { op: 'paste', text: '34' }, { op: 'select', start: 1, end: 1 },
     { op: 'backspace' }, { op: 'value', value: '9' }, { op: 'blur' }, { op: 'focus', how: 'script' }, { op: 'select', start: 0, end: 5 },

@@ -128,6 +128,12 @@ public class MaskedInputBehaviourTests
             return new MaskedInputState(value, selection);
         },
         "log" => (n, _, _, _) => n,
+        // A unit after the value, with no mask character.
+        "kg" => (n, _, _, _) =>
+        {
+            var value = n.Value.EndsWith(" kg", StringComparison.Ordinal) ? n.Value[..^3] : n.Value;
+            return new MaskedInputState(value.Length > 0 ? value + " kg" : value, n.Selection);
+        },
         _ => throw new ArgumentOutOfRangeException(nameof(name), name, "No such function"),
     };
 

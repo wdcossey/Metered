@@ -50,7 +50,7 @@ internal static class InputMask
             ['*'] = "[A-Za-z0-9]",
         });
 
-    private static readonly Dictionary<string, Regex> Rules = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, Regex?> Rules = new(StringComparer.Ordinal);
 
     public static MaskOptions ParseMask(string? mask, string? maskChar, IReadOnlyDictionary<char, string>? formatChars)
     {
@@ -110,17 +110,26 @@ internal static class InputMask
         if (IsPermanentCharacter(o, pos)) return At(mask, pos) == c;
         // new RegExp(undefined) matches anything: a position past the mask, or a rule missing.
         if (At(mask, pos) is not { } ruleChar || !o.FormatChars.TryGetValue(ruleChar, out var rule)) return true;
-        return Rule(rule).IsMatch(c.ToString());
+        return Rule(rule)?.IsMatch(c.ToString()) ?? false;
     }
 
-    private static Regex Rule(string rule)
+    private static Regex? Rule(string rule)
     {
         lock (Rules)
         {
             if (!Rules.TryGetValue(rule, out var regex))
             {
-                // JavaScript's RegExp: ECMAScript's character classes (\d is ASCII's digits).
-                regex = new Regex(rule, RegexOptions.ECMAScript);
+                // JavaScript's RegExp: ECMAScript's character classes (\d is ASCII's digits). A pattern that won't compile
+                // matches nothing, rather than throw from a key or a paste.
+                try
+                {
+                    regex = new Regex(rule, RegexOptions.ECMAScript);
+                }
+                catch (ArgumentException)
+                {
+                    regex = null;
+                }
+
                 Rules[rule] = regex;
             }
 
@@ -237,7 +246,8 @@ internal static class InputMask
         bool IsUsablePosition(int pos, char character) => !IsPermanentCharacter(o, pos) || At(mask, pos) == character;
         bool IsUsableCharacter(char character, int pos) => !hasMaskChar || !IsPermanentCharacter(o, pos) || character.ToString() != maskChar;
 
-        if (!hasMaskChar && insertPosition > value.Length) value += mask[value.Length..insertPosition];
+        // JavaScript's slice, clamped to the mask.
+        if (!hasMaskChar && insertPosition > value.Length) value += Slice(mask, value.Length, insertPosition);
 
         foreach (var insertCharacter in insertStr)
         {
@@ -349,7 +359,8 @@ internal static class InputMask
         var removedLength = 0;
         // JavaScript's null where an editable position is missing, which its arithmetic reads as 0.
         var cursorPosition = Math.Min(previousSelection.Start, selection.Start);
-        var previousLength = previousSelection.End - previousSelection.Start;
+        // previousSelection.length: Math.abs(end - start), as setSelection saves it.
+        var previousLength = Math.Abs(previousSelection.End - previousSelection.Start);
         if (selection.End > previousSelection.Start)
         {
             enteredString = Slice(newValue, previousSelection.Start, selection.End);

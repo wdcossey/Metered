@@ -118,18 +118,83 @@ public class MaskedInputTests
     [AvaloniaFact]
     public void With_no_mask_it_is_a_plain_input()
     {
-        var (input, elsewhere, scene) = Show(new MaskedInput { Text = "" });
+        // MaskedInputOracle's no-mask: typed, a Backspace, the blur.
+        var c = MaskedInputOracle.Case("no-mask");
+        var (input, elsewhere, scene) = Show(MaskedInputBehaviourTests.Build(c));
         using var _ = scene;
         input.Focus();
         scene.Advance(20);
-        Assert.Equal("", input.Text);
+        Assert.Equal(c.Results[0].Value, input.Text ?? "");
 
-        Type(scene, "ab1 (");
+        Type(scene, c.Steps[1].Text!);
+        Assert.Equal(c.Results[1].Value, input.Text);
         scene.Key(Key.Back);
         elsewhere.Focus();
         scene.Advance(20);
 
-        Assert.Equal("ab1 ", input.Text);
+        Assert.Equal(c.Results[3].Value, input.Text);
+    }
+
+    // A paste or a cut in a text box of its own content (an enhancer's) is that text box's, not the masked input's.
+    [AvaloniaFact]
+    public void A_paste_in_a_text_box_in_an_enhancer_is_that_boxs()
+    {
+        var c = MaskedInputOracle.Case("phone-focus-tab-filled");
+        var inner = new TextBox { Width = 60 };
+        var input = MaskedInputBehaviourTests.Build(c);
+        input.EndEnhancer = inner;
+        var (_, _, scene) = Show(input);
+        using var __ = scene;
+        inner.Focus();
+        scene.Advance(20);
+
+        MaskedInputBehaviourTests.Clipboard(scene).SetTextAsync("99").GetAwaiter().GetResult();
+        inner.Paste();
+        scene.Advance(20);
+
+        Assert.Equal("99", inner.Text);
+        Assert.Equal(c.Initial.Value, input.Text);
+    }
+
+    // A rule that won't compile (here an unclosed class, which JavaScript's RegExp throws on too) matches nothing, rather than
+    // throw from a key or a paste: a guard of Metered's own, with no Base Web value.
+    [AvaloniaFact]
+    public void A_rule_that_wont_compile_matches_nothing()
+    {
+        var (input, _, scene) = Show(new MaskedInput { Mask = "9-#", FormatChars = new Dictionary<char, string> { ['9'] = "[0-9]", ['#'] = "[" } });
+        using var __ = scene;
+        input.Focus();
+        scene.Advance(20);
+        var empty = input.Text;
+
+        Type(scene, "1x");
+
+        Assert.Equal(empty!.Length, input.Text!.Length);
+        Assert.Equal('1', input.Text[0]);
+        Assert.Equal(empty[2], input.Text[2]);
+    }
+
+    // Typed or pasted text is cut at its first break character, as Avalonia's text box cuts a plain Input's (U+000B too).
+    [AvaloniaFact]
+    public void Pasted_text_is_cut_where_a_plain_inputs_is()
+    {
+        var plain = new Input();
+        var (input, _, scene) = Show(new MaskedInput { Mask = "999999" });
+        using var __ = scene;
+        ((StackPanel)input.Parent!).Children.Add(plain);
+        scene.Pump();
+        MaskedInputBehaviourTests.Clipboard(scene).SetTextAsync("123\v456").GetAwaiter().GetResult();
+        plain.Focus();
+        scene.Advance(20);
+        plain.Paste();
+        scene.Advance(20);
+        input.Focus();
+        scene.Advance(20);
+        input.Paste();
+        scene.Advance(20);
+
+        var expected = new MaskedInput { Mask = "999999", Text = plain.Text };
+        Assert.Equal(expected.Text, input.Text);
     }
 
     // A finger's tap that focuses it is react-input-mask's quick press: the caret at the first empty position, where a phone's

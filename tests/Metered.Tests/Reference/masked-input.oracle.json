@@ -4000,6 +4000,353 @@
    ]
   },
   {
+   "name": "before-kg",
+   "mask": "999",
+   "maskChar": null,
+   "before": "kg",
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "12"
+    },
+    {
+     "op": "select",
+     "start": 5,
+     "end": 5
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "type",
+     "text": "7"
+    }
+   ],
+   "given": {
+    "mask": "999",
+    "maskChar": null,
+    "beforeMaskedValueChange": "kg",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": "12 kg",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": true
+    },
+    {
+     "value": "12 kg",
+     "selection": [
+      5,
+      5
+     ],
+     "focused": true
+    },
+    {
+     "value": "129 kg",
+     "selection": [
+      3,
+      3
+     ],
+     "focused": true
+    },
+    {
+     "value": "129 kg",
+     "selection": [
+      3,
+      3
+     ],
+     "focused": true
+    }
+   ],
+   "calls": [
+    {
+     "newValue": "",
+     "newSelection": [
+      0,
+      0
+     ],
+     "oldValue": "",
+     "oldSelection": null,
+     "userInput": null,
+     "config": {
+      "mask": "999",
+      "maskChar": null,
+      "permanents": [],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "",
+     "newSelection": [
+      0,
+      0
+     ],
+     "oldValue": "",
+     "oldSelection": [
+      0,
+      0
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "999",
+      "maskChar": null,
+      "permanents": [],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "1",
+     "newSelection": [
+      1,
+      1
+     ],
+     "oldValue": "",
+     "oldSelection": [
+      0,
+      0
+     ],
+     "userInput": "1",
+     "config": {
+      "mask": "999",
+      "maskChar": null,
+      "permanents": [],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "1",
+     "newSelection": [
+      1,
+      1
+     ],
+     "oldValue": "1 kg",
+     "oldSelection": [
+      1,
+      1
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "999",
+      "maskChar": null,
+      "permanents": [],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "12",
+     "newSelection": [
+      2,
+      2
+     ],
+     "oldValue": "1 kg",
+     "oldSelection": [
+      1,
+      1
+     ],
+     "userInput": "2",
+     "config": {
+      "mask": "999",
+      "maskChar": null,
+      "permanents": [],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "12",
+     "newSelection": [
+      2,
+      2
+     ],
+     "oldValue": "12 kg",
+     "oldSelection": [
+      2,
+      2
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "999",
+      "maskChar": null,
+      "permanents": [],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "129",
+     "newSelection": [
+      3,
+      3
+     ],
+     "oldValue": "12 kg",
+     "oldSelection": [
+      5,
+      5
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "999",
+      "maskChar": null,
+      "permanents": [],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "129",
+     "newSelection": [
+      3,
+      3
+     ],
+     "oldValue": "129 kg",
+     "oldSelection": [
+      3,
+      3
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "999",
+      "maskChar": null,
+      "permanents": [],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "129",
+     "newSelection": [
+      3,
+      3
+     ],
+     "oldValue": "129 kg",
+     "oldSelection": [
+      3,
+      3
+     ],
+     "userInput": "7",
+     "config": {
+      "mask": "999",
+      "maskChar": null,
+      "permanents": [],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "129",
+     "newSelection": [
+      3,
+      3
+     ],
+     "oldValue": "129 kg",
+     "oldSelection": [
+      3,
+      3
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "999",
+      "maskChar": null,
+      "permanents": [],
+      "alwaysShowMask": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "no-mask",
+   "mask": "",
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "ab1 ("
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "blur"
+    }
+   ],
+   "given": {
+    "mask": "",
+    "maskChar": " ",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": "ab1 (",
+     "selection": [
+      5,
+      5
+     ],
+     "focused": true
+    },
+    {
+     "value": "ab1 ",
+     "selection": [
+      4,
+      4
+     ],
+     "focused": true
+    },
+    {
+     "value": "ab1 ",
+     "selection": [
+      4,
+      4
+     ],
+     "focused": false
+    }
+   ],
+   "calls": []
+  },
+  {
    "name": "before-calls",
    "mask": "99-99",
    "maskChar": "_",

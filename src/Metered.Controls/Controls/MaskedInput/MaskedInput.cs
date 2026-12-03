@@ -4,7 +4,9 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using Avalonia.Logging;
 using Avalonia.LogicalTree;
+using Avalonia.Media.TextFormatting.Unicode;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -290,7 +292,8 @@ public class MaskedInput : Input
     // paste, and the paste's text inserted into it).
     private async void OnPasting(object? sender, RoutedEventArgs e)
     {
-        if (!Masks || !Editable) return;
+        // Its own paste, not a text box's in an enhancer.
+        if (e.Source != this || !Masks || !Editable) return;
         e.Handled = true;
         if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
         string? text;
@@ -298,9 +301,10 @@ public class MaskedInput : Input
         {
             text = await clipboard.TryGetTextAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // The clipboard refused, as Avalonia's own paste is refused: nothing pasted.
+            // The clipboard refused, as Avalonia's own paste is refused: nothing pasted, a warning logged.
+            Logger.TryGet(LogEventLevel.Warning, LogArea.Control)?.Log(this, "The clipboard's text couldn't be read: {Exception}", ex);
             return;
         }
 
@@ -323,7 +327,7 @@ public class MaskedInput : Input
     // A cut: the selection copied, then deleted as a browser's deleteByCut, which react-input-mask's onChange masks.
     private async void OnCutting(object? sender, RoutedEventArgs e)
     {
-        if (!Masks || !Editable) return;
+        if (e.Source != this || !Masks || !Editable) return;
         e.Handled = true;
         var selection = Selection;
         if (selection.Start == selection.End) return;
@@ -332,8 +336,9 @@ public class MaskedInput : Input
         {
             await clipboard.SetTextAsync(Value[selection.Start..selection.End]);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Logger.TryGet(LogEventLevel.Warning, LogArea.Control)?.Log(this, "The selection couldn't be copied: {Exception}", ex);
             return;
         }
 
@@ -617,6 +622,8 @@ public class MaskedInput : Input
     private void SetSelection(MaskedInputSelection? selection)
     {
         if (!_focused) return;
+        // Saved as given, a reversed one too (react-input-mask's previousSelection, its length Math.abs(end - start)); the
+        // input's own is clamped, start never past end.
         var start = selection?.Start ?? 0;
         var end = selection?.End ?? 0;
         SetSelectionRaw(start, end);
@@ -646,8 +653,15 @@ public class MaskedInput : Input
         if (string.IsNullOrEmpty(text)) return "";
         if (!AcceptsReturn)
         {
-            var end = text.IndexOfAny(['\r', '\n', '\u0085', '\u2028', '\u2029']);
-            if (end >= 0) text = text[..end];
+            // Avalonia's text box cuts at its first break character (Codepoint.IsBreakChar).
+            for (var i = 0; i < text.Length; i++)
+            {
+                if (new Codepoint(text[i]).IsBreakChar)
+                {
+                    text = text[..i];
+                    break;
+                }
+            }
         }
 
         return text.Replace("\u007f", "");
