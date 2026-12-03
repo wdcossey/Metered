@@ -110,8 +110,8 @@ public class PhoneInput : TemplatedControl
         RoutedEvent.Register<PhoneInput, PhoneInputTextChangeEventArgs>(nameof(TextChange), RoutingStrategies.Bubble);
 
     private readonly Parts _parts;
-    // The value's flag: one at a time, made again when a new template's presenter would take it from an old one.
-    private PhoneInputFlagContainer _valueFlag = new();
+    // The value's flag (a new template's presenter takes it from the old one, as Avalonia lets a detached presenter go).
+    private readonly PhoneInputFlagContainer _valueFlag = new();
 
     // The dropdown's rows, by option (the object itself, as Select keys its option contents), in the order made, while it is
     // open; and the parts' element lists, grown a row at a time.
@@ -241,7 +241,7 @@ public class PhoneInput : TemplatedControl
             _select.InputChange += OnSelectInputChange;
             _select.PropertyChanged += OnSelectPropertyChanged;
             _select.SetValue(Select.GetOptionLabelProperty, (Func<object, SelectOptionState, object?>)OptionLabel, BindingPriority.Template);
-            _select.SetValue(Select.GetValueLabelProperty, (Func<object, object?>)ValueLabel, BindingPriority.Template);
+            _select.SetValue(Select.GetValueLabelProperty, (Func<object, object?>)(_ => _valueFlag), BindingPriority.Template);
         }
 
         if (_input is not null) _input.PropertyChanged += OnInputPropertyChanged;
@@ -315,8 +315,6 @@ public class PhoneInput : TemplatedControl
         else if (p == MapIsoToLabelProperty)
         {
             foreach (var row in _rows.Values) row.Name.Content = NameOf(row.Country);
-            // A new label function, so the select labels its options again: their names and type-ahead text the new ones.
-            _select?.SetValue(Select.GetOptionLabelProperty, (Func<object, SelectOptionState, object?>)((o, st) => OptionLabel(o, st)), BindingPriority.Template);
         }
         else if (p == CountryProperty || p == TextProperty || p == ErrorProperty || p == PositiveProperty
             || p == RequiredProperty || p == ClearableProperty || p == PlaceholderProperty || p == MaxDropdownHeightProperty
@@ -481,20 +479,6 @@ public class PhoneInput : TemplatedControl
         _dialcodes.Add(row.Dialcode);
         PlaceFlags();
         return row.Panel;
-    }
-
-    /// <summary>The value's label: its flag, made again if a presenter no longer shown still holds it (a new template's).</summary>
-    private object? ValueLabel(object option)
-    {
-        if (_valueFlag.GetVisualParent() is { } parent && !parent.IsAttachedToVisualTree())
-        {
-            var old = _valueFlag;
-            _valueFlag = new PhoneInputFlagContainer { Iso = old.Iso };
-            _valueFlag.SetSize(Size);
-            PlaceFlags();
-        }
-
-        return _valueFlag;
     }
 
     // The closed dropdown's menu leaves the tree (after its exit): its rows let go.
