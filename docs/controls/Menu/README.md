@@ -56,7 +56,7 @@ option is a templated control with parts of its own (`ListItem`, a `ContentPrese
 `ListItemAnchor`; or the profile's), made in code as its item needs them, which take the menu's overrides (menu.js gives
 `overrides: props.overrides`) unless the `Option` override's own `Overrides` replace them: menu.js spreads the `Option`
 override's props after, so a setter of `MenuOptionBase.Overrides` in its props (or its style, though Base Web's `style`
-can't carry them, kept 2026-12-03 (second decisions page of 2026-12-03); or a theme either is based on)
+can't carry them: known difference 18; or a theme either is based on)
 replaces the menu's whole for every option, with no merge (#227; before, a props theme with a base of its own was
 outranked by the menu's value and did nothing). The menu reads it as it makes its options, which it makes again as its
 `Overrides` collection changes while it is in the tree, and gives it to each as its value (a setter whose value is a
@@ -262,4 +262,10 @@ state, `componentDidUpdate`); and its own `scrollItemIntoView` on the geometry i
     Android a control message's group is a node of its own named by the whole message, over its elements' nodes. Tried
     headless (`MenuStructureTests`, `MenuTests`, `SelectStructureTests`, `SelectTests`); whether Narrator or TalkBack says
     "No results" as it appears is not tried yet (#202).
+18. **An `Option` override's style may carry the options' nested overrides** (chosen; #227, kept 2026-12-03, second
+    decisions page of 2026-12-03). menu.js spreads the `Option` override's props after its own, so `props.overrides`
+    replaces the menu's overrides for every option; Base Web's `style` is a style object and can't carry overrides. Here
+    an override is a theme (ADR 0001), and a setter of `MenuOptionBase.Overrides` in the `Option` override's style theme
+    counts as one in its props theme does: it replaces the menu's whole, with no merge. Metered honoured it before #227,
+    so no app that relies on it breaks. Tried headless (`MenuOptionOverridesTests`).
 
