@@ -32,7 +32,7 @@ using System.Text;
 
 return FlagsTool.Run(args);
 
-/// <summary>The command line, the record and the checks: what the Python script's main, record and verify did.</summary>
+/// <summary>The command line, the record and the checks: what the Python script #236 used (now removed) did in its main, record and verify.</summary>
 static class FlagsTool
 {
     const string Font = "MeteredTwemojiFlags.ttf";
@@ -80,6 +80,9 @@ static class FlagsTool
                 case "--check": check = true; break;
                 case "--download": download = true; break;
                 case "--source" when i + 1 < args.Length: source = args[++i]; break;
+                case "--source":
+                    Console.Error.WriteLine("--source needs a file: --source <Twemoji.Mozilla.ttf>");
+                    return 2;
                 case "-h" or "--help":
                     Console.WriteLine("usage: dotnet run tools/fonts/flags.cs -- [--check] [--source <Twemoji.Mozilla.ttf> | --download]");
                     return 0;
@@ -213,7 +216,7 @@ static class FlagsTool
     static string ThisFile([CallerFilePath] string path = "") => path;
 }
 
-/// <summary>A failure the tool reports and exits 1 on, as the Python script's sys.exit.</summary>
+/// <summary>A failure the tool reports and exits 1 on, as Python's sys.exit did.</summary>
 sealed class ToolError(string message) : Exception(message);
 
 /// <summary>Python's json.dumps(value, indent=2) of nested objects of strings and integers (ASCII, as ensure_ascii writes it).</summary>
@@ -549,7 +552,7 @@ sealed class Gsub
                     subtableType = Be.U16(d, t + 2);
                     t += Be.Off32(d, t + 4);
                 }
-                if (subtableType != 4) throw new ToolError($"GSUB lookup {i} is type {type}: this tool subsets ligature lookups (type 4) only");
+                if (subtableType != 4) throw new ToolError($"GSUB lookup {i} is type {subtableType}{(type == 7 ? " (in an Extension lookup)" : "")}: this tool subsets ligature lookups (type 4) only");
                 subtables.Add(ReadLigatureSubst(d, t));
             }
             lookups.Add(new Lookup(flag, subtables));
@@ -777,10 +780,10 @@ sealed class OtTable(string name = "")
     }
 }
 
-/// <summary>fontTools 4.69.1's subset of this font, with the Python script's options, then the names written and the font saved.</summary>
+/// <summary>fontTools 4.69.1's subset of this font, with the options that made the font (layout_features '*', name_IDs [], FFTM dropped, notdef_outline, no new timestamp), then the names written and the font saved.</summary>
 static class Subsetter
 {
-    // What this tool knows how to subset: the release's tables. FFTM, FontForge's timestamps, is dropped, as the Python script did.
+    // What this tool knows how to subset: the release's tables. FFTM, FontForge's timestamps, is dropped, as fontTools was told to drop it.
     static readonly string[] Known = ["COLR", "CPAL", "FFTM", "GDEF", "GSUB", "OS/2", "cmap", "cvt ", "gasp", "glyf", "head", "hhea", "hmtx", "loca", "maxp", "name", "post"];
     static readonly string[] Dropped = ["FFTM"];
 
@@ -907,7 +910,7 @@ static class Subsetter
             PutI16(head, 40, outlined.Max(x => x.Glyph.XMax));
             PutI16(head, 42, outlined.Max(x => x.Glyph.YMax));
         }
-        if (outlined.All(x => metrics[x.Id].Lsb == x.Glyph.XMin)) Put16(head, 16, Be.U16(head, 16) | 0x2);
+        Put16(head, 16, outlined.All(x => metrics[x.Id].Lsb == x.Glyph.XMin) ? Be.U16(head, 16) | 0x2 : Be.U16(head, 16) & ~0x2);
         Put16(head, 50, shortLoca ? 0 : 1);
         tables["head"] = head;
 
@@ -1099,7 +1102,7 @@ static class Subsetter
         // prune_post_subset), as the release's empty LigCaretList is; one that holds anything this tool doesn't subset.
         int attachList = Be.U16(d, 6), ligCaretList = Be.U16(d, 8), markAttach = Be.U16(d, 10);
         if ((attachList != 0 && Be.U16(d, attachList + 2) != 0) || (ligCaretList != 0 && Be.U16(d, ligCaretList + 2) != 0)
-            || (markAttach != 0 && Layout.ReadClassDef(d, markAttach).Any(kv => glyphs.Contains(kv.Key))))
+            || (markAttach != 0 && Layout.ReadClassDef(d, markAttach).Any(kv => kv.Value != 0 && glyphs.Contains(kv.Key))))
             throw new ToolError("GDEF has an AttachList, LigCaretList or MarkAttachClassDef that keeps a glyph: this tool subsets its GlyphClassDef alone");
         var classOffset = Be.U16(d, 4);
         OtTable? classDef = null;
@@ -1178,6 +1181,10 @@ static class Subsetter
         if (lookups.Any(l => l.Subtables.Count == 0) || lookups.Count != gsub.Features.SelectMany(f => f.Lookups).Distinct().Count()
             || gsub.Features.Any(f => f.Lookups.Length == 0))
             throw new ToolError("the subset leaves a GSUB lookup or feature empty, or one unused: this tool doesn't prune those");
+        // fontTools' remove_redundant_langsys drops a LangSys that repeats its script's default; this font has none.
+        if (gsub.Scripts.Any(s => s.Default is not null && s.LangSystems.Any(l => l.LangSys.RequiredFeature == s.Default.RequiredFeature
+                                                                                   && l.LangSys.Features.SequenceEqual(s.Default.Features))))
+            throw new ToolError("a GSUB LangSys repeats its script's default: fontTools would drop it, and this tool doesn't");
 
         OtTable LangSys(Gsub.LangSys l)
         {
