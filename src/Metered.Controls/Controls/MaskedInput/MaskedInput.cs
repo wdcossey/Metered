@@ -64,7 +64,7 @@ public class MaskedInput : Input
     private bool _saving;
     private MaskedInputSelection? _saved;
     private bool _saveAsked;
-    private bool _setting;
+    private string? _setting;
     private KeyEdit? _edit;
     private MaskedInputState? _afterEdit;
     private (MaskedInputSelection? Selection, bool Changed)? _afterUpdate;
@@ -162,7 +162,12 @@ public class MaskedInput : Input
         });
     }
 
-    private MaskedInputConfig Config => new(_options.Mask, _options.MaskChar, _options.Permanents, AlwaysShowMask, _options.FormatChars);
+    // Copies: the callback can't change the mask's own state, nor the rules every masked input shares.
+    private MaskedInputConfig Config => new(_options.Mask, _options.MaskChar, Array.AsReadOnly(_options.Permanents.ToArray()),
+        AlwaysShowMask, new System.Collections.ObjectModel.ReadOnlyDictionary<char, string>(new Dictionary<char, string>(_options.FormatChars)));
+
+    /// <summary>BeforeMaskedValueChange's answer, a missing value read as empty (JavaScript's would be its own error).</summary>
+    private static MaskedInputState Asked(MaskedInputState state) => state with { Value = state.Value ?? "" };
 
     private MaskOptions Parse() => InputMask.ParseMask(Mask, MaskChar, FormatChars);
 
@@ -172,7 +177,7 @@ public class MaskedInput : Input
         var p = change.Property;
         if (p == MaskProperty || p == MaskCharProperty || p == FormatCharsProperty || p == AlwaysShowMaskProperty) Rerender();
         else if (p == SelectionStartProperty || p == SelectionEndProperty || p == CaretIndexProperty) SaveSelectionLater();
-        else if (p == TextProperty && !_setting && _afterUpdate is { } after)
+        else if (p == TextProperty && _setting is null && _afterUpdate is { } after)
         {
             // An app's value: given to the input as React gives it (a new value puts the caret at its end), then the
             // selection componentDidUpdate sets.
@@ -188,10 +193,14 @@ public class MaskedInput : Input
     /// </summary>
     protected override string? CoerceText(string? value)
     {
-        // The text it has already (the text presenter's two-way binding writes it back while the change is told).
-        if (_setting || (value ?? "") == Value) return base.CoerceText(value);
+        // The text it has already (the text presenter's two-way binding writes it back while the change is told), or the
+        // value it is setting itself.
+        if ((value ?? "") == Value || (_setting is { } setting && (value ?? "") == setting)) return base.CoerceText(value);
         if (_edit is { } edit)
         {
+            // The text box's deletion is one set: any other while it is told (an app's binding writing back a value of its
+            // own) is an app's value.
+            _edit = null;
             var raw = value ?? "";
             // Where the text box leaves the caret: a Backspace's before what it deleted, otherwise where the deletion began.
             var caret = edit.Back && edit.Selection.Start == edit.Selection.End
@@ -437,7 +446,7 @@ public class MaskedInput : Input
             MaskedInputSelection? selection = cursor is { } c ? new MaskedInputSelection(c, c) : null;
             if (BeforeMaskedValueChange is { } before)
             {
-                var modified = before(new MaskedInputState(newValue, selection), new MaskedInputState(value, null), null, Config);
+                var modified = Asked(before(new MaskedInputState(newValue, selection), new MaskedInputState(value, null), null, Config));
                 newValue = modified.Value;
                 selection = modified.Selection;
             }
@@ -463,7 +472,7 @@ public class MaskedInput : Input
         var newValue = "";
         if (BeforeMaskedValueChange is { } before)
         {
-            newValue = before(new MaskedInputState("", null), new MaskedInputState(value, PreviousSelection), null, Config).Value;
+            newValue = Asked(before(new MaskedInputState("", null), new MaskedInputState(value, PreviousSelection), null, Config)).Value;
         }
 
         if (newValue != Value) Changed(newValue);
@@ -496,7 +505,7 @@ public class MaskedInput : Input
         var state = new MaskedInputState(newValue, new MaskedInputSelection(cursor, cursor));
         if (BeforeMaskedValueChange is { } before)
         {
-            state = before(state, new MaskedInputState(previousValue, previous), entered, Config);
+            state = Asked(before(state, new MaskedInputState(previousValue, previous), entered, Config));
         }
 
         return state;
@@ -564,7 +573,7 @@ public class MaskedInput : Input
         MaskedInputSelection? selection = cursor is { } c ? new MaskedInputSelection(c, c) : null;
         if (BeforeMaskedValueChange is { } before)
         {
-            var modified = before(new MaskedInputState(newValue, selection), new MaskedInputState(Value, previousSelection), null, Config);
+            var modified = Asked(before(new MaskedInputState(newValue, selection), new MaskedInputState(Value, previousSelection), null, Config));
             newValue = modified.Value;
             selection = modified.Selection;
         }
@@ -586,14 +595,15 @@ public class MaskedInput : Input
     private void SetInputValue(string value)
     {
         if (value == Value) return;
-        _setting = true;
+        var outer = _setting;
+        _setting = value;
         try
         {
             SetCurrentValue(TextProperty, value);
         }
         finally
         {
-            _setting = false;
+            _setting = outer;
         }
 
         SetSelectionRaw(value.Length, value.Length);

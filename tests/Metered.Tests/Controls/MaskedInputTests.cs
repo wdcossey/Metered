@@ -59,8 +59,9 @@ public class MaskedInputTests
     [AvaloniaFact]
     public void It_is_an_input_with_inputs_parts_and_look()
     {
-        var masked = new MaskedInput { Mask = Phone, Text = "4155550123", StartEnhancer = "+1", Clearable = true };
-        var plain = new Input { Text = "(415) 555-0123", StartEnhancer = "+1", Clearable = true };
+        var c = MaskedInputOracle.Case("phone-focus-tab-filled");
+        var masked = new MaskedInput { Mask = c.Mask, Text = c.Value, StartEnhancer = "+1", Clearable = true };
+        var plain = new Input { Text = c.Initial.Value, StartEnhancer = "+1", Clearable = true };
         using var scene = new Scene(new StackPanel { Margin = new Thickness(20), Spacing = 8, Children = { masked, plain } });
 
         Assert.IsAssignableFrom<Input>(masked);
@@ -78,7 +79,39 @@ public class MaskedInputTests
         Assert.Equal(((ISolidColorBrush)plainRoot.Background!).Color, ((ISolidColorBrush)root.Background!).Color);
         Assert.Equal(((ISolidColorBrush)plainRoot.BorderBrush!).Color, ((ISolidColorBrush)root.BorderBrush!).Color);
         Assert.Equal(plain.Foreground?.ToString(), masked.Foreground?.ToString());
-        Assert.Equal("(415) 555-0123", masked.Text);
+        Assert.Equal(c.Initial.Value, masked.Text);
+    }
+
+    // beforeMaskedValueChange answering with no value: JavaScript's react-input-mask would fail on it; Metered's reads it as
+    // empty (a guard of its own, no Base Web value), so a focus doesn't throw.
+    [AvaloniaFact]
+    public void A_before_change_with_no_value_is_read_as_empty()
+    {
+        var (input, _, scene) = Show(new MaskedInput { Mask = Phone, BeforeMaskedValueChange = (_, _, _, _) => default });
+        using var __ = scene;
+
+        input.Focus();
+        scene.Advance(20);
+        Type(scene, "4");
+
+        Assert.True(input.IsFocused);
+        Assert.Equal("", input.Text ?? "");
+    }
+
+    // The config beforeMaskedValueChange is given is a copy: changing it changes no masked input, nor the rules they share.
+    [AvaloniaFact]
+    public void The_before_changes_config_is_read_only()
+    {
+        MaskedInputConfig? seen = null;
+        var (input, _, scene) = Show(new MaskedInput { Mask = Phone, BeforeMaskedValueChange = (n, _, _, config) => { seen = config; return n; } });
+        using var __ = scene;
+        input.Focus();
+        scene.Advance(20);
+
+        Assert.NotNull(seen);
+        Assert.IsNotType<Dictionary<char, string>>(seen.FormatChars);
+        Assert.IsNotType<int[]>(seen.Permanents);
+        Assert.False(InputMask.DefaultFormatChars is IDictionary<char, string> { IsReadOnly: false });
     }
 
     // react-input-mask with no mask renders its input untouched: typed, focused and blurred as any input.
@@ -123,16 +156,17 @@ public class MaskedInputTests
     [AvaloniaFact]
     public void A_slow_press_leaves_the_caret_where_it_is()
     {
-        var (input, _, scene) = Show(new MaskedInput { Mask = Phone, Text = "4155550123" });
+        var c = MaskedInputOracle.Case("phone-click-filled-slow");
+        var (input, _, scene) = Show(MaskedInputBehaviourTests.Build(c));
         using var __ = scene;
-        var at = MaskedInputBehaviourTests.AtCaret(scene, input, 3);
+        var at = MaskedInputBehaviourTests.AtCaret(scene, input, c.Steps[0].At);
         scene.Window.MouseMove(at);
         scene.Window.MouseDown(at, MouseButton.Left);
-        scene.Advance(400);
+        scene.Advance(c.Steps[0].Hold);
         scene.Window.MouseUp(at, MouseButton.Left);
         scene.Advance(20);
 
-        Assert.Equal(3, input.CaretIndex);
+        Assert.Equal(c.Results[0].Selection[1], input.CaretIndex);
     }
 
     // A paste reads the selection as it is when the paste comes, as a browser's paste event does (react-input-mask's onPaste),
@@ -167,11 +201,13 @@ public class MaskedInputTests
     [AvaloniaFact]
     public void The_focus_going_into_its_own_menu_is_no_blur()
     {
-        var (input, elsewhere, scene) = Show(new MaskedInput { Mask = Phone, Text = "" });
+        // The empty mask while it has focus, and a paste into it: MaskedInputOracle's phone-paste.
+        var c = MaskedInputOracle.Case("phone-paste");
+        var (input, elsewhere, scene) = Show(MaskedInputBehaviourTests.Build(c));
         using var _ = scene;
         scene.Click(input);
         scene.Advance(20);
-        Assert.Equal("(   )    -    ", input.Text);
+        Assert.Equal(c.Results[0].Value, input.Text);
         var at = MaskedInputBehaviourTests.AtCaret(scene, input, 1);
 
         scene.Window.MouseDown(at, MouseButton.Right);
@@ -179,24 +215,26 @@ public class MaskedInputTests
         scene.Advance(20);
         Assert.True(input.ContextFlyout!.IsOpen);
         Assert.False(input.IsFocused);
-        Assert.Equal("(   )    -    ", input.Text);
+        Assert.Equal(c.Results[0].Value, input.Text);
 
         // The menu's paste, as its item calls it.
-        MaskedInputBehaviourTests.Clipboard(scene).SetTextAsync("4155550123").GetAwaiter().GetResult();
+        MaskedInputBehaviourTests.Clipboard(scene).SetTextAsync(c.Steps[1].Text!).GetAwaiter().GetResult();
         input.Paste();
         scene.Advance(20);
-        Assert.Equal("(415) 555-0123", input.Text);
+        Assert.Equal(c.Results[1].Value, input.Text);
 
         input.ContextFlyout.Hide();
         elsewhere.Focus();
         scene.Advance(20);
-        Assert.Equal("(415) 555-0123", input.Text);
+        Assert.Equal(c.Results[2].Value, input.Text);
     }
 
     [AvaloniaFact]
     public void Its_menu_closed_with_the_focus_elsewhere_is_its_blur()
     {
-        var (input, elsewhere, scene) = Show(new MaskedInput { Mask = Phone, Text = "" });
+        // Emptied by the blur: MaskedInputOracle's phone-blur-empty, its first two steps.
+        var c = MaskedInputOracle.Case("phone-blur-empty");
+        var (input, elsewhere, scene) = Show(MaskedInputBehaviourTests.Build(c));
         using var _ = scene;
         scene.Click(input);
         scene.Advance(20);
@@ -211,7 +249,7 @@ public class MaskedInputTests
         scene.Advance(20);
 
         Assert.False(input.IsFocused);
-        Assert.Equal("", input.Text);
+        Assert.Equal(c.Results[1].Value, input.Text);
     }
 
     /// <summary>The text box's text input client, as Avalonia's Android backend asks for it.</summary>
@@ -287,7 +325,7 @@ public class MaskedInputTests
             scene.Advance(20);
         }
 
-        Assert.Equal("(415) 555-0123", typed.Text);
+        Assert.Equal(MaskedInputOracle.Case("phone-typed").Results[1].Value, typed.Text);
         Assert.Equal(typed.Text, input.Text);
         Assert.Equal(typed.CaretIndex, input.CaretIndex);
     }
@@ -352,7 +390,9 @@ public class MaskedInputTests
     [AvaloniaFact]
     public void The_soft_keyboards_composition_leaves_the_text_alone()
     {
-        var (input, _, scene) = Show(new MaskedInput { Mask = "aaa-999", Text = "" });
+        // MaskedInputOracle's letters: the empty mask, then its typed text committed at once.
+        var c = MaskedInputOracle.Case("letters");
+        var (input, _, scene) = Show(MaskedInputBehaviourTests.Build(c));
         using var __ = scene;
         input.Focus();
         scene.Advance(20);
@@ -362,15 +402,15 @@ public class MaskedInputTests
 
         client.SetPreeditText("ab");
         scene.Advance(20);
-        Assert.Equal("   -   ", input.Text);
+        Assert.Equal(c.Results[0].Value, input.Text);
         Assert.Equal(0, changes);
         Assert.Equal("ab", input.TextPresenterPart!.PreeditText);
 
         client.SetPreeditText(null);
-        Commit(input, client, "ab");
+        Commit(input, client, c.Steps[1].Text!);
         scene.Advance(20);
 
-        Assert.Equal("ab -   ", input.Text);
-        Assert.Equal(2, input.CaretIndex);
+        Assert.Equal(c.Results[1].Value, input.Text);
+        Assert.Equal(c.Results[1].Selection[1], input.CaretIndex);
     }
 }

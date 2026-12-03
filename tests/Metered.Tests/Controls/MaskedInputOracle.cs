@@ -31,10 +31,13 @@ internal sealed record MaskedInputGiven(
     string? Mask, string? MaskChar, Dictionary<string, string>? FormatChars, bool? AlwaysShowMask, string? BeforeMaskedValueChange,
     string? Value, bool Disabled, bool ReadOnly);
 
-/// <summary>A case: its mask and props, its steps, and what the input showed after mounting and after each step.</summary>
+/// <summary>
+/// A case: its mask and props, its parent (null keeps the value it is given, <c>digits</c> only its digits), its steps, and
+/// what the input showed after mounting and after each step.
+/// </summary>
 internal sealed record MaskedInputCase(
     string Name, string Mask, string Value, Dictionary<string, string>? FormatChars, bool AlwaysShowMask, string? Before,
-    bool ReadOnly, MaskedInputStep[] Steps, MaskedInputGiven Given, MaskedInputResult Initial, MaskedInputResult[] Results,
+    bool ReadOnly, string? Parent, MaskedInputStep[] Steps, MaskedInputGiven Given, MaskedInputResult Initial, MaskedInputResult[] Results,
     MaskedInputCall[] Calls)
 {
     public override string ToString() => Name;

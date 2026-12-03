@@ -73,18 +73,20 @@ Automation's value is `Text`, the mask characters and literals in it.
 
 ## Held by
 
-- `Controls/MaskedInputBehaviourTests`: 40 sequences of react-input-mask's own `InputElement`, given the props Base Web's
+- `Controls/MaskedInputBehaviourTests`: 45 sequences of react-input-mask's own `InputElement`, given the props Base Web's
   MaskedInput gives it and driven step by step in Node (`MaskedInputOracle`), replayed with real input: Tab and a
   script's focus, a press held for a time, typed text, Backspace and Delete, a selection, a paste and a cut, Escape and
   the clear icon, an app's value, a new mask, the blur; after each step and a frame the value, the focus and (while
   focused) the selection and caret are react-input-mask's, and `beforeMaskedValueChange`'s calls are its own. The
   sequences: the scenario, the phone number (typed, letters rejected, literals typed, Backspace and Delete in the middle,
   a selection replaced and deleted, pastes, a cut, Tab into it filled and part filled, quick and slow presses, the clear
-  steps, an app's value), a mask changed, mask characters (`_`, another, empty, none: filled and pasted), letters,
+  steps, an app's value), a parent that keeps only the digits (an app's view model bound both ways), masks changed (and
+  the caret moved back to the new filled length), mask characters (`_`, another, empty, none: filled, pasted, a mask ending in a literal), letters,
   alphanumerics, escaped literals, a prefix, a card number, rules of its own, a mask always shown, the README's ZIP code
   `beforeMaskedValueChange` and its calls, read-only.
-- `Controls/MaskedInputTests`: Base Web's defaults (against the oracle's); Input's parts and look; no mask as a plain
-  input; a finger's tap as a quick press, a slow press; its own menu taking the focus and closing; Android's soft
+- `Controls/MaskedInputTests`: Base Web's defaults (against the oracle's); Input's parts and look; a
+  `BeforeMaskedValueChange` answering with no value (read as empty) and the read-only config it is given; no mask as a
+  plain input; a paste in the frame of its selection; a finger's tap as a quick press, a slow press; its own menu taking the focus and closing; Android's soft
   keyboard: commits and deletions sent as Avalonia.Android 12.1.4's `TextEditBuffer` sends them, each matching the same
   text typed, and a composition leaving `Text` alone.
 - `Sample/MaskedInputPageTests`: the sample's page: its place, its inputs within a phone's width, the documentation's

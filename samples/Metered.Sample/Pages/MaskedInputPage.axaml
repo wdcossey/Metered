@@ -23,7 +23,7 @@
       <StackPanel Spacing="8">
         <b:MaskedInput x:Name="Underscore" Mask="+1 (999) 999-9999" MaskChar="_" PlaceholderText="Mask character _" AutomationProperties.Name="Mask character underscore" />
         <b:MaskedInput x:Name="NoMaskChar" Mask="9999 9999 9999 9999" MaskChar="{x:Null}" PlaceholderText="No mask character" AutomationProperties.Name="No mask character" />
-        <b:MaskedInput x:Name="Always" Mask="99/99/9999" MaskChar="_" AlwaysShowMask="True" AutomationProperties.Name="Always shown" />
+        <b:MaskedInput x:Name="Always" Mask="(999) 999-9999" MaskChar="_" AlwaysShowMask="True" AutomationProperties.Name="Always shown" />
       </StackPanel>
 
       <TextBlock Classes="heading" Text="Letters and rules" />

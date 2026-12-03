@@ -666,6 +666,164 @@
    "calls": []
   },
   {
+   "name": "parent-digits-typed",
+   "mask": "(999) 999-9999",
+   "value": "",
+   "parent": "digits",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "4155"
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "blur"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 5  -    ",
+     "selection": [
+      7,
+      7
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415)    -    ",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415)    -    ",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": false
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "parent-digits-delete",
+   "mask": "(999) 999-9999",
+   "value": "4155550123",
+   "parent": "digits",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "select",
+     "start": 4,
+     "end": 4
+    },
+    {
+     "op": "delete"
+    },
+    {
+     "op": "select",
+     "start": 9,
+     "end": 9
+    },
+    {
+     "op": "backspace"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "4155550123",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415) 555-0123",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      4,
+      4
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 550-123 ",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 550-123 ",
+     "selection": [
+      9,
+      9
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 551-23  ",
+     "selection": [
+      8,
+      8
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
    "name": "phone-selection-replaced",
    "mask": "(999) 999-9999",
    "value": "4155550123",
@@ -1348,6 +1506,44 @@
      "selection": [
       8,
       8
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-click-filled-slow",
+   "mask": "(999) 999-9999",
+   "value": "4155550123",
+   "steps": [
+    {
+     "op": "click",
+     "at": 3,
+     "hold": 400
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "4155550123",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415) 555-0123",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      3,
+      3
      ],
      "focused": true
     }

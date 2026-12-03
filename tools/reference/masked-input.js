@@ -169,7 +169,11 @@ function drive(c) {
     let rerender = false;
     const props = {
       ...rendered,
-      onChange: () => { if ('value' in rendered) state = { value: node.value }; rerender = true; },
+      // A parent that keeps what it is given (the scenario's), or one that keeps only its digits (`parent: 'digits'`).
+      onChange: () => {
+        if ('value' in rendered) state = { value: c.parent === 'digits' ? node.value.replace(/\D/g, '') : node.value };
+        rerender = true;
+      },
       // BaseInput's onFocus and onBlur, which set its isFocused state.
       onFocus: () => { rerender = true; },
       onBlur: () => { rerender = true; },
@@ -334,6 +338,12 @@ const CASES = [
   { name: 'phone-delete-middle', mask: PHONE, value: '4155550123', steps: [
     { op: 'focus', how: 'script' }, { op: 'select', start: 4, end: 4 }, { op: 'delete' }, { op: 'delete' }, { op: 'delete' },
     { op: 'select', start: 13, end: 13 }, { op: 'delete' }, { op: 'select', start: 14, end: 14 }, { op: 'delete' }] },
+  // A parent that keeps only the digits of the value it is given: each render formats them again.
+  { name: 'parent-digits-typed', mask: PHONE, value: '', parent: 'digits', steps: [
+    { op: 'focus', how: 'script' }, { op: 'type', text: '4155' }, { op: 'backspace' }, { op: 'blur' }] },
+  { name: 'parent-digits-delete', mask: PHONE, value: '4155550123', parent: 'digits', steps: [
+    { op: 'focus', how: 'script' }, { op: 'select', start: 4, end: 4 }, { op: 'delete' }, { op: 'select', start: 9, end: 9 },
+    { op: 'backspace' }] },
   { name: 'phone-selection-replaced', mask: PHONE, value: '4155550123', steps: [
     { op: 'focus', how: 'script' }, { op: 'select', start: 1, end: 4 }, { op: 'type', text: '6' }, { op: 'select', start: 6, end: 14 },
     { op: 'type', text: '78' }, { op: 'select', start: 0, end: 14 }, { op: 'backspace' }] },
@@ -353,6 +363,7 @@ const CASES = [
   { name: 'phone-click-quick', mask: PHONE, value: '415', steps: [{ op: 'click', at: 12, hold: 100 }, { op: 'type', text: '5' }] },
   { name: 'phone-click-slow', mask: PHONE, value: '415', steps: [{ op: 'click', at: 12, hold: 400 }, { op: 'type', text: '5' }] },
   { name: 'phone-click-filled', mask: PHONE, value: '4155550123', steps: [{ op: 'click', at: 7, hold: 100 }, { op: 'type', text: '5' }] },
+  { name: 'phone-click-filled-slow', mask: PHONE, value: '4155550123', steps: [{ op: 'click', at: 3, hold: 400 }] },
   { name: 'phone-click-empty', mask: PHONE, value: '', steps: [{ op: 'click', at: 10, hold: 100 }, { op: 'type', text: '5' }] },
   // The clear icon and Escape: an input event with an empty value.
   { name: 'phone-clear-escape', mask: PHONE, value: '4155550123', steps: [

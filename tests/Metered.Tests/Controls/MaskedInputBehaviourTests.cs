@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -67,8 +68,39 @@ public class MaskedInputBehaviourTests
             };
         }
 
-        input.Text = c.Given.Value;
+        if (c.Parent == "digits")
+        {
+            // Base Web's parent keeping only the digits of each value: here an app's view model, its data context (a binding
+            // holds its source weakly), bound both ways.
+            input.DataContext = new DigitsParent { Value = c.Given.Value };
+            input.Bind(TextBox.TextProperty, new Binding(nameof(DigitsParent.Value)) { Mode = BindingMode.TwoWay });
+        }
+        else
+        {
+            input.Text = c.Given.Value;
+        }
+
         return input;
+    }
+
+    /// <summary>A view model that keeps only the digits of the value it is given, as the oracle's <c>parent: 'digits'</c>.</summary>
+    private sealed class DigitsParent : System.ComponentModel.INotifyPropertyChanged
+    {
+        private string? _value;
+
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
+        public string? Value
+        {
+            get => _value;
+            set
+            {
+                var digits = value is null ? null : new string([.. value.Where(char.IsAsciiDigit)]);
+                _value = digits;
+                // Told even when its digits are unchanged, as React renders again after each onChange.
+                PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(Value)));
+            }
+        }
     }
 
     private static int[]? Pair(MaskedInputSelection? s) => s is { } v ? [v.Start, v.End] : null;

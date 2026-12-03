@@ -47,9 +47,9 @@ public class MaskedInputPageTests
         Assert.Equal("(999) 999-9999", phone.Mask);
         Assert.Equal("Phone number", phone.PlaceholderText);
         Assert.Equal(MaskedInput.DefaultMaskChar, phone.MaskChar);
-        Assert.Equal("2000/01/01", page.FindControl<MaskedInput>("Date")!.Text);
+        Assert.Equal(MaskedInputOracle.Case("scenario").Initial.Value, page.FindControl<MaskedInput>("Date")!.Text);
         Assert.Null(page.FindControl<MaskedInput>("NoMaskChar")!.MaskChar);
-        Assert.Equal("__/__/____", page.FindControl<MaskedInput>("Always")!.Text);
+        Assert.Equal(MaskedInputOracle.Case("always-show-mask").Initial.Value, page.FindControl<MaskedInput>("Always")!.Text);
         Assert.NotNull(page.FindControl<MaskedInput>("Time")!.FormatChars);
         Assert.True(page.FindControl<MaskedInput>("Clearable")!.Part(BaseInput.ClearIconPart) is Visual { IsEffectivelyVisible: true });
     }
@@ -65,13 +65,14 @@ public class MaskedInputPageTests
 
         phone.Focus();
         scene.Advance(20);
-        foreach (var ch in "4155550123")
+        foreach (var ch in MaskedInputOracle.Case("phone-typed").Steps[1].Text!)
         {
             scene.Window.KeyTextInput(ch.ToString());
             scene.Advance(20);
         }
 
-        Assert.Equal("(415) 555-0123", phone.Text);
-        Assert.Equal("Value: (415) 555-0123", state.Text);
+        var typed = MaskedInputOracle.Case("phone-typed").Results[1].Value;
+        Assert.Equal(typed, phone.Text);
+        Assert.Equal("Value: " + typed, state.Text);
     }
 }

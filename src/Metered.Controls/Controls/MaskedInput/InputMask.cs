@@ -42,12 +42,13 @@ internal sealed class MaskOptions
 internal static class InputMask
 {
     /// <summary>react-input-mask's <c>defaultFormatChars</c>.</summary>
-    public static readonly IReadOnlyDictionary<char, string> DefaultFormatChars = new Dictionary<char, string>
-    {
-        ['9'] = "[0-9]",
-        ['a'] = "[A-Za-z]",
-        ['*'] = "[A-Za-z0-9]",
-    };
+    public static readonly IReadOnlyDictionary<char, string> DefaultFormatChars = new System.Collections.ObjectModel.ReadOnlyDictionary<char, string>(
+        new Dictionary<char, string>
+        {
+            ['9'] = "[0-9]",
+            ['a'] = "[A-Za-z]",
+            ['*'] = "[A-Za-z0-9]",
+        });
 
     private static readonly Dictionary<string, Regex> Rules = new(StringComparer.Ordinal);
 
