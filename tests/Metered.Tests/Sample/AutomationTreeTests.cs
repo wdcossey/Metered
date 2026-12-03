@@ -94,6 +94,163 @@ public class AutomationTreeTests
         Assert.True(((Visual)page.Overridden.Part(Popover.BodyPart)!).IsEffectivelyVisible);
     }
 
+    // #206: a part hidden while UI Automation reads its parent's children, then shown again, is unlisted and unparented by
+    // that reading, and Avalonia 12.1.4 sets its parent back only when the parent's peer reads its children again
+    // (docs/avalonia-issues.md §7). Each part below is shown, walked, hidden, walked (its parent reads its children without
+    // it), and shown again: then every shown control's parents reach the window with nothing walked first, as a hit test
+    // or the focus finds them, and the tree holds together.
+
+    [AvaloniaFact]
+    public void Inputs_Clear_Icon_Shown_Again_Reaches_The_Window()
+    {
+        var input = new Input { Clearable = true, Text = "a" };
+        using var scene = PopoverTests.Show(Wrap(input));
+        AssertShownAgainReachesTheWindow(scene,
+            () => [input.Part(BaseInput.ClearIconContainerPart), input.Part(BaseInput.ClearIconPart)],
+            hide: () => input.Text = "", show: () => input.Text = "a");
+    }
+
+    [AvaloniaFact]
+    public void Inputs_Mask_Toggle_Shown_Again_Reaches_The_Window()
+    {
+        var input = new Input { Type = InputType.Password, Text = "a" };
+        using var scene = PopoverTests.Show(Wrap(input));
+        AssertShownAgainReachesTheWindow(scene,
+            () => [input.Part(BaseInput.MaskToggleButtonPart)],
+            hide: () => input.Type = InputType.Text, show: () => input.Type = InputType.Password);
+    }
+
+    [AvaloniaFact]
+    public void Form_Controls_Caption_And_Counter_Shown_Again_Reach_The_Window()
+    {
+        var control = new FormControl { Label = "Label", Caption = "Caption", Content = new Input { Text = "a" } };
+        using var scene = PopoverTests.Show(Wrap(control));
+        AssertShownAgainReachesTheWindow(scene,
+            () => [control.Part(FormControl.CaptionPart)],
+            hide: () => control.Caption = null, show: () => control.Caption = "Caption");
+        // The counter is the label's end enhancer.
+        control.Counter = true;
+        AssertShownAgainReachesTheWindow(scene,
+            () => [control.Part(FormControl.LabelEndEnhancerPart)],
+            hide: () => control.Counter = null, show: () => control.Counter = true);
+    }
+
+    [AvaloniaFact]
+    public void Selects_Parts_Shown_Again_Reach_The_Window()
+    {
+        var option = new SelectOption("a", "A");
+        var select = new Select { Options = new[] { option }, Value = [option], Clearable = true };
+        using var scene = PopoverTests.Show(Wrap(select));
+        AssertShownAgainReachesTheWindow(scene,
+            () => [select.Part(Select.ClearIconPart)],
+            hide: () => select.Clearable = false, show: () => select.Clearable = true);
+        AssertShownAgainReachesTheWindow(scene,
+            () => [select.Part(Select.SelectArrowPart)],
+            hide: () => select.Type = SelectType.Search, show: () => select.Type = SelectType.Select);
+        select.Clearable = false;
+        select.IsLoading = true;
+        AssertShownAgainReachesTheWindow(scene,
+            () => [select.Part(Select.LoadingIndicatorPart)],
+            hide: () => select.IsLoading = false, show: () => select.IsLoading = true);
+        AssertShownAgainReachesTheWindow(scene,
+            () => [select.Part(Select.SingleValuePart)],
+            hide: () => select.Value = null, show: () => select.Value = [option]);
+    }
+
+    [AvaloniaFact]
+    public void Badges_Anchor_Shown_Again_Reaches_The_Window()
+    {
+        var badge = new Badge { Content = "New", Anchor = new Border { Width = 40, Height = 40 } };
+        using var scene = PopoverTests.Show(Wrap(badge));
+        AssertShownAgainReachesTheWindow(scene,
+            () => [badge.GetVisualDescendants().OfType<ContentPresenter>().Single(p => p.Name == "PART_AnchorPresenter")],
+            hide: () => badge.Anchor = null, show: () => badge.Anchor = new Border { Width = 40, Height = 40 });
+    }
+
+    [AvaloniaFact]
+    public void The_Shells_Back_Button_And_Footer_Shown_Again_Reach_The_Window()
+    {
+        var shell = new SampleShell { Report = _ => { } };
+        using var scene = PopoverTests.Show(shell);
+        shell.Open("Button");
+        shell.ShowCost("cost");
+        AssertShownAgainReachesTheWindow(scene,
+            () => [ShellFrames.InShell<Control>(shell, "BackButton"), ShellFrames.InShell<Control>(shell, "Footer")],
+            hide: shell.ShowIndex,
+            show: () =>
+            {
+                shell.Open("Button");
+                shell.ShowCost("cost");
+            });
+    }
+
+    // Shown and focused in one call, as a popover gives the focus back inside its body: when the focus arrives (where
+    // Avalonia's WindowBaseAutomationPeer raises UI Automation's focus event), the control's parents already reach the
+    // window, with no job run between. An app's own Avalonia Button, too.
+    [AvaloniaFact]
+    public void A_Control_Shown_And_Focused_In_One_Call_Reaches_The_Window_As_The_Focus_Arrives()
+    {
+        var input = new Input { Type = InputType.Password, Text = "a" };
+        var button = new Avalonia.Controls.Button { Content = "Own" };
+        using var scene = PopoverTests.Show(Wrap(new StackPanel { Children = { input, button } }));
+        scene.Pump();
+        var toggle = Assert.IsAssignableFrom<Control>(input.Part(BaseInput.MaskToggleButtonPart));
+        foreach (var (shown, hide, show) in new (Control, Action, Action)[]
+                 {
+                     (toggle, () => input.Type = InputType.Text, () => input.Type = InputType.Password),
+                     (button, () => button.IsVisible = false, () => button.IsVisible = true),
+                 })
+        {
+            AssertHoldsTogether(scene.Window);
+            hide();
+            scene.Pump();
+            AssertHoldsTogether(scene.Window);
+            var top = ControlAutomationPeer.CreatePeerForElement(scene.Window);
+            AutomationPeer? reached = null;
+            void OnGotFocus(object? s, Avalonia.Input.FocusChangedEventArgs e)
+            {
+                var up = ControlAutomationPeer.CreatePeerForElement(shown);
+                for (var hops = 0; up.GetProvider<IRootProvider>() is null && up.GetParent() is { } next && hops < 1000; hops++) up = next;
+                reached = up;
+            }
+
+            shown.GotFocus += OnGotFocus;
+            show();
+            Assert.True(shown.Focus(), $"{shown.Name} takes the focus");
+            shown.GotFocus -= OnGotFocus;
+            Assert.NotNull(reached);
+            Assert.True(ReferenceEquals(reached, top), $"{shown.GetType().Name}'s parents end at {reached!.GetClassName()}");
+            scene.Pump();
+        }
+    }
+
+    /// <summary>A page that scrolls round the control, as the sample's do.</summary>
+    private static Control Wrap(Control control) => new ScrollViewer { Content = new StackPanel { Margin = new Thickness(16), Children = { control } } };
+
+    /// <summary>
+    /// Walks the tree, hides <paramref name="parts"/>, walks it again while they are hidden, shows them again, and follows
+    /// every shown control's parents to the window before any walk.
+    /// </summary>
+    private static void AssertShownAgainReachesTheWindow(Scene scene, Func<StyledElement?[]> parts, Action hide, Action show)
+    {
+        scene.Pump();
+        var shown = parts().Select(p => Assert.IsAssignableFrom<Control>(p)).ToList();
+        Assert.All(shown, p => Assert.True(p.IsEffectivelyVisible, $"{p.Name} starts shown"));
+        AssertHoldsTogether(scene.Window);
+        hide();
+        scene.Pump();
+        Assert.All(shown, p => Assert.False(p.IsVisible, $"{p.Name} is hidden"));
+        AssertHoldsTogether(scene.Window);
+        show();
+        // In the same call, before any job runs: as a hit test or a focus that comes first finds it.
+        AssertEveryShownControlReachesTheWindow(scene.Window);
+        scene.Pump();
+        shown = parts().Select(p => Assert.IsAssignableFrom<Control>(p)).ToList();
+        Assert.All(shown, p => Assert.True(p.IsEffectivelyVisible, $"{p.Name} is shown again"));
+        AssertEveryShownControlReachesTheWindow(scene.Window);
+        AssertHoldsTogether(scene.Window);
+    }
+
     /// <summary>
     /// The peer of every control shown in the window, as a hit test or the focus gives it, reaches the window's by its
     /// parents, as Windows finds the fragment root, with nothing walked from the top first.

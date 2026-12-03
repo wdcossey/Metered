@@ -189,6 +189,8 @@ From base-input.js and input.js, and its e2e test:
   and hide icons, and the gallery above: 6.
 - `Sample/InputPageTests`: the sample's page, 4, a finger's tap in the page's ScrollViewer and typing, and a finger's drag
   on an input scrolling the page, among them.
+- `Sample/AutomationTreeTests`: the clear icon and the mask toggle hidden while UI Automation reads the tree and shown
+  again, their parents reaching the window before any walk (#206, [Avalonia's issues](../../avalonia-issues.md), 7).
 
 The part themes are generated (`tools/tokens/input.js`): the input's style functions evaluated on Base Web's theme with
 each colour replaced by its own name, for every combination of size, adjoined, the trailing flag, focus, disabled,

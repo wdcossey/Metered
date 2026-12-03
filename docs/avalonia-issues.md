@@ -191,13 +191,17 @@ element could raise its name's change once it is shown. On Android, nothing shor
 
 **Look again** when Avalonia is upgraded, and after the device check.
 
-## 7. A popup's host hidden after the overlay layer has listed it loses its parent in the UI Automation tree (#195)
+## 7. A popup's host hidden after the overlay layer has listed it, or any control shown again, loses its parent in the UI Automation tree (#195, #206)
 
 **Seen** in the real-window run (a Windows machine, Debug, 2026-12-01): on the Popover page, after the always-open
 example had been hidden while its anchor was scrolled out of the page's view (#166), UI Automation's whole-tree search in
 the raw view (`FindAll` on the window's descendants) failed with E_FAIL, as #169's did. Reproduced headless
 (`AutomationTreeTests`, `PopoverOutOfViewTests`): with its host hidden, the host's peer had no parent, though its `Popup`'s
-peer still listed it, and from the host and everything in it the parents stopped short of the window.
+peer still listed it, and from the host and everything in it the parents stopped short of the window. Then found by #195's
+review, and reproduced headless for #206 (`AutomationTreeTests`): Input's clear icon and mask toggle, FormControl's
+caption and counter, Select's clear icon, arrow, loading indicator and value, Badge's anchor, and the sample shell's Back
+button and footer, each hidden while the tree was walked and shown again, had no parent, and the parents of everything in
+them stopped at them.
 
 **Why.** Read in the 12.1.4 source (`ControlAutomationPeer.cs`, `PopupAutomationPeer.cs`). A peer reading its children
 again (`GetOrCreateChildrenCore`, after a child's `IsVisible` changed) sets the parent of each child it no longer lists to
@@ -207,17 +211,35 @@ is shown or not, but sets itself as the host's parent only when the popup opens 
 only then: the host is left listed by its popup with no parent at all (§4's double listing is what lets the layer take it
 over). Windows finds a node's fragment root by following `GetParent` to the window (`AutomationNode`), and a node that
 never gets there fails the search. The same reading leaves any control hidden and shown again with no parent until its
-parent's peer reads its children again: a hit test or a focus change that reaches it first finds no way up to the window.
+parent's peer reads its children again: the control's peer marks them out of date as it is shown, but nothing reads them
+until something asks, and the control's own `GetParent` doesn't (its parent was found once, so it isn't looked for again).
+A walk from the top reads them as it goes; a hit test (`ElementProviderFromPoint`) or a focus change that reaches the
+control first finds no way up to the window.
 
-**Metered's work round** (#195). The popover hides its body, the popup host's one child, not the host: the host stays shown,
-empty, with no size, listed by both as §4 says, and the body leaves the tree as any hidden control does, listed by nothing.
-When it shows the body again it has the body's visual parent's peer, if one was made, read its children at once, so the
-body's parents reach the window before anything walks the tree. Tested headless by `PopoverOutOfViewTests` and
-`AutomationTreeTests` (the Popover page's examples hidden and shown, the tree walked and every shown control's parents
-followed at each step).
+**Metered's work round.** For a control shown again (#206), `AutomationShownAgain`: a class handler on `IsVisible` for
+every control, added as Metered.Controls loads (a module initializer: once any Metered control or `BaseTheme` is used),
+has the visual parent's peer read its children again once a control with a peer is shown, in the same call as the
+change, so its parents reach the window before anything walks the tree, and before a focus given to it next raises UI
+Automation's focus event. It covers an app's own controls as well as Metered's parts. The class handler can't read them
+itself: a property's class handlers run before an object's own `PropertyChanged`, where the control's peer marks its
+parent's children out of date, so a reading there gives back the list read while it was hidden. It waits instead for the
+parent's peer's `ChildrenChanged`, which that marking raises, and reads them there; a job posted at `Send` reads them
+too, and lets the wait go, for a peer that never raises it. Nothing is done where no peer was made (no UI Automation
+client has asked): the handler's cost is then one type test and one field read for each change of `IsVisible`, about 15
+to 25 ns beside the change's own 450 to 630 ns (headless, Release, 200,000 changes of a `Border`'s), and nothing per frame.
+
+For the popup's host (#195), which that doesn't help (it is hidden, not shown again, and listed while hidden by its
+`Popup`), the popover hides its body, the host's one child, not the host: the host stays shown, empty, with no size,
+listed by both as §4 says, and the body leaves the tree as any hidden control does, listed by nothing. Shown again, the
+body is a control shown again: `AutomationShownAgain` has its parent's peer read its children within the change, before
+the popover gives the focus back inside it. Until #206 the popover read them itself as it showed the body.
+
+Tested headless by `PopoverOutOfViewTests` and `AutomationTreeTests` (the Popover page's examples hidden and shown, and
+the parts above shown again, the tree walked and every shown control's parents followed at each step).
 
 **Look again** when Avalonia is upgraded: a `PopupAutomationPeer` that keeps its host's parent, or a peer that doesn't
-unparent a child another peer lists, would let the host be hidden again.
+unparent a child another peer lists, would let the host be hidden again; a peer that reads its children again as a child
+is shown, or a `GetParent` that looks again for a parent it has lost, would make `AutomationShownAgain` unneeded.
 
 ## 8. A control hidden with the focus inside gives it to the window's last focused element, not to nothing (#214)
 
