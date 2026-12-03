@@ -12,11 +12,15 @@
                     xmlns:b="https://github.com/wdcossey/Metered">
   <!-- Root: the flex row round the country picker and the input. -->
   <ControlTheme x:Key="PhoneInput.StyledRoot" TargetType="Grid" />
-  <!-- DialCode: the dial code in the input's Before, its margin before it. -->
+  <!-- DialCode: the dial code in the input's Before: StyledDialCode's own, its own small margin before it (PhoneInput.DialCode merges the larger one over it). -->
   <ControlTheme x:Key="PhoneInput.StyledDialCode" TargetType="ContentPresenter">
-    <Setter Property="Margin" Value="16,0,0,0" />
+    <Setter Property="Margin" Value="4,0,0,0" />
     <Setter Property="VerticalAlignment" Value="Stretch" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
+  </ControlTheme>
+  <!-- DialCode: merged over the dial code, whatever its component: phone-input-lite.js's base DialCode override's style, its margin before it (scale600). -->
+  <ControlTheme x:Key="PhoneInput.DialCode" TargetType="ContentPresenter">
+    <Setter Property="Margin" Value="16,0,0,0" />
   </ControlTheme>
   <!-- FlagContainer: the flag, an emoji, its font size by size (the value's; a dropdown option's has no size, the default). -->
   <ControlTheme x:Key="PhoneInput.StyledFlagContainer" TargetType="b:PhoneInputFlagContainer">

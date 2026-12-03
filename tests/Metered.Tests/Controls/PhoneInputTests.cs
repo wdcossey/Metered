@@ -579,13 +579,88 @@ public class PhoneInputTests
         Assert.Single(phone.Elements(PhoneInput.FlagContainerPart));
         Open(phone, scene);
         var count = PhoneInputCountries.All.Count;
+        Assert.Equal(count, phone.RowCount);
         Assert.Equal(count, phone.Elements(PhoneInput.CountrySelectDropdownNameColumnPart).Count);
         Assert.Equal(count + 1, phone.Elements(PhoneInput.FlagContainerPart).Count);
+        var first = phone.Elements(PhoneInput.CountrySelectDropdownNameColumnPart)[0];
         SelectKit.Key(scene, Key.Down);
-        Assert.Equal(count, phone.Elements(PhoneInput.CountrySelectDropdownNameColumnPart).Count);
+        Assert.Same(first, phone.Elements(PhoneInput.CountrySelectDropdownNameColumnPart)[0]);
+
+        // Closed: the rows let go, their themes with them; the value's flag stays.
         SelectKit.Key(scene, Key.Escape);
         PopoverTests.Settle(scene);
+        Assert.Equal(0, phone.RowCount);
+        Assert.Empty(phone.Elements(PhoneInput.CountrySelectDropdownNameColumnPart));
+        Assert.Equal([phone.ValueFlag], phone.Elements(PhoneInput.FlagContainerPart));
+        Assert.Null(first.Theme);
+
         Open(phone, scene);
         Assert.Equal(count, phone.Elements(PhoneInput.CountrySelectDropdownNameColumnPart).Count);
+        Assert.NotSame(first, phone.Elements(PhoneInput.CountrySelectDropdownNameColumnPart)[0]);
+    }
+
+    [AvaloniaFact]
+    public void Two_Equal_Countries_Are_Two_Rows()
+    {
+        var copy = PhoneInputCountries.Get("GB")! with { };
+        var (phone, scene) = Show(p => p.Countries = [copy, PhoneInputCountries.Get("GB")!]);
+        using var _ = scene;
+        Open(phone, scene);
+        var rows = phone.CountrySelect!.DropdownMenu!.Elements(Menu.OptionPart).OfType<MenuOptionBase>().ToList();
+        Assert.Equal(2, rows.Count);
+        Assert.All(rows, r => Assert.Equal("United Kingdom", r.GetVisualDescendants().OfType<ContentPresenter>()
+            .Single(p => phone.Elements(PhoneInput.CountrySelectDropdownNameColumnPart).Contains(p)).Content));
+    }
+
+    [AvaloniaFact]
+    public void A_Change_To_Its_Countries_Reaches_The_Picker()
+    {
+        var countries = new System.Collections.ObjectModel.ObservableCollection<PhoneInputCountry> { PhoneInputCountries.Get("CA")! };
+        var (phone, scene) = Show(p => p.Countries = countries);
+        using var _ = scene;
+        countries.Add(PhoneInputCountries.Get("FR")!);
+        scene.Pump();
+        Assert.Equal(["CA", "FR"], phone.CountrySelect!.Options!.Cast<PhoneInputCountry>().Select(c => c.Id));
+    }
+
+    [AvaloniaFact]
+    public void A_New_Template_Shows_The_Value_Flag_Again()
+    {
+        var (phone, scene) = Show(p => p.Country = PhoneInputCountries.Get("JP")!);
+        using var _ = scene;
+        Assert.True(phone.TryFindResource(typeof(PhoneInput), out var theme));
+        phone.Theme = new ControlTheme(typeof(PhoneInput)) { BasedOn = (ControlTheme)theme! };
+        scene.Pump();
+        var value = Part<ContentPresenter>(phone.CountrySelect!, Select.SingleValuePart);
+        Assert.Same(phone.ValueFlag, value.Content);
+        Assert.True(phone.ValueFlag.IsAttachedToVisualTree());
+        Assert.Equal("JP", phone.ValueFlag.Iso);
+        Assert.Equal(PhoneInputOracle.Case("default").GetProperty("styles").GetProperty("FlagContainer").GetProperty("fontSize").GetDouble(), phone.ValueFlag.FontSize);
+    }
+
+    [AvaloniaFact]
+    public void A_Dial_Code_Component_Keeps_Lites_Margin_Before_It()
+    {
+        // phone-input-lite.js: the base DialCode override's style (marginLeft scale600) is merged whatever component an app gives.
+        var component = new ControlTheme(typeof(ContentPresenter)) { Setters = { new Setter(ContentPresenter.ForegroundProperty, Brushes.Transparent) } };
+        var (phone, scene) = Show(p => p.Overrides = [new Override { Part = PhoneInput.DialCodePart, Component = component }]);
+        using var _ = scene;
+        var before = Part<ContentPresenter>(phone.PhoneTextInput!, BaseInput.BeforePart);
+        Assert.Same(Brushes.Transparent, before.Foreground);
+        Assert.Equal(PhoneInputOracle.Sides(PhoneInputOracle.Case("default").GetProperty("styles").GetProperty("DialCode").GetProperty("margin")), before.Margin);
+    }
+
+    [AvaloniaFact]
+    public void Nested_Overrides_In_A_Theme_It_Is_Based_On_Reach_The_Input()
+    {
+        var (phone, scene) = Show();
+        using var _ = scene;
+        var nested = new OverrideCollection { new Override { Part = Input.RootPart, Props = new ControlTheme(typeof(Control)) { Setters = { new Setter(Control.TagProperty, "root") } } } };
+        Assert.True(phone.TryFindResource(typeof(Input), out var own));
+        // A theme with a BasedOn is the part's whole theme (ADR 0001): this one is the input's own, with the nested overrides.
+        var basis = new ControlTheme(typeof(Input)) { BasedOn = (ControlTheme)own!, Setters = { new Setter(BaseInput.OverridesProperty, nested) } };
+        phone.Overrides = [new Override { Part = PhoneInput.InputPart, Component = new ControlTheme(typeof(Input)) { BasedOn = basis } }];
+        scene.Pump();
+        Assert.Equal("root", Part<Control>(phone.PhoneTextInput!, Input.RootPart).Tag);
     }
 }

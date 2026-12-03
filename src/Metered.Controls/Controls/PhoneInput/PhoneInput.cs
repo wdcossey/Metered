@@ -110,8 +110,15 @@ public class PhoneInput : TemplatedControl
         RoutedEvent.Register<PhoneInput, PhoneInputTextChangeEventArgs>(nameof(TextChange), RoutingStrategies.Bubble);
 
     private readonly Parts _parts;
-    private readonly PhoneInputFlagContainer _valueFlag = new();
-    private readonly Dictionary<PhoneInputCountry, Row> _rows = [];
+    // The value's flag: one at a time, made again when a new template's presenter would take it from an old one.
+    private PhoneInputFlagContainer _valueFlag = new();
+
+    // The dropdown's rows, by option (the object itself, as Select keys its option contents), in the order made, while it is
+    // open; and the parts' element lists, grown a row at a time.
+    private readonly Dictionary<object, Row> _rows = new(ReferenceEqualityComparer.Instance);
+    private readonly List<StyledElement> _flagColumns = [], _names = [], _dialcodes = [], _rowFlags = [];
+    private INotifyCollectionChanged? _watchedCountries;
+    private double _windowWidth = double.NaN;
     private readonly ControlTheme _menuProps;
     private Select? _select;
     private Input? _input;
@@ -195,6 +202,8 @@ public class PhoneInput : TemplatedControl
 
     internal PhoneInputFlagContainer ValueFlag => _valueFlag;
 
+    internal int RowCount => _rows.Count;
+
     protected override Type StyleKeyOverride => typeof(PhoneInput);
 
     /// <summary>
@@ -224,14 +233,14 @@ public class PhoneInput : TemplatedControl
         _parts.Attach(e.NameScope);
         _select = e.NameScope.Find<Select>(CountrySelectPart);
         _input = e.NameScope.Find<Input>(InputPart);
-        _rows.Clear();
+        ClearRows();
         if (_select is not null)
         {
             _select.Change += OnSelectChange;
             _select.InputChange += OnSelectInputChange;
             _select.PropertyChanged += OnSelectPropertyChanged;
             _select.SetValue(Select.GetOptionLabelProperty, (Func<object, SelectOptionState, object?>)OptionLabel, BindingPriority.Template);
-            _select.SetValue(Select.GetValueLabelProperty, (Func<object, object?>)(_ => _valueFlag), BindingPriority.Template);
+            _select.SetValue(Select.GetValueLabelProperty, (Func<object, object?>)ValueLabel, BindingPriority.Template);
         }
 
         if (_input is not null) _input.PropertyChanged += OnInputPropertyChanged;
@@ -271,12 +280,14 @@ public class PhoneInput : TemplatedControl
     {
         base.OnAttachedToLogicalTree(e);
         Watch();
+        WatchCountries();
     }
 
     protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromLogicalTree(e);
         Unwatch();
+        WatchCountries();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -294,11 +305,16 @@ public class PhoneInput : TemplatedControl
             _valueFlag.SetSize(Size);
             Push();
         }
+        else if (p == CountriesProperty)
+        {
+            WatchCountries();
+            Push();
+        }
         else if (p == MapIsoToLabelProperty)
         {
             foreach (var row in _rows.Values) row.Name.Content = NameOf(row.Country);
         }
-        else if (p == CountryProperty || p == TextProperty || p == CountriesProperty || p == ErrorProperty || p == PositiveProperty
+        else if (p == CountryProperty || p == TextProperty || p == ErrorProperty || p == PositiveProperty
             || p == RequiredProperty || p == ClearableProperty || p == PlaceholderProperty || p == MaxDropdownHeightProperty
             || p == AutomationProperties.NameProperty || p == AutomationProperties.LabeledByProperty || p == AutomationProperties.HelpTextProperty)
         {
@@ -308,9 +324,19 @@ public class PhoneInput : TemplatedControl
 
     private void OnTopChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        // calc(100vw - 10px) follows the window's width.
-        if (e.Property == TopLevel.ClientSizeProperty) ApplyOverrides();
+        // calc(100vw - 10px) follows the window's width, and only its width.
+        if (e.Property == TopLevel.ClientSizeProperty && _top is not null && _top.ClientSize.Width != _windowWidth) ApplyOverrides();
     }
+
+    private void WatchCountries()
+    {
+        if (_watchedCountries is not null) _watchedCountries.CollectionChanged -= OnCountriesChanged;
+        _watchedCountries = ((ILogical)this).IsAttachedToLogicalTree ? Countries as INotifyCollectionChanged : null;
+        if (_watchedCountries is not null) _watchedCountries.CollectionChanged += OnCountriesChanged;
+    }
+
+    // The picker lists the countries as they are now, as Lite renders its select again with them.
+    private void OnCountriesChanged(object? sender, NotifyCollectionChangedEventArgs e) => Push();
 
     /// <summary>
     /// Its props given to the select and the input, as phone-input-lite.js and base-country-picker.js give them: at the
@@ -430,27 +456,70 @@ public class PhoneInput : TemplatedControl
     private object? OptionLabel(object option, SelectOptionState state)
     {
         if (option is not PhoneInputCountry country) return option.ToString();
-        // A row is kept while it is shown; the next opening's dropdown is new, and so are its rows.
-        if (_rows.TryGetValue(country, out var row) && (row.Panel.GetVisualParent() is null || row.Panel.IsAttachedToVisualTree())) return row.Panel;
+        // A row is made once for the dropdown that shows it, and let go when it closes; the next opening's dropdown is new.
+        if (_rows.TryGetValue(option, out var row) && (row.Panel.GetVisualParent() is null || row.Panel.IsAttachedToVisualTree())) return row.Panel;
+        if (row is not null) Forget(row);
         row = new Row(country, NameOf(country));
-        _rows[country] = row;
+        row.Panel.DetachedFromVisualTree += OnRowDetached;
+        _rows[option] = row;
+        _rowFlags.Add(row.Flag);
+        _flagColumns.Add(row.FlagColumn);
+        _names.Add(row.Name);
+        _dialcodes.Add(row.Dialcode);
         PlaceFlags();
         return row.Panel;
     }
 
+    /// <summary>The value's label: its flag, made again if a presenter no longer shown still holds it (a new template's).</summary>
+    private object? ValueLabel(object option)
+    {
+        if (_valueFlag.GetVisualParent() is { } parent && !parent.IsAttachedToVisualTree())
+        {
+            var old = _valueFlag;
+            _valueFlag = new PhoneInputFlagContainer { Iso = old.Iso };
+            _valueFlag.SetSize(Size);
+            PlaceFlags();
+        }
+
+        return _valueFlag;
+    }
+
+    // The closed dropdown's menu leaves the tree (after its exit): its rows let go.
+    private void OnRowDetached(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        if (_select is not { IsOpen: true }) ClearRows();
+    }
+
+    private void Forget(Row row)
+    {
+        row.Panel.DetachedFromVisualTree -= OnRowDetached;
+        _rowFlags.Remove(row.Flag);
+        _flagColumns.Remove(row.FlagColumn);
+        _names.Remove(row.Name);
+        _dialcodes.Remove(row.Dialcode);
+    }
+
+    /// <summary>The dropdown gone: its rows let go, and their themes and overrides with them.</summary>
+    private void ClearRows()
+    {
+        if (_rows.Count == 0) return;
+        foreach (var row in _rows.Values) row.Panel.DetachedFromVisualTree -= OnRowDetached;
+        _rows.Clear();
+        _rowFlags.Clear();
+        _flagColumns.Clear();
+        _names.Clear();
+        _dialcodes.Clear();
+        PlaceFlags();
+    }
+
     private string NameOf(PhoneInputCountry country) => MapIsoToLabel is { } map ? map(country.Id) : country.Label;
 
-    private void PlaceFlags()
-    {
-        // Rows no longer shown let go.
-        foreach (var gone in _rows.Where(r => r.Value.Panel.GetVisualParent() is { } p && !p.IsAttachedToVisualTree()).Select(r => r.Key).ToList()) _rows.Remove(gone);
-        var rows = _rows.Values.ToList();
-        _parts.Place(
-            (FlagContainerPart, [_valueFlag, .. rows.Select(r => r.Flag)]),
-            (CountrySelectDropdownFlagColumnPart, [.. rows.Select(r => r.FlagColumn)]),
-            (CountrySelectDropdownNameColumnPart, [.. rows.Select(r => r.Name)]),
-            (CountrySelectDropdownDialcodeColumnPart, [.. rows.Select(r => r.Dialcode)]));
-    }
+    // Parts.Place themes only the elements new to it: a row added costs its own four elements.
+    private void PlaceFlags() => _parts.Place(
+        (FlagContainerPart, [_valueFlag, .. _rowFlags]),
+        (CountrySelectDropdownFlagColumnPart, _flagColumns),
+        (CountrySelectDropdownNameColumnPart, _names),
+        (CountrySelectDropdownDialcodeColumnPart, _dialcodes));
 
     /// <summary>
     /// An option's label, getOptionLabel's fragment in the list item's flex row: the flag column round the flag, the name
@@ -532,7 +601,7 @@ public class PhoneInput : TemplatedControl
             var mine = new[]
             {
                 new Override { Part = BaseInput.InputPart, Style = PartTheme("PhoneInput.Input.Input") },
-                new Override { Part = BaseInput.BeforePart, Component = dial?.Component ?? PartTheme("PhoneInput.StyledDialCode"), Style = dial?.Style, Props = dial?.Props },
+                new Override { Part = BaseInput.BeforePart, Component = dial?.Component ?? PartTheme("PhoneInput.StyledDialCode"), Style = Both(PartTheme("PhoneInput.DialCode"), dial?.Style), Props = dial?.Props },
             };
             _input.SetValue(BaseInput.OverridesProperty, Merge(mine, Nested(Find(InputPart), BaseInput.OverridesProperty)));
         }
@@ -576,6 +645,7 @@ public class PhoneInput : TemplatedControl
     private ControlTheme ContainerStyle()
     {
         var window = _top?.ClientSize.Width ?? double.PositiveInfinity;
+        _windowWidth = _top?.ClientSize.Width ?? double.NaN;
         var width = MaxDropdownWidth ?? MaxDropdownWidthDefault;
         if (_containerStyle is { } c && c.Width == width && c.Window == window) return c.Theme;
         var theme = new ControlTheme(typeof(Border));
@@ -601,9 +671,13 @@ public class PhoneInput : TemplatedControl
     private static OverrideCollection? Nested(Override? entry, AvaloniaProperty overrides)
     {
         if (entry is null) return null;
-        foreach (var theme in new[] { entry.Props, entry.Style, entry.Component })
+        foreach (var start in new[] { entry.Props, entry.Style, entry.Component })
         {
-            if (theme?.Setters.OfType<Setter>().LastOrDefault(s => s.Property == overrides) is { Value: OverrideCollection nested }) return nested;
+            // A theme's own setter, else the nearest in what it is based on.
+            for (var theme = start; theme is not null; theme = theme.BasedOn as ControlTheme)
+            {
+                if (theme.Setters.OfType<Setter>().LastOrDefault(s => s.Property == overrides) is { Value: OverrideCollection nested }) return nested;
+            }
         }
 
         return null;

@@ -84,10 +84,11 @@ internal sealed class Parts
     public void Place(params (string Name, IReadOnlyList<StyledElement> Elements)[] parts)
     {
         var added = new List<(string Name, StyledElement Element)>();
+        // Only what changed: an element placed before and still placed under the same part keeps its theme, its states and
+        // its override, so a control that places its elements one by one (a dropdown's options) costs each one once. What
+        // leaves a part is let go first, so an element moved to another part in the same call is placed again there.
         foreach (var (name, elements) in parts)
         {
-            // Only what changed: an element placed before and still placed keeps its theme, its states and its override,
-            // so a control that places its elements one by one (a dropdown's options) costs each one once.
             var keep = new HashSet<StyledElement>(elements);
             foreach (var old in All(name))
             {
@@ -95,7 +96,10 @@ internal sealed class Parts
                 if (_themed.Remove(old)) old.ClearValue(StyledElement.ThemeProperty);
                 if (_placed.Remove(old, out var binding)) binding.Dispose();
             }
+        }
 
+        foreach (var (name, elements) in parts)
+        {
             _found[name] = [.. elements];
             foreach (var element in elements)
             {

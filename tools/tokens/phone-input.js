@@ -95,11 +95,21 @@ function parts() {
     },
     {
       part: 'DialCode', key: 'PhoneInput.StyledDialCode', type: 'ContentPresenter', whole: true,
+      // StyledDialCode's own declarations (phone-input/styled-components.js): its own margin, scale100.
+      styleOnly: (x) => require('baseui/phone-input/styled-components').StyledDialCode.__STYLETRON__.reducers[0].reducer({}, { $theme: THEMES.Light, ...x.props }),
       convert(s) {
         check(s, 'DialCode', ['display', 'alignItems', ...MARGIN]);
         if (s.display !== 'flex' || s.alignItems !== 'center') throw new Error('DialCode box');
         // A flex box in the input's row, as tall as it, its text centred up and down; its font and colour the container's.
         return { Margin: thickness(s, 'margin'), VerticalAlignment: 'Stretch', VerticalContentAlignment: 'Center' };
+      },
+    },
+    {
+      part: 'DialCode', key: 'PhoneInput.DialCode', type: 'ContentPresenter',
+      describe: 'merged over the dial code, whatever its component: phone-input-lite.js\'s base DialCode override\'s style, its margin before it (scale600).',
+      convert(s) {
+        check(s, 'DialCode', [...MARGIN]);
+        return { Margin: thickness(s, 'margin') };
       },
     },
     {
@@ -219,7 +229,7 @@ function parts() {
 
 const DESCRIBE = {
   Root: 'the flex row round the country picker and the input.',
-  DialCode: 'the dial code in the input\'s Before, its margin before it.',
+  DialCode: 'the dial code in the input\'s Before: StyledDialCode\'s own, its own small margin before it (PhoneInput.DialCode merges the larger one over it).',
   FlagContainer: 'the flag, an emoji, its font size by size (the value\'s; a dropdown option\'s has no size, the default).',
   CountrySelectDropdownFlagColumn: 'an option\'s flag column.',
   CountrySelectDropdownNameColumn: 'an option\'s name column.',
