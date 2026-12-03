@@ -1,0 +1,74 @@
+using System.Text;
+
+namespace Metered.Tests.Repository;
+
+/// <summary>
+/// No part with a border and a radius is drawn as an Avalonia Border draws one (#234). The last test scans the real
+/// repository; the others prove each check on files made in memory.
+/// </summary>
+public class BorderCornerGuardTests
+{
+    private const string Path = "src/Metered.Themes/Controls/Example.Parts.g.axaml";
+
+    private static IReadOnlyList<string> Check(string body, string path = Path) =>
+        BorderCornerGuard.Check([(path, () => new MemoryStream(Encoding.UTF8.GetBytes(Xaml(body))))]);
+
+    private static string Xaml(string body) =>
+        $"""<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:b="https://github.com/wdcossey/Metered">{body}</ResourceDictionary>""";
+
+    private static string Theme(string key, string target, string setters) =>
+        $"""<ControlTheme x:Key="{key}" TargetType="{target}">{setters}</ControlTheme>""";
+
+    [Theory]
+    // A Border with both.
+    [InlineData("Border", """<Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="4" />""")]
+    // In different states, and a radius by resource.
+    [InlineData("Border", """<Setter Property="CornerRadius" Value="{DynamicResource borders.radius200}" /><Style Selector="^:error"><Setter Property="BorderThickness" Value="0,0,2,0" /></Style>""")]
+    // A content presenter draws its border as a Border does, and so does Metered's own (a badge's box).
+    [InlineData("ContentPresenter", """<Setter Property="BorderThickness" Value="2" /><Setter Property="CornerRadius" Value="8" />""")]
+    [InlineData("b:BadgeBox", """<Setter Property="BorderThickness" Value="2" /><Setter Property="CornerRadius" Value="8" />""")]
+    public void A_border_and_a_radius_drawn_as_a_Border_fails(string target, string setters) =>
+        Assert.Contains("RadioMark", Assert.Single(Check(Theme("Example.StyledRoot", target, setters))));
+
+    [Theory]
+    // RadioMark draws CSS's corners.
+    [InlineData("b:RadioMark", """<Setter Property="BorderThickness" Value="2" /><Setter Property="CornerRadius" Value="8" />""")]
+    [InlineData("b:TagRoot", """<Setter Property="BorderThickness" Value="2" /><Setter Property="CornerRadius" Value="8" />""")]
+    // A radius alone, a border alone, or one of them zero.
+    [InlineData("Border", """<Setter Property="CornerRadius" Value="8" />""")]
+    [InlineData("Border", """<Setter Property="BorderThickness" Value="0,0,0,1" />""")]
+    [InlineData("Border", """<Setter Property="BorderThickness" Value="0" /><Setter Property="CornerRadius" Value="8" />""")]
+    [InlineData("Border", """<Setter Property="BorderThickness" Value="2" /><Setter Property="CornerRadius" Value="0,0,0,0" />""")]
+    // Not a box that draws a border.
+    [InlineData("TextBlock", """<Setter Property="Margin" Value="2" />""")]
+    public void Anything_else_passes(string target, string setters) =>
+        Assert.Empty(Check(Theme("Example.StyledRoot", target, setters)));
+
+    [Fact]
+    public void An_allowed_theme_passes() =>
+        Assert.Empty(Check(Theme("HintDot.StyledBadge", "b:BadgeBox", """<Setter Property="BorderThickness" Value="4" /><Setter Property="CornerRadius" Value="8" />""")));
+
+    [Fact]
+    public void A_Border_in_a_template_with_both_fails()
+    {
+        Assert.Single(Check("""<ControlTheme x:Key="{x:Type b:Tag}" TargetType="b:Tag"><Setter Property="Template"><ControlTemplate><Border BorderThickness="1" CornerRadius="4" /></ControlTemplate></Setter></ControlTheme>"""));
+        Assert.Empty(Check("""<ControlTheme x:Key="{x:Type b:Tag}" TargetType="b:Tag"><Setter Property="Template"><ControlTemplate><b:RadioMark BorderThickness="1" CornerRadius="4" /></ControlTemplate></Setter></ControlTheme>"""));
+    }
+
+    [Fact]
+    public void Only_the_themes_controls_are_checked() =>
+        Assert.Empty(Check(Theme("Example.StyledRoot", "Border", """<Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="4" />"""),
+            "samples/Metered.Sample/Pages/ExamplePage.axaml"));
+
+    [Fact]
+    public void An_unknown_type_is_an_error_not_a_pass() =>
+        Assert.Throws<InvalidOperationException>(() => Check(Theme("Example.StyledRoot", "b:NoSuchPart", "")));
+
+    [Fact]
+    public void The_scan_sees_the_themes() =>
+        Assert.Contains(RepositoryFiles.All(), file => file.Path == "src/Metered.Themes/Controls/Input.Parts.g.axaml");
+
+    [Fact]
+    public void No_part_draws_a_border_and_a_radius_as_a_Border_does() =>
+        Assert.Empty(BorderCornerGuard.Check(RepositoryFiles.All()));
+}

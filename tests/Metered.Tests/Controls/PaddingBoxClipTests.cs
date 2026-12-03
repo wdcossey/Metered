@@ -42,7 +42,7 @@ public class PaddingBoxClipTests
         var root = (RadioMark)input.Part(Input.RootPart)!;
         Assert.Equal(new CornerRadius(layout.RootRadius), root.CornerRadius);
         Assert.Equal(new Thickness(0), root.Padding);
-        AssertCorners(scene, root, layout.RootRadius, Uniform(layout.RootBorder), Color.Parse(c.RootBorder), Color.Parse(c.ContainerBackground));
+        CssCorners.AssertDrawn(scene, root, layout.RootRadius, Uniform(layout.RootBorder), Color.Parse(c.RootBorder), Color.Parse(c.ContainerBackground), CssCorners.Inside.ClippedChild);
     }
 
     [AvaloniaTheory]
@@ -57,7 +57,7 @@ public class PaddingBoxClipTests
         var textarea = new Textarea { Text = "Value", Error = state == "error", Positive = state == "positive" };
         using var scene = new Scene(new StackPanel { Margin = new Thickness(20, 40, 20, 20), Children = { textarea } }, Variant(theme));
         var root = (RadioMark)textarea.Part(Textarea.RootPart)!;
-        AssertCorners(scene, root, layout.RootRadius, Uniform(layout.RootBorder), Color.Parse(c.RootBorder), Color.Parse(c.ContainerBackground));
+        CssCorners.AssertDrawn(scene, root, layout.RootRadius, Uniform(layout.RootBorder), Color.Parse(c.RootBorder), Color.Parse(c.ContainerBackground), CssCorners.Inside.ClippedChild);
     }
 
     [AvaloniaTheory]
@@ -81,7 +81,7 @@ public class PaddingBoxClipTests
         using (scene)
         {
             var control = select.P<RadioMark>(Select.ControlContainerPart);
-            AssertCorners(scene, control, layout.Radius, Uniform(layout.Border), Color.Parse(c.Border), Color.Parse(c.Background), left: true);
+            CssCorners.AssertDrawn(scene, control, layout.Radius, Uniform(layout.Border), Color.Parse(c.Border), Color.Parse(c.Background), CssCorners.Inside.ClippedChild, left: true);
         }
     }
 
@@ -229,96 +229,5 @@ public class PaddingBoxClipTests
     {
         Assert.All(border, b => Assert.Equal(border[0], b));
         return border[0];
-    }
-
-    /// <summary>
-    /// Each corner of <paramref name="box"/> as CSS draws it, at a render scaling of <see cref="Scaling"/>: every device
-    /// pixel of the radius's square that lies wholly inside the border box's curve, a device pixel clear of it (so no page
-    /// colour mixes in), is the border's colour where it lies outside the padding box and the fill's inside it, mixed by
-    /// how much of it is on each side (worked out on a 16 × 16 grid, give or take 0.2 for the edges' antialiasing). Drawn
-    /// square, the fill would cover the pixels the inner curve leaves to the border inside the border's width on both
-    /// axes: at least one such pixel is checked at each corner. Only the left corners when <paramref name="left"/>.
-    /// </summary>
-    private static void AssertCorners(Scene scene, Visual box, double radius, double border, Color borderColour, Color fill, bool left = false)
-    {
-        Assert.NotEqual(borderColour, fill);
-        scene.Window.SetRenderScaling(Scaling);
-        var frame = scene.Capture();
-        var at = box.TranslatePoint(default, scene.Window)!.Value * Scaling;
-        Assert.Equal(new Point(Math.Round(at.X), Math.Round(at.Y)), at);
-        var (x0, y0) = ((int)at.X, (int)at.Y);
-        var (w, h) = ((int)Math.Round(box.Bounds.Width * Scaling), (int)Math.Round(box.Bounds.Height * Scaling));
-        var corners = new List<(string Name, Func<int, int, (int, int)> Pixel)>
-        {
-            ("top left", (i, j) => (x0 + i, y0 + j)),
-            ("bottom left", (i, j) => (x0 + i, y0 + h - 1 - j)),
-        };
-        if (!left)
-        {
-            corners.Add(("top right", (i, j) => (x0 + w - 1 - i, y0 + j)));
-            corners.Add(("bottom right", (i, j) => (x0 + w - 1 - i, y0 + h - 1 - j)));
-        }
-
-        // In device pixels.
-        var r = radius * Scaling;
-        var b = border * Scaling;
-        var n = (int)Math.Ceiling(r);
-        foreach (var (name, pixel) in corners)
-        {
-            var bordered = 0;
-            for (var j = 0; j < n; j++)
-            for (var i = 0; i < n; i++)
-            {
-                if (Distance(i, j, r) > r - 1) continue;
-                // The share outside the padding box, s, is drawn twice at the inner curve: the box's border covers s of the
-                // pixel (the rest is the box's own fill), then the child's fill, clipped there, covers the other 1 - s over
-                // it, leaving s × s of the border, as a browser's antialiased clip over an antialiased border does.
-                var outside = OutsideShare(i, j, r, b);
-                var expected = outside * outside;
-                var (x, y) = pixel(i, j);
-                var actual = Share(Frames.PixelAt(frame, x, y), fill, borderColour);
-                Assert.True(Math.Abs(actual - expected) <= 0.2,
-                    $"{name} device pixel ({i}, {j}) of a {radius} px radius under a {border} px border at {Scaling}x: {actual:F2} of the way from the fill to the border, not {expected:F2}");
-                if (i >= b && j >= b && expected >= 0.75) bordered++;
-            }
-
-            Assert.True(bordered > 0, $"{name}: no border pixel inside the border's width on both axes");
-        }
-    }
-
-    private const double Scaling = 4;
-
-    // The farthest of the pixel's corners from the curve's centre, (r, r).
-    private static double Distance(int i, int j, double r)
-    {
-        var dx = Math.Max(Math.Abs(i - r), Math.Abs(i + 1 - r));
-        var dy = Math.Max(Math.Abs(j - r), Math.Abs(j + 1 - r));
-        return Math.Sqrt(dx * dx + dy * dy);
-    }
-
-    // How much of pixel (i, j) lies outside the padding box: inside the border's width on either axis, or outside the
-    // inner curve, of radius r - b round (r, r).
-    private static double OutsideShare(int i, int j, double r, double b)
-    {
-        const int grid = 16;
-        var inner = Math.Max(0, r - b);
-        var outside = 0;
-        for (var v = 0; v < grid; v++)
-        for (var u = 0; u < grid; u++)
-        {
-            var x = i + (u + 0.5) / grid;
-            var y = j + (v + 0.5) / grid;
-            var inCurve = x >= r || y >= r || Math.Sqrt((x - r) * (x - r) + (y - r) * (y - r)) <= inner;
-            if (x < b || y < b || !inCurve) outside++;
-        }
-
-        return outside / (double)(grid * grid);
-    }
-
-    // Where a pixel's colour lies on the line from the fill (0) to the border (1).
-    private static double Share(Color c, Color fill, Color border)
-    {
-        double dr = border.R - fill.R, dg = border.G - fill.G, db = border.B - fill.B;
-        return ((c.R - fill.R) * dr + (c.G - fill.G) * dg + (c.B - fill.B) * db) / (dr * dr + dg * dg + db * db);
     }
 }

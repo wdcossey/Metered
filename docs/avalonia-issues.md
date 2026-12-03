@@ -271,3 +271,27 @@ and the popover closed after it is shown again (the focus back on the anchor).
 **Look again** when Avalonia is upgraded: a `FocusManager` that leaves the focus on nothing when a focused control is
 hidden, one whose redirect no longer reaches the change, or one that renames or drops the scope's private
 `FocusedElement` (then nothing is cleared), would make the work round needless or broken; the tests say which.
+
+## 9. A Border draws its corners half its border's width rounder than CSS's (#220, #234)
+
+**Seen** on the FormControl page (#220): an Input's 2 px border with an 8 px radius had rounder corners than Base Web's,
+and its fill covered the border's inner curve.
+
+**Why.** Read in the 12.1.4 source (`BorderRenderHelper`, `CompositionBorderVisual`). A `Border`, and a
+`ContentPresenter`, which draws its own border with the same helper, strokes a uniform border along the middle of its
+width round `CornerRadius` (WinUI's semantics), so its outer curve is the radius and half the border, and its inner the
+radius less half the border. CSS's are the radius and the radius less the border (CSS Backgrounds and Borders 3, §5.3).
+Measured at a render scaling of 4 (#220): an 8 px radius under 2 px is 9 outside and 7 inside, not 8 and 6; a mini
+input's 4 px radius was 5 outside. On a circle or a pill, where the radius is at least half the box's shorter side, the
+stroke's radius is clamped to the box and the two agree.
+
+**Metered's work round.** Every part with a border and a radius is a `RadioMark`, which strokes a uniform border round
+the radius less half its width, so its curves are CSS's, and draws uneven borders as the border box less the padding box
+(#220 moved Input's and Textarea's `Root` and Select's `ControlContainer`; #234 found no other `Border` part with both).
+`PaddingBoxClipTests` and `BorderCornersTests` check each one's drawn corners against CSS's geometry, light and dark.
+`Repository/BorderCornerGuard` fails on a control theme or template element in `src/Metered.Themes/Controls/` that is a
+`Border` or a content presenter with a border and a radius that aren't zero; HintDot's ring, a 16 px circle under a 4 px
+border, is the one exception, as the clamp makes it CSS's.
+
+**Look again** when Avalonia is upgraded: a `Border` that draws CSS's corners would let parts stay `Border`s; the
+tests and the guard keep holding either way.
