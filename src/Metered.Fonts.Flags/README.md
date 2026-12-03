@@ -57,9 +57,9 @@ About or licences page, or the README), for example:
 > (https://creativecommons.org/licenses/by/4.0/); via Mozilla's Twemoji Mozilla 0.7.0, subset to the country flags by
 > Metered.
 
-The package carries, in its `licenses/` folder, the licence's legal code (`cc-by-4.0.txt`), the credit and the changes
+The package carries, in its `licences/` folder, the licence's legal code (`cc-by-4.0.txt`), the credit and the changes
 made (`twemoji-flags-notice.md`), Mozilla's notice (`twemoji-colr.txt`) and the Apache License 2.0's full text
-(`apache-2.0.txt`); in Metered's repository they are in `licenses/`. Neither Twitter nor Mozilla endorses this package
+(`apache-2.0.txt`); in Metered's repository they are in `licences/`. Neither Twitter nor Mozilla endorses this package
 or any app that uses it.
 
 Licence: `Apache-2.0 AND CC-BY-4.0`: the package's code Apache 2.0, the flags CC BY 4.0.

@@ -23,11 +23,11 @@
   </ItemGroup>
 
   <!-- Each family's licence travels with its fonts (the OFL's condition 2); and Base Web's notice, whose family names the
-       mapping takes (baseui/themes/shared/typography.js). From licenses/, the one copy, to the package's licenses/. -->
+       mapping takes (baseui/themes/shared/typography.js). From licences/, the one copy, to the package's licences/. -->
   <ItemGroup>
-    <None Include="..\..\licenses\ofl-instrument-sans.txt" Link="licenses\ofl-instrument-sans.txt" Pack="true" PackagePath="licenses/ofl-instrument-sans.txt" />
-    <None Include="..\..\licenses\ofl-figtree.txt" Link="licenses\ofl-figtree.txt" Pack="true" PackagePath="licenses/ofl-figtree.txt" />
-    <None Include="..\..\licenses\baseweb.txt" Link="licenses\baseweb.txt" Pack="true" PackagePath="licenses/baseweb.txt" />
+    <None Include="..\..\licences\ofl-instrument-sans.txt" Link="licences\ofl-instrument-sans.txt" Pack="true" PackagePath="licences/ofl-instrument-sans.txt" />
+    <None Include="..\..\licences\ofl-figtree.txt" Link="licences\ofl-figtree.txt" Pack="true" PackagePath="licences/ofl-figtree.txt" />
+    <None Include="..\..\licences\baseweb.txt" Link="licences\baseweb.txt" Pack="true" PackagePath="licences/baseweb.txt" />
   </ItemGroup>
 
   <ItemGroup>

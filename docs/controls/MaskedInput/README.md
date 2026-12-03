@@ -2,7 +2,7 @@
 
 Base Web's `MaskedInput` (baseui 18.2.0, `input/masked-input.js`), as `Metered.Controls.MaskedInput`: an `Input`
 ([`docs/controls/Input`](../Input/README.md)) whose text is held to a mask, with react-input-mask 2.0.4's rules and
-handlers ported into Metered (no new dependency; its MIT notice is in `licenses/react-input-mask.txt`, packed).
+handlers ported into Metered (no new dependency; its MIT notice is in `licences/react-input-mask.txt`, packed).
 
 <p>
 <img src="../../preview/light__maskedinput-1.png" width="270" alt="MaskedInput, light">

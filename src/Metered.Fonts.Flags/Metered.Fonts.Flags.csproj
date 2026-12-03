@@ -9,7 +9,7 @@
     <IsPackable>true</IsPackable>
     <PackageTags>$(PackageTags);fonts;emoji;flags;twemoji</PackageTags>
     <!-- The package's code is Apache-2.0; the flags' art CC-BY-4.0, through Mozilla's Apache-2.0 font
-         (licenses/twemoji-flags-notice.md). -->
+         (licences/twemoji-flags-notice.md). -->
     <PackageLicenseExpression>Apache-2.0 AND CC-BY-4.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
@@ -24,12 +24,12 @@
   </ItemGroup>
 
   <!-- The art's licence, the credit and what was changed, Mozilla's notice and the Apache License 2.0 it names travel with
-       the font, from licenses/ (the one copy) to the package's licenses/; the README tells an app the credit it owes. -->
+       the font, from licences/ (the one copy) to the package's licences/; the README tells an app the credit it owes. -->
   <ItemGroup>
-    <None Include="..\..\licenses\cc-by-4.0.txt" Link="licenses\cc-by-4.0.txt" Pack="true" PackagePath="licenses/cc-by-4.0.txt" />
-    <None Include="..\..\licenses\twemoji-flags-notice.md" Link="licenses\twemoji-flags-notice.md" Pack="true" PackagePath="licenses/twemoji-flags-notice.md" />
-    <None Include="..\..\licenses\twemoji-colr.txt" Link="licenses\twemoji-colr.txt" Pack="true" PackagePath="licenses/twemoji-colr.txt" />
-    <None Include="..\..\licenses\apache-2.0.txt" Link="licenses\apache-2.0.txt" Pack="true" PackagePath="licenses/apache-2.0.txt" />
+    <None Include="..\..\licences\cc-by-4.0.txt" Link="licences\cc-by-4.0.txt" Pack="true" PackagePath="licences/cc-by-4.0.txt" />
+    <None Include="..\..\licences\twemoji-flags-notice.md" Link="licences\twemoji-flags-notice.md" Pack="true" PackagePath="licences/twemoji-flags-notice.md" />
+    <None Include="..\..\licences\twemoji-colr.txt" Link="licences\twemoji-colr.txt" Pack="true" PackagePath="licences/twemoji-colr.txt" />
+    <None Include="..\..\licences\apache-2.0.txt" Link="licences\apache-2.0.txt" Pack="true" PackagePath="licences/apache-2.0.txt" />
     <None Include="README.md" Pack="true" PackagePath="README.md" />
   </ItemGroup>
 

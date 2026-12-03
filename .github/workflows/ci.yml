@@ -36,14 +36,14 @@ jobs:
       - name: Test
         run: dotnet test Metered.sln --no-build --configuration Release --logger "trx" --results-directory TestResults
 
-      # The fonts' package must carry both OFL notices and Base Web's (#31), in its licenses/ (from the repository's
-      # licenses/, the one copy of each third-party notice): a dropped licence fails here.
+      # The fonts' package must carry both OFL notices and Base Web's (#31), in its licences/ (from the repository's
+      # licences/, the one copy of each third-party notice): a dropped licence fails here.
       - name: Pack the fonts and check their licences travel
         run: |
           dotnet pack src/Metered.Fonts --no-build --configuration Release --output pack
           entries=$(unzip -Z1 pack/Metered.Fonts.*.nupkg)
           missing=0
-          for licence in licenses/ofl-instrument-sans.txt licenses/ofl-figtree.txt licenses/baseweb.txt; do
+          for licence in licences/ofl-instrument-sans.txt licences/ofl-figtree.txt licences/baseweb.txt; do
             grep -qxF "$licence" <<< "$entries" || { echo "::error::Metered.Fonts is missing $licence"; missing=1; }
           done
           exit $missing
@@ -55,7 +55,7 @@ jobs:
           dotnet pack src/Metered.Controls --no-build --configuration Release --output pack
           entries=$(unzip -Z1 pack/Metered.Controls.*.nupkg)
           missing=0
-          for licence in licenses/baseweb.txt licenses/flagkit.txt licenses/react-input-mask.txt; do
+          for licence in licences/baseweb.txt licences/flagkit.txt licences/react-input-mask.txt; do
             grep -qxF "$licence" <<< "$entries" || { echo "::error::Metered.Controls is missing $licence"; missing=1; }
           done
           exit $missing
@@ -66,7 +66,7 @@ jobs:
           dotnet pack src/Metered.Themes --no-build --configuration Release --output pack
           entries=$(unzip -Z1 pack/Metered.Themes.*.nupkg)
           missing=0
-          for licence in licenses/baseweb.txt; do
+          for licence in licences/baseweb.txt; do
             grep -qxF "$licence" <<< "$entries" || { echo "::error::Metered.Themes is missing $licence"; missing=1; }
           done
           exit $missing
@@ -80,7 +80,7 @@ jobs:
           dotnet pack src/Metered.Fonts.Flags --no-build --configuration Release --output pack/flags
           entries=$(unzip -Z1 pack/flags/Metered.Fonts.Flags.*.nupkg)
           missing=0
-          for licence in licenses/cc-by-4.0.txt licenses/twemoji-flags-notice.md licenses/twemoji-colr.txt licenses/apache-2.0.txt README.md; do
+          for licence in licences/cc-by-4.0.txt licences/twemoji-flags-notice.md licences/twemoji-colr.txt licences/apache-2.0.txt README.md; do
             grep -qxF "$licence" <<< "$entries" || { echo "::error::Metered.Fonts.Flags is missing $licence"; missing=1; }
           done
           exit $missing

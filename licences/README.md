@@ -2,7 +2,7 @@
 
 Each third-party notice Metered carries, once. Metered's own code is under the Apache License 2.0
 ([`LICENSE`](../LICENSE)); these cover what it takes from others. Each package packs the ones it needs into a
-`licenses/` folder of its own, under the same names. CI's `build-test` job packs Metered.Fonts, Metered.Controls and
+`licences/` folder of its own, under the same names. CI's `build-test` job packs Metered.Fonts, Metered.Controls and
 Metered.Fonts.Flags and fails if one of theirs is missing (Metered.Themes, which carries only `baseweb.txt`, isn't packed
 there).
 

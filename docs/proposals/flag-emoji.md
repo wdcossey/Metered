@@ -10,8 +10,8 @@ bytes) and the family is named
 source, not run (a Windows test job is a CI change, not made: Windows is left to #230's hands-on check, kept
 2026-12-03, third decisions page; so are the family's name keeping "Twemoji", on by default on Linux, bold and italic
 synthesised from the one face, and the narrow port of fontTools over HarfBuzz). Its notices are in the repository's
-`licenses/` since that page (`cc-by-4.0.txt`, `twemoji-flags-notice.md`, `twemoji-colr.txt`, and `apache-2.0.txt`, the
-Apache License 2.0's full text), packed in the package's `licenses/`; the paths under "Licence files" below are the
+`licences/` since that page (`cc-by-4.0.txt`, `twemoji-flags-notice.md`, `twemoji-colr.txt`, and `apache-2.0.txt`, the
+Apache License 2.0's full text), packed in the package's `licences/`; the paths under "Licence files" below are the
 proposal's. Not published: publishing to NuGet is a separate
 go-ahead. The measurements below were made
 before, from fonts downloaded outside the repository; the spike (`tests/Metered.Tests/Spikes/FlagEmojiSpike.cs`) runs
