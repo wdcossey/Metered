@@ -25,9 +25,10 @@
   <!-- FlagContainer: the flag, an emoji, its font size by size (the value's; a dropdown option's has no size, the default). -->
   <ControlTheme x:Key="PhoneInput.StyledFlagContainer" TargetType="b:PhoneInputFlagContainer">
     <Setter Property="FontSize" Value="32" />
+    <Setter Property="ClipToBounds" Value="False" />
     <Setter Property="Template">
       <ControlTemplate>
-        <TextBlock Text="{TemplateBinding Emoji}" VerticalAlignment="Center" />
+        <b:CssLineTextBlock Text="{TemplateBinding Emoji}" VerticalAlignment="Center" />
       </ControlTemplate>
     </Setter>
     <Style Selector="^:size-large">

@@ -94,7 +94,12 @@ its width by size (20, 24, 32, 40), as an app gives it in Base Web:
 - **The picker** (country-picker.js, base-country-picker.js): not clearable; its root as wide as its content
   (`width: auto`) with `marginRight: scale300`; its control's padding by size (left 0, `scale0`, `scale200`, `scale400`;
   right `scale400` to `scale700`); the search input 0 wide (typing still filters, by the label); no right padding on the
-  icons; the value the flag, at 20, 24, 32 or 40 px by size.
+  icons; the value the flag, at 20, 24, 32 or 40 px by size, on the SingleValue's line of 20, 20, 24 or 28 px: the
+  emoji is taller than its line and centred on it, as CSS centres it (a negative half-leading from the primary font's
+  ascent and descent), and the SingleValue's `overflow: hidden` cuts what overflows it, as a browser cuts it (#245:
+  measured in headless Chromium with Metered's fonts, `tools/reference/phone-input-flag.js`; with Twemoji's flags the
+  default flag loses its top 0.75 px and the large one 1.5 px, the mini and compact ones none). Avalonia clamps a line
+  shorter than its font at the top instead (`docs/avalonia-issues.md`, 10), so the flag's text is a `CssLineTextBlock`.
 - **The dropdown**: as wide as `maxDropdownWidth`, at most the window's width less 10 (`calc(100vw - 10px)`), placed at
   the bottom left, no focus lock; its list at most `maxDropdownHeight`; each option a 42 px row of no padding: the flag
   (32 px, after `scale600`), the name (after `scale600`), the dial code (before `scale600`, at the row's end); no bold for
@@ -148,7 +153,12 @@ dropdown rendered, its countries, its flags, StyledFlag's widths): the countries
 cases (the select's and the input's props, the parts' styles, the row), the dropdown in five (the menu's state, the
 popover's placement, the container's and the list's sizes, the options' parts), the e2e sequence, a click, a tap, typing,
 the clear icon, the reducer, binding both ways, props changed while shown, an app's overrides merged over the phone input's
-(nested too), StyledFlag at each size, the Flag on its own, UI Automation, the rows made once. The sample's page:
+(nested too), StyledFlag at each size, the Flag on its own, UI Automation, the rows made once.
+`PhoneInputFlagTests.cs` (#245), against `flagLayout` (`tools/reference/phone-input-flag.js`: Base Web's PhoneInput in
+headless Chromium at a device scale of 4 with Metered's fonts, `phone-input-flag.g.json`): at each size the value's
+boxes, the flag's baseline and the rows its glyph inks, as drawn and with nothing clipping, and a dropdown option's, at a
+render scaling of 4, with the flags' font and with a copy of it whose ascent and descent are larger than the primary
+font's. The sample's page:
 `tests/Metered.Tests/Sample/PhoneInputPageTests.cs`.
 
 ## Follow-ups

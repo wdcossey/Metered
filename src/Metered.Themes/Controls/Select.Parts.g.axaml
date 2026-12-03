@@ -152,6 +152,7 @@
   </ControlTheme>
   <!-- SingleValue: a single value's label, while there is no text. -->
   <ControlTheme x:Key="Select.StyledSingleValue" TargetType="ContentPresenter">
+    <Setter Property="ClipToBounds" Value="True" />
     <Setter Property="TextBlock.TextTrimming" Value="CharacterEllipsis" />
     <Setter Property="TextBlock.TextWrapping" Value="NoWrap" />
     <Setter Property="VerticalAlignment" Value="Center" />

@@ -26,9 +26,10 @@ const { check, theme: write } = require('./radio');
 const SIZES = ['default', 'mini', 'compact', 'large'];
 
 /** The flag container's own template: the emoji, a text in the container's font. */
-const EMOJI = `    <Setter Property="Template">
+const EMOJI = `    <Setter Property="ClipToBounds" Value="False" />
+    <Setter Property="Template">
       <ControlTemplate>
-        <TextBlock Text="{TemplateBinding Emoji}" VerticalAlignment="Center" />
+        <b:CssLineTextBlock Text="{TemplateBinding Emoji}" VerticalAlignment="Center" />
       </ControlTemplate>
     </Setter>`;
 /** StyledFlag's: Base Web's Flag, an <img> as wide as the container, its own aspect. */
