@@ -228,9 +228,9 @@ and nothing per frame.
 
 For the popup's host (#195), which that doesn't help (it is hidden, not shown again, and listed while hidden by its
 `Popup`), the popover hides its body, the host's one child, not the host: the host stays shown, empty, with no size,
-listed by both as §4 says, and the body leaves the tree as any hidden control does, listed by nothing. When it shows the
-body again it has the body's parent's peer read its children at once (`AutomationShownAgain.ReadParentsChildren`), not in
-the posted job, because it gives the focus back inside the body straight after.
+listed by both as §4 says, and the body leaves the tree as any hidden control does, listed by nothing. Shown again, the
+body is a control shown again: `AutomationShownAgain`'s job has its parent's peer read its children, ahead of the focus
+the popover gives back inside it (posted at `Loaded`). Until #206 the popover read them itself as it showed the body.
 
 Tested headless by `PopoverOutOfViewTests` and `AutomationTreeTests` (the Popover page's examples hidden and shown, and
 the parts above shown again, the tree walked and every shown control's parents followed at each step).

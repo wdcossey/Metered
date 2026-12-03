@@ -41,16 +41,6 @@ internal static class AutomationShownAgain
         Dispatcher.UIThread.Post(() => ReadChildren(parent), DispatcherPriority.Send);
     }
 
-    /// <summary>
-    /// Has the peer of <paramref name="visual"/>'s visual parent, if one was made, read its children again now, so that
-    /// <paramref name="visual"/>, shown again, has its parent: for a caller that shows a control and needs its parents at
-    /// once (the popover, giving the focus back inside its body). Call it after the change, not in a class handler.
-    /// </summary>
-    internal static void ReadParentsChildren(Visual visual)
-    {
-        if (visual.GetVisualParent() is Control parent) ReadChildren(parent);
-    }
-
     // Only a peer already made: with none, nothing has read them.
     private static void ReadChildren(Control parent) => ControlAutomationPeer.FromElement(parent)?.GetChildren();
 }
