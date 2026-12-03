@@ -16,6 +16,9 @@
 // - The countries are phone-input/constants.js's COUNTRIES, in order; the flags, the ISO codes phone-input/flags exports.
 'use strict';
 
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
 const React = require('react');
 const { PhoneInput, PhoneInputLite, COUNTRIES, SIZE, DEFAULT_MAX_DROPDOWN_HEIGHT, DEFAULT_MAX_DROPDOWN_WIDTH } = require('baseui/phone-input');
 const defaultProps = require('baseui/phone-input/default-props').default;
@@ -287,6 +290,21 @@ function caseOf(c) {
   return out;
 }
 
+/**
+ * Where a browser draws the flag emoji and how much of it shows (#245): phone-input-flag.js's measurement of Base Web's
+ * PhoneInput in headless Chromium with Metered's fonts (phone-input-flag.g.json), checked against the fonts it was made with.
+ */
+function flagLayout() {
+  const file = path.join(__dirname, 'phone-input-flag.g.json');
+  const g = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const { file: font, sha256 } of Object.values(g.fonts)) {
+    const now = crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname, '../..', font))).digest('hex');
+    if (now !== sha256) throw new Error(`phone-input-flag.g.json is stale (${font} changed): run node tools/reference/phone-input-flag.js --write`);
+  }
+  if (g.baseui !== require('baseui/package.json').version) throw new Error('phone-input-flag.g.json is stale (baseui changed): run node tools/reference/phone-input-flag.js --write');
+  return { chromium: g.chromium, country: g.country, value: g.value, option: g.option };
+}
+
 function oracle(version) {
   const cases = CASES.map(caseOf);
   return {
@@ -304,6 +322,7 @@ function oracle(version) {
       const html = markup(React.createElement(Flag, { iso: 'GB' }), THEMES.Light);
       return { width: css.px(html.match(/width="([^"]+)"/)[1]), alt: html.match(/alt="([^"]+)"/)[1] };
     })(),
+    flagLayout: flagLayout(),
     cases,
   };
 }

@@ -186,12 +186,13 @@ const PARTS = [
   },
   {
     part: 'SingleValue', type: 'ContentPresenter', axes: axes('size', 'searchable'),
-    fixed: { [INHERITED.TextTrimming]: 'CharacterEllipsis', [INHERITED.TextWrapping]: 'NoWrap', VerticalAlignment: 'Center' },
+    // ellipsisText's overflow: hidden: what overflows the value's box, a flag emoji's ink above its line (#245), is cut there.
+    fixed: { ClipToBounds: 'True', [INHERITED.TextTrimming]: 'CharacterEllipsis', [INHERITED.TextWrapping]: 'NoWrap', VerticalAlignment: 'Center' },
     styled: (t, c) => declarations(styleOf(sc.StyledSingleValue, T, shared(c)), 'SingleValue'),
     convert(s, c) {
       const what = 'SingleValue';
       check(s, what, ['lineHeight', 'boxSizing', 'marginLeft', 'height', 'maxWidth', 'overflow', 'whiteSpace', 'textOverflow', 'wordWrap']);
-      if (s.maxWidth !== '100%' || s.textOverflow !== 'ellipsis' || s.whiteSpace !== 'nowrap' || s.height !== '100%') throw new Error(what + ' box');
+      if (s.maxWidth !== '100%' || s.textOverflow !== 'ellipsis' || s.whiteSpace !== 'nowrap' || s.height !== '100%' || s.overflow !== 'hidden') throw new Error(what + ' box');
       // 'inherit' is the root's line height, getFont's for the size, as the non-searchable value's own.
       const lh = s.lineHeight === 'inherit' ? styleOf(sc.StyledRoot, T, shared(c)).lineHeight : s.lineHeight;
       const tokenName = Object.keys(L.typography).find((n) => /^font\d+$/.test(n) && L.typography[n].lineHeight === lh && L.typography[n] === ({ mini: L.typography.font100, compact: L.typography.font200, default: L.typography.font300, large: L.typography.font400 })[c.size]);

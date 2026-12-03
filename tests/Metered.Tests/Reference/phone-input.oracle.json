@@ -1720,6 +1720,152 @@
   "width": 16,
   "alt": "GB"
  },
+ "flagLayout": {
+  "chromium": "141.0.7390.37",
+  "country": "US",
+  "value": {
+   "mini": {
+    "frame": {
+     "width": 40,
+     "height": 28
+    },
+    "singleValue": {
+     "x": 12,
+     "y": 4,
+     "width": 26,
+     "height": 20
+    },
+    "flag": {
+     "x": 12,
+     "y": 4,
+     "width": 20,
+     "height": 20
+    },
+    "fontSize": 20,
+    "lineHeight": 20,
+    "baseline": 21,
+    "ink": {
+     "top": 6.25,
+     "bottom": 20.75
+    },
+    "visible": {
+     "top": 6.25,
+     "bottom": 20.75
+    }
+   },
+   "default": {
+    "frame": {
+     "width": 56,
+     "height": 44
+    },
+    "singleValue": {
+     "x": 12,
+     "y": 10,
+     "width": 42,
+     "height": 24
+    },
+    "flag": {
+     "x": 12,
+     "y": 10,
+     "width": 32,
+     "height": 24
+    },
+    "fontSize": 32,
+    "lineHeight": 24,
+    "baseline": 33,
+    "ink": {
+     "top": 9.25,
+     "bottom": 32.75
+    },
+    "visible": {
+     "top": 10,
+     "bottom": 32.75
+    }
+   },
+   "compact": {
+    "frame": {
+     "width": 46,
+     "height": 32
+    },
+    "singleValue": {
+     "x": 12,
+     "y": 6,
+     "width": 32,
+     "height": 20
+    },
+    "flag": {
+     "x": 12,
+     "y": 6,
+     "width": 24,
+     "height": 20
+    },
+    "fontSize": 24,
+    "lineHeight": 20,
+    "baseline": 24,
+    "ink": {
+     "top": 6.25,
+     "bottom": 23.75
+    },
+    "visible": {
+     "top": 6.25,
+     "bottom": 23.75
+    }
+   },
+   "large": {
+    "frame": {
+     "width": 66,
+     "height": 56
+    },
+    "singleValue": {
+     "x": 12,
+     "y": 14,
+     "width": 52,
+     "height": 28
+    },
+    "flag": {
+     "x": 12,
+     "y": 14,
+     "width": 40,
+     "height": 28
+    },
+    "fontSize": 40,
+    "lineHeight": 28,
+    "baseline": 42,
+    "ink": {
+     "top": 12.5,
+     "bottom": 41.5
+    },
+    "visible": {
+     "top": 14,
+     "bottom": 41.5
+    }
+   }
+  },
+  "option": {
+   "iso": "AF",
+   "frame": {
+    "width": 400,
+    "height": 42
+   },
+   "flag": {
+    "x": 16,
+    "y": 11,
+    "width": 32,
+    "height": 20
+   },
+   "fontSize": 32,
+   "lineHeight": 20,
+   "baseline": 32,
+   "ink": {
+    "top": 8.25,
+    "bottom": 31.75
+   },
+   "visible": {
+    "top": 8.25,
+    "bottom": 31.75
+   }
+  }
+ },
  "cases": [
   {
    "case": "mini",

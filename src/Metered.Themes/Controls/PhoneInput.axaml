@@ -36,9 +36,10 @@
 
   <!-- A flag container on its own: the emoji (PhoneInput.StyledFlagContainer is the part's, with its font size by size). -->
   <ControlTheme x:Key="{x:Type b:PhoneInputFlagContainer}" TargetType="b:PhoneInputFlagContainer">
+    <Setter Property="ClipToBounds" Value="False" />
     <Setter Property="Template">
       <ControlTemplate>
-        <TextBlock Text="{TemplateBinding Emoji}" VerticalAlignment="Center" />
+        <b:CssLineTextBlock Text="{TemplateBinding Emoji}" VerticalAlignment="Center" />
       </ControlTemplate>
     </Setter>
   </ControlTheme>
