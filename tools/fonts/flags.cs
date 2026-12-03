@@ -79,7 +79,7 @@ static class FlagsTool
             {
                 case "--check": check = true; break;
                 case "--download": download = true; break;
-                case "--source" when i + 1 < args.Length: source = args[++i]; break;
+                case "--source" when i + 1 < args.Length && !args[i + 1].StartsWith("--", StringComparison.Ordinal): source = args[++i]; break;
                 case "--source":
                     Console.Error.WriteLine("--source needs a file: --source <Twemoji.Mozilla.ttf>");
                     return 2;
@@ -139,8 +139,7 @@ static class FlagsTool
             Console.Error.WriteLine(e.Message);
             return 1;
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or HttpRequestException or TaskCanceledException
-                                      or OverflowException or ArgumentException or IndexOutOfRangeException or KeyNotFoundException)
+        catch (Exception e)
         {
             // A file or the network failing, or a font this tool can't read (a table cut short, an offset out of range):
             // said in one line, as a ToolError is, not as a crash.
@@ -549,6 +548,7 @@ sealed class Gsub
                 var subtableType = type;
                 if (type == 7 && allowExtensions)
                 {
+                    if (Be.U16(d, t) != 1) throw new ToolError($"GSUB lookup {i}'s Extension subtable is format {Be.U16(d, t)}: this tool reads format 1");
                     subtableType = Be.U16(d, t + 2);
                     t += Be.Off32(d, t + 4);
                 }
