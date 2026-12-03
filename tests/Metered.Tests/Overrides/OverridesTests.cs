@@ -271,4 +271,19 @@ public class PartsPlaceTests
         Assert.Null(x.Theme);
         Assert.Null(y.Theme);
     }
+
+    [AvaloniaFact]
+    public void An_Element_Moved_By_A_Call_That_Doesnt_Name_Its_Old_Part_Is_Placed_There_Alone()
+    {
+        var a = new ControlTheme(typeof(Border));
+        var b = new ControlTheme(typeof(Border));
+        var owner = new Owner { Resources = { ["Owner.StyledA"] = a, ["Owner.StyledB"] = b } };
+        using var scene = new Scene(owner);
+        var x = new Border();
+        owner.Parts.Place(("A", [x]));
+        owner.Parts.Place(("B", [x]));
+        Assert.Same(b, x.Theme);
+        Assert.Empty(owner.Parts.All("A"));
+        Assert.Equal([x], owner.Parts.All("B"));
+    }
 }

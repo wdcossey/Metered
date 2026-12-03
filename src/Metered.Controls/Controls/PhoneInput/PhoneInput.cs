@@ -119,6 +119,7 @@ public class PhoneInput : TemplatedControl
     private readonly List<StyledElement> _flagColumns = [], _names = [], _dialcodes = [], _rowFlags = [];
     private INotifyCollectionChanged? _watchedCountries;
     private double _windowWidth = double.NaN;
+    private List<PhoneInputCountry>? _options;
     private readonly ControlTheme _menuProps;
     private Select? _select;
     private Input? _input;
@@ -308,11 +309,14 @@ public class PhoneInput : TemplatedControl
         else if (p == CountriesProperty)
         {
             WatchCountries();
+            _options = null;
             Push();
         }
         else if (p == MapIsoToLabelProperty)
         {
             foreach (var row in _rows.Values) row.Name.Content = NameOf(row.Country);
+            // A new label function, so the select labels its options again: their names and type-ahead text the new ones.
+            _select?.SetValue(Select.GetOptionLabelProperty, (Func<object, SelectOptionState, object?>)((o, st) => OptionLabel(o, st)), BindingPriority.Template);
         }
         else if (p == CountryProperty || p == TextProperty || p == ErrorProperty || p == PositiveProperty
             || p == RequiredProperty || p == ClearableProperty || p == PlaceholderProperty || p == MaxDropdownHeightProperty
@@ -336,7 +340,11 @@ public class PhoneInput : TemplatedControl
     }
 
     // The picker lists the countries as they are now, as Lite renders its select again with them.
-    private void OnCountriesChanged(object? sender, NotifyCollectionChangedEventArgs e) => Push();
+    private void OnCountriesChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        _options = null;
+        Push();
+    }
 
     /// <summary>
     /// Its props given to the select and the input, as phone-input-lite.js and base-country-picker.js give them: at the
@@ -348,8 +356,13 @@ public class PhoneInput : TemplatedControl
         _valueFlag.Iso = country.Id;
         if (_select is { } s)
         {
-            var options = (Countries ?? PhoneInputCountries.All).ToList();
-            if (s.Options is not IList<PhoneInputCountry> old || !old.SequenceEqual(options)) s.SetValue(Select.OptionsProperty, options, BindingPriority.Template);
+            // The options copied once, when the countries or their collection change, not on each keystroke.
+            if (_options is null || !ReferenceEquals(s.Options, _options))
+            {
+                _options ??= [.. Countries ?? PhoneInputCountries.All];
+                s.SetValue(Select.OptionsProperty, _options, BindingPriority.Template);
+            }
+
             if (s.Value is not [PhoneInputCountry v] || v != country) s.SetValue(Select.ValueProperty, new object[] { country }, BindingPriority.Template);
             s.SetValue(Select.ClearableProperty, false, BindingPriority.Template);
             s.SetValue(Select.SizeProperty, ToSelect(Size), BindingPriority.Template);

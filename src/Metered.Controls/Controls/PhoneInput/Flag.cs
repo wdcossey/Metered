@@ -80,7 +80,10 @@ public class Flag : Control
 
     public override void Render(DrawingContext context)
     {
-        if (Image(Iso) is { } image) context.DrawImage(image, new Rect(Bounds.Size));
+        // Its own aspect, as an <img> with only a width keeps it, centred in a box laid out taller or shorter.
+        if (Image(Iso) is not { } image) return;
+        var height = Bounds.Width * image.PixelSize.Height / image.PixelSize.Width;
+        context.DrawImage(image, new Rect(0, (Bounds.Height - height) / 2, Bounds.Width, height));
     }
 
     protected override AutomationPeer OnCreateAutomationPeer() => new FlagAutomationPeer(this);

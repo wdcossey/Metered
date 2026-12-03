@@ -26,6 +26,7 @@ internal sealed class Parts
     private readonly IReadOnlyDictionary<string, string> _aliases;
     private readonly Dictionary<string, List<StyledElement>> _found = new(StringComparer.Ordinal);
     private readonly Dictionary<StyledElement, IDisposable> _placed = [];
+    private readonly Dictionary<StyledElement, string> _placedAs = [];
     private readonly Dictionary<string, bool> _states = new(StringComparer.Ordinal);
     private readonly HashSet<StyledElement> _themed = [];
     private OverrideCollection? _overrides;
@@ -59,6 +60,8 @@ internal sealed class Parts
         _themed.Clear();
         foreach (var binding in _placed.Values) binding.Dispose();
         _placed.Clear();
+        _placedAs.Clear();
+        _placedAs.Clear();
         _found.Clear();
         foreach (var name in _names)
         {
@@ -95,6 +98,7 @@ internal sealed class Parts
                 if (keep.Contains(old)) continue;
                 if (_themed.Remove(old)) old.ClearValue(StyledElement.ThemeProperty);
                 if (_placed.Remove(old, out var binding)) binding.Dispose();
+                _placedAs.Remove(old);
             }
         }
 
@@ -103,7 +107,16 @@ internal sealed class Parts
             _found[name] = [.. elements];
             foreach (var element in elements)
             {
-                if (_placed.ContainsKey(element)) continue;
+                if (_placedAs.TryGetValue(element, out var placedAs))
+                {
+                    if (placedAs == name) continue;
+                    // Moved here from a part this call doesn't name: let go there, placed here.
+                    if (_found.TryGetValue(placedAs, out var there)) _found[placedAs] = [.. there.Where(e => e != element)];
+                    if (_themed.Remove(element)) element.ClearValue(StyledElement.ThemeProperty);
+                    if (_placed.Remove(element, out var binding)) binding.Dispose();
+                }
+
+                _placedAs[element] = name;
                 _placed[element] = element.Bind(StyledElement.ThemeProperty,
                     _owner.GetResourceObservable(ThemeKey(name), value => value as ControlTheme), BindingPriority.Template);
                 foreach (var (pseudo, on) in _states) Set(element, pseudo, on);
@@ -190,10 +203,7 @@ internal sealed class Parts
         if (_owner.TryFindResource(ThemeKey(part), _owner.ActualThemeVariant, out var value) && value is ControlTheme keyed) return keyed;
         for (var type = element.GetType(); type is not null && type != typeof(StyledElement); type = type.BaseType)
         {
-            // The element's resources, or the owner's for an element the control made that isn't in the tree yet (a
-            // dropdown's menu, given its override as it is made).
-            if ((element.TryFindResource(type, element.ActualThemeVariant, out var typed) || _owner.TryFindResource(type, _owner.ActualThemeVariant, out typed))
-                && typed is ControlTheme byType) return byType;
+            if (element.TryFindResource(type, element.ActualThemeVariant, out var typed) && typed is ControlTheme byType) return byType;
         }
 
         for (var type = element.GetType(); type is not null && type != typeof(StyledElement); type = type.BaseType)

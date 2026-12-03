@@ -663,4 +663,29 @@ public class PhoneInputTests
         scene.Pump();
         Assert.Equal("root", Part<Control>(phone.PhoneTextInput!, Input.RootPart).Tag);
     }
+
+    [AvaloniaFact]
+    public void A_Flag_Laid_Out_Taller_Keeps_Its_Aspect()
+    {
+        // An <img> with only a width keeps its picture's shape whatever room its parent gives it.
+        var flag = new Flag { Iso = "ZA", Width = 16, Height = 40 };
+        using var scene = new Scene(new StackPanel { Background = Brushes.White, Children = { flag } });
+        var frame = scene.Capture();
+        var origin = flag.TranslatePoint(default, scene.Window)!.Value;
+        Assert.Equal(Colors.White, Frames.PixelAt(frame, (int)origin.X + 8, (int)origin.Y + 2));
+        Assert.NotEqual(Colors.White, Frames.PixelAt(frame, (int)origin.X + 8, (int)origin.Y + 20));
+    }
+
+    [AvaloniaFact]
+    public void MapIsoToLabel_Changed_While_Open_Renames_The_Options()
+    {
+        var (phone, scene) = Show();
+        using var _ = scene;
+        Open(phone, scene);
+        phone.MapIsoToLabel = iso => iso;
+        scene.Pump();
+        var option = Option(phone, "GB");
+        Assert.Contains("GB", ControlAutomationPeer.CreatePeerForElement(option).GetName());
+        Assert.DoesNotContain("United Kingdom", ControlAutomationPeer.CreatePeerForElement(option).GetName());
+    }
 }
