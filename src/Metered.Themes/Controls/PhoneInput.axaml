@@ -1,0 +1,51 @@
+<!--
+  Base Web's PhoneInput (baseui 18.2.0, phone-input/phone-input-lite.js), as a template of named parts. Each part's look is
+  its own theme, PhoneInput.Styled<Part> (PhoneInput.Parts.g.axaml), which the phone input's Overrides merge over; what it
+  gives its select's and its input's parts is PhoneInput.<CountrySelect|Input>.<Part>, merged over theirs: this file holds
+  only the structure.
+
+  Root                         (a flex row: the country picker at its content's width, the input the rest)
+    CountrySelect              (Metered.Controls.Select: Base Web's CountryPicker's SingleSelect)
+      SingleValue
+        FlagContainer          (made by the phone input: the value's flag, Metered.Controls.PhoneInputFlagContainer)
+      The dropdown's options, each a ListItem round an OptionContent round the phone input's row:
+        CountrySelectDropdownFlagColumn
+          FlagContainer
+        CountrySelectDropdownNameColumn
+        CountrySelectDropdownDialcodeColumn
+    Input                      (Metered.Controls.Input)
+      Before                   (DialCode: the country's dial code)
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:b="https://github.com/wdcossey/Metered">
+
+  <ControlTheme x:Key="{x:Type b:PhoneInput}" TargetType="b:PhoneInput">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid Name="Root" Theme="{DynamicResource PhoneInput.StyledRoot}" ColumnDefinitions="Auto,*">
+          <b:Select Name="CountrySelect" Grid.Column="0" />
+          <b:Input Name="Input" Grid.Column="1" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <!-- A flag container on its own: the emoji (PhoneInput.StyledFlagContainer is the part's, with its font size by size). -->
+  <ControlTheme x:Key="{x:Type b:PhoneInputFlagContainer}" TargetType="b:PhoneInputFlagContainer">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <TextBlock Text="{TemplateBinding Emoji}" VerticalAlignment="Center" />
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <!-- Base Web's Flag: an <img> 16 px wide by default (phone-input/flag.js's width). -->
+  <ControlTheme x:Key="{x:Type b:Flag}" TargetType="b:Flag">
+    <Setter Property="Width" Value="16" />
+  </ControlTheme>
+
+</ResourceDictionary>

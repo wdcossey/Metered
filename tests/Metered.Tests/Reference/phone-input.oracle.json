@@ -1,0 +1,6309 @@
+{
+ "baseui": "18.2.0",
+ "defaults": {
+  "ariaLabel": "Please enter a phone number without the country dial code.",
+  "clearable": true,
+  "country": {
+   "label": "United States",
+   "id": "US",
+   "dialCode": "+1"
+  },
+  "maxDropdownHeight": "400px",
+  "maxDropdownWidth": "400px",
+  "size": "default",
+  "text": "",
+  "sizes": [
+   "mini",
+   "default",
+   "compact",
+   "large"
+  ]
+ },
+ "countries": [
+  {
+   "id": "AF",
+   "label": "Afghanistan (‫افغانستان‬‎)",
+   "dialCode": "+93",
+   "emoji": "🇦🇫"
+  },
+  {
+   "id": "AL",
+   "label": "Albania (Shqipëri)",
+   "dialCode": "+355",
+   "emoji": "🇦🇱"
+  },
+  {
+   "id": "DZ",
+   "label": "Algeria (‫الجزائر‬‎)",
+   "dialCode": "+213",
+   "emoji": "🇩🇿"
+  },
+  {
+   "id": "AS",
+   "label": "American Samoa",
+   "dialCode": "+1684",
+   "emoji": "🇦🇸"
+  },
+  {
+   "id": "AD",
+   "label": "Andorra",
+   "dialCode": "+376",
+   "emoji": "🇦🇩"
+  },
+  {
+   "id": "AO",
+   "label": "Angola",
+   "dialCode": "+244",
+   "emoji": "🇦🇴"
+  },
+  {
+   "id": "AI",
+   "label": "Anguilla",
+   "dialCode": "+1264",
+   "emoji": "🇦🇮"
+  },
+  {
+   "id": "AG",
+   "label": "Antigua and Barbuda",
+   "dialCode": "+1268",
+   "emoji": "🇦🇬"
+  },
+  {
+   "id": "AR",
+   "label": "Argentina",
+   "dialCode": "+54",
+   "emoji": "🇦🇷"
+  },
+  {
+   "id": "AM",
+   "label": "Armenia (Հայաստան)",
+   "dialCode": "+374",
+   "emoji": "🇦🇲"
+  },
+  {
+   "id": "AW",
+   "label": "Aruba",
+   "dialCode": "+297",
+   "emoji": "🇦🇼"
+  },
+  {
+   "id": "AU",
+   "label": "Australia",
+   "dialCode": "+61",
+   "emoji": "🇦🇺"
+  },
+  {
+   "id": "AT",
+   "label": "Austria (Österreich)",
+   "dialCode": "+43",
+   "emoji": "🇦🇹"
+  },
+  {
+   "id": "AZ",
+   "label": "Azerbaijan (Azərbaycan)",
+   "dialCode": "+994",
+   "emoji": "🇦🇿"
+  },
+  {
+   "id": "BS",
+   "label": "Bahamas",
+   "dialCode": "+1242",
+   "emoji": "🇧🇸"
+  },
+  {
+   "id": "BH",
+   "label": "Bahrain (‫البحرين‬‎)",
+   "dialCode": "+973",
+   "emoji": "🇧🇭"
+  },
+  {
+   "id": "BD",
+   "label": "Bangladesh (বাংলাদেশ)",
+   "dialCode": "+880",
+   "emoji": "🇧🇩"
+  },
+  {
+   "id": "BB",
+   "label": "Barbados",
+   "dialCode": "+1246",
+   "emoji": "🇧🇧"
+  },
+  {
+   "id": "BY",
+   "label": "Belarus (Беларусь)",
+   "dialCode": "+375",
+   "emoji": "🇧🇾"
+  },
+  {
+   "id": "BE",
+   "label": "Belgium (België)",
+   "dialCode": "+32",
+   "emoji": "🇧🇪"
+  },
+  {
+   "id": "BZ",
+   "label": "Belize",
+   "dialCode": "+501",
+   "emoji": "🇧🇿"
+  },
+  {
+   "id": "BJ",
+   "label": "Benin (Bénin)",
+   "dialCode": "+229",
+   "emoji": "🇧🇯"
+  },
+  {
+   "id": "BM",
+   "label": "Bermuda",
+   "dialCode": "+1441",
+   "emoji": "🇧🇲"
+  },
+  {
+   "id": "BT",
+   "label": "Bhutan (འབྲུག)",
+   "dialCode": "+975",
+   "emoji": "🇧🇹"
+  },
+  {
+   "id": "BO",
+   "label": "Bolivia",
+   "dialCode": "+591",
+   "emoji": "🇧🇴"
+  },
+  {
+   "id": "BA",
+   "label": "Bosnia and Herzegovina (Босна и Херцеговина)",
+   "dialCode": "+387",
+   "emoji": "🇧🇦"
+  },
+  {
+   "id": "BW",
+   "label": "Botswana",
+   "dialCode": "+267",
+   "emoji": "🇧🇼"
+  },
+  {
+   "id": "BR",
+   "label": "Brazil (Brasil)",
+   "dialCode": "+55",
+   "emoji": "🇧🇷"
+  },
+  {
+   "id": "IO",
+   "label": "British Indian Ocean Territory",
+   "dialCode": "+246",
+   "emoji": "🇮🇴"
+  },
+  {
+   "id": "VG",
+   "label": "British Virgin Islands",
+   "dialCode": "+1284",
+   "emoji": "🇻🇬"
+  },
+  {
+   "id": "BN",
+   "label": "Brunei",
+   "dialCode": "+673",
+   "emoji": "🇧🇳"
+  },
+  {
+   "id": "BG",
+   "label": "Bulgaria (България)",
+   "dialCode": "+359",
+   "emoji": "🇧🇬"
+  },
+  {
+   "id": "BF",
+   "label": "Burkina Faso",
+   "dialCode": "+226",
+   "emoji": "🇧🇫"
+  },
+  {
+   "id": "BI",
+   "label": "Burundi (Uburundi)",
+   "dialCode": "+257",
+   "emoji": "🇧🇮"
+  },
+  {
+   "id": "KH",
+   "label": "Cambodia (កម្ពុជា)",
+   "dialCode": "+855",
+   "emoji": "🇰🇭"
+  },
+  {
+   "id": "CM",
+   "label": "Cameroon (Cameroun)",
+   "dialCode": "+237",
+   "emoji": "🇨🇲"
+  },
+  {
+   "id": "CA",
+   "label": "Canada",
+   "dialCode": "+1",
+   "emoji": "🇨🇦"
+  },
+  {
+   "id": "CV",
+   "label": "Cape Verde (Kabu Verdi)",
+   "dialCode": "+238",
+   "emoji": "🇨🇻"
+  },
+  {
+   "id": "KY",
+   "label": "Cayman Islands",
+   "dialCode": "+1345",
+   "emoji": "🇰🇾"
+  },
+  {
+   "id": "CF",
+   "label": "Central African Republic (République centrafricaine)",
+   "dialCode": "+236",
+   "emoji": "🇨🇫"
+  },
+  {
+   "id": "TD",
+   "label": "Chad (Tchad)",
+   "dialCode": "+235",
+   "emoji": "🇹🇩"
+  },
+  {
+   "id": "CL",
+   "label": "Chile",
+   "dialCode": "+56",
+   "emoji": "🇨🇱"
+  },
+  {
+   "id": "CN",
+   "label": "China (中国)",
+   "dialCode": "+86",
+   "emoji": "🇨🇳"
+  },
+  {
+   "id": "CX",
+   "label": "Christmas Island",
+   "dialCode": "+61",
+   "emoji": "🇨🇽"
+  },
+  {
+   "id": "CC",
+   "label": "Cocos (Keeling) Islands",
+   "dialCode": "+61",
+   "emoji": "🇨🇨"
+  },
+  {
+   "id": "CO",
+   "label": "Colombia",
+   "dialCode": "+57",
+   "emoji": "🇨🇴"
+  },
+  {
+   "id": "KM",
+   "label": "Comoros (‫جزر القمر‬‎)",
+   "dialCode": "+269",
+   "emoji": "🇰🇲"
+  },
+  {
+   "id": "CD",
+   "label": "Congo (DRC) (Jamhuri ya Kisoemokrasia ya Kongo)",
+   "dialCode": "+243",
+   "emoji": "🇨🇩"
+  },
+  {
+   "id": "CG",
+   "label": "Congo (Republic) (Congo-Brazzaville)",
+   "dialCode": "+242",
+   "emoji": "🇨🇬"
+  },
+  {
+   "id": "CK",
+   "label": "Cook Islands",
+   "dialCode": "+682",
+   "emoji": "🇨🇰"
+  },
+  {
+   "id": "CR",
+   "label": "Costa Rica",
+   "dialCode": "+506",
+   "emoji": "🇨🇷"
+  },
+  {
+   "id": "CI",
+   "label": "Côte d’Ivoire",
+   "dialCode": "+225",
+   "emoji": "🇨🇮"
+  },
+  {
+   "id": "HR",
+   "label": "Croatia (Hrvatska)",
+   "dialCode": "+385",
+   "emoji": "🇭🇷"
+  },
+  {
+   "id": "CU",
+   "label": "Cuba",
+   "dialCode": "+53",
+   "emoji": "🇨🇺"
+  },
+  {
+   "id": "CW",
+   "label": "Curaçao",
+   "dialCode": "+599",
+   "emoji": "🇨🇼"
+  },
+  {
+   "id": "CY",
+   "label": "Cyprus (Κύπρος)",
+   "dialCode": "+357",
+   "emoji": "🇨🇾"
+  },
+  {
+   "id": "CZ",
+   "label": "Czech Republic (Česká republika)",
+   "dialCode": "+420",
+   "emoji": "🇨🇿"
+  },
+  {
+   "id": "DK",
+   "label": "Denmark (Danmark)",
+   "dialCode": "+45",
+   "emoji": "🇩🇰"
+  },
+  {
+   "id": "DJ",
+   "label": "Djibouti",
+   "dialCode": "+253",
+   "emoji": "🇩🇯"
+  },
+  {
+   "id": "DM",
+   "label": "Dominica",
+   "dialCode": "+1767",
+   "emoji": "🇩🇲"
+  },
+  {
+   "id": "DO",
+   "label": "Dominican Republic (República Dominicana)",
+   "dialCode": "+1",
+   "emoji": "🇩🇴"
+  },
+  {
+   "id": "EC",
+   "label": "Ecuador",
+   "dialCode": "+593",
+   "emoji": "🇪🇨"
+  },
+  {
+   "id": "EG",
+   "label": "Egypt (‫مصر‬‎)",
+   "dialCode": "+20",
+   "emoji": "🇪🇬"
+  },
+  {
+   "id": "SV",
+   "label": "El Salvador",
+   "dialCode": "+503",
+   "emoji": "🇸🇻"
+  },
+  {
+   "id": "GQ",
+   "label": "Equatorial Guinea (Guinea Ecuatorial)",
+   "dialCode": "+240",
+   "emoji": "🇬🇶"
+  },
+  {
+   "id": "ER",
+   "label": "Eritrea",
+   "dialCode": "+291",
+   "emoji": "🇪🇷"
+  },
+  {
+   "id": "EE",
+   "label": "Estonia (Eesti)",
+   "dialCode": "+372",
+   "emoji": "🇪🇪"
+  },
+  {
+   "id": "ET",
+   "label": "Ethiopia",
+   "dialCode": "+251",
+   "emoji": "🇪🇹"
+  },
+  {
+   "id": "FK",
+   "label": "Falkland Islands (Islas Malvinas)",
+   "dialCode": "+500",
+   "emoji": "🇫🇰"
+  },
+  {
+   "id": "FO",
+   "label": "Faroe Islands (Føroyar)",
+   "dialCode": "+298",
+   "emoji": "🇫🇴"
+  },
+  {
+   "id": "FJ",
+   "label": "Fiji",
+   "dialCode": "+679",
+   "emoji": "🇫🇯"
+  },
+  {
+   "id": "FI",
+   "label": "Finland (Suomi)",
+   "dialCode": "+358",
+   "emoji": "🇫🇮"
+  },
+  {
+   "id": "FR",
+   "label": "France",
+   "dialCode": "+33",
+   "emoji": "🇫🇷"
+  },
+  {
+   "id": "GF",
+   "label": "French Guiana (Guyane française)",
+   "dialCode": "+594",
+   "emoji": "🇬🇫"
+  },
+  {
+   "id": "PF",
+   "label": "French Polynesia (Polynésie française)",
+   "dialCode": "+689",
+   "emoji": "🇵🇫"
+  },
+  {
+   "id": "GA",
+   "label": "Gabon",
+   "dialCode": "+241",
+   "emoji": "🇬🇦"
+  },
+  {
+   "id": "GM",
+   "label": "Gambia",
+   "dialCode": "+220",
+   "emoji": "🇬🇲"
+  },
+  {
+   "id": "GE",
+   "label": "Georgia (საქართველო)",
+   "dialCode": "+995",
+   "emoji": "🇬🇪"
+  },
+  {
+   "id": "DE",
+   "label": "Germany (Deutschland)",
+   "dialCode": "+49",
+   "emoji": "🇩🇪"
+  },
+  {
+   "id": "GH",
+   "label": "Ghana (Gaana)",
+   "dialCode": "+233",
+   "emoji": "🇬🇭"
+  },
+  {
+   "id": "GI",
+   "label": "Gibraltar",
+   "dialCode": "+350",
+   "emoji": "🇬🇮"
+  },
+  {
+   "id": "GR",
+   "label": "Greece (Ελλάδα)",
+   "dialCode": "+30",
+   "emoji": "🇬🇷"
+  },
+  {
+   "id": "GL",
+   "label": "Greenland (Kalaallit Nunaat)",
+   "dialCode": "+299",
+   "emoji": "🇬🇱"
+  },
+  {
+   "id": "GD",
+   "label": "Grenada",
+   "dialCode": "+1473",
+   "emoji": "🇬🇩"
+  },
+  {
+   "id": "GP",
+   "label": "Guadeloupe",
+   "dialCode": "+590",
+   "emoji": "🇬🇵"
+  },
+  {
+   "id": "GU",
+   "label": "Guam",
+   "dialCode": "+1671",
+   "emoji": "🇬🇺"
+  },
+  {
+   "id": "GT",
+   "label": "Guatemala",
+   "dialCode": "+502",
+   "emoji": "🇬🇹"
+  },
+  {
+   "id": "GG",
+   "label": "Guernsey",
+   "dialCode": "+44",
+   "emoji": "🇬🇬"
+  },
+  {
+   "id": "GN",
+   "label": "Guinea (Guinée)",
+   "dialCode": "+224",
+   "emoji": "🇬🇳"
+  },
+  {
+   "id": "GW",
+   "label": "Guinea-Bissau (Guiné Bissau)",
+   "dialCode": "+245",
+   "emoji": "🇬🇼"
+  },
+  {
+   "id": "GY",
+   "label": "Guyana",
+   "dialCode": "+592",
+   "emoji": "🇬🇾"
+  },
+  {
+   "id": "HT",
+   "label": "Haiti",
+   "dialCode": "+509",
+   "emoji": "🇭🇹"
+  },
+  {
+   "id": "HN",
+   "label": "Honduras",
+   "dialCode": "+504",
+   "emoji": "🇭🇳"
+  },
+  {
+   "id": "HK",
+   "label": "Hong Kong (香港)",
+   "dialCode": "+852",
+   "emoji": "🇭🇰"
+  },
+  {
+   "id": "HU",
+   "label": "Hungary (Magyarország)",
+   "dialCode": "+36",
+   "emoji": "🇭🇺"
+  },
+  {
+   "id": "IS",
+   "label": "Iceland (Ísland)",
+   "dialCode": "+354",
+   "emoji": "🇮🇸"
+  },
+  {
+   "id": "IN",
+   "label": "India (भारत)",
+   "dialCode": "+91",
+   "emoji": "🇮🇳"
+  },
+  {
+   "id": "ID",
+   "label": "Indonesia",
+   "dialCode": "+62",
+   "emoji": "🇮🇩"
+  },
+  {
+   "id": "IR",
+   "label": "Iran (‫ایران‬‎)",
+   "dialCode": "+98",
+   "emoji": "🇮🇷"
+  },
+  {
+   "id": "IQ",
+   "label": "Iraq (‫العراق‬‎)",
+   "dialCode": "+964",
+   "emoji": "🇮🇶"
+  },
+  {
+   "id": "IE",
+   "label": "Ireland",
+   "dialCode": "+353",
+   "emoji": "🇮🇪"
+  },
+  {
+   "id": "IM",
+   "label": "Isle of Man",
+   "dialCode": "+44",
+   "emoji": "🇮🇲"
+  },
+  {
+   "id": "IL",
+   "label": "Israel (‫ישראל‬‎)",
+   "dialCode": "+972",
+   "emoji": "🇮🇱"
+  },
+  {
+   "id": "IT",
+   "label": "Italy (Italia)",
+   "dialCode": "+39",
+   "emoji": "🇮🇹"
+  },
+  {
+   "id": "JM",
+   "label": "Jamaica",
+   "dialCode": "+1",
+   "emoji": "🇯🇲"
+  },
+  {
+   "id": "JP",
+   "label": "Japan (日本)",
+   "dialCode": "+81",
+   "emoji": "🇯🇵"
+  },
+  {
+   "id": "JE",
+   "label": "Jersey",
+   "dialCode": "+44",
+   "emoji": "🇯🇪"
+  },
+  {
+   "id": "JO",
+   "label": "Jordan (‫الأردن‬‎)",
+   "dialCode": "+962",
+   "emoji": "🇯🇴"
+  },
+  {
+   "id": "KZ",
+   "label": "Kazakhstan (Казахстан)",
+   "dialCode": "+7",
+   "emoji": "🇰🇿"
+  },
+  {
+   "id": "KE",
+   "label": "Kenya",
+   "dialCode": "+254",
+   "emoji": "🇰🇪"
+  },
+  {
+   "id": "KI",
+   "label": "Kiribati",
+   "dialCode": "+686",
+   "emoji": "🇰🇮"
+  },
+  {
+   "id": "XK",
+   "label": "Kosovo",
+   "dialCode": "+383",
+   "emoji": "🇽🇰"
+  },
+  {
+   "id": "KW",
+   "label": "Kuwait (‫الكويت‬‎)",
+   "dialCode": "+965",
+   "emoji": "🇰🇼"
+  },
+  {
+   "id": "KG",
+   "label": "Kyrgyzstan (Кыргызстан)",
+   "dialCode": "+996",
+   "emoji": "🇰🇬"
+  },
+  {
+   "id": "LA",
+   "label": "Laos (ລາວ)",
+   "dialCode": "+856",
+   "emoji": "🇱🇦"
+  },
+  {
+   "id": "LV",
+   "label": "Latvia (Latvija)",
+   "dialCode": "+371",
+   "emoji": "🇱🇻"
+  },
+  {
+   "id": "LB",
+   "label": "Lebanon (‫لبنان‬‎)",
+   "dialCode": "+961",
+   "emoji": "🇱🇧"
+  },
+  {
+   "id": "LS",
+   "label": "Lesotho",
+   "dialCode": "+266",
+   "emoji": "🇱🇸"
+  },
+  {
+   "id": "LR",
+   "label": "Liberia",
+   "dialCode": "+231",
+   "emoji": "🇱🇷"
+  },
+  {
+   "id": "LY",
+   "label": "Libya (‫ليبيا‬‎)",
+   "dialCode": "+218",
+   "emoji": "🇱🇾"
+  },
+  {
+   "id": "LI",
+   "label": "Liechtenstein",
+   "dialCode": "+423",
+   "emoji": "🇱🇮"
+  },
+  {
+   "id": "LT",
+   "label": "Lithuania (Lietuva)",
+   "dialCode": "+370",
+   "emoji": "🇱🇹"
+  },
+  {
+   "id": "LU",
+   "label": "Luxembourg",
+   "dialCode": "+352",
+   "emoji": "🇱🇺"
+  },
+  {
+   "id": "MO",
+   "label": "Macau (澳門)",
+   "dialCode": "+853",
+   "emoji": "🇲🇴"
+  },
+  {
+   "id": "MK",
+   "label": "North Macedonia (FYROM) (Македонија)",
+   "dialCode": "+389",
+   "emoji": "🇲🇰"
+  },
+  {
+   "id": "MG",
+   "label": "Madagascar (Madagasikara)",
+   "dialCode": "+261",
+   "emoji": "🇲🇬"
+  },
+  {
+   "id": "MW",
+   "label": "Malawi",
+   "dialCode": "+265",
+   "emoji": "🇲🇼"
+  },
+  {
+   "id": "MY",
+   "label": "Malaysia",
+   "dialCode": "+60",
+   "emoji": "🇲🇾"
+  },
+  {
+   "id": "MV",
+   "label": "Maldives",
+   "dialCode": "+960",
+   "emoji": "🇲🇻"
+  },
+  {
+   "id": "ML",
+   "label": "Mali",
+   "dialCode": "+223",
+   "emoji": "🇲🇱"
+  },
+  {
+   "id": "MT",
+   "label": "Malta",
+   "dialCode": "+356",
+   "emoji": "🇲🇹"
+  },
+  {
+   "id": "MH",
+   "label": "Marshall Islands",
+   "dialCode": "+692",
+   "emoji": "🇲🇭"
+  },
+  {
+   "id": "MQ",
+   "label": "Martinique",
+   "dialCode": "+596",
+   "emoji": "🇲🇶"
+  },
+  {
+   "id": "MR",
+   "label": "Mauritania (‫موريتانيا‬‎)",
+   "dialCode": "+222",
+   "emoji": "🇲🇷"
+  },
+  {
+   "id": "MU",
+   "label": "Mauritius (Moris)",
+   "dialCode": "+230",
+   "emoji": "🇲🇺"
+  },
+  {
+   "id": "YT",
+   "label": "Mayotte",
+   "dialCode": "+262",
+   "emoji": "🇾🇹"
+  },
+  {
+   "id": "MX",
+   "label": "Mexico (México)",
+   "dialCode": "+52",
+   "emoji": "🇲🇽"
+  },
+  {
+   "id": "FM",
+   "label": "Micronesia",
+   "dialCode": "+691",
+   "emoji": "🇫🇲"
+  },
+  {
+   "id": "MD",
+   "label": "Moldova (Republica Moldova)",
+   "dialCode": "+373",
+   "emoji": "🇲🇩"
+  },
+  {
+   "id": "MC",
+   "label": "Monaco",
+   "dialCode": "+377",
+   "emoji": "🇲🇨"
+  },
+  {
+   "id": "MN",
+   "label": "Mongolia (Монгол)",
+   "dialCode": "+976",
+   "emoji": "🇲🇳"
+  },
+  {
+   "id": "ME",
+   "label": "Montenegro (Crna Gora)",
+   "dialCode": "+382",
+   "emoji": "🇲🇪"
+  },
+  {
+   "id": "MS",
+   "label": "Montserrat",
+   "dialCode": "+1664",
+   "emoji": "🇲🇸"
+  },
+  {
+   "id": "MA",
+   "label": "Morocco (‫المغرب‬‎)",
+   "dialCode": "+212",
+   "emoji": "🇲🇦"
+  },
+  {
+   "id": "MZ",
+   "label": "Mozambique (Moçambique)",
+   "dialCode": "+258",
+   "emoji": "🇲🇿"
+  },
+  {
+   "id": "MM",
+   "label": "Myanmar (Burma) (မြန်မာ)",
+   "dialCode": "+95",
+   "emoji": "🇲🇲"
+  },
+  {
+   "id": "NA",
+   "label": "Namibia (Namibië)",
+   "dialCode": "+264",
+   "emoji": "🇳🇦"
+  },
+  {
+   "id": "NR",
+   "label": "Nauru",
+   "dialCode": "+674",
+   "emoji": "🇳🇷"
+  },
+  {
+   "id": "NP",
+   "label": "Nepal (नेपाल)",
+   "dialCode": "+977",
+   "emoji": "🇳🇵"
+  },
+  {
+   "id": "NL",
+   "label": "Netherlands (Nederland)",
+   "dialCode": "+31",
+   "emoji": "🇳🇱"
+  },
+  {
+   "id": "NC",
+   "label": "New Caledonia (Nouvelle-Calédonie)",
+   "dialCode": "+687",
+   "emoji": "🇳🇨"
+  },
+  {
+   "id": "NZ",
+   "label": "New Zealand",
+   "dialCode": "+64",
+   "emoji": "🇳🇿"
+  },
+  {
+   "id": "NI",
+   "label": "Nicaragua",
+   "dialCode": "+505",
+   "emoji": "🇳🇮"
+  },
+  {
+   "id": "NE",
+   "label": "Niger (Nijar)",
+   "dialCode": "+227",
+   "emoji": "🇳🇪"
+  },
+  {
+   "id": "NG",
+   "label": "Nigeria",
+   "dialCode": "+234",
+   "emoji": "🇳🇬"
+  },
+  {
+   "id": "NU",
+   "label": "Niue",
+   "dialCode": "+683",
+   "emoji": "🇳🇺"
+  },
+  {
+   "id": "NF",
+   "label": "Norfolk Island",
+   "dialCode": "+672",
+   "emoji": "🇳🇫"
+  },
+  {
+   "id": "KP",
+   "label": "North Korea (조선 민주주의 인민 공화국)",
+   "dialCode": "+850",
+   "emoji": "🇰🇵"
+  },
+  {
+   "id": "MP",
+   "label": "Northern Mariana Islands",
+   "dialCode": "+1670",
+   "emoji": "🇲🇵"
+  },
+  {
+   "id": "NO",
+   "label": "Norway (Norge)",
+   "dialCode": "+47",
+   "emoji": "🇳🇴"
+  },
+  {
+   "id": "OM",
+   "label": "Oman (‫عُمان‬‎)",
+   "dialCode": "+968",
+   "emoji": "🇴🇲"
+  },
+  {
+   "id": "PK",
+   "label": "Pakistan (‫پاکستان‬‎)",
+   "dialCode": "+92",
+   "emoji": "🇵🇰"
+  },
+  {
+   "id": "PW",
+   "label": "Palau",
+   "dialCode": "+680",
+   "emoji": "🇵🇼"
+  },
+  {
+   "id": "PS",
+   "label": "Palestine (‫فلسطين‬‎)",
+   "dialCode": "+970",
+   "emoji": "🇵🇸"
+  },
+  {
+   "id": "PA",
+   "label": "Panama (Panamá)",
+   "dialCode": "+507",
+   "emoji": "🇵🇦"
+  },
+  {
+   "id": "PG",
+   "label": "Papua New Guinea",
+   "dialCode": "+675",
+   "emoji": "🇵🇬"
+  },
+  {
+   "id": "PY",
+   "label": "Paraguay",
+   "dialCode": "+595",
+   "emoji": "🇵🇾"
+  },
+  {
+   "id": "PE",
+   "label": "Peru (Perú)",
+   "dialCode": "+51",
+   "emoji": "🇵🇪"
+  },
+  {
+   "id": "PH",
+   "label": "Philippines",
+   "dialCode": "+63",
+   "emoji": "🇵🇭"
+  },
+  {
+   "id": "PL",
+   "label": "Poland (Polska)",
+   "dialCode": "+48",
+   "emoji": "🇵🇱"
+  },
+  {
+   "id": "PT",
+   "label": "Portugal",
+   "dialCode": "+351",
+   "emoji": "🇵🇹"
+  },
+  {
+   "id": "PR",
+   "label": "Puerto Rico",
+   "dialCode": "+1",
+   "emoji": "🇵🇷"
+  },
+  {
+   "id": "QA",
+   "label": "Qatar (‫قطر‬‎)",
+   "dialCode": "+974",
+   "emoji": "🇶🇦"
+  },
+  {
+   "id": "RE",
+   "label": "Réunion (La Réunion)",
+   "dialCode": "+262",
+   "emoji": "🇷🇪"
+  },
+  {
+   "id": "RO",
+   "label": "Romania (România)",
+   "dialCode": "+40",
+   "emoji": "🇷🇴"
+  },
+  {
+   "id": "RU",
+   "label": "Russia (Россия)",
+   "dialCode": "+7",
+   "emoji": "🇷🇺"
+  },
+  {
+   "id": "RW",
+   "label": "Rwanda",
+   "dialCode": "+250",
+   "emoji": "🇷🇼"
+  },
+  {
+   "id": "BL",
+   "label": "Saint Barthélemy",
+   "dialCode": "+590",
+   "emoji": "🇧🇱"
+  },
+  {
+   "id": "SH",
+   "label": "Saint Helena",
+   "dialCode": "+290",
+   "emoji": "🇸🇭"
+  },
+  {
+   "id": "KN",
+   "label": "Saint Kitts and Nevis",
+   "dialCode": "+1869",
+   "emoji": "🇰🇳"
+  },
+  {
+   "id": "LC",
+   "label": "Saint Lucia",
+   "dialCode": "+1758",
+   "emoji": "🇱🇨"
+  },
+  {
+   "id": "MF",
+   "label": "Saint Martin (Saint-Martin (partie française))",
+   "dialCode": "+590",
+   "emoji": "🇲🇫"
+  },
+  {
+   "id": "PM",
+   "label": "Saint Pierre and Miquelon (Saint-Pierre-et-Miquelon)",
+   "dialCode": "+508",
+   "emoji": "🇵🇲"
+  },
+  {
+   "id": "VC",
+   "label": "Saint Vincent and the Grenadines",
+   "dialCode": "+1784",
+   "emoji": "🇻🇨"
+  },
+  {
+   "id": "WS",
+   "label": "Samoa",
+   "dialCode": "+685",
+   "emoji": "🇼🇸"
+  },
+  {
+   "id": "SM",
+   "label": "San Marino",
+   "dialCode": "+378",
+   "emoji": "🇸🇲"
+  },
+  {
+   "id": "ST",
+   "label": "São Tomé and Príncipe (São Tomé e Príncipe)",
+   "dialCode": "+239",
+   "emoji": "🇸🇹"
+  },
+  {
+   "id": "SA",
+   "label": "Saudi Arabia (‫المملكة العربية السعودية‬‎)",
+   "dialCode": "+966",
+   "emoji": "🇸🇦"
+  },
+  {
+   "id": "SN",
+   "label": "Senegal (Sénégal)",
+   "dialCode": "+221",
+   "emoji": "🇸🇳"
+  },
+  {
+   "id": "RS",
+   "label": "Serbia (Србија)",
+   "dialCode": "+381",
+   "emoji": "🇷🇸"
+  },
+  {
+   "id": "SC",
+   "label": "Seychelles",
+   "dialCode": "+248",
+   "emoji": "🇸🇨"
+  },
+  {
+   "id": "SL",
+   "label": "Sierra Leone",
+   "dialCode": "+232",
+   "emoji": "🇸🇱"
+  },
+  {
+   "id": "SG",
+   "label": "Singapore",
+   "dialCode": "+65",
+   "emoji": "🇸🇬"
+  },
+  {
+   "id": "SX",
+   "label": "Sint Maarten",
+   "dialCode": "+1721",
+   "emoji": "🇸🇽"
+  },
+  {
+   "id": "SK",
+   "label": "Slovakia (Slovensko)",
+   "dialCode": "+421",
+   "emoji": "🇸🇰"
+  },
+  {
+   "id": "SI",
+   "label": "Slovenia (Slovenija)",
+   "dialCode": "+386",
+   "emoji": "🇸🇮"
+  },
+  {
+   "id": "SB",
+   "label": "Solomon Islands",
+   "dialCode": "+677",
+   "emoji": "🇸🇧"
+  },
+  {
+   "id": "SO",
+   "label": "Somalia (Soomaaliya)",
+   "dialCode": "+252",
+   "emoji": "🇸🇴"
+  },
+  {
+   "id": "ZA",
+   "label": "South Africa",
+   "dialCode": "+27",
+   "emoji": "🇿🇦"
+  },
+  {
+   "id": "KR",
+   "label": "South Korea (대한민국)",
+   "dialCode": "+82",
+   "emoji": "🇰🇷"
+  },
+  {
+   "id": "SS",
+   "label": "South Sudan (‫جنوب السودان‬‎)",
+   "dialCode": "+211",
+   "emoji": "🇸🇸"
+  },
+  {
+   "id": "ES",
+   "label": "Spain (España)",
+   "dialCode": "+34",
+   "emoji": "🇪🇸"
+  },
+  {
+   "id": "LK",
+   "label": "Sri Lanka (ශ්‍රී ලංකාව)",
+   "dialCode": "+94",
+   "emoji": "🇱🇰"
+  },
+  {
+   "id": "SD",
+   "label": "Sudan (‫السودان‬‎)",
+   "dialCode": "+249",
+   "emoji": "🇸🇩"
+  },
+  {
+   "id": "SR",
+   "label": "Suriname",
+   "dialCode": "+597",
+   "emoji": "🇸🇷"
+  },
+  {
+   "id": "SJ",
+   "label": "Svalbard and Jan Mayen",
+   "dialCode": "+47",
+   "emoji": "🇸🇯"
+  },
+  {
+   "id": "SZ",
+   "label": "Swaziland",
+   "dialCode": "+268",
+   "emoji": "🇸🇿"
+  },
+  {
+   "id": "SE",
+   "label": "Sweden (Sverige)",
+   "dialCode": "+46",
+   "emoji": "🇸🇪"
+  },
+  {
+   "id": "CH",
+   "label": "Switzerland (Schweiz)",
+   "dialCode": "+41",
+   "emoji": "🇨🇭"
+  },
+  {
+   "id": "SY",
+   "label": "Syria (‫سوريا‬‎)",
+   "dialCode": "+963",
+   "emoji": "🇸🇾"
+  },
+  {
+   "id": "TW",
+   "label": "Taiwan (台灣)",
+   "dialCode": "+886",
+   "emoji": "🇹🇼"
+  },
+  {
+   "id": "TJ",
+   "label": "Tajikistan",
+   "dialCode": "+992",
+   "emoji": "🇹🇯"
+  },
+  {
+   "id": "TZ",
+   "label": "Tanzania",
+   "dialCode": "+255",
+   "emoji": "🇹🇿"
+  },
+  {
+   "id": "TH",
+   "label": "Thailand (ไทย)",
+   "dialCode": "+66",
+   "emoji": "🇹🇭"
+  },
+  {
+   "id": "TL",
+   "label": "Timor-Leste",
+   "dialCode": "+670",
+   "emoji": "🇹🇱"
+  },
+  {
+   "id": "TG",
+   "label": "Togo",
+   "dialCode": "+228",
+   "emoji": "🇹🇬"
+  },
+  {
+   "id": "TK",
+   "label": "Tokelau",
+   "dialCode": "+690",
+   "emoji": "🇹🇰"
+  },
+  {
+   "id": "TO",
+   "label": "Tonga",
+   "dialCode": "+676",
+   "emoji": "🇹🇴"
+  },
+  {
+   "id": "TT",
+   "label": "Trinisoad and Tobago",
+   "dialCode": "+1868",
+   "emoji": "🇹🇹"
+  },
+  {
+   "id": "TN",
+   "label": "Tunisia (‫تونس‬‎)",
+   "dialCode": "+216",
+   "emoji": "🇹🇳"
+  },
+  {
+   "id": "TR",
+   "label": "Turkey (Türkiye)",
+   "dialCode": "+90",
+   "emoji": "🇹🇷"
+  },
+  {
+   "id": "TM",
+   "label": "Turkmenistan",
+   "dialCode": "+993",
+   "emoji": "🇹🇲"
+  },
+  {
+   "id": "TC",
+   "label": "Turks and Caicos Islands",
+   "dialCode": "+1649",
+   "emoji": "🇹🇨"
+  },
+  {
+   "id": "TV",
+   "label": "Tuvalu",
+   "dialCode": "+688",
+   "emoji": "🇹🇻"
+  },
+  {
+   "id": "VI",
+   "label": "U.S. Virgin Islands",
+   "dialCode": "+1340",
+   "emoji": "🇻🇮"
+  },
+  {
+   "id": "UG",
+   "label": "Uganda",
+   "dialCode": "+256",
+   "emoji": "🇺🇬"
+  },
+  {
+   "id": "UA",
+   "label": "Ukraine (Україна)",
+   "dialCode": "+380",
+   "emoji": "🇺🇦"
+  },
+  {
+   "id": "AE",
+   "label": "United Arab Emirates (‫الإمارات العربية المتحدة‬‎)",
+   "dialCode": "+971",
+   "emoji": "🇦🇪"
+  },
+  {
+   "id": "GB",
+   "label": "United Kingdom",
+   "dialCode": "+44",
+   "emoji": "🇬🇧"
+  },
+  {
+   "id": "US",
+   "label": "United States",
+   "dialCode": "+1",
+   "emoji": "🇺🇸"
+  },
+  {
+   "id": "UY",
+   "label": "Uruguay",
+   "dialCode": "+598",
+   "emoji": "🇺🇾"
+  },
+  {
+   "id": "UZ",
+   "label": "Uzbekistan (Oʻzbekiston)",
+   "dialCode": "+998",
+   "emoji": "🇺🇿"
+  },
+  {
+   "id": "VU",
+   "label": "Vanuatu",
+   "dialCode": "+678",
+   "emoji": "🇻🇺"
+  },
+  {
+   "id": "VA",
+   "label": "Vatican City (Città del Vaticano)",
+   "dialCode": "+39",
+   "emoji": "🇻🇦"
+  },
+  {
+   "id": "VE",
+   "label": "Venezuela",
+   "dialCode": "+58",
+   "emoji": "🇻🇪"
+  },
+  {
+   "id": "VN",
+   "label": "Vietnam (Việt Nam)",
+   "dialCode": "+84",
+   "emoji": "🇻🇳"
+  },
+  {
+   "id": "WF",
+   "label": "Wallis and Futuna (Wallis-et-Futuna)",
+   "dialCode": "+681",
+   "emoji": "🇼🇫"
+  },
+  {
+   "id": "YE",
+   "label": "Yemen (‫اليمن‬‎)",
+   "dialCode": "+967",
+   "emoji": "🇾🇪"
+  },
+  {
+   "id": "ZM",
+   "label": "Zambia",
+   "dialCode": "+260",
+   "emoji": "🇿🇲"
+  },
+  {
+   "id": "ZW",
+   "label": "Zimbabwe",
+   "dialCode": "+263",
+   "emoji": "🇿🇼"
+  },
+  {
+   "id": "AX",
+   "label": "Åland Islands",
+   "dialCode": "+358",
+   "emoji": "🇦🇽"
+  }
+ ],
+ "flags": [
+  "AD",
+  "AE",
+  "AF",
+  "AG",
+  "AI",
+  "AL",
+  "AM",
+  "AO",
+  "AR",
+  "AS",
+  "AT",
+  "AU",
+  "AW",
+  "AX",
+  "AZ",
+  "BA",
+  "BB",
+  "BD",
+  "BE",
+  "BF",
+  "BG",
+  "BH",
+  "BI",
+  "BJ",
+  "BL",
+  "BM",
+  "BN",
+  "BO",
+  "BR",
+  "BS",
+  "BT",
+  "BW",
+  "BY",
+  "BZ",
+  "CA",
+  "CC",
+  "CD",
+  "CF",
+  "CG",
+  "CH",
+  "CI",
+  "CK",
+  "CL",
+  "CM",
+  "CN",
+  "CO",
+  "CR",
+  "CU",
+  "CV",
+  "CW",
+  "CX",
+  "CY",
+  "CZ",
+  "DE",
+  "DJ",
+  "DK",
+  "DM",
+  "DO",
+  "DZ",
+  "EC",
+  "EE",
+  "EG",
+  "ER",
+  "ES",
+  "ET",
+  "FI",
+  "FJ",
+  "FK",
+  "FM",
+  "FO",
+  "FR",
+  "GA",
+  "GB",
+  "GD",
+  "GE",
+  "GF",
+  "GG",
+  "GH",
+  "GI",
+  "GL",
+  "GM",
+  "GN",
+  "GP",
+  "GQ",
+  "GR",
+  "GT",
+  "GU",
+  "GW",
+  "GY",
+  "HK",
+  "HN",
+  "HR",
+  "HT",
+  "HU",
+  "ID",
+  "IE",
+  "IL",
+  "IM",
+  "IN",
+  "IO",
+  "IQ",
+  "IR",
+  "IS",
+  "IT",
+  "JE",
+  "JM",
+  "JO",
+  "JP",
+  "KE",
+  "KG",
+  "KH",
+  "KI",
+  "KM",
+  "KN",
+  "KP",
+  "KR",
+  "KW",
+  "KY",
+  "KZ",
+  "LA",
+  "LB",
+  "LC",
+  "LI",
+  "LK",
+  "LR",
+  "LS",
+  "LT",
+  "LU",
+  "LV",
+  "LY",
+  "MA",
+  "MC",
+  "MD",
+  "ME",
+  "MF",
+  "MG",
+  "MH",
+  "MK",
+  "ML",
+  "MM",
+  "MN",
+  "MO",
+  "MP",
+  "MQ",
+  "MR",
+  "MS",
+  "MT",
+  "MU",
+  "MV",
+  "MW",
+  "MX",
+  "MY",
+  "MZ",
+  "NA",
+  "NC",
+  "NE",
+  "NF",
+  "NG",
+  "NI",
+  "NL",
+  "NO",
+  "NP",
+  "NR",
+  "NU",
+  "NZ",
+  "OM",
+  "PA",
+  "PE",
+  "PF",
+  "PG",
+  "PH",
+  "PK",
+  "PL",
+  "PM",
+  "PR",
+  "PS",
+  "PT",
+  "PW",
+  "PY",
+  "QA",
+  "RE",
+  "RO",
+  "RS",
+  "RU",
+  "RW",
+  "SA",
+  "SB",
+  "SC",
+  "SD",
+  "SE",
+  "SG",
+  "SH",
+  "SI",
+  "SJ",
+  "SK",
+  "SL",
+  "SM",
+  "SN",
+  "SO",
+  "SR",
+  "SS",
+  "ST",
+  "SV",
+  "SX",
+  "SY",
+  "SZ",
+  "TC",
+  "TD",
+  "TG",
+  "TH",
+  "TJ",
+  "TK",
+  "TL",
+  "TM",
+  "TN",
+  "TO",
+  "TR",
+  "TT",
+  "TV",
+  "TW",
+  "TZ",
+  "UA",
+  "UG",
+  "US",
+  "UY",
+  "UZ",
+  "VA",
+  "VC",
+  "VE",
+  "VG",
+  "VI",
+  "VN",
+  "VU",
+  "WF",
+  "WS",
+  "XK",
+  "YE",
+  "YT",
+  "ZA",
+  "ZM",
+  "ZW"
+ ],
+ "styledFlag": {
+  "mini": 20,
+  "default": 32,
+  "compact": 24,
+  "large": 40
+ },
+ "flag": {
+  "width": 16,
+  "alt": "GB"
+ },
+ "cases": [
+  {
+   "case": "mini",
+   "size": "mini",
+   "country": "US",
+   "parts": [
+    "Root",
+    "CountrySelect",
+    "CountrySelect.Popover",
+    "CountrySelect.Root",
+    "CountrySelect.ControlContainer",
+    "CountrySelect.ValueContainer",
+    "CountrySelect.SingleValue",
+    "FlagContainer",
+    "CountrySelect.InputContainer",
+    "CountrySelect.Input",
+    "CountrySelect.IconsContainer",
+    "CountrySelect.SelectArrow",
+    "Input",
+    "Input.Root",
+    "Input.InputContainer",
+    "Input.Before",
+    "DialCode",
+    "Input.Input",
+    "Input.After"
+   ],
+   "styles": {
+    "Root": {
+     "display": "flex"
+    },
+    "CountrySelect.Root": {
+     "width": "auto",
+     "display": "inline-block",
+     "margin": [
+      0,
+      0,
+      8,
+      0
+     ]
+    },
+    "CountrySelect.ControlContainer": {
+     "padding": [
+      0,
+      0,
+      10,
+      0
+     ]
+    },
+    "CountrySelect.SingleValue": {
+     "display": "flex",
+     "alignItems": "center"
+    },
+    "FlagContainer": {
+     "fontSize": 20,
+     "margin": [
+      0,
+      0,
+      6,
+      0
+     ],
+     "size": "mini",
+     "iso": "US",
+     "dataIso": "US",
+     "text": "🇺🇸"
+    },
+    "CountrySelect.Input": {
+     "width": 0
+    },
+    "CountrySelect.IconsContainer": {
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "DialCode": {
+     "display": "flex",
+     "alignItems": "center",
+     "margin": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "text": "+1"
+    },
+    "Input.Input": {
+     "padding": [
+      4,
+      4,
+      14,
+      4
+     ]
+    }
+   },
+   "input": {
+    "ariaLabel": "Please enter a phone number without the country dial code.",
+    "autoComplete": "tel-national",
+    "inputMode": "tel",
+    "type": "text",
+    "value": "",
+    "clearable": true,
+    "placeholder": null,
+    "size": "mini",
+    "error": false,
+    "positive": false,
+    "disabled": false,
+    "required": false,
+    "id": null,
+    "name": null
+   },
+   "select": {
+    "ariaLabel": "Select country",
+    "clearable": false,
+    "searchable": null,
+    "size": "mini",
+    "error": false,
+    "positive": false,
+    "required": false,
+    "disabled": false,
+    "value": [
+     "US"
+    ],
+    "options": 241,
+    "maxDropdownHeight": "400px"
+   },
+   "popover": {
+    "placement": "bottomLeft",
+    "focusLock": false
+   }
+  },
+  {
+   "case": "compact",
+   "size": "compact",
+   "country": "US",
+   "parts": [
+    "Root",
+    "CountrySelect",
+    "CountrySelect.Popover",
+    "CountrySelect.Root",
+    "CountrySelect.ControlContainer",
+    "CountrySelect.ValueContainer",
+    "CountrySelect.SingleValue",
+    "FlagContainer",
+    "CountrySelect.InputContainer",
+    "CountrySelect.Input",
+    "CountrySelect.IconsContainer",
+    "CountrySelect.SelectArrow",
+    "Input",
+    "Input.Root",
+    "Input.InputContainer",
+    "Input.Before",
+    "DialCode",
+    "Input.Input",
+    "Input.After"
+   ],
+   "styles": {
+    "Root": {
+     "display": "flex"
+    },
+    "CountrySelect.Root": {
+     "width": "auto",
+     "display": "inline-block",
+     "margin": [
+      0,
+      0,
+      8,
+      0
+     ]
+    },
+    "CountrySelect.ControlContainer": {
+     "padding": [
+      2,
+      0,
+      12,
+      0
+     ]
+    },
+    "CountrySelect.SingleValue": {
+     "display": "flex",
+     "alignItems": "center"
+    },
+    "FlagContainer": {
+     "fontSize": 24,
+     "margin": [
+      0,
+      0,
+      8,
+      0
+     ],
+     "size": "compact",
+     "iso": "US",
+     "dataIso": "US",
+     "text": "🇺🇸"
+    },
+    "CountrySelect.Input": {
+     "width": 0
+    },
+    "CountrySelect.IconsContainer": {
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "DialCode": {
+     "display": "flex",
+     "alignItems": "center",
+     "margin": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "text": "+1"
+    },
+    "Input.Input": {
+     "padding": [
+      4,
+      6,
+      14,
+      6
+     ]
+    }
+   },
+   "input": {
+    "ariaLabel": "Please enter a phone number without the country dial code.",
+    "autoComplete": "tel-national",
+    "inputMode": "tel",
+    "type": "text",
+    "value": "",
+    "clearable": true,
+    "placeholder": null,
+    "size": "compact",
+    "error": false,
+    "positive": false,
+    "disabled": false,
+    "required": false,
+    "id": null,
+    "name": null
+   },
+   "select": {
+    "ariaLabel": "Select country",
+    "clearable": false,
+    "searchable": null,
+    "size": "compact",
+    "error": false,
+    "positive": false,
+    "required": false,
+    "disabled": false,
+    "value": [
+     "US"
+    ],
+    "options": 241,
+    "maxDropdownHeight": "400px"
+   },
+   "popover": {
+    "placement": "bottomLeft",
+    "focusLock": false
+   }
+  },
+  {
+   "case": "default",
+   "size": "default",
+   "country": "US",
+   "parts": [
+    "Root",
+    "CountrySelect",
+    "CountrySelect.Popover",
+    "CountrySelect.Root",
+    "CountrySelect.ControlContainer",
+    "CountrySelect.ValueContainer",
+    "CountrySelect.SingleValue",
+    "FlagContainer",
+    "CountrySelect.InputContainer",
+    "CountrySelect.Input",
+    "CountrySelect.IconsContainer",
+    "CountrySelect.SelectArrow",
+    "Input",
+    "Input.Root",
+    "Input.InputContainer",
+    "Input.Before",
+    "DialCode",
+    "Input.Input",
+    "Input.After"
+   ],
+   "styles": {
+    "Root": {
+     "display": "flex"
+    },
+    "CountrySelect.Root": {
+     "width": "auto",
+     "display": "inline-block",
+     "margin": [
+      0,
+      0,
+      8,
+      0
+     ]
+    },
+    "CountrySelect.ControlContainer": {
+     "padding": [
+      6,
+      0,
+      16,
+      0
+     ]
+    },
+    "CountrySelect.SingleValue": {
+     "display": "flex",
+     "alignItems": "center"
+    },
+    "FlagContainer": {
+     "fontSize": 32,
+     "margin": [
+      0,
+      0,
+      10,
+      0
+     ],
+     "size": "default",
+     "iso": "US",
+     "dataIso": "US",
+     "text": "🇺🇸"
+    },
+    "CountrySelect.Input": {
+     "width": 0
+    },
+    "CountrySelect.IconsContainer": {
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "DialCode": {
+     "display": "flex",
+     "alignItems": "center",
+     "margin": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "text": "+1"
+    },
+    "Input.Input": {
+     "padding": [
+      4,
+      10,
+      14,
+      10
+     ]
+    }
+   },
+   "input": {
+    "ariaLabel": "Please enter a phone number without the country dial code.",
+    "autoComplete": "tel-national",
+    "inputMode": "tel",
+    "type": "text",
+    "value": "",
+    "clearable": true,
+    "placeholder": null,
+    "size": "default",
+    "error": false,
+    "positive": false,
+    "disabled": false,
+    "required": false,
+    "id": null,
+    "name": null
+   },
+   "select": {
+    "ariaLabel": "Select country",
+    "clearable": false,
+    "searchable": null,
+    "size": "default",
+    "error": false,
+    "positive": false,
+    "required": false,
+    "disabled": false,
+    "value": [
+     "US"
+    ],
+    "options": 241,
+    "maxDropdownHeight": "400px"
+   },
+   "popover": {
+    "placement": "bottomLeft",
+    "focusLock": false
+   }
+  },
+  {
+   "case": "large",
+   "size": "large",
+   "country": "US",
+   "parts": [
+    "Root",
+    "CountrySelect",
+    "CountrySelect.Popover",
+    "CountrySelect.Root",
+    "CountrySelect.ControlContainer",
+    "CountrySelect.ValueContainer",
+    "CountrySelect.SingleValue",
+    "FlagContainer",
+    "CountrySelect.InputContainer",
+    "CountrySelect.Input",
+    "CountrySelect.IconsContainer",
+    "CountrySelect.SelectArrow",
+    "Input",
+    "Input.Root",
+    "Input.InputContainer",
+    "Input.Before",
+    "DialCode",
+    "Input.Input",
+    "Input.After"
+   ],
+   "styles": {
+    "Root": {
+     "display": "flex"
+    },
+    "CountrySelect.Root": {
+     "width": "auto",
+     "display": "inline-block",
+     "margin": [
+      0,
+      0,
+      8,
+      0
+     ]
+    },
+    "CountrySelect.ControlContainer": {
+     "padding": [
+      10,
+      0,
+      20,
+      0
+     ]
+    },
+    "CountrySelect.SingleValue": {
+     "display": "flex",
+     "alignItems": "center"
+    },
+    "FlagContainer": {
+     "fontSize": 40,
+     "margin": [
+      0,
+      0,
+      12,
+      0
+     ],
+     "size": "large",
+     "iso": "US",
+     "dataIso": "US",
+     "text": "🇺🇸"
+    },
+    "CountrySelect.Input": {
+     "width": 0
+    },
+    "CountrySelect.IconsContainer": {
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "DialCode": {
+     "display": "flex",
+     "alignItems": "center",
+     "margin": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "text": "+1"
+    },
+    "Input.Input": {
+     "padding": [
+      4,
+      14,
+      14,
+      14
+     ]
+    }
+   },
+   "input": {
+    "ariaLabel": "Please enter a phone number without the country dial code.",
+    "autoComplete": "tel-national",
+    "inputMode": "tel",
+    "type": "text",
+    "value": "",
+    "clearable": true,
+    "placeholder": null,
+    "size": "large",
+    "error": false,
+    "positive": false,
+    "disabled": false,
+    "required": false,
+    "id": null,
+    "name": null
+   },
+   "select": {
+    "ariaLabel": "Select country",
+    "clearable": false,
+    "searchable": null,
+    "size": "large",
+    "error": false,
+    "positive": false,
+    "required": false,
+    "disabled": false,
+    "value": [
+     "US"
+    ],
+    "options": 241,
+    "maxDropdownHeight": "400px"
+   },
+   "popover": {
+    "placement": "bottomLeft",
+    "focusLock": false
+   }
+  },
+  {
+   "case": "positive",
+   "positive": true,
+   "country": "US",
+   "parts": [
+    "Root",
+    "CountrySelect",
+    "CountrySelect.Popover",
+    "CountrySelect.Root",
+    "CountrySelect.ControlContainer",
+    "CountrySelect.ValueContainer",
+    "CountrySelect.SingleValue",
+    "FlagContainer",
+    "CountrySelect.InputContainer",
+    "CountrySelect.Input",
+    "CountrySelect.IconsContainer",
+    "CountrySelect.SelectArrow",
+    "Input",
+    "Input.Root",
+    "Input.InputContainer",
+    "Input.Before",
+    "DialCode",
+    "Input.Input",
+    "Input.After"
+   ],
+   "styles": {
+    "Root": {
+     "display": "flex"
+    },
+    "CountrySelect.Root": {
+     "width": "auto",
+     "display": "inline-block",
+     "margin": [
+      0,
+      0,
+      8,
+      0
+     ]
+    },
+    "CountrySelect.ControlContainer": {
+     "padding": [
+      6,
+      0,
+      16,
+      0
+     ]
+    },
+    "CountrySelect.SingleValue": {
+     "display": "flex",
+     "alignItems": "center"
+    },
+    "FlagContainer": {
+     "fontSize": 32,
+     "margin": [
+      0,
+      0,
+      10,
+      0
+     ],
+     "size": "default",
+     "iso": "US",
+     "dataIso": "US",
+     "text": "🇺🇸"
+    },
+    "CountrySelect.Input": {
+     "width": 0
+    },
+    "CountrySelect.IconsContainer": {
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "DialCode": {
+     "display": "flex",
+     "alignItems": "center",
+     "margin": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "text": "+1"
+    },
+    "Input.Input": {
+     "padding": [
+      4,
+      10,
+      14,
+      10
+     ]
+    }
+   },
+   "input": {
+    "ariaLabel": "Please enter a phone number without the country dial code.",
+    "autoComplete": "tel-national",
+    "inputMode": "tel",
+    "type": "text",
+    "value": "",
+    "clearable": true,
+    "placeholder": null,
+    "size": "default",
+    "error": false,
+    "positive": true,
+    "disabled": false,
+    "required": false,
+    "id": null,
+    "name": null
+   },
+   "select": {
+    "ariaLabel": "Select country",
+    "clearable": false,
+    "searchable": null,
+    "size": "default",
+    "error": false,
+    "positive": true,
+    "required": false,
+    "disabled": false,
+    "value": [
+     "US"
+    ],
+    "options": 241,
+    "maxDropdownHeight": "400px"
+   },
+   "popover": {
+    "placement": "bottomLeft",
+    "focusLock": false
+   }
+  },
+  {
+   "case": "error",
+   "error": true,
+   "country": "US",
+   "parts": [
+    "Root",
+    "CountrySelect",
+    "CountrySelect.Popover",
+    "CountrySelect.Root",
+    "CountrySelect.ControlContainer",
+    "CountrySelect.ValueContainer",
+    "CountrySelect.SingleValue",
+    "FlagContainer",
+    "CountrySelect.InputContainer",
+    "CountrySelect.Input",
+    "CountrySelect.IconsContainer",
+    "CountrySelect.SelectArrow",
+    "Input",
+    "Input.Root",
+    "Input.InputContainer",
+    "Input.Before",
+    "DialCode",
+    "Input.Input",
+    "Input.After"
+   ],
+   "styles": {
+    "Root": {
+     "display": "flex"
+    },
+    "CountrySelect.Root": {
+     "width": "auto",
+     "display": "inline-block",
+     "margin": [
+      0,
+      0,
+      8,
+      0
+     ]
+    },
+    "CountrySelect.ControlContainer": {
+     "padding": [
+      6,
+      0,
+      16,
+      0
+     ]
+    },
+    "CountrySelect.SingleValue": {
+     "display": "flex",
+     "alignItems": "center"
+    },
+    "FlagContainer": {
+     "fontSize": 32,
+     "margin": [
+      0,
+      0,
+      10,
+      0
+     ],
+     "size": "default",
+     "iso": "US",
+     "dataIso": "US",
+     "text": "🇺🇸"
+    },
+    "CountrySelect.Input": {
+     "width": 0
+    },
+    "CountrySelect.IconsContainer": {
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "DialCode": {
+     "display": "flex",
+     "alignItems": "center",
+     "margin": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "text": "+1"
+    },
+    "Input.Input": {
+     "padding": [
+      4,
+      10,
+      14,
+      10
+     ]
+    }
+   },
+   "input": {
+    "ariaLabel": "Please enter a phone number without the country dial code.",
+    "autoComplete": "tel-national",
+    "inputMode": "tel",
+    "type": "text",
+    "value": "",
+    "clearable": true,
+    "placeholder": null,
+    "size": "default",
+    "error": true,
+    "positive": false,
+    "disabled": false,
+    "required": false,
+    "id": null,
+    "name": null
+   },
+   "select": {
+    "ariaLabel": "Select country",
+    "clearable": false,
+    "searchable": null,
+    "size": "default",
+    "error": true,
+    "positive": false,
+    "required": false,
+    "disabled": false,
+    "value": [
+     "US"
+    ],
+    "options": 241,
+    "maxDropdownHeight": "400px"
+   },
+   "popover": {
+    "placement": "bottomLeft",
+    "focusLock": false
+   }
+  },
+  {
+   "case": "disabled",
+   "disabled": true,
+   "country": "US",
+   "parts": [
+    "Root",
+    "CountrySelect",
+    "CountrySelect.Popover",
+    "CountrySelect.Root",
+    "CountrySelect.ControlContainer",
+    "CountrySelect.ValueContainer",
+    "CountrySelect.SingleValue",
+    "FlagContainer",
+    "CountrySelect.InputContainer",
+    "CountrySelect.Input",
+    "CountrySelect.IconsContainer",
+    "CountrySelect.SelectArrow",
+    "Input",
+    "Input.Root",
+    "Input.InputContainer",
+    "Input.Before",
+    "DialCode",
+    "Input.Input",
+    "Input.After"
+   ],
+   "styles": {
+    "Root": {
+     "display": "flex"
+    },
+    "CountrySelect.Root": {
+     "width": "auto",
+     "display": "inline-block",
+     "margin": [
+      0,
+      0,
+      8,
+      0
+     ]
+    },
+    "CountrySelect.ControlContainer": {
+     "padding": [
+      6,
+      0,
+      16,
+      0
+     ]
+    },
+    "CountrySelect.SingleValue": {
+     "display": "flex",
+     "alignItems": "center"
+    },
+    "FlagContainer": {
+     "fontSize": 32,
+     "margin": [
+      0,
+      0,
+      10,
+      0
+     ],
+     "size": "default",
+     "iso": "US",
+     "dataIso": "US",
+     "text": "🇺🇸"
+    },
+    "CountrySelect.Input": {
+     "width": 0
+    },
+    "CountrySelect.IconsContainer": {
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "DialCode": {
+     "display": "flex",
+     "alignItems": "center",
+     "margin": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "text": "+1"
+    },
+    "Input.Input": {
+     "padding": [
+      4,
+      10,
+      14,
+      10
+     ]
+    }
+   },
+   "input": {
+    "ariaLabel": "Please enter a phone number without the country dial code.",
+    "autoComplete": "tel-national",
+    "inputMode": "tel",
+    "type": "text",
+    "value": "",
+    "clearable": true,
+    "placeholder": null,
+    "size": "default",
+    "error": false,
+    "positive": false,
+    "disabled": true,
+    "required": false,
+    "id": null,
+    "name": null
+   },
+   "select": {
+    "ariaLabel": "Select country",
+    "clearable": false,
+    "searchable": null,
+    "size": "default",
+    "error": false,
+    "positive": false,
+    "required": false,
+    "disabled": true,
+    "value": [
+     "US"
+    ],
+    "options": 241,
+    "maxDropdownHeight": "400px"
+   },
+   "popover": {
+    "placement": "bottomLeft",
+    "focusLock": false
+   }
+  },
+  {
+   "case": "a country and a text",
+   "country": "GB",
+   "text": "7700 900123",
+   "parts": [
+    "Root",
+    "CountrySelect",
+    "CountrySelect.Popover",
+    "CountrySelect.Root",
+    "CountrySelect.ControlContainer",
+    "CountrySelect.ValueContainer",
+    "CountrySelect.SingleValue",
+    "FlagContainer",
+    "CountrySelect.InputContainer",
+    "CountrySelect.Input",
+    "CountrySelect.IconsContainer",
+    "CountrySelect.SelectArrow",
+    "Input",
+    "Input.Root",
+    "Input.InputContainer",
+    "Input.Before",
+    "DialCode",
+    "Input.Input",
+    "Input.ClearIconContainer",
+    "Input.ClearIcon",
+    "Input.After"
+   ],
+   "styles": {
+    "Root": {
+     "display": "flex"
+    },
+    "CountrySelect.Root": {
+     "width": "auto",
+     "display": "inline-block",
+     "margin": [
+      0,
+      0,
+      8,
+      0
+     ]
+    },
+    "CountrySelect.ControlContainer": {
+     "padding": [
+      6,
+      0,
+      16,
+      0
+     ]
+    },
+    "CountrySelect.SingleValue": {
+     "display": "flex",
+     "alignItems": "center"
+    },
+    "FlagContainer": {
+     "fontSize": 32,
+     "margin": [
+      0,
+      0,
+      10,
+      0
+     ],
+     "size": "default",
+     "iso": "GB",
+     "dataIso": "GB",
+     "text": "🇬🇧"
+    },
+    "CountrySelect.Input": {
+     "width": 0
+    },
+    "CountrySelect.IconsContainer": {
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "DialCode": {
+     "display": "flex",
+     "alignItems": "center",
+     "margin": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "text": "+44"
+    },
+    "Input.Input": {
+     "padding": [
+      4,
+      10,
+      14,
+      10
+     ]
+    }
+   },
+   "input": {
+    "ariaLabel": "Please enter a phone number without the country dial code.",
+    "autoComplete": "tel-national",
+    "inputMode": "tel",
+    "type": "text",
+    "value": "7700 900123",
+    "clearable": true,
+    "placeholder": null,
+    "size": "default",
+    "error": false,
+    "positive": false,
+    "disabled": false,
+    "required": false,
+    "id": null,
+    "name": null
+   },
+   "select": {
+    "ariaLabel": "Select country",
+    "clearable": false,
+    "searchable": null,
+    "size": "default",
+    "error": false,
+    "positive": false,
+    "required": false,
+    "disabled": false,
+    "value": [
+     "GB"
+    ],
+    "options": 241,
+    "maxDropdownHeight": "400px"
+   },
+   "popover": {
+    "placement": "bottomLeft",
+    "focusLock": false
+   }
+  },
+  {
+   "case": "a placeholder, required, not clearable",
+   "placeholder": "(201) 555-0123",
+   "required": true,
+   "clearable": false,
+   "country": "US",
+   "parts": [
+    "Root",
+    "CountrySelect",
+    "CountrySelect.Popover",
+    "CountrySelect.Root",
+    "CountrySelect.ControlContainer",
+    "CountrySelect.ValueContainer",
+    "CountrySelect.SingleValue",
+    "FlagContainer",
+    "CountrySelect.InputContainer",
+    "CountrySelect.Input",
+    "CountrySelect.IconsContainer",
+    "CountrySelect.SelectArrow",
+    "Input",
+    "Input.Root",
+    "Input.InputContainer",
+    "Input.Before",
+    "DialCode",
+    "Input.Input",
+    "Input.After"
+   ],
+   "styles": {
+    "Root": {
+     "display": "flex"
+    },
+    "CountrySelect.Root": {
+     "width": "auto",
+     "display": "inline-block",
+     "margin": [
+      0,
+      0,
+      8,
+      0
+     ]
+    },
+    "CountrySelect.ControlContainer": {
+     "padding": [
+      6,
+      0,
+      16,
+      0
+     ]
+    },
+    "CountrySelect.SingleValue": {
+     "display": "flex",
+     "alignItems": "center"
+    },
+    "FlagContainer": {
+     "fontSize": 32,
+     "margin": [
+      0,
+      0,
+      10,
+      0
+     ],
+     "size": "default",
+     "iso": "US",
+     "dataIso": "US",
+     "text": "🇺🇸"
+    },
+    "CountrySelect.Input": {
+     "width": 0
+    },
+    "CountrySelect.IconsContainer": {
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "DialCode": {
+     "display": "flex",
+     "alignItems": "center",
+     "margin": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "text": "+1"
+    },
+    "Input.Input": {
+     "padding": [
+      4,
+      10,
+      14,
+      10
+     ]
+    }
+   },
+   "input": {
+    "ariaLabel": "Please enter a phone number without the country dial code.",
+    "autoComplete": "tel-national",
+    "inputMode": "tel",
+    "type": "text",
+    "value": "",
+    "clearable": false,
+    "placeholder": "(201) 555-0123",
+    "size": "default",
+    "error": false,
+    "positive": false,
+    "disabled": false,
+    "required": false,
+    "id": null,
+    "name": null
+   },
+   "select": {
+    "ariaLabel": "Select country",
+    "clearable": false,
+    "searchable": null,
+    "size": "default",
+    "error": false,
+    "positive": false,
+    "required": true,
+    "disabled": false,
+    "value": [
+     "US"
+    ],
+    "options": 241,
+    "maxDropdownHeight": "400px"
+   },
+   "popover": {
+    "placement": "bottomLeft",
+    "focusLock": false
+   }
+  },
+  {
+   "case": "named",
+   "aria-label": "Mobile",
+   "id": "phone",
+   "name": "tel",
+   "country": "US",
+   "parts": [
+    "Root",
+    "CountrySelect",
+    "CountrySelect.Popover",
+    "CountrySelect.Root",
+    "CountrySelect.ControlContainer",
+    "CountrySelect.ValueContainer",
+    "CountrySelect.SingleValue",
+    "FlagContainer",
+    "CountrySelect.InputContainer",
+    "CountrySelect.Input",
+    "CountrySelect.IconsContainer",
+    "CountrySelect.SelectArrow",
+    "Input",
+    "Input.Root",
+    "Input.InputContainer",
+    "Input.Before",
+    "DialCode",
+    "Input.Input",
+    "Input.After"
+   ],
+   "styles": {
+    "Root": {
+     "display": "flex"
+    },
+    "CountrySelect.Root": {
+     "width": "auto",
+     "display": "inline-block",
+     "margin": [
+      0,
+      0,
+      8,
+      0
+     ]
+    },
+    "CountrySelect.ControlContainer": {
+     "padding": [
+      6,
+      0,
+      16,
+      0
+     ]
+    },
+    "CountrySelect.SingleValue": {
+     "display": "flex",
+     "alignItems": "center"
+    },
+    "FlagContainer": {
+     "fontSize": 32,
+     "margin": [
+      0,
+      0,
+      10,
+      0
+     ],
+     "size": "default",
+     "iso": "US",
+     "dataIso": "US",
+     "text": "🇺🇸"
+    },
+    "CountrySelect.Input": {
+     "width": 0
+    },
+    "CountrySelect.IconsContainer": {
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "DialCode": {
+     "display": "flex",
+     "alignItems": "center",
+     "margin": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "text": "+1"
+    },
+    "Input.Input": {
+     "padding": [
+      4,
+      10,
+      14,
+      10
+     ]
+    }
+   },
+   "input": {
+    "ariaLabel": "Mobile",
+    "autoComplete": "tel-national",
+    "inputMode": "tel",
+    "type": "text",
+    "value": "",
+    "clearable": true,
+    "placeholder": null,
+    "size": "default",
+    "error": false,
+    "positive": false,
+    "disabled": false,
+    "required": false,
+    "id": "phone",
+    "name": "tel"
+   },
+   "select": {
+    "ariaLabel": "Select country",
+    "clearable": false,
+    "searchable": null,
+    "size": "default",
+    "error": false,
+    "positive": false,
+    "required": false,
+    "disabled": false,
+    "value": [
+     "US"
+    ],
+    "options": 241,
+    "maxDropdownHeight": "400px"
+   },
+   "popover": {
+    "placement": "bottomLeft",
+    "focusLock": false
+   }
+  },
+  {
+   "case": "the dropdown",
+   "dropdown": {
+    "container": {
+     "width": "400px",
+     "maxWidth": "calc(100vw - 10px)"
+    },
+    "list": {
+     "maxHeight": "400px",
+     "padding": [
+      0,
+      8,
+      0,
+      8
+     ],
+     "height": null
+    },
+    "options": [
+     {
+      "index": 0,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "AF",
+        "role": "option",
+        "highlighted": false
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "AF",
+        "dataIso": "AF",
+        "text": "🇦🇫"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "Afghanistan (‫افغانستان‬‎)"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+93"
+       }
+      }
+     },
+     {
+      "index": 1,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "AL",
+        "role": "option",
+        "highlighted": false
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "AL",
+        "dataIso": "AL",
+        "text": "🇦🇱"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "Albania (Shqipëri)"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+355"
+       }
+      }
+     },
+     {
+      "index": 2,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "DZ",
+        "role": "option",
+        "highlighted": false
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "DZ",
+        "dataIso": "DZ",
+        "text": "🇩🇿"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "Algeria (‫الجزائر‬‎)"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+213"
+       }
+      }
+     },
+     {
+      "index": 229,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "US",
+        "role": "option",
+        "highlighted": true
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "US",
+        "dataIso": "US",
+        "text": "🇺🇸"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "United States"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+1"
+       }
+      }
+     },
+     {
+      "index": 240,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "AX",
+        "role": "option",
+        "highlighted": false
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "AX",
+        "dataIso": "AX",
+        "text": "🇦🇽"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "Åland Islands"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+358"
+       }
+      }
+     }
+    ]
+   },
+   "country": "US",
+   "parts": [
+    "Root",
+    "CountrySelect",
+    "CountrySelect.Popover",
+    "CountrySelect.Root",
+    "CountrySelect.ControlContainer",
+    "CountrySelect.ValueContainer",
+    "CountrySelect.SingleValue",
+    "FlagContainer",
+    "CountrySelect.InputContainer",
+    "CountrySelect.Input",
+    "CountrySelect.IconsContainer",
+    "CountrySelect.SelectArrow",
+    "Input",
+    "Input.Root",
+    "Input.InputContainer",
+    "Input.Before",
+    "DialCode",
+    "Input.Input",
+    "Input.After"
+   ],
+   "styles": {
+    "Root": {
+     "display": "flex"
+    },
+    "CountrySelect.Root": {
+     "width": "auto",
+     "display": "inline-block",
+     "margin": [
+      0,
+      0,
+      8,
+      0
+     ]
+    },
+    "CountrySelect.ControlContainer": {
+     "padding": [
+      6,
+      0,
+      16,
+      0
+     ]
+    },
+    "CountrySelect.SingleValue": {
+     "display": "flex",
+     "alignItems": "center"
+    },
+    "FlagContainer": {
+     "fontSize": 32,
+     "margin": [
+      0,
+      0,
+      10,
+      0
+     ],
+     "size": "default",
+     "iso": "US",
+     "dataIso": "US",
+     "text": "🇺🇸"
+    },
+    "CountrySelect.Input": {
+     "width": 0
+    },
+    "CountrySelect.IconsContainer": {
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "DialCode": {
+     "display": "flex",
+     "alignItems": "center",
+     "margin": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "text": "+1"
+    },
+    "Input.Input": {
+     "padding": [
+      4,
+      10,
+      14,
+      10
+     ]
+    }
+   },
+   "input": {
+    "ariaLabel": "Please enter a phone number without the country dial code.",
+    "autoComplete": "tel-national",
+    "inputMode": "tel",
+    "type": "text",
+    "value": "",
+    "clearable": true,
+    "placeholder": null,
+    "size": "default",
+    "error": false,
+    "positive": false,
+    "disabled": false,
+    "required": false,
+    "id": null,
+    "name": null
+   },
+   "select": {
+    "ariaLabel": "Select country",
+    "clearable": false,
+    "searchable": null,
+    "size": "default",
+    "error": false,
+    "positive": false,
+    "required": false,
+    "disabled": false,
+    "value": [
+     "US"
+    ],
+    "options": 241,
+    "maxDropdownHeight": "400px"
+   },
+   "popover": {
+    "placement": "bottomLeft",
+    "focusLock": false
+   },
+   "menu": {
+    "highlightedIndex": 229,
+    "isFocused": true,
+    "items": 241
+   }
+  },
+  {
+   "case": "the dropdown, large, a country",
+   "dropdown": {
+    "container": {
+     "width": "400px",
+     "maxWidth": "calc(100vw - 10px)"
+    },
+    "list": {
+     "maxHeight": "400px",
+     "padding": [
+      0,
+      8,
+      0,
+      8
+     ],
+     "height": null
+    },
+    "options": [
+     {
+      "index": 0,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "AF",
+        "role": "option",
+        "highlighted": false
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "AF",
+        "dataIso": "AF",
+        "text": "🇦🇫"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "Afghanistan (‫افغانستان‬‎)"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+93"
+       }
+      }
+     },
+     {
+      "index": 1,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "AL",
+        "role": "option",
+        "highlighted": false
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "AL",
+        "dataIso": "AL",
+        "text": "🇦🇱"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "Albania (Shqipëri)"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+355"
+       }
+      }
+     },
+     {
+      "index": 2,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "DZ",
+        "role": "option",
+        "highlighted": false
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "DZ",
+        "dataIso": "DZ",
+        "text": "🇩🇿"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "Algeria (‫الجزائر‬‎)"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+213"
+       }
+      }
+     },
+     {
+      "index": 239,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "ZW",
+        "role": "option",
+        "highlighted": true
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "ZW",
+        "dataIso": "ZW",
+        "text": "🇿🇼"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "Zimbabwe"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+263"
+       }
+      }
+     },
+     {
+      "index": 240,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "AX",
+        "role": "option",
+        "highlighted": false
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "AX",
+        "dataIso": "AX",
+        "text": "🇦🇽"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "Åland Islands"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+358"
+       }
+      }
+     }
+    ]
+   },
+   "size": "large",
+   "country": "ZW",
+   "parts": [
+    "Root",
+    "CountrySelect",
+    "CountrySelect.Popover",
+    "CountrySelect.Root",
+    "CountrySelect.ControlContainer",
+    "CountrySelect.ValueContainer",
+    "CountrySelect.SingleValue",
+    "FlagContainer",
+    "CountrySelect.InputContainer",
+    "CountrySelect.Input",
+    "CountrySelect.IconsContainer",
+    "CountrySelect.SelectArrow",
+    "Input",
+    "Input.Root",
+    "Input.InputContainer",
+    "Input.Before",
+    "DialCode",
+    "Input.Input",
+    "Input.After"
+   ],
+   "styles": {
+    "Root": {
+     "display": "flex"
+    },
+    "CountrySelect.Root": {
+     "width": "auto",
+     "display": "inline-block",
+     "margin": [
+      0,
+      0,
+      8,
+      0
+     ]
+    },
+    "CountrySelect.ControlContainer": {
+     "padding": [
+      10,
+      0,
+      20,
+      0
+     ]
+    },
+    "CountrySelect.SingleValue": {
+     "display": "flex",
+     "alignItems": "center"
+    },
+    "FlagContainer": {
+     "fontSize": 40,
+     "margin": [
+      0,
+      0,
+      12,
+      0
+     ],
+     "size": "large",
+     "iso": "ZW",
+     "dataIso": "ZW",
+     "text": "🇿🇼"
+    },
+    "CountrySelect.Input": {
+     "width": 0
+    },
+    "CountrySelect.IconsContainer": {
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "DialCode": {
+     "display": "flex",
+     "alignItems": "center",
+     "margin": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "text": "+263"
+    },
+    "Input.Input": {
+     "padding": [
+      4,
+      14,
+      14,
+      14
+     ]
+    }
+   },
+   "input": {
+    "ariaLabel": "Please enter a phone number without the country dial code.",
+    "autoComplete": "tel-national",
+    "inputMode": "tel",
+    "type": "text",
+    "value": "",
+    "clearable": true,
+    "placeholder": null,
+    "size": "large",
+    "error": false,
+    "positive": false,
+    "disabled": false,
+    "required": false,
+    "id": null,
+    "name": null
+   },
+   "select": {
+    "ariaLabel": "Select country",
+    "clearable": false,
+    "searchable": null,
+    "size": "large",
+    "error": false,
+    "positive": false,
+    "required": false,
+    "disabled": false,
+    "value": [
+     "ZW"
+    ],
+    "options": 241,
+    "maxDropdownHeight": "400px"
+   },
+   "popover": {
+    "placement": "bottomLeft",
+    "focusLock": false
+   },
+   "menu": {
+    "highlightedIndex": 239,
+    "isFocused": true,
+    "items": 241
+   }
+  },
+  {
+   "case": "the dropdown, mapIsoToLabel",
+   "dropdown": {
+    "container": {
+     "width": "400px",
+     "maxWidth": "calc(100vw - 10px)"
+    },
+    "list": {
+     "maxHeight": "400px",
+     "padding": [
+      0,
+      8,
+      0,
+      8
+     ],
+     "height": null
+    },
+    "options": [
+     {
+      "index": 0,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "AF",
+        "role": "option",
+        "highlighted": false
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "AF",
+        "dataIso": "AF",
+        "text": "🇦🇫"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "🇦🇫"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+93"
+       }
+      }
+     },
+     {
+      "index": 1,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "AL",
+        "role": "option",
+        "highlighted": false
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "AL",
+        "dataIso": "AL",
+        "text": "🇦🇱"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "🇦🇱"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+355"
+       }
+      }
+     },
+     {
+      "index": 2,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "DZ",
+        "role": "option",
+        "highlighted": false
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "DZ",
+        "dataIso": "DZ",
+        "text": "🇩🇿"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "🇩🇿"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+213"
+       }
+      }
+     },
+     {
+      "index": 229,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "US",
+        "role": "option",
+        "highlighted": true
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "US",
+        "dataIso": "US",
+        "text": "🇺🇸"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "🇺🇸"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+1"
+       }
+      }
+     },
+     {
+      "index": 240,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "AX",
+        "role": "option",
+        "highlighted": false
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "AX",
+        "dataIso": "AX",
+        "text": "🇦🇽"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "🇦🇽"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+358"
+       }
+      }
+     }
+    ]
+   },
+   "mapIsoToLabel": "emoji",
+   "country": "US",
+   "parts": [
+    "Root",
+    "CountrySelect",
+    "CountrySelect.Popover",
+    "CountrySelect.Root",
+    "CountrySelect.ControlContainer",
+    "CountrySelect.ValueContainer",
+    "CountrySelect.SingleValue",
+    "FlagContainer",
+    "CountrySelect.InputContainer",
+    "CountrySelect.Input",
+    "CountrySelect.IconsContainer",
+    "CountrySelect.SelectArrow",
+    "Input",
+    "Input.Root",
+    "Input.InputContainer",
+    "Input.Before",
+    "DialCode",
+    "Input.Input",
+    "Input.After"
+   ],
+   "styles": {
+    "Root": {
+     "display": "flex"
+    },
+    "CountrySelect.Root": {
+     "width": "auto",
+     "display": "inline-block",
+     "margin": [
+      0,
+      0,
+      8,
+      0
+     ]
+    },
+    "CountrySelect.ControlContainer": {
+     "padding": [
+      6,
+      0,
+      16,
+      0
+     ]
+    },
+    "CountrySelect.SingleValue": {
+     "display": "flex",
+     "alignItems": "center"
+    },
+    "FlagContainer": {
+     "fontSize": 32,
+     "margin": [
+      0,
+      0,
+      10,
+      0
+     ],
+     "size": "default",
+     "iso": "US",
+     "dataIso": "US",
+     "text": "🇺🇸"
+    },
+    "CountrySelect.Input": {
+     "width": 0
+    },
+    "CountrySelect.IconsContainer": {
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "DialCode": {
+     "display": "flex",
+     "alignItems": "center",
+     "margin": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "text": "+1"
+    },
+    "Input.Input": {
+     "padding": [
+      4,
+      10,
+      14,
+      10
+     ]
+    }
+   },
+   "input": {
+    "ariaLabel": "Please enter a phone number without the country dial code.",
+    "autoComplete": "tel-national",
+    "inputMode": "tel",
+    "type": "text",
+    "value": "",
+    "clearable": true,
+    "placeholder": null,
+    "size": "default",
+    "error": false,
+    "positive": false,
+    "disabled": false,
+    "required": false,
+    "id": null,
+    "name": null
+   },
+   "select": {
+    "ariaLabel": "Select country",
+    "clearable": false,
+    "searchable": null,
+    "size": "default",
+    "error": false,
+    "positive": false,
+    "required": false,
+    "disabled": false,
+    "value": [
+     "US"
+    ],
+    "options": 241,
+    "maxDropdownHeight": "400px"
+   },
+   "popover": {
+    "placement": "bottomLeft",
+    "focusLock": false
+   },
+   "menu": {
+    "highlightedIndex": 229,
+    "isFocused": true,
+    "items": 241
+   }
+  },
+  {
+   "case": "PhoneInputLite, seven countries",
+   "dropdown": {
+    "container": {
+     "width": "400px",
+     "maxWidth": "calc(100vw - 10px)"
+    },
+    "list": {
+     "maxHeight": "400px",
+     "padding": [
+      0,
+      8,
+      0,
+      8
+     ],
+     "height": null
+    },
+    "options": [
+     {
+      "index": 0,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "AF",
+        "role": "option",
+        "highlighted": true
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "AF",
+        "dataIso": "AF",
+        "text": "🇦🇫"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "Afghanistan (‫افغانستان‬‎)"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+93"
+       }
+      }
+     },
+     {
+      "index": 1,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "AL",
+        "role": "option",
+        "highlighted": false
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "AL",
+        "dataIso": "AL",
+        "text": "🇦🇱"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "Albania (Shqipëri)"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+355"
+       }
+      }
+     },
+     {
+      "index": 2,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "DZ",
+        "role": "option",
+        "highlighted": false
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "DZ",
+        "dataIso": "DZ",
+        "text": "🇩🇿"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "Algeria (‫الجزائر‬‎)"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+213"
+       }
+      }
+     },
+     {
+      "index": 6,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "AI",
+        "role": "option",
+        "highlighted": false
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "AI",
+        "dataIso": "AI",
+        "text": "🇦🇮"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "Anguilla"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+1264"
+       }
+      }
+     }
+    ]
+   },
+   "country": "AF",
+   "countries": [
+    "AF",
+    "AL",
+    "DZ",
+    "AS",
+    "AD",
+    "AO",
+    "AI"
+   ],
+   "parts": [
+    "Root",
+    "CountrySelect",
+    "CountrySelect.Popover",
+    "CountrySelect.Root",
+    "CountrySelect.ControlContainer",
+    "CountrySelect.ValueContainer",
+    "CountrySelect.SingleValue",
+    "FlagContainer",
+    "CountrySelect.InputContainer",
+    "CountrySelect.Input",
+    "CountrySelect.IconsContainer",
+    "CountrySelect.SelectArrow",
+    "Input",
+    "Input.Root",
+    "Input.InputContainer",
+    "Input.Before",
+    "DialCode",
+    "Input.Input",
+    "Input.After"
+   ],
+   "styles": {
+    "Root": {
+     "display": "flex"
+    },
+    "CountrySelect.Root": {
+     "width": "auto",
+     "display": "inline-block",
+     "margin": [
+      0,
+      0,
+      8,
+      0
+     ]
+    },
+    "CountrySelect.ControlContainer": {
+     "padding": [
+      6,
+      0,
+      16,
+      0
+     ]
+    },
+    "CountrySelect.SingleValue": {
+     "display": "flex",
+     "alignItems": "center"
+    },
+    "FlagContainer": {
+     "fontSize": 32,
+     "margin": [
+      0,
+      0,
+      10,
+      0
+     ],
+     "size": "default",
+     "iso": "AF",
+     "dataIso": "AF",
+     "text": "🇦🇫"
+    },
+    "CountrySelect.Input": {
+     "width": 0
+    },
+    "CountrySelect.IconsContainer": {
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "DialCode": {
+     "display": "flex",
+     "alignItems": "center",
+     "margin": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "text": "+93"
+    },
+    "Input.Input": {
+     "padding": [
+      4,
+      10,
+      14,
+      10
+     ]
+    }
+   },
+   "input": {
+    "ariaLabel": "Please enter a phone number without the country dial code.",
+    "autoComplete": "tel-national",
+    "inputMode": "tel",
+    "type": "text",
+    "value": "",
+    "clearable": true,
+    "placeholder": null,
+    "size": "default",
+    "error": false,
+    "positive": false,
+    "disabled": false,
+    "required": false,
+    "id": null,
+    "name": null
+   },
+   "select": {
+    "ariaLabel": "Select country",
+    "clearable": false,
+    "searchable": null,
+    "size": "default",
+    "error": false,
+    "positive": false,
+    "required": false,
+    "disabled": false,
+    "value": [
+     "AF"
+    ],
+    "options": 7,
+    "maxDropdownHeight": "400px"
+   },
+   "popover": {
+    "placement": "bottomLeft",
+    "focusLock": false
+   },
+   "menu": {
+    "highlightedIndex": 0,
+    "isFocused": true,
+    "items": 7
+   }
+  },
+  {
+   "case": "the dropdown, a max height and width",
+   "dropdown": {
+    "container": {
+     "width": "250px",
+     "maxWidth": "calc(100vw - 10px)"
+    },
+    "list": {
+     "maxHeight": "100px",
+     "padding": [
+      0,
+      8,
+      0,
+      8
+     ],
+     "height": null
+    },
+    "options": [
+     {
+      "index": 0,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "AF",
+        "role": "option",
+        "highlighted": false
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "AF",
+        "dataIso": "AF",
+        "text": "🇦🇫"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "Afghanistan (‫افغانستان‬‎)"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+93"
+       }
+      }
+     },
+     {
+      "index": 1,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "AL",
+        "role": "option",
+        "highlighted": false
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "AL",
+        "dataIso": "AL",
+        "text": "🇦🇱"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "Albania (Shqipëri)"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+355"
+       }
+      }
+     },
+     {
+      "index": 2,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "DZ",
+        "role": "option",
+        "highlighted": false
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "DZ",
+        "dataIso": "DZ",
+        "text": "🇩🇿"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "Algeria (‫الجزائر‬‎)"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+213"
+       }
+      }
+     },
+     {
+      "index": 229,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "US",
+        "role": "option",
+        "highlighted": true
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "US",
+        "dataIso": "US",
+        "text": "🇺🇸"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "United States"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+1"
+       }
+      }
+     },
+     {
+      "index": 240,
+      "parts": [
+       "CountrySelect.DropdownListItem",
+       "CountrySelect.OptionContent",
+       "CountrySelectDropdownFlagColumn",
+       "FlagContainer",
+       "CountrySelectDropdownNameColumn",
+       "CountrySelectDropdownDialcodeColumn"
+      ],
+      "styles": {
+       "CountrySelect.DropdownListItem": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "height": 42,
+        "iso": "AX",
+        "role": "option",
+        "highlighted": false
+       },
+       "CountrySelect.OptionContent": {
+        "component": "DropdownOptionContent"
+       },
+       "CountrySelectDropdownFlagColumn": {
+        "display": "flex",
+        "alignItems": "center",
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ]
+       },
+       "FlagContainer": {
+        "fontSize": 32,
+        "margin": [
+         0,
+         0,
+         10,
+         0
+        ],
+        "size": null,
+        "iso": "AX",
+        "dataIso": "AX",
+        "text": "🇦🇽"
+       },
+       "CountrySelectDropdownNameColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         16,
+         0,
+         0,
+         0
+        ],
+        "text": "Åland Islands"
+       },
+       "CountrySelectDropdownDialcodeColumn": {
+        "display": null,
+        "alignItems": null,
+        "margin": [
+         null,
+         0,
+         0,
+         0
+        ],
+        "padding": [
+         0,
+         0,
+         16,
+         0
+        ],
+        "marginLeftAuto": true,
+        "text": "+358"
+       }
+      }
+     }
+    ]
+   },
+   "maxDropdownHeight": "100px",
+   "maxDropdownWidth": "250px",
+   "country": "US",
+   "parts": [
+    "Root",
+    "CountrySelect",
+    "CountrySelect.Popover",
+    "CountrySelect.Root",
+    "CountrySelect.ControlContainer",
+    "CountrySelect.ValueContainer",
+    "CountrySelect.SingleValue",
+    "FlagContainer",
+    "CountrySelect.InputContainer",
+    "CountrySelect.Input",
+    "CountrySelect.IconsContainer",
+    "CountrySelect.SelectArrow",
+    "Input",
+    "Input.Root",
+    "Input.InputContainer",
+    "Input.Before",
+    "DialCode",
+    "Input.Input",
+    "Input.After"
+   ],
+   "styles": {
+    "Root": {
+     "display": "flex"
+    },
+    "CountrySelect.Root": {
+     "width": "auto",
+     "display": "inline-block",
+     "margin": [
+      0,
+      0,
+      8,
+      0
+     ]
+    },
+    "CountrySelect.ControlContainer": {
+     "padding": [
+      6,
+      0,
+      16,
+      0
+     ]
+    },
+    "CountrySelect.SingleValue": {
+     "display": "flex",
+     "alignItems": "center"
+    },
+    "FlagContainer": {
+     "fontSize": 32,
+     "margin": [
+      0,
+      0,
+      10,
+      0
+     ],
+     "size": "default",
+     "iso": "US",
+     "dataIso": "US",
+     "text": "🇺🇸"
+    },
+    "CountrySelect.Input": {
+     "width": 0
+    },
+    "CountrySelect.IconsContainer": {
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "DialCode": {
+     "display": "flex",
+     "alignItems": "center",
+     "margin": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "padding": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "text": "+1"
+    },
+    "Input.Input": {
+     "padding": [
+      4,
+      10,
+      14,
+      10
+     ]
+    }
+   },
+   "input": {
+    "ariaLabel": "Please enter a phone number without the country dial code.",
+    "autoComplete": "tel-national",
+    "inputMode": "tel",
+    "type": "text",
+    "value": "",
+    "clearable": true,
+    "placeholder": null,
+    "size": "default",
+    "error": false,
+    "positive": false,
+    "disabled": false,
+    "required": false,
+    "id": null,
+    "name": null
+   },
+   "select": {
+    "ariaLabel": "Select country",
+    "clearable": false,
+    "searchable": null,
+    "size": "default",
+    "error": false,
+    "positive": false,
+    "required": false,
+    "disabled": false,
+    "value": [
+     "US"
+    ],
+    "options": 241,
+    "maxDropdownHeight": "100px"
+   },
+   "popover": {
+    "placement": "bottomLeft",
+    "focusLock": false
+   },
+   "menu": {
+    "highlightedIndex": 229,
+    "isFocused": true,
+    "items": 241
+   }
+  }
+ ]
+}

@@ -10,6 +10,16 @@
     <PackageReference Include="Avalonia" />
   </ItemGroup>
 
+  <!--
+    Base Web's flags (phone-input/flags), written out as the PNGs they are by tools/tokens/phone-input.js: FlagKit's (MIT,
+    © Bowtie AB), through Base Web (MIT). Both notices travel with the package.
+  -->
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/Flags/*.png" />
+    <None Include="Assets/Flags/LICENSE-flagkit.txt" Pack="true" PackagePath="LICENSE-flagkit.txt" />
+    <None Include="../Metered.Themes/LICENSE-baseweb.txt" Pack="true" PackagePath="LICENSE-baseweb.txt" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="Metered.Themes" />
     <InternalsVisibleTo Include="Metered.Tests" />

@@ -677,7 +677,7 @@ public class Select : TemplatedControl
     private void OnRootChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
         // The dropdown is as wide as the anchor (dropdown.js's $width, the anchor's clientWidth).
-        if (e.Property == BoundsProperty && _dropdown is not null) _dropdown.Width = _root!.Bounds.Width;
+        if (e.Property == BoundsProperty && _dropdown is not null) _dropdown.SetValue(WidthProperty, _root!.Bounds.Width, BindingPriority.Template);
     }
 
     private void OnTopChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
@@ -933,7 +933,8 @@ public class Select : TemplatedControl
             };
             _menu.ItemSelect += OnItemSelect;
             _dropdown = new Border { Child = _menu };
-            if (_root is not null) _dropdown.Width = _root.Bounds.Width;
+            // At the template's priority: an override's width (a phone input's maxDropdownWidth) wins, as Base Web's style merged over.
+            if (_root is not null) _dropdown.SetValue(WidthProperty, _root.Bounds.Width, BindingPriority.Template);
             ApplyMenuOverrides();
             var first = Grouped(Filtered());
             _menu.HighlightedIndex = HighlightedIndex(Flat(first));
@@ -1104,7 +1105,7 @@ public class Select : TemplatedControl
     private static readonly ConditionalWeakTable<ControlTheme, Dictionary<ControlTheme, ControlTheme>> Combined = new();
 
     /// <summary>Two themes as one: the first's setters, then the second's (which win), its state styles after.</summary>
-    private static ControlTheme Combine(ControlTheme first, ControlTheme? second)
+    internal static ControlTheme Combine(ControlTheme first, ControlTheme? second)
     {
         if (second is null) return first;
         var cache = Combined.GetOrCreateValue(first);

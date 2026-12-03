@@ -83,10 +83,15 @@ internal sealed class Parts
     /// </summary>
     public void Place(params (string Name, IReadOnlyList<StyledElement> Elements)[] parts)
     {
+        var added = new List<(string Name, StyledElement Element)>();
         foreach (var (name, elements) in parts)
         {
+            // Only what changed: an element placed before and still placed keeps its theme, its states and its override,
+            // so a control that places its elements one by one (a dropdown's options) costs each one once.
+            var keep = new HashSet<StyledElement>(elements);
             foreach (var old in All(name))
             {
+                if (keep.Contains(old)) continue;
                 if (_themed.Remove(old)) old.ClearValue(StyledElement.ThemeProperty);
                 if (_placed.Remove(old, out var binding)) binding.Dispose();
             }
@@ -94,16 +99,15 @@ internal sealed class Parts
             _found[name] = [.. elements];
             foreach (var element in elements)
             {
+                if (_placed.ContainsKey(element)) continue;
                 _placed[element] = element.Bind(StyledElement.ThemeProperty,
                     _owner.GetResourceObservable(ThemeKey(name), value => value as ControlTheme), BindingPriority.Template);
                 foreach (var (pseudo, on) in _states) Set(element, pseudo, on);
+                added.Add((name, element));
             }
         }
 
-        foreach (var (name, elements) in parts)
-        {
-            foreach (var element in elements) ApplyOverride(name, element);
-        }
+        foreach (var (name, element) in added) ApplyOverride(name, element);
     }
 
     /// <summary>
@@ -182,7 +186,10 @@ internal sealed class Parts
         if (_owner.TryFindResource(ThemeKey(part), _owner.ActualThemeVariant, out var value) && value is ControlTheme keyed) return keyed;
         for (var type = element.GetType(); type is not null && type != typeof(StyledElement); type = type.BaseType)
         {
-            if (element.TryFindResource(type, element.ActualThemeVariant, out var typed) && typed is ControlTheme byType) return byType;
+            // The element's resources, or the owner's for an element the control made that isn't in the tree yet (a
+            // dropdown's menu, given its override as it is made).
+            if ((element.TryFindResource(type, element.ActualThemeVariant, out var typed) || _owner.TryFindResource(type, _owner.ActualThemeVariant, out typed))
+                && typed is ControlTheme byType) return byType;
         }
 
         for (var type = element.GetType(); type is not null && type != typeof(StyledElement); type = type.BaseType)
