@@ -60,6 +60,17 @@ jobs:
           done
           exit $missing
 
+      # The themes' package must carry Base Web's notice (its tokens and part themes are Base Web's). A dropped one fails here.
+      - name: Pack the themes and check their licence travels
+        run: |
+          dotnet pack src/Metered.Themes --no-build --configuration Release --output pack
+          entries=$(unzip -Z1 pack/Metered.Themes.*.nupkg)
+          missing=0
+          for licence in licenses/baseweb.txt; do
+            grep -qxF "$licence" <<< "$entries" || { echo "::error::Metered.Themes is missing $licence"; missing=1; }
+          done
+          exit $missing
+
       # The flags' package must carry the flags' licence (CC BY 4.0's legal code), the credit and what was changed
       # (twemoji-flags-notice.md), Mozilla's notice and the Apache License 2.0's full text, and the README that tells an
       # app the credit it owes (#236). A dropped one fails here.
