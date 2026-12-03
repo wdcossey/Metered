@@ -1,0 +1,585 @@
+using System.Text.Json;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Automation.Peers;
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Data;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Input.TextInput;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.VisualTree;
+using Metered.Controls;
+using Menu = Metered.Controls.Menu;
+
+namespace Metered.Tests.Controls;
+
+/// <summary>
+/// Metered's PhoneInput against Base Web's (phone-input-lite.js, country-picker.js, base-country-picker.js,
+/// stateful-phone-input-container.js): every value from <see cref="PhoneInputOracle"/>, Base Web's PhoneInput rendered, or
+/// from its source with the file named.
+/// </summary>
+public class PhoneInputTests
+{
+    private static (PhoneInput Phone, Scene Scene) Show(Action<PhoneInput>? set = null, ThemeVariant? variant = null)
+    {
+        var phone = new PhoneInput();
+        set?.Invoke(phone);
+        var page = new StackPanel { Margin = new Thickness(20), Children = { phone, new Border { Height = 600 } } };
+        return (phone, SelectKit.Show(page, variant));
+    }
+
+    /// <summary>A case's props, as Base Web's are given.</summary>
+    private static void Apply(PhoneInput phone, JsonElement c)
+    {
+        foreach (var p in c.EnumerateObject())
+        {
+            switch (p.Name)
+            {
+                case "case": break;
+                case "size": phone.Size = Enum.Parse<InputSize>(p.Value.GetString()!, ignoreCase: true); break;
+                case "country": phone.Country = PhoneInputCountries.Get(p.Value.GetString())!; break;
+                case "text": phone.Text = p.Value.GetString()!; break;
+                case "positive": phone.Positive = p.Value.GetBoolean(); break;
+                case "error": phone.Error = p.Value.GetBoolean(); break;
+                case "disabled": phone.IsEnabled = !p.Value.GetBoolean(); break;
+                case "placeholder": phone.Placeholder = p.Value.GetString(); break;
+                case "required": phone.Required = p.Value.GetBoolean(); break;
+                case "clearable": phone.Clearable = p.Value.GetBoolean(); break;
+                case "aria-label": AutomationProperties.SetName(phone, p.Value.GetString()); break;
+                case "id": case "name": break; // An element's id and name: Avalonia's forms have none (the README's deviation).
+                case "mapIsoToLabel": phone.MapIsoToLabel = PhoneInputFlagContainer.Iso2FlagEmoji!; break;
+                case "countries": phone.Countries = [.. p.Value.EnumerateArray().Select(i => PhoneInputCountries.Get(i.GetString())!)]; break;
+                case "maxDropdownHeight": phone.MaxDropdownHeight = p.Value.GetString()!; break;
+                case "maxDropdownWidth": phone.MaxDropdownWidth = p.Value.GetString()!; break;
+                case "parts" or "styles" or "input" or "select" or "popover" or "menu" or "dropdown": break;
+                default: throw new InvalidOperationException("a prop the tests don't set: " + p.Name);
+            }
+        }
+    }
+
+    private static T Part<T>(Select s, string name) where T : class => s.P<T>(name);
+
+    private static T Part<T>(Input i, string name) where T : class => (i.Part(name) as T) ?? throw new InvalidOperationException("no part " + name);
+
+    private static MenuOptionBase Option(PhoneInput phone, string iso) =>
+        phone.CountrySelect!.DropdownMenu!.Elements(Menu.OptionPart).OfType<MenuOptionBase>().Single(o => o.Item is PhoneInputCountry c && c.Id == iso);
+
+    private static void Open(PhoneInput phone, Scene scene)
+    {
+        SelectKit.ClickAt(scene, SelectKit.ControlPoint(scene, phone.CountrySelect!));
+        PopoverTests.Settle(scene);
+        Assert.True(phone.CountrySelect!.IsOpen);
+    }
+
+    // ---- The countries and the flags ----
+
+    [AvaloniaFact]
+    public void Its_Countries_Are_Base_Webs_In_Its_Order()
+    {
+        var reference = PhoneInputOracle.Root.GetProperty("countries").EnumerateArray().ToList();
+        Assert.Equal(reference.Count, PhoneInputCountries.All.Count);
+        foreach (var (country, r) in PhoneInputCountries.All.Zip(reference))
+        {
+            Assert.Equal(r.Text("id"), country.Id);
+            Assert.Equal(r.Text("label"), country.Label);
+            Assert.Equal(r.Text("dialCode"), country.DialCode);
+            // iso2FlagEmoji (phone-input/utils.js).
+            Assert.Equal(r.Text("emoji"), PhoneInputFlagContainer.Iso2FlagEmoji(country.Id));
+            Assert.Same(country, PhoneInputCountries.Get(country.Id));
+        }
+
+        Assert.Null(PhoneInputCountries.Get("XX"));
+        Assert.Null(PhoneInputCountries.Get(null));
+    }
+
+    [AvaloniaFact]
+    public void Every_Flag_Base_Web_Has_Is_A_Resource_And_Reads_At_Its_Size()
+    {
+        var flags = PhoneInputOracle.Root.GetProperty("flags").EnumerateArray().Select(f => f.GetString()!).ToList();
+        Assert.Equal(PhoneInputCountries.All.Select(c => c.Id).Order(), flags.Order());
+        Assert.All(flags, iso => Assert.True(Flag.Has(iso), iso));
+        Assert.False(Flag.Has("XX"));
+        Assert.Null(Flag.Image("XX"));
+        Assert.Equal(Flag.ImageSize, Flag.Image("GB")!.PixelSize);
+        Assert.Same(Flag.Image("GB"), Flag.Image("gb"));
+    }
+
+    [AvaloniaFact]
+    public void A_Country_In_Xaml_Is_Its_Code()
+    {
+        Assert.Equal("United Kingdom", ((PhoneInputCountry)new PhoneInputCountryConverter().ConvertFrom("GB")!).Label);
+        Assert.Throws<FormatException>(() => PhoneInputCountry.Parse("XX"));
+        Assert.Equal("United Kingdom", PhoneInputCountries.Get("GB")!.ToString());
+    }
+
+    // ---- Defaults and each case ----
+
+    [AvaloniaFact]
+    public void Its_Defaults_Are_Base_Webs()
+    {
+        var d = PhoneInputOracle.Defaults;
+        var phone = new PhoneInput();
+        Assert.Equal(d.GetProperty("country").Text("id"), phone.Country.Id);
+        Assert.Equal(d.Text("text"), phone.Text);
+        Assert.Equal(d.Flag("clearable"), phone.Clearable);
+        Assert.Equal(d.Text("maxDropdownHeight"), phone.MaxDropdownHeight);
+        Assert.Equal(d.Text("maxDropdownWidth"), phone.MaxDropdownWidth);
+        Assert.Equal(PhoneInput.AriaLabelDefault, d.Text("ariaLabel"));
+        Assert.Equal(InputSize.Default, phone.Size);
+        Assert.Null(phone.Countries);
+    }
+
+    [AvaloniaTheory]
+    [MemberData(nameof(PhoneInputOracle.CaseNames), MemberType = typeof(PhoneInputOracle))]
+    public void Each_Case_Gives_Its_Select_And_Input_Base_Webs_Props_And_Styles(string name)
+    {
+        var c = PhoneInputOracle.Case(name);
+        var (phone, scene) = Show(p => Apply(p, c));
+        using var _ = scene;
+        var select = phone.CountrySelect!;
+        var input = phone.PhoneTextInput!;
+
+        // The select (base-country-picker.js's SingleSelect).
+        var s = c.GetProperty("select");
+        Assert.Equal(s.Text("ariaLabel"), AutomationProperties.GetName(select));
+        Assert.Equal(s.Flag("clearable"), select.Clearable);
+        Assert.Equal(s.Text("size"), select.Size.ToString().ToLowerInvariant());
+        Assert.Equal(s.Flag("error"), select.Error);
+        Assert.Equal(s.Flag("positive"), select.Positive);
+        Assert.Equal(s.Flag("required"), select.Required);
+        Assert.Equal(s.Flag("disabled"), !select.IsEffectivelyEnabled);
+        Assert.Equal(s.Text("maxDropdownHeight"), select.MaxDropdownHeight);
+        Assert.Equal(s.GetProperty("value").EnumerateArray().Select(v => v.GetString()), select.Value!.Cast<PhoneInputCountry>().Select(v => v.Id));
+        Assert.Equal(s.GetProperty("options").GetInt32(), select.Options!.Cast<object>().Count());
+
+        // The input (phone-input-lite.js's Input): required is the picker's alone.
+        var i = c.GetProperty("input");
+        Assert.Equal(i.Text("ariaLabel"), AutomationProperties.GetName(input));
+        Assert.Equal(i.Text("value"), input.Text ?? "");
+        Assert.Equal(i.Flag("clearable"), input.Clearable);
+        Assert.Equal(i.Text("placeholder"), input.PlaceholderText);
+        Assert.Equal(i.Text("size"), input.Size.ToString().ToLowerInvariant());
+        Assert.Equal(i.Flag("error"), input.Error);
+        Assert.Equal(i.Flag("positive"), input.Positive);
+        Assert.Equal(i.Flag("disabled"), !input.IsEffectivelyEnabled);
+        Assert.False(i.Flag("required"));
+        // inputMode="tel": the phone's keypad, Avalonia's Digits ("numeric keypad ... i.e. Phone number").
+        Assert.Equal("tel", i.Text("inputMode"));
+        Assert.Equal(TextInputContentType.Digits, TextInputOptions.GetContentType(input));
+
+        // The parts' styles.
+        var st = c.GetProperty("styles");
+        var root = Part<Border>(select, Select.RootPart);
+        Assert.Equal(PhoneInputOracle.Sides(st.GetProperty("CountrySelect.Root").GetProperty("margin")), root.Margin);
+        Assert.Equal("auto", st.GetProperty("CountrySelect.Root").Text("width"));
+        Assert.True(double.IsNaN(root.Width));
+        Assert.Equal(PhoneInputOracle.Sides(st.GetProperty("CountrySelect.ControlContainer").GetProperty("padding")),
+            Part<Decorator>(select, Select.ControlContainerPart).Padding);
+        Assert.Equal(st.GetProperty("CountrySelect.Input").GetProperty("width").GetDouble(), Part<Control>(select, Select.InputPart).Bounds.Width);
+        Assert.Equal(PhoneInputOracle.Sides(st.GetProperty("CountrySelect.IconsContainer").GetProperty("padding")),
+            Part<Control>(select, Select.IconsContainerPart).Margin);
+        Assert.Equal(VerticalAlignment.Center, Part<ContentPresenter>(select, Select.SingleValuePart).VerticalContentAlignment);
+
+        var flag = phone.ValueFlag;
+        var f = st.GetProperty("FlagContainer");
+        Assert.Same(flag, Part<ContentPresenter>(select, Select.SingleValuePart).Content);
+        Assert.Equal(f.GetProperty("fontSize").GetDouble(), flag.FontSize);
+        Assert.Equal(PhoneInputOracle.Sides(f.GetProperty("margin")), flag.Margin);
+        Assert.Equal(f.Text("iso"), flag.Iso);
+        Assert.Equal(f.Text("text"), flag.Emoji);
+        Assert.Equal(f.Text("text"), flag.GetVisualDescendants().OfType<TextBlock>().Single().Text);
+
+        var dial = st.GetProperty("DialCode");
+        var before = Part<ContentPresenter>(input, BaseInput.BeforePart);
+        Assert.Equal(dial.Text("text"), before.Content);
+        Assert.Equal(PhoneInputOracle.Sides(dial.GetProperty("margin")), before.Margin);
+        Assert.Equal(PhoneInputOracle.Sides(dial.GetProperty("padding")), before.Padding);
+        Assert.Equal(VerticalAlignment.Center, before.VerticalContentAlignment);
+        Assert.True(before.IsVisible);
+        Assert.Equal(PhoneInputOracle.Sides(st.GetProperty("Input.Input").GetProperty("padding")), Part<Decorator>(input, BaseInput.InputPart).Padding);
+
+        // The root's flex row: the picker at its content's width, then the input.
+        Assert.True(input.TranslatePoint(default, select)!.Value.X >= select.Bounds.Width);
+        Assert.Equal(phone.Bounds.Width, select.Bounds.Width + input.Bounds.Width, 3);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("the dropdown")]
+    [InlineData("the dropdown, large, a country")]
+    [InlineData("the dropdown, mapIsoToLabel")]
+    [InlineData("PhoneInputLite, seven countries")]
+    [InlineData("the dropdown, a max height and width")]
+    public void Its_Dropdown_Is_Base_Webs(string name)
+    {
+        var c = PhoneInputOracle.Case(name);
+        var (phone, scene) = Show(p => Apply(p, c));
+        using var _ = scene;
+        Open(phone, scene);
+        var select = phone.CountrySelect!;
+        var menu = select.DropdownMenu!;
+
+        // base-country-picker.js's StatefulMenu initialState: focused, the country highlighted.
+        var m = c.GetProperty("menu");
+        Assert.Equal(m.GetProperty("highlightedIndex").GetInt32(), menu.HighlightedIndex);
+        Assert.Equal(m.GetProperty("items").GetInt32(), menu.Elements(Menu.OptionPart).Count);
+
+        // Its Popover override: bottom left, no focus lock.
+        var pop = c.GetProperty("popover");
+        Assert.Equal("bottomLeft", pop.Text("placement"));
+        Assert.Equal(PopoverPlacement.BottomLeft, select.DropdownPopover!.Placement);
+        Assert.Equal(pop.Flag("focusLock"), select.DropdownPopover.FocusLock);
+
+        // The container's width maxDropdownWidth, at most calc(100vw - 10px); the list's max height maxDropdownHeight.
+        var d = c.GetProperty("dropdown");
+        var container = (Control)select.Part(Select.DropdownContainerPart)!;
+        Assert.Equal("calc(100vw - 10px)", d.GetProperty("container").Text("maxWidth"));
+        Assert.Equal(Math.Min(PhoneInput.Pixels(d.GetProperty("container").Text("width"))!.Value, Scene.Width - 10), container.Bounds.Width);
+        var list = (Control)menu.Part(Menu.ListPart)!;
+        Assert.Equal(PhoneInput.Pixels(d.GetProperty("list").Text("maxHeight")), list.MaxHeight);
+
+        foreach (var o in d.GetProperty("options").EnumerateArray())
+        {
+            var st = o.GetProperty("styles");
+            var item = st.GetProperty("CountrySelect.DropdownListItem");
+            var option = Option(phone, item.Text("iso")!);
+            var listItem = option.GetVisualDescendants().OfType<ContentPresenter>().First(p => p.Name == MenuOptionList.ListItemPart);
+            Assert.Equal(item.GetProperty("height").GetDouble(), listItem.Bounds.Height);
+            Assert.Equal(PhoneInputOracle.Sides(item.GetProperty("padding")), listItem.Padding);
+
+            var columns = new[] { PhoneInput.CountrySelectDropdownFlagColumnPart, PhoneInput.CountrySelectDropdownNameColumnPart, PhoneInput.CountrySelectDropdownDialcodeColumnPart }
+                .Select(part => option.GetVisualDescendants().OfType<ContentPresenter>().Single(p => phone.Elements(part).Contains(p))).ToArray();
+            Assert.Equal(PhoneInputOracle.Sides(st.GetProperty(PhoneInput.CountrySelectDropdownFlagColumnPart).GetProperty("padding")), columns[0].Padding);
+            Assert.Equal(PhoneInputOracle.Sides(st.GetProperty(PhoneInput.CountrySelectDropdownNameColumnPart).GetProperty("padding")), columns[1].Padding);
+            Assert.Equal(st.GetProperty(PhoneInput.CountrySelectDropdownNameColumnPart).Text("text"), columns[1].Content);
+            var dialcode = st.GetProperty(PhoneInput.CountrySelectDropdownDialcodeColumnPart);
+            Assert.Equal(PhoneInputOracle.Sides(dialcode.GetProperty("padding")), columns[2].Padding);
+            Assert.Equal(dialcode.Text("text"), columns[2].Content);
+            // margin-left: auto, at the row's end.
+            Assert.True(dialcode.Flag("marginLeftAuto"));
+            Assert.Equal(listItem.Bounds.Width, columns[2].TranslatePoint(new Point(columns[2].Bounds.Width, 0), listItem)!.Value.X, 1);
+
+            var flag = (PhoneInputFlagContainer)columns[0].Content!;
+            var f = st.GetProperty("FlagContainer");
+            Assert.Equal(f.GetProperty("fontSize").GetDouble(), flag.FontSize);
+            Assert.Equal(PhoneInputOracle.Sides(f.GetProperty("margin")), flag.Margin);
+            Assert.Equal(f.Text("text"), flag.Emoji);
+            Assert.Contains(flag, phone.Elements(PhoneInput.FlagContainerPart));
+        }
+    }
+
+    // ---- Behaviour: StatefulPhoneInput ----
+
+    [AvaloniaFact]
+    public void Typing_United_Then_Down_Down_Enter_Chooses_The_United_Kingdom()
+    {
+        // phone-input.e2e.ts: "United", ArrowDown twice and Enter give +44.
+        var (phone, scene) = Show();
+        using var _ = scene;
+        Open(phone, scene);
+        // Key by key, as a browser types it: the menu's highlight is clamped to the first option once the list is shorter.
+        foreach (var ch in "United")
+        {
+            scene.Window.KeyTextInput(ch.ToString());
+            scene.Pump();
+        }
+
+        SelectKit.Key(scene, Key.Down);
+        SelectKit.Key(scene, Key.Down);
+        SelectKit.Key(scene, Key.Enter);
+        PopoverTests.Settle(scene);
+
+        Assert.Equal("GB", phone.Country.Id);
+        Assert.Equal("+44", Part<ContentPresenter>(phone.PhoneTextInput!, BaseInput.BeforePart).Content);
+        Assert.False(phone.CountrySelect!.IsOpen);
+    }
+
+    [AvaloniaFact]
+    public void Clicking_A_Country_Chooses_It_And_Raises_CountryChange_Leaving_The_Focus()
+    {
+        var (phone, scene) = Show();
+        using var _ = scene;
+        var raised = new List<SelectChangeEventArgs>();
+        phone.CountryChange += (_, e) => raised.Add(e);
+        Open(phone, scene);
+        var option = Option(phone, "CA");
+        option.BringIntoView();
+        scene.Pump();
+        SelectKit.ClickAt(scene, scene.CentreOf(option));
+        PopoverTests.Settle(scene);
+
+        Assert.Equal("CA", phone.Country.Id);
+        Assert.Equal("CA", phone.ValueFlag.Iso);
+        var e = Assert.Single(raised);
+        Assert.Equal("CA", ((PhoneInputCountry)e.Option!).Id);
+        Assert.Same(phone, e.Source);
+        // PhoneInputLite gives the picker no inputRef: the focus doesn't move to the number.
+        Assert.False(phone.PhoneTextInput!.IsFocused);
+    }
+
+    [AvaloniaFact]
+    public void A_Tap_Opens_The_Countries_And_A_Tap_Chooses_One()
+    {
+        var (phone, scene) = Show();
+        using var _ = scene;
+        SelectKit.Tap(scene, SelectKit.ControlPoint(scene, phone.CountrySelect!));
+        PopoverTests.Settle(scene);
+        Assert.True(phone.CountrySelect!.IsOpen);
+        var option = Option(phone, "US");
+        SelectKit.Tap(scene, scene.CentreOf(option));
+        PopoverTests.Settle(scene);
+        Assert.False(phone.CountrySelect.IsOpen);
+        Assert.Equal("US", phone.Country.Id);
+    }
+
+    [AvaloniaFact]
+    public void Typing_A_Number_Sets_Text_And_Raises_TextChange()
+    {
+        var (phone, scene) = Show();
+        using var _ = scene;
+        var raised = new List<string>();
+        phone.TextChange += (_, e) => raised.Add(e.Text);
+        scene.Click(phone.PhoneTextInput!);
+        foreach (var ch in "555")
+        {
+            scene.Window.KeyTextInput(ch.ToString());
+            scene.Pump();
+        }
+
+
+        Assert.Equal("555", phone.Text);
+        Assert.Equal(["5", "55", "555"], raised);
+
+        // The clear icon: the text empty.
+        SelectKit.Key(scene, Key.Escape);
+        Assert.Equal("", phone.Text);
+    }
+
+    [AvaloniaFact]
+    public void The_State_Reducer_Keeps_What_It_Returns()
+    {
+        var (phone, scene) = Show(p => p.StateReducer = (type, next, current) =>
+            type == PhoneInputStateChangeType.TextChange ? next with { Text = new string(next.Text.Where(char.IsDigit).ToArray()) } : current);
+        using var _ = scene;
+        scene.Click(phone.PhoneTextInput!);
+        foreach (var ch in "5a5")
+        {
+            scene.Window.KeyTextInput(ch.ToString());
+            scene.Pump();
+        }
+
+        Assert.Equal("55", phone.Text);
+        Assert.Equal("55", phone.PhoneTextInput!.Text);
+
+        // A country change the reducer refuses: the country stays, as does the picker's value.
+        Open(phone, scene);
+        SelectKit.ClickAt(scene, scene.CentreOf(Option(phone, "US")));
+        phone.CountrySelect!.SetDropdownOpen(true);
+        PopoverTests.Settle(scene);
+        var option = Option(phone, "UY");
+        option.BringIntoView();
+        scene.Pump();
+        SelectKit.ClickAt(scene, scene.CentreOf(option));
+        PopoverTests.Settle(scene);
+        Assert.Equal("US", phone.Country.Id);
+        Assert.Equal("US", ((PhoneInputCountry)phone.CountrySelect.Value![0]).Id);
+    }
+
+    [AvaloniaFact]
+    public void Country_And_Text_Bind_Both_Ways()
+    {
+        var model = new Model();
+        var (phone, scene) = Show(p =>
+        {
+            p.DataContext = model;
+            p.Bind(PhoneInput.CountryProperty, new Binding(nameof(Model.Country)));
+            p.Bind(PhoneInput.TextProperty, new Binding(nameof(Model.Text)));
+        });
+        using var _ = scene;
+        model.Country = PhoneInputCountries.Get("FR")!;
+        scene.Pump();
+        Assert.Equal("+33", Part<ContentPresenter>(phone.PhoneTextInput!, BaseInput.BeforePart).Content);
+        scene.Click(phone.PhoneTextInput!);
+        scene.Window.KeyTextInput("1");
+        scene.Pump();
+        Assert.Equal("1", model.Text);
+        Open(phone, scene);
+        var option = Option(phone, "DE");
+        option.BringIntoView();
+        scene.Pump();
+        SelectKit.ClickAt(scene, scene.CentreOf(option));
+        PopoverTests.Settle(scene);
+        Assert.Equal("DE", model.Country.Id);
+    }
+
+    private sealed class Model : System.ComponentModel.INotifyPropertyChanged
+    {
+        private PhoneInputCountry _country = PhoneInputCountries.UnitedStates;
+        private string _text = "";
+
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
+        public PhoneInputCountry Country { get => _country; set { _country = value; PropertyChanged?.Invoke(this, new(nameof(Country))); } }
+
+        public string Text { get => _text; set { _text = value; PropertyChanged?.Invoke(this, new(nameof(Text))); } }
+    }
+
+    [AvaloniaFact]
+    public void Its_Props_Changed_While_Shown_Reach_Its_Parts()
+    {
+        var (phone, scene) = Show();
+        using var _ = scene;
+        phone.Size = InputSize.Large;
+        phone.Error = true;
+        phone.Country = PhoneInputCountries.Get("JP")!;
+        scene.Pump();
+        var large = PhoneInputOracle.Case("large").GetProperty("styles");
+        Assert.Equal(large.GetProperty("FlagContainer").GetProperty("fontSize").GetDouble(), phone.ValueFlag.FontSize);
+        Assert.Equal(SelectSize.Large, phone.CountrySelect!.Size);
+        Assert.Equal(InputSize.Large, phone.PhoneTextInput!.Size);
+        Assert.True(phone.CountrySelect.Error && phone.PhoneTextInput.Error);
+        Assert.Equal("+81", Part<ContentPresenter>(phone.PhoneTextInput, BaseInput.BeforePart).Content);
+        Assert.Equal("JP", phone.ValueFlag.Iso);
+    }
+
+    // ---- Overrides ----
+
+    [AvaloniaFact]
+    public void An_Apps_Overrides_Merge_Over_The_Phone_Inputs_Own()
+    {
+        var dialStyle = new ControlTheme(typeof(ContentPresenter)) { Setters = { new Setter(ContentPresenter.ForegroundProperty, Brushes.Transparent) } };
+        var nested = new OverrideCollection { new Override { Part = Input.RootPart, Props = new ControlTheme(typeof(Control)) { Setters = { new Setter(Control.TagProperty, "root") } } } };
+        var inputProps = new ControlTheme(typeof(Input)) { Setters = { new Setter(BaseInput.OverridesProperty, nested) } };
+        var item = new ControlTheme(typeof(ContentPresenter)) { Setters = { new Setter(Layoutable.HeightProperty, 50.0) } };
+        var (phone, scene) = Show(p => p.Overrides =
+        [
+            new Override { Part = PhoneInput.DialCodePart, Style = dialStyle },
+            new Override { Part = PhoneInput.InputPart, Props = inputProps },
+            new Override { Part = PhoneInput.CountrySelectDropdownListItemPart, Style = item },
+        ]);
+        using var _ = scene;
+        var input = phone.PhoneTextInput!;
+        var before = Part<ContentPresenter>(input, BaseInput.BeforePart);
+        // The app's style over the dial code's own: its margin kept, its foreground the app's.
+        Assert.Equal(PhoneInputOracle.Sides(PhoneInputOracle.Case("default").GetProperty("styles").GetProperty("DialCode").GetProperty("margin")), before.Margin);
+        Assert.Same(Brushes.Transparent, before.Foreground);
+        // The app's nested input overrides reach the input, and the phone input's own stay.
+        Assert.Equal("root", Part<Control>(input, Input.RootPart).Tag);
+        Assert.Equal(PhoneInputOracle.Sides(PhoneInputOracle.Case("default").GetProperty("styles").GetProperty("Input.Input").GetProperty("padding")),
+            Part<Decorator>(input, BaseInput.InputPart).Padding);
+        // CountrySelectDropdownListItem is the select's DropdownListItem, the app's style over Base Web's.
+        Open(phone, scene);
+        var listItem = Option(phone, "US").GetVisualDescendants().OfType<ContentPresenter>().First(p => p.Name == MenuOptionList.ListItemPart);
+        Assert.Equal(50, listItem.Bounds.Height);
+        Assert.Equal(new Thickness(0), listItem.Padding);
+    }
+
+    [AvaloniaFact]
+    public void An_Apps_CountrySelect_Overrides_Merge_Over_The_Pickers()
+    {
+        var nested = new OverrideCollection
+        {
+            new Override { Part = Select.ControlContainerPart, Style = new ControlTheme(typeof(RadioMark)) { Setters = { new Setter(Layoutable.MinWidthProperty, 150.0) } } },
+        };
+        var (phone, scene) = Show(p => p.Overrides =
+            [new Override { Part = PhoneInput.CountrySelectPart, Props = new ControlTheme(typeof(Select)) { Setters = { new Setter(Select.OverridesProperty, nested) } } }]);
+        using var _ = scene;
+        var control = Part<Decorator>(phone.CountrySelect!, Select.ControlContainerPart);
+        Assert.Equal(150, control.MinWidth);
+        Assert.Equal(PhoneInputOracle.Sides(PhoneInputOracle.Case("default").GetProperty("styles").GetProperty("CountrySelect.ControlContainer").GetProperty("padding")), control.Padding);
+    }
+
+    [AvaloniaFact]
+    public void StyledFlag_As_The_Flag_Container_Draws_The_Flags_Image_At_Its_Width_By_Size()
+    {
+        var widths = PhoneInputOracle.Root.GetProperty("styledFlag");
+        foreach (var size in Enum.GetValues<InputSize>())
+        {
+            PhoneInput? phone = null;
+            var (p, scene) = Show(x =>
+            {
+                phone = x;
+                x.Country = PhoneInputCountries.Get("ZA")!;
+                x.Size = size;
+            });
+            using var _ = scene;
+            Assert.True(p.TryFindResource("PhoneInput.StyledFlag", out var theme));
+            p.Overrides = [new Override { Part = PhoneInput.FlagContainerPart, Component = (ControlTheme)theme! }];
+            scene.Pump();
+            var flag = p.ValueFlag.GetVisualDescendants().OfType<Flag>().Single();
+            var width = widths.GetProperty(size.ToString().ToLowerInvariant()).GetDouble();
+            Assert.Equal(width, flag.Bounds.Width);
+            // Its height its image's aspect, laid out to whole pixels (Avalonia's layout rounding).
+            Assert.Equal(width * 45 / 63, flag.Bounds.Height, 1.0);
+            Assert.Equal("ZA", flag.Iso);
+            // country-picker.js's FlagContainer margin still merged over it.
+            Assert.Equal(PhoneInputOracle.Sides(PhoneInputOracle.Case(size.ToString().ToLowerInvariant()).GetProperty("styles").GetProperty("FlagContainer").GetProperty("margin")),
+                p.ValueFlag.Margin);
+        }
+    }
+
+    [AvaloniaFact]
+    public void A_Flag_On_Its_Own_Is_Base_Webs_Width_And_Draws_Its_Image()
+    {
+        var reference = PhoneInputOracle.Root.GetProperty("flag");
+        var flag = new Flag { Iso = "GB" };
+        using var scene = new Scene(new StackPanel { Children = { flag } });
+        Assert.Equal(reference.GetProperty("width").GetDouble(), flag.Bounds.Width);
+        Assert.Equal(16.0 * 45 / 63, flag.Bounds.Height, 1.0);
+        var peer = ControlAutomationPeer.CreatePeerForElement(flag);
+        Assert.Equal(reference.Text("alt"), peer.GetName());
+        Assert.Equal(AutomationControlType.Image, peer.GetAutomationControlType());
+        // Drawn: the frame isn't empty where it is.
+        var frame = scene.Capture();
+        var at = flag.TranslatePoint(new Point(4, 4), scene.Window)!.Value;
+        Assert.NotEqual(Colors.White, Frames.PixelAt(frame, (int)at.X, (int)at.Y));
+    }
+
+    // ---- UI Automation ----
+
+    [AvaloniaFact]
+    public void To_UI_Automation_The_Picker_Is_Select_Country_And_The_Input_Its_Label()
+    {
+        var (phone, scene) = Show(p => AutomationProperties.SetName(p, "Mobile"));
+        using var _ = scene;
+        Assert.Equal(PhoneInput.CountrySelectLabel, ControlAutomationPeer.CreatePeerForElement(phone.CountrySelect!).GetName());
+        Assert.Equal("Mobile", ControlAutomationPeer.CreatePeerForElement(phone.PhoneTextInput!).GetName());
+        AutomationProperties.SetName(phone, null);
+        Assert.Equal(PhoneInput.AriaLabelDefault, ControlAutomationPeer.CreatePeerForElement(phone.PhoneTextInput!).GetName());
+    }
+
+    [AvaloniaFact]
+    public void An_Option_Reads_As_Its_Flag_Name_And_Dial_Code()
+    {
+        var (phone, scene) = Show();
+        using var _ = scene;
+        Open(phone, scene);
+        var peer = ControlAutomationPeer.CreatePeerForElement(Option(phone, "GB"));
+        Assert.Contains("United Kingdom", peer.GetName());
+        Assert.Contains("+44", peer.GetName());
+    }
+
+    // ---- Cost ----
+
+    [AvaloniaFact]
+    public void Rows_Are_Made_Once_For_A_Dropdown_And_Let_Go_With_It()
+    {
+        var (phone, scene) = Show();
+        using var _ = scene;
+        Assert.Single(phone.Elements(PhoneInput.FlagContainerPart));
+        Open(phone, scene);
+        var count = PhoneInputCountries.All.Count;
+        Assert.Equal(count, phone.Elements(PhoneInput.CountrySelectDropdownNameColumnPart).Count);
+        Assert.Equal(count + 1, phone.Elements(PhoneInput.FlagContainerPart).Count);
+        SelectKit.Key(scene, Key.Down);
+        Assert.Equal(count, phone.Elements(PhoneInput.CountrySelectDropdownNameColumnPart).Count);
+        SelectKit.Key(scene, Key.Escape);
+        PopoverTests.Settle(scene);
+        Open(phone, scene);
+        Assert.Equal(count, phone.Elements(PhoneInput.CountrySelectDropdownNameColumnPart).Count);
+    }
+}

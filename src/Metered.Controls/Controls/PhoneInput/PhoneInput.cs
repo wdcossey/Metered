@@ -210,6 +210,7 @@ public class PhoneInput : TemplatedControl
         {
             _select.Change += OnSelectChange;
             _select.InputChange += OnSelectInputChange;
+            _select.PropertyChanged += OnSelectPropertyChanged;
             _select.SetValue(Select.GetOptionLabelProperty, (Func<object, SelectOptionState, object?>)OptionLabel, BindingPriority.Template);
             _select.SetValue(Select.GetValueLabelProperty, (Func<object, object?>)(_ => _valueFlag), BindingPriority.Template);
         }
@@ -226,6 +227,7 @@ public class PhoneInput : TemplatedControl
         {
             _select.Change -= OnSelectChange;
             _select.InputChange -= OnSelectInputChange;
+            _select.PropertyChanged -= OnSelectPropertyChanged;
         }
 
         if (_input is not null) _input.PropertyChanged -= OnInputPropertyChanged;
@@ -372,11 +374,19 @@ public class PhoneInput : TemplatedControl
         else Push();
     }
 
+    /// <summary>
+    /// The select is controlled, as PhoneInputLite gives it <c>value={[country]}</c>: StatefulSelect's value, which it keeps
+    /// after its change, is held to the country the reducer kept.
+    /// </summary>
+    private void OnSelectPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == Select.ValueProperty && _select is { Value: var v } && (v is not [PhoneInputCountry c] || c != (Country ?? PhoneInputCountries.UnitedStates))) Push();
+    }
+
     private void OnSelectInputChange(object? sender, SelectInputChangeEventArgs e)
     {
         // base-country-picker.js's onInputChange: setResetScrollIndex(true).
         _resetScrollIndex = true;
-        e.Handled = true;
     }
 
     private MenuState ReduceMenu(MenuStateChangeType type, MenuState next, MenuState current)

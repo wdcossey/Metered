@@ -19,7 +19,7 @@ namespace Metered.Controls;
 /// </remarks>
 public class Flag : Control
 {
-    /// <summary>The flags' width and height in pixels: every one of Base Web's is 63 × 45.</summary>
+    /// <summary>A flag's width and height in pixels where there is no image: every one of Base Web's is 63 × 45.</summary>
     internal static readonly PixelSize ImageSize = new(63, 45);
 
     private static readonly Dictionary<string, Bitmap?> Images = new(StringComparer.Ordinal);
@@ -72,9 +72,10 @@ public class Flag : Control
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        // An <img> with a width and no height: the height its aspect gives.
+        // An <img> with a width and no height: the height its image's aspect gives (each of Base Web's 63 × 45).
         var width = double.IsFinite(availableSize.Width) ? availableSize.Width : 16;
-        return new Size(width, width * ImageSize.Height / ImageSize.Width);
+        var size = Image(Iso)?.PixelSize ?? ImageSize;
+        return new Size(width, width * size.Height / size.Width);
     }
 
     public override void Render(DrawingContext context)

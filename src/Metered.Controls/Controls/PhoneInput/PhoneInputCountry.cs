@@ -23,7 +23,10 @@ public sealed record PhoneInputCountry(string Id, string Label, string DialCode)
 /// <summary>Base Web's <c>COUNTRIES</c> (<c>phone-input/constants.js</c>), generated from it (<c>PhoneInputCountries.g.cs</c>).</summary>
 public static partial class PhoneInputCountries
 {
-    private static readonly Dictionary<string, PhoneInputCountry> ById = List.ToDictionary(c => c.Id, StringComparer.Ordinal);
+    // Made on first use: the order of two partial files' static initialisers isn't defined, and List is the other file's.
+    private static Dictionary<string, PhoneInputCountry>? _byId;
+
+    private static Dictionary<string, PhoneInputCountry> ById => _byId ??= List.ToDictionary(c => c.Id, StringComparer.Ordinal);
 
     /// <summary>Every country, in Base Web's order: the PhoneInput's options by default.</summary>
     public static IReadOnlyList<PhoneInputCountry> All => List;

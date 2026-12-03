@@ -49,7 +49,7 @@
       <Setter Property="Margin" Value="0,0,6,0" />
     </Style>
   </ControlTheme>
-  <!-- Flag: Base Web's StyledFlag (phone-input/flag.js) as the FlagContainer's component, as flag-overrides.tsx gives it: the flag's image, its width by size, its height its aspect's. -->
+  <!-- Flag: Base Web's StyledFlag (phone-input/flag.js) as the FlagContainer's component, as an app gives it (phone-input exports Flag and StyledFlag for that): the flag's image, its width by size, its height its aspect's. -->
   <ControlTheme x:Key="PhoneInput.StyledFlag" TargetType="b:PhoneInputFlagContainer">
     <Setter Property="Width" Value="32" />
     <Setter Property="Template">

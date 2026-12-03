@@ -121,7 +121,7 @@ function parts() {
     },
     {
       part: 'FlagContainer', key: 'PhoneInput.StyledFlag', type: 'b:PhoneInputFlagContainer',
-      describe: 'Base Web\'s StyledFlag (phone-input/flag.js) as the FlagContainer\'s component, as flag-overrides.tsx gives it: the flag\'s image, its width by size, its height its aspect\'s.',
+      describe: 'Base Web\'s StyledFlag (phone-input/flag.js) as the FlagContainer\'s component, as an app gives it (phone-input exports Flag and StyledFlag for that): the flag\'s image, its width by size, its height its aspect\'s.',
       styleOnly: (x) => require('baseui/phone-input/flag').StyledFlag.__STYLETRON__.reducers[0].reducer({}, { $theme: THEMES.Light, ...x.props }),
       template: FLAG,
       convert(s) {
