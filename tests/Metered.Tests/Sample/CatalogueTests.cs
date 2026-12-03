@@ -97,10 +97,10 @@ public class CatalogueTests
     // The sample's pages as their own attributes give them (#235), read here apart from SamplePageCatalog so its
     // discovery and order are still checked: every UserControl named "…Page" in the sample's Pages namespace, each
     // with [SamplePage] under its own name less "Page" (Base Web's name for the component), no two with one order or
-    // one title, by order, the theme's last. A new page needs no edit here. Read in each test that uses it, so a page
-    // that breaks the reading fails those tests alone, not the class.
-    private static IReadOnlyList<(string Title, Type Type)> SamplesPages => ReadSamplesPages();
-
+    // one title, by order, the theme's last. A new page needs no edit here. The attribute's Order is the source of the
+    // order (a page's issue number): a page given the wrong one moves with it. A page deleted outright is caught by its
+    // own page tests, which name its type. Read in each test that uses it, so a page that breaks the reading fails
+    // those tests alone, not the class.
     private static IReadOnlyList<(string Title, Type Type)> ReadSamplesPages()
     {
         var types = typeof(SampleShell).Assembly.GetTypes()
@@ -134,13 +134,14 @@ public class CatalogueTests
     [AvaloniaFact]
     public void The_Samples_Pages_Are_Each_Control_By_Its_Order_Then_The_Theme()
     {
-        Assert.True(SamplesPages.Count > 2, "The sample's Pages namespace has no pages: has it moved?");
-        Assert.Equal(("Button", typeof(ButtonPage)), SamplesPages[0]);
-        Assert.Equal(("ButtonGroup", typeof(ButtonGroupPage)), SamplesPages[1]);
-        Assert.Equal(("Theme", typeof(ThemePage)), SamplesPages[^1]);
+        var expected = ReadSamplesPages();
+        Assert.True(expected.Count > 2, "The sample's Pages namespace has no pages: has it moved?");
+        Assert.Equal(("Button", typeof(ButtonPage)), expected[0]);
+        Assert.Equal(("ButtonGroup", typeof(ButtonGroupPage)), expected[1]);
+        Assert.Equal(("Theme", typeof(ThemePage)), expected[^1]);
         Assert.Equal(SamplePageAttribute.AfterTheControls, typeof(ThemePage).GetCustomAttributes(typeof(SamplePageAttribute), false).Cast<SamplePageAttribute>().Single().Order);
 
-        Assert.Equal(SamplesPages, SampleShell.Pages.Select(page => (page.Title, page.Type)));
+        Assert.Equal(expected, SampleShell.Pages.Select(page => (page.Title, page.Type)));
     }
 
     // A control's page takes its issue number, which is above the pilot's 1 and 2: the theme's page still closes the list.
@@ -159,7 +160,7 @@ public class CatalogueTests
     [AvaloniaFact]
     public void Every_Page_Can_Name_Its_Pictures_And_None_Takes_The_Lists()
     {
-        Assert.Equal(SamplesPages.Select(page => page.Title.ToLowerInvariant()), SampleShell.Pages.Select(page => PreviewGallery.PictureName(page.Title)));
+        Assert.Equal(ReadSamplesPages().Select(page => page.Title.ToLowerInvariant()), SampleShell.Pages.Select(page => PreviewGallery.PictureName(page.Title)));
         Assert.Throws<InvalidOperationException>(() => PreviewGallery.PictureName("List"));
         Assert.Throws<InvalidOperationException>(() => PreviewGallery.PictureName("Date/Time"));
     }
@@ -243,7 +244,7 @@ public class CatalogueTests
         var error = Assert.Throws<ArgumentException>(() => shell.Open("Accordion"));
 
         Assert.Contains("'Accordion'", error.Message);
-        Assert.Contains(string.Join(", ", SamplesPages.Select(page => $"'{page.Title}'")), error.Message);
+        Assert.Contains(string.Join(", ", ReadSamplesPages().Select(page => $"'{page.Title}'")), error.Message);
         Assert.False(shell.IsShowingPage);
     }
 
