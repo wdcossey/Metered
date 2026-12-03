@@ -93,6 +93,8 @@ accessibility tree does Base Web's input (#56, found by the first real-window ru
   against Base Web's style functions. The states are real input.
 - `Controls/CheckboxLayoutTests`: 4 cases (placement × pointer): the parts' lengths and type, and where layout puts them;
   a long label wrapping in a 200 px box; no label (6 in all).
+- `Controls/BorderCornersTests` (#234): the Checkmark's corners drawn as CSS draws them, light and dark: its 4 px radius
+  outside and 2 inside, as `RadioMark` draws them (an Avalonia `Border` would draw them half the border's width rounder).
 - `Controls/CheckboxPartsTests`: click, the tap area, Space and Enter, keys held, the indeterminate scenario, null as
   indeterminate, disabled, hover over the label and the container, a finger, the mouse leaving, focus by mouse and
   keyboard, focus and keys in the label, Enter's press and its own release, a finger dragged off, mirrored states, the
