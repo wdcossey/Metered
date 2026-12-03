@@ -139,6 +139,9 @@ it reads and every state a group leaves out for no change.
 - `TagLayoutTests` (38): size × closeable × enhancer × noMargin (32): the root's height, margin, padding, border,
   radius, type, the overlay's shape, the text's widest, the action's margin and icon, the enhancer's padding and size,
   each item's place in the row; `contentMaxWidth` unset, `null`, 200, 40 and 0 (5); NaN and a negative width.
+- `BorderCornersTests` (#234): a large tag's Root drawn with CSS's corners, light and dark: its 8 px radius outside and 6
+  inside under its 2 px border, as `RadioMark` draws them (an Avalonia `Border` would draw them half the border's width
+  rounder).
 - `TagStructureTests` (42): what Base Web renders for closeable × clickable × disabled × children (a string, a number,
   an element, none), a title, and an enhancer at each size: the parts shown in order, the button, its tab stop, its name,
   disabled, `aria-hidden` (no control or content element in the action or the enhancer's container), the title, the text drawn, the icon's

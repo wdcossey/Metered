@@ -56,6 +56,23 @@ public class BorderCornerGuardTests
     }
 
     [Fact]
+    public void A_template_style_for_a_Border_with_both_fails()
+    {
+        Assert.Single(Check(Theme("Example.StyledRoot", "b:Tag", """<Style Selector="^ /template/ Border#Root:pointerover"><Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="4" /></Style>""")));
+        Assert.Empty(Check(Theme("Example.StyledRoot", "b:Tag", """<Style Selector="^ /template/ b:RadioMark#Root"><Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="4" /></Style>""")));
+        // Not the theme's own: a Border's theme whose template style sets a border on another element passes.
+        Assert.Empty(Check(Theme("Example.StyledRoot", "Border", """<Setter Property="CornerRadius" Value="4" /><Style Selector="^ /template/ b:RadioMark#Root"><Setter Property="BorderThickness" Value="1" /></Style>""")));
+    }
+
+    [Fact]
+    public void A_template_Border_with_one_of_them_and_the_other_in_its_theme_fails()
+    {
+        var theme = Theme("Example.StyledRoot", "Border", """<Setter Property="CornerRadius" Value="4" />""");
+        Assert.Single(Check(theme + """<ControlTheme x:Key="{x:Type b:Tag}" TargetType="b:Tag"><Setter Property="Template"><ControlTemplate><Border BorderThickness="1" Theme="{DynamicResource Example.StyledRoot}" /></ControlTemplate></Setter></ControlTheme>"""));
+        Assert.Empty(Check(theme + """<ControlTheme x:Key="{x:Type b:Tag}" TargetType="b:Tag"><Setter Property="Template"><ControlTemplate><Border BorderThickness="0" Theme="{DynamicResource Example.StyledRoot}" /></ControlTemplate></Setter></ControlTheme>"""));
+    }
+
+    [Fact]
     public void Only_the_themes_controls_are_checked() =>
         Assert.Empty(Check(Theme("Example.StyledRoot", "Border", """<Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="4" />"""),
             "samples/Metered.Sample/Pages/ExamplePage.axaml"));

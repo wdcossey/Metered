@@ -289,8 +289,8 @@ stroke's radius is clamped to the box and the two agree.
 the radius less half its width, so its curves are CSS's, and draws uneven borders as the border box less the padding box
 (#220 moved Input's and Textarea's `Root` and Select's `ControlContainer`; #234 found no other `Border` part with both).
 `PaddingBoxClipTests` and `BorderCornersTests` check each one's drawn corners against CSS's geometry, light and dark.
-`Repository/BorderCornerGuard` fails on a control theme or template element in `src/Metered.Themes/Controls/` that is a
-`Border` or a content presenter with a border and a radius that aren't zero; HintDot's ring, a 16 px circle under a 4 px
+`Repository/BorderCornerGuard` fails on a control theme, template style or template element in
+`src/Metered.Themes/Controls/` for a `Border` or a content presenter with a border and a radius that aren't zero; HintDot's ring, a 16 px circle under a 4 px
 border, is the one exception, as the clamp makes it CSS's.
 
 **Look again** when Avalonia is upgraded: a `Border` that draws CSS's corners would let parts stay `Border`s; the

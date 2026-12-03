@@ -79,6 +79,8 @@ Avalonia's `ToggleSwitch` brings on and off content and a knob that drags, which
   difference 12, from Base Web's `getOverlayColor`). The states are real input.
 - `Controls/SwitchLayoutTests`: 32 cases (size × placement × pointer × on and off × enabled and disabled): the parts'
   lengths and type, and where layout puts the track, the knob and the label; and a long label that wraps (33 in all).
+- `Controls/BorderCornersTests` (#234): the track's ends drawn as CSS draws them, light and dark: its radius of 999 scaled
+  to 16 outside and 14 inside, as `RadioMark` draws them.
 - `Controls/SwitchTests`: toggling by click, Space and Enter (Base Web's browser test), an Enter pressed elsewhere,
   held as the focus leaves, as its panel is disabled or as it leaves the tree, an Enter taken and a default button not
   firing on it (#49), the parts' state, hover and press by mouse and finger, keyboard focus, keys in a control in the

@@ -66,7 +66,8 @@ public class BorderCornersTests
         var track = (RadioMark)toggle.Part(Switch.ToggleTrackPart)!;
         Assert.Equal(new Size(layout.Track[0], layout.Track[1]), track.Bounds.Size);
         Assert.Equal(c.TrackBorderWidth, track.BorderThickness.Left);
-        CssCorners.AssertDrawn(scene, track, radius, c.TrackBorderWidth, Color.Parse(c.TrackBorder), Color.Parse(c.TrackBackground), ring: true);
+        CssCorners.AssertDrawn(scene, track, radius, c.TrackBorderWidth, Color.Parse(c.TrackBorder), Color.Parse(c.TrackBackground), ring: true,
+            tolerance: CssCorners.PillTolerance);
     }
 
     [AvaloniaTheory]
@@ -127,10 +128,17 @@ public class BorderCornersTests
     [MemberData(nameof(Boxes))]
     public void A_Border_and_a_content_presenter_draw_rounder_corners_than_CSS_but_not_on_a_circle(string type)
     {
-        // The reason the parts are RadioMarks (BorderCornerGuard): an 8 px radius under a 2 px border, as an input's, is
-        // drawn half the border rounder by Avalonia's Border and content presenter (their border along its middle), and
-        // as CSS's by RadioMark. A 16 px circle under 4, as the hint dot's, is CSS's ring in all three.
-        foreach (var (size, radius, border) in new[] { (new Size(60, 32), 8.0, 2.0), (new Size(16, 16), 8.0, 4.0) })
+        // The reason the parts are RadioMarks (BorderCornerGuard): an input's root (input.oracle.json, the default size: an
+        // 8 px radius under 2 px) is drawn half the border rounder by Avalonia's Border and content presenter (their border
+        // along its middle), and as CSS's by RadioMark. The hint dot's ring (badge.oracle.json: 16 px round, under 4) is
+        // CSS's in all three. The boxes' own size, fill and border colours are the scene's.
+        var input = InputOracle.Value.Layout.First(x => x.Size == "default" && x.Enhancers == "none" && x.Trailing == "none");
+        var dot = BadgeOracle.Value.Looks.First(x => x.Component == "HintDot");
+        foreach (var (size, radius, border) in new[]
+                 {
+                     (new Size(60, input.Height), input.RootRadius, input.RootBorder[0]),
+                     (new Size(dot.Height, dot.Height), dot.Radius, dot.Border!.Width),
+                 })
         {
             IBrush fill = Brushes.White, stroke = Brushes.Black;
             Control box = type switch
@@ -145,7 +153,8 @@ public class BorderCornersTests
             box.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
             using var scene = new Scene(new StackPanel { Margin = new Thickness(20), Children = { box } });
             void Check() => CssCorners.AssertDrawn(scene, box, radius, border, Colors.Black, Colors.White);
-            if (type != "RadioMark" && radius < size.Height / 2) Assert.ThrowsAny<Xunit.Sdk.XunitException>(Check);
+            // Only a pixel off CSS's share counts, not any other failure of the check.
+            if (type != "RadioMark" && radius < size.Height / 2) Assert.Contains(CssCorners.Mismatch, Assert.ThrowsAny<Xunit.Sdk.XunitException>(Check).Message);
             else Check();
         }
     }

@@ -157,6 +157,8 @@ functions for every combination of states. 167 tests:
 - `SelectLayoutTests` (30): 28 cases (four sizes × single, multi, search, not searchable, empty or not): borders, radius,
   padding, height, fonts, the icons, the input's box and the input, the single value, the search icon, the tags' boxes and
   places; the clear icon's sizes; tags wrapping and a long value cut.
+- `BorderCornersTests` (#234): a tag's Root drawn with CSS's corners, light and dark: its 4 px radius outside and 3
+  inside under its 1 px border, as `RadioMark` draws them.
 - `SelectFilterTests` (12): `defaultFilterOptions` against Base Web's.
 - `SelectTests` (38): a finger's drag over the select in a page that scrolls, a tap, a tap on an option leaving a page
   that scrolls where it is (#132), a drag in the dropdown, a finger down outside; typing and the menu's keys, Space's key and its text, the dropdown opened by a key, a tag's keys, the back request, disabled, `autoFocus`,

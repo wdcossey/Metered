@@ -15,12 +15,20 @@ internal static class CssCorners
     public const double Scaling = 4;
 
     /// <summary>
-    /// How far a pixel may be from CSS's share of the border: the edges' antialiasing. Skia's stroked rounded rectangle, as
-    /// <see cref="Metered.Controls.RadioMark"/> draws a uniform border, puts a pill's inner edge up to a quarter of a device
-    /// pixel off the curve (a switch's track: 0.24 at most, measured). A curve half a border's width rounder, as an
-    /// Avalonia Border draws it, is a whole device pixel or more off at this scale.
+    /// How far a pixel may be from CSS's share of the border, by default: the edges' antialiasing. A curve half a border's
+    /// width rounder, as an Avalonia Border draws it, is a whole device pixel or more off at this scale.
     /// </summary>
-    public const double Tolerance = 0.3;
+    public const double Tolerance = 0.2;
+
+    /// <summary>
+    /// Skia's stroked rounded rectangle, as <see cref="Metered.Controls.RadioMark"/> draws a uniform border, puts a pill's
+    /// inner edge up to a quarter of a device pixel off the curve (a switch's track: 0.24 at most, measured): a pill's
+    /// tolerance.
+    /// </summary>
+    public const double PillTolerance = 0.3;
+
+    /// <summary>The message of a pixel drawn off CSS's share, which no other failure of the check gives.</summary>
+    public const string Mismatch = "of the way from the inside to the border";
 
     /// <summary>What lies inside the padding box, over the box's own background.</summary>
     public enum Inside
@@ -43,7 +51,7 @@ internal static class CssCorners
     /// Each corner of <paramref name="box"/>: every device pixel of the radius's square that lies wholly inside the border
     /// box's curve, a device pixel clear of it (so nothing outside the box mixes in), is the border's colour where it lies
     /// outside the padding box and <paramref name="inside"/>'s inside it, mixed by how much of it is on each side (worked
-    /// out on a 16 × 16 grid, give or take <see cref="Tolerance"/> for the edges' antialiasing). With <paramref name="ring"/>, only the pixels
+    /// out on a 16 × 16 grid, give or take <paramref name="tolerance"/> for the edges' antialiasing). With <paramref name="ring"/>, only the pixels
     /// that reach within a device pixel of the inner curve, so what a box draws well inside its padding box (a switch's
     /// knob, a radio's dot, a tag's text) is left out. Drawn as an Avalonia Border draws it, the outer curve would leave
     /// the page in pixels CSS's border covers, and the inner one would leave the border in pixels CSS's fill covers. At
@@ -51,9 +59,11 @@ internal static class CssCorners
     /// <paramref name="left"/>.
     /// </summary>
     public static void AssertDrawn(Scene scene, Visual box, double radius, double border, Color borderColour, Color inside,
-        Inside kind = Inside.Fill, bool ring = false, bool left = false)
+        Inside kind = Inside.Fill, bool ring = false, bool left = false, double tolerance = Tolerance)
     {
-        Assert.NotEqual(borderColour, inside);
+        // Opaque, so a pixel lies on the line between them; a translucent colour would first be composited over the page.
+        Assert.True(borderColour.A == 255 && inside.A == 255, $"{borderColour} and {inside}: both opaque");
+        Assert.False(borderColour.R == inside.R && borderColour.G == inside.G && borderColour.B == inside.B, "the border and the inside are one colour");
         Assert.True(border > 0 && radius > border, $"a {radius} px radius under a {border} px border has no inner curve to check");
         scene.Window.SetRenderScaling(Scaling);
         var frame = scene.Capture();
@@ -89,8 +99,8 @@ internal static class CssCorners
                 var expected = kind == Inside.ClippedChild ? outside * outside : outside;
                 var (x, y) = pixel(i, j);
                 var actual = Share(Frames.PixelAt(frame, x, y), inside, borderColour);
-                Assert.True(Math.Abs(actual - expected) <= Tolerance,
-                    $"{name} device pixel ({i}, {j}) of a {radius} px radius under a {border} px border at {Scaling}x: {actual:F2} of the way from the inside to the border, not {expected:F2}");
+                Assert.True(Math.Abs(actual - expected) <= tolerance,
+                    $"{name} device pixel ({i}, {j}) of a {radius} px radius under a {border} px border at {Scaling}x: {actual:F2} {Mismatch}, not {expected:F2}");
                 checkedPixels++;
                 if (i >= b && j >= b && expected >= 0.75) bordered++;
             }

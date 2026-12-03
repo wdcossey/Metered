@@ -95,6 +95,8 @@ padding for a 48 px target under `@media (pointer: coarse)`).
   the overlay and the outline against Base Web's style functions. The states are real input.
 - `Controls/RadioLayoutTests`: 16 cases (placement × align × pointer): the parts' lengths and type, and where layout
   puts them; and the three-line clamp, horizontal and vertical (18 in all).
+- `Controls/BorderCornersTests` (#234): the outer mark's ring drawn as CSS draws it, light and dark: its curves 8.5 outside
+  and 6.5 inside, as `RadioMark` draws them (an Avalonia `Border` would draw them half the border's width rounder).
 - `Controls/RadioGroupTests`: the root against `RadioGroupRoot` for each align and placement (8 cases), wrapping, and
   each behaviour of the group above: 46 in all.
 - `Controls/RadioTests`: the parts' state, hover and press by mouse and finger, the coarse pointer, the label and
