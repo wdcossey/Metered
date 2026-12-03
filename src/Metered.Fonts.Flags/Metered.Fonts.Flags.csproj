@@ -9,7 +9,7 @@
     <IsPackable>true</IsPackable>
     <PackageTags>$(PackageTags);fonts;emoji;flags;twemoji</PackageTags>
     <!-- The package's code is Apache-2.0; the flags' art CC-BY-4.0, through Mozilla's Apache-2.0 font
-         (fonts/TwemojiFlags/NOTICE.md). -->
+         (licences/twemoji-flags-notice.md). -->
     <PackageLicenseExpression>Apache-2.0 AND CC-BY-4.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
@@ -23,12 +23,13 @@
     <AvaloniaResource Include="..\..\fonts\TwemojiFlags\MeteredTwemojiFlags.ttf" Link="Assets\MeteredTwemojiFlags.ttf" />
   </ItemGroup>
 
-  <!-- The art's licence, the credit and what was changed, and Mozilla's notice travel with the font; the README tells an
-       app the credit it owes. -->
+  <!-- The art's licence, the credit and what was changed, Mozilla's notice and the Apache License 2.0 it names travel with
+       the font, from licences/ (the one copy) to the package's licences/; the README tells an app the credit it owes. -->
   <ItemGroup>
-    <None Include="..\..\fonts\TwemojiFlags\LICENSE-CC-BY-4.0.txt" Link="Licences\LICENSE-CC-BY-4.0.txt" Pack="true" PackagePath="fonts/TwemojiFlags/LICENSE-CC-BY-4.0.txt" />
-    <None Include="..\..\fonts\TwemojiFlags\NOTICE.md" Link="Licences\NOTICE.md" Pack="true" PackagePath="fonts/TwemojiFlags/NOTICE.md" />
-    <None Include="..\..\fonts\TwemojiFlags\LICENSE-twemoji-colr.txt" Link="Licences\LICENSE-twemoji-colr.txt" Pack="true" PackagePath="fonts/TwemojiFlags/LICENSE-twemoji-colr.txt" />
+    <None Include="..\..\licences\cc-by-4.0.txt" Link="licences\cc-by-4.0.txt" Pack="true" PackagePath="licences/cc-by-4.0.txt" />
+    <None Include="..\..\licences\twemoji-flags-notice.md" Link="licences\twemoji-flags-notice.md" Pack="true" PackagePath="licences/twemoji-flags-notice.md" />
+    <None Include="..\..\licences\twemoji-colr.txt" Link="licences\twemoji-colr.txt" Pack="true" PackagePath="licences/twemoji-colr.txt" />
+    <None Include="..\..\licences\apache-2.0.txt" Link="licences\apache-2.0.txt" Pack="true" PackagePath="licences/apache-2.0.txt" />
     <None Include="README.md" Pack="true" PackagePath="README.md" />
   </ItemGroup>
 

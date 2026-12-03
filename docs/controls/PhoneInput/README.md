@@ -135,7 +135,8 @@ Measured headless (Release, `Avalonia.Headless` with Skia, on a development mach
    adds `Metered.Fonts.Flags` (#236, decided from [`docs/proposals/flag-emoji.md`](../../proposals/flag-emoji.md)):
    Twemoji's flags as a font fallback for the regional indicators, on by default only where the platform has no flags
    (Windows, Linux, the browser), and the credit to Twemoji (CC BY 4.0) the app's to give; PhoneInput itself doesn't
-   depend on it. The sample turns it on. Not yet seen on a device or in a real window on Windows: #230.
+   depend on it. The sample turns it on. Not yet seen on a device or in a real window on Windows: #230, the hands-on
+   check they are left to, with no Windows test job (kept 2026-12-03, third decisions page).
 7. **Overrides** (forced, ADR 0001): an override is a theme for the part's element; `CountrySelectContainer` is the
    deprecated CountrySelect's and is not built.
 

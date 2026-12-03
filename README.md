@@ -165,10 +165,12 @@ dotnet test  Metered.sln
 ## Attribution
 
 Metered reproduces the design of Uber's Base design system and Base Web (© Uber Technologies, Inc.,
-MIT licensed; the notice is in [`src/Metered.Themes/LICENSE-baseweb.txt`](src/Metered.Themes/LICENSE-baseweb.txt)).
+MIT licensed; the notice is in [`licences/baseweb.txt`](licences/baseweb.txt)).
 It is an independent implementation for the AvaloniaUI ecosystem and is not affiliated with or
 endorsed by Uber or the AvaloniaUI team. Uber and Uber Move are trademarks of Uber Technologies, Inc.
 
 ## Licence
 
-Apache License 2.0; see [LICENSE](LICENSE).
+Apache License 2.0; see [LICENSE](LICENSE). The third-party notices (Base Web's, FlagKit's, react-input-mask's, the
+fonts' and the flags') are in [`licences/`](licences/README.md), each once; each package carries the ones it needs in a
+`licences/` folder of its own.

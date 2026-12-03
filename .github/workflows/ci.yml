@@ -36,13 +36,14 @@ jobs:
       - name: Test
         run: dotnet test Metered.sln --no-build --configuration Release --logger "trx" --results-directory TestResults
 
-      # The fonts' package must carry both OFL notices and Base Web's (#31): a dropped licence fails here.
+      # The fonts' package must carry both OFL notices and Base Web's (#31), in its licences/ (from the repository's
+      # licences/, the one copy of each third-party notice): a dropped licence fails here.
       - name: Pack the fonts and check their licences travel
         run: |
           dotnet pack src/Metered.Fonts --no-build --configuration Release --output pack
           entries=$(unzip -Z1 pack/Metered.Fonts.*.nupkg)
           missing=0
-          for licence in fonts/InstrumentSans/OFL.txt fonts/Figtree/OFL.txt LICENSE-baseweb.txt; do
+          for licence in licences/ofl-instrument-sans.txt licences/ofl-figtree.txt licences/baseweb.txt; do
             grep -qxF "$licence" <<< "$entries" || { echo "::error::Metered.Fonts is missing $licence"; missing=1; }
           done
           exit $missing
@@ -54,20 +55,32 @@ jobs:
           dotnet pack src/Metered.Controls --no-build --configuration Release --output pack
           entries=$(unzip -Z1 pack/Metered.Controls.*.nupkg)
           missing=0
-          for licence in LICENSE-baseweb.txt LICENSE-flagkit.txt LICENSE-react-input-mask.txt; do
+          for licence in licences/baseweb.txt licences/flagkit.txt licences/react-input-mask.txt; do
             grep -qxF "$licence" <<< "$entries" || { echo "::error::Metered.Controls is missing $licence"; missing=1; }
           done
           exit $missing
 
+      # The themes' package must carry Base Web's notice (its tokens and part themes are Base Web's). A dropped one fails here.
+      - name: Pack the themes and check their licence travels
+        run: |
+          dotnet pack src/Metered.Themes --no-build --configuration Release --output pack
+          entries=$(unzip -Z1 pack/Metered.Themes.*.nupkg)
+          missing=0
+          for licence in licences/baseweb.txt; do
+            grep -qxF "$licence" <<< "$entries" || { echo "::error::Metered.Themes is missing $licence"; missing=1; }
+          done
+          exit $missing
+
       # The flags' package must carry the flags' licence (CC BY 4.0's legal code), the credit and what was changed
-      # (NOTICE.md), Mozilla's notice, and the README that tells an app the credit it owes (#236). A dropped one fails here.
+      # (twemoji-flags-notice.md), Mozilla's notice and the Apache License 2.0's full text, and the README that tells an
+      # app the credit it owes (#236). A dropped one fails here.
       # Packed into a folder of its own, so the fonts' step's pack/Metered.Fonts.*.nupkg never matches it.
       - name: Pack the flags and check their licences travel
         run: |
           dotnet pack src/Metered.Fonts.Flags --no-build --configuration Release --output pack/flags
           entries=$(unzip -Z1 pack/flags/Metered.Fonts.Flags.*.nupkg)
           missing=0
-          for licence in fonts/TwemojiFlags/LICENSE-CC-BY-4.0.txt fonts/TwemojiFlags/NOTICE.md fonts/TwemojiFlags/LICENSE-twemoji-colr.txt README.md; do
+          for licence in licences/cc-by-4.0.txt licences/twemoji-flags-notice.md licences/twemoji-colr.txt licences/apache-2.0.txt README.md; do
             grep -qxF "$licence" <<< "$entries" || { echo "::error::Metered.Fonts.Flags is missing $licence"; missing=1; }
           done
           exit $missing
@@ -132,13 +145,17 @@ jobs:
       - name: Check the Node tools' syntax
         run: for f in $(git ls-files 'tools/*.js'); do node --check "$f"; done
 
-      # The breakage tool is a C# file-based app (#248), so this step needs the SDK global.json pins.
+      # The breakage and flags tools are C# file-based apps (#248, #249): these steps need the SDK global.json pins.
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
       - name: The breakage tool kills its strays, never itself (Linux)
         run: dotnet run tools/breakage/strays.test.cs
+
+      # Offline: the committed flag font is the one fonts/TwemojiFlags/source.json records (no download).
+      - name: The flag font is what its record says
+        run: dotnet run tools/fonts/flags.cs -- --check
 
       # drive.ps1 itself needs Windows and a display, so CI checks it without a window: its helpers, the sizes it
       # expects against the sample, and the script as parsed.
@@ -153,7 +170,8 @@ jobs:
 
   # drive.ps1 runs under Windows PowerShell 5.1 as well as pwsh 7, and helpers.ps1, which it loads, has to parse and work
   # under both. generated's Linux pwsh can't see 5.1-only breakage (a ?? or a ternary would pass there), so the self-test
-  # runs here under each. Not a required check.
+  # runs here under each. The breakage tool's stray-kill test runs here too, as its Windows path (a CIM snapshot, the
+  # ancestors spared from it) differs from Linux's. Not a required check.
   real-window:
     runs-on: windows-latest
     steps:
@@ -166,3 +184,12 @@ jobs:
       - name: The real-window driver's self-test, pwsh 7
         shell: pwsh
         run: pwsh -NoProfile -File tools/real-window/selftest.ps1
+
+      # The breakage tool is a C# file-based app (#248): the SDK global.json pins.
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: The breakage tool kills its strays, never itself (Windows)
+        shell: pwsh
+        run: dotnet run tools/breakage/strays.test.cs

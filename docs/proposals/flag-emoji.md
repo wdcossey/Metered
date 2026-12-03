@@ -7,7 +7,12 @@ HarfBuzz subsetter npm ships, harfbuzzjs 1.6.4, drops the `COLR` and `CPAL` tabl
 `tools/fonts/flags.cs`, a .NET file-based app that ports fontTools 4.69.1's subset of this font and makes the same
 bytes) and the family is named
 "Metered Twemoji Flags". Its tests run on CI's Linux runner only, so the Windows column below is still read from Skia's
-source, not run (a Windows test job is a CI change, not made). Not published: publishing to NuGet is a separate
+source, not run (a Windows test job is a CI change, not made: Windows is left to #230's hands-on check, kept
+2026-12-03, third decisions page; so are the family's name keeping "Twemoji", on by default on Linux, bold and italic
+synthesised from the one face, and the narrow port of fontTools over HarfBuzz). Its notices are in the repository's
+`licences/` since that page (`cc-by-4.0.txt`, `twemoji-flags-notice.md`, `twemoji-colr.txt`, and `apache-2.0.txt`, the
+Apache License 2.0's full text), packed in the package's `licences/`; the paths under "Licence files" below are the
+proposal's. Not published: publishing to NuGet is a separate
 go-ahead. The measurements below were made
 before, from fonts downloaded outside the repository; the spike (`tests/Metered.Tests/Spikes/FlagEmojiSpike.cs`) runs
 only by hand.

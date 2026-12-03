@@ -6,7 +6,7 @@ namespace Metered.Fonts.Flags;
 /// Country flag emoji where the platform has none (#236). A flag emoji is two regional indicator symbols, U+1F1E6 to
 /// U+1F1FF, which a colour emoji font draws as one flag; Windows' Segoe UI Emoji has no flags, and on Linux Avalonia's
 /// fallback can reach a font that draws the two letters first. This package's font, Twemoji Mozilla 0.7.0's flags as
-/// COLRv0 (<c>fonts/TwemojiFlags/NOTICE.md</c>), is given to Avalonia as a <see cref="FontFallback"/> for those code
+/// COLRv0 (<c>licences/twemoji-flags-notice.md</c>), is given to Avalonia as a <see cref="FontFallback"/> for those code
 /// points alone, which Avalonia's <see cref="FontManager"/> tries before any other font for a code point the text's own
 /// font lacks: the pair falls back to it and is shaped there as one flag, the rest of the text left as it was.
 /// </summary>

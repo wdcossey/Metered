@@ -249,7 +249,12 @@ and macOS it matches the clone's path literally and whole. On Windows it matches
 `-like` wildcard and a prefix, so a clone at `C:\tmp\clone` also matches `C:\tmp\clone2` (#24).
 Until #24 is fixed, give parallel runs on Windows clone paths where neither is a prefix of the
 other. The clone needs no `npm install`: the tests read the committed oracle.
-`dotnet run tools/breakage/strays.test.cs` tests the kill on real processes; CI runs it on Linux.
+`dotnet run tools/breakage/strays.test.cs` tests the kill on real processes; CI runs it on Linux
+(`generated`) and on Windows (`real-window`).
+
+Kept 2026-12-03 (third decisions page): on Windows too it spares itself and its ancestors (from the
+same process snapshot); the lists are JSON; `--kill-strays` stays; and a run that times out sends
+`dotnet` SIGTERM (on Linux and macOS; Windows has only the one way), then kills it after 10 s.
 
 Run on 2026-11-16 against the colour guard, the census, the trace, the budget and the discovery
 tests: 10 breaks, all caught (one of them on a second run, as its text to find was mistyped in the

@@ -18,9 +18,9 @@
     <MeteredDiscoveredXaml Include="Tokens/**/*.axaml;Controls/**/*.axaml" />
   </ItemGroup>
 
-  <!-- The token values are Base Web's (MIT): its notice travels with the package. -->
+  <!-- The token values are Base Web's (MIT): its notice, from licences/ (the one copy), travels with the package. -->
   <ItemGroup>
-    <None Include="LICENSE-baseweb.txt" Pack="true" PackagePath="LICENSE-baseweb.txt" />
+    <None Include="..\..\licences\baseweb.txt" Link="licences\baseweb.txt" Pack="true" PackagePath="licences/baseweb.txt" />
   </ItemGroup>
 
   <ItemGroup>

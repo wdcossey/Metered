@@ -22,12 +22,12 @@
     <AvaloniaResource Include="..\..\fonts\InstrumentSans\*.ttf;..\..\fonts\Figtree\*.ttf" Link="Assets\%(Filename)%(Extension)" />
   </ItemGroup>
 
-  <!-- Each family's licence travels with its fonts; and Base Web's notice, whose family names the
-       mapping takes (baseui/themes/shared/typography.js). -->
+  <!-- Each family's licence travels with its fonts (the OFL's condition 2); and Base Web's notice, whose family names the
+       mapping takes (baseui/themes/shared/typography.js). From licences/, the one copy, to the package's licences/. -->
   <ItemGroup>
-    <None Include="..\..\fonts\InstrumentSans\OFL.txt" Link="Licences\InstrumentSans\OFL.txt" Pack="true" PackagePath="fonts/InstrumentSans/OFL.txt" />
-    <None Include="..\..\fonts\Figtree\OFL.txt" Link="Licences\Figtree\OFL.txt" Pack="true" PackagePath="fonts/Figtree/OFL.txt" />
-    <None Include="..\Metered.Themes\LICENSE-baseweb.txt" Link="LICENSE-baseweb.txt" Pack="true" PackagePath="LICENSE-baseweb.txt" />
+    <None Include="..\..\licences\ofl-instrument-sans.txt" Link="licences\ofl-instrument-sans.txt" Pack="true" PackagePath="licences/ofl-instrument-sans.txt" />
+    <None Include="..\..\licences\ofl-figtree.txt" Link="licences\ofl-figtree.txt" Pack="true" PackagePath="licences/ofl-figtree.txt" />
+    <None Include="..\..\licences\baseweb.txt" Link="licences\baseweb.txt" Pack="true" PackagePath="licences/baseweb.txt" />
   </ItemGroup>
 
   <ItemGroup>
