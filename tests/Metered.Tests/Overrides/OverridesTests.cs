@@ -286,4 +286,20 @@ public class PartsPlaceTests
         Assert.Empty(owner.Parts.All("A"));
         Assert.Equal([x], owner.Parts.All("B"));
     }
+
+    [AvaloniaFact]
+    public void An_Element_Still_Placed_Keeps_Its_Theme_As_Others_Are_Added()
+    {
+        var a = new ControlTheme(typeof(Border));
+        var owner = new Owner { Resources = { ["Owner.StyledA"] = a } };
+        using var scene = new Scene(owner);
+        owner.Parts.SetOverrides([new Override { Part = "A", Style = new ControlTheme(typeof(Border)) { Setters = { new Setter(Border.WidthProperty, 3.0) } } }]);
+        var x = new Border();
+        owner.Parts.Place(("A", [x]));
+        var theme = x.Theme;
+        Assert.NotNull(theme);
+        // A dropdown places its rows one by one: the first is themed once, not again with each.
+        owner.Parts.Place(("A", [x, new Border()]));
+        Assert.Same(theme, x.Theme);
+    }
 }
