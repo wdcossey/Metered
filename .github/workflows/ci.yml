@@ -132,8 +132,13 @@ jobs:
       - name: Check the Node tools' syntax
         run: for f in $(git ls-files 'tools/*.js'); do node --check "$f"; done
 
+      # The breakage tool is a C# file-based app (#248), so this step needs the SDK global.json pins.
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
       - name: The breakage tool kills its strays, never itself (Linux)
-        run: node tools/breakage/strays.test.js
+        run: dotnet run tools/breakage/strays.test.cs
 
       # drive.ps1 itself needs Windows and a display, so CI checks it without a window: its helpers, the sizes it
       # expects against the sample, and the script as parsed.

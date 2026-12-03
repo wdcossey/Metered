@@ -228,22 +228,28 @@ the app's start and the JIT, so a page's cost is the reopens'
 
 ## Breakage runs
 
-`tools/breakage/run.js` breaks each behaviour on its own, in a fresh clone, and checks that a test
-goes red. A test that can't fail proves nothing.
+`tools/breakage/run.cs` breaks each behaviour on its own, in a fresh clone, and checks that a test
+goes red. A test that can't fail proves nothing. It is a C# file-based app (#248): the .NET SDK runs
+it, with nothing else to install.
 
 ```sh
 git clone <this repo> <temp folder>
-node tools/breakage/run.js <temp folder> <list.js> <results.txt> "<test filter>"
+dotnet run tools/breakage/run.cs -- <temp folder> <list.json> <results.txt> "<test filter>"
 ```
 
-The list and the meaning of each result are in the script's header. It finds the clone's one
-`*.Tests.csproj` under `tests/` unless one is named. A run that times out (10 minutes, or
-`BREAKAGE_TIMEOUT_MS`) has whatever it left running from the clone killed, so a hung test host
-can't lock the next build. On Linux and macOS it never kills `run.js` or anything that started it,
-and matches the clone's path literally and whole. On Windows it spares only `run.js`, and matches
-the path as a `-like` wildcard and a prefix: it can stop its own PowerShell before reaching the
-strays, and a clone at `C:\tmp\clone` also matches `C:\tmp\clone2` (#24). Until #24 is fixed, give
-parallel runs on Windows clone paths where neither is a prefix of the other. The clone needs no `npm install`: the tests read the committed oracle.
+The list is JSON, an array of `[name, file, text to find, text to put there]`. It and the meaning
+of each result are in the app's header. A list written for the Node runner (`list.js`, before #248)
+becomes one with `node -e "console.log(JSON.stringify(require('./list.js'), null, 1))" > list.json`.
+It finds the clone's one `*.Tests.csproj` under `tests/` unless one is named. A run that times out
+(10 minutes, or `BREAKAGE_TIMEOUT_MS`) has whatever it left running from the clone killed, so a
+hung test host can't lock the next build; `-- --kill-strays <temp folder>` does only that, for a
+run stopped by hand. It never kills itself or anything that started it: `dotnet run`, which built
+and started it, has the clone's path on its command line too, as may a shell or a script. On Linux
+and macOS it matches the clone's path literally and whole. On Windows it matches the path as a
+`-like` wildcard and a prefix, so a clone at `C:\tmp\clone` also matches `C:\tmp\clone2` (#24).
+Until #24 is fixed, give parallel runs on Windows clone paths where neither is a prefix of the
+other. The clone needs no `npm install`: the tests read the committed oracle.
+`dotnet run tools/breakage/strays.test.cs` tests the kill on real processes; CI runs it on Linux.
 
 Run on 2026-11-16 against the colour guard, the census, the trace, the budget and the discovery
 tests: 10 breaks, all caught (one of them on a second run, as its text to find was mistyped in the
