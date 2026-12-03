@@ -548,6 +548,12 @@ public class PhoneInputTests
         using var _ = scene;
         Assert.Equal(PhoneInput.CountrySelectLabel, ControlAutomationPeer.CreatePeerForElement(phone.CountrySelect!).GetName());
         Assert.Equal("Mobile", ControlAutomationPeer.CreatePeerForElement(phone.PhoneTextInput!).GetName());
+        // The phone input itself raw, as Base Web's root div: its name said once, by the input.
+        var own = ControlAutomationPeer.CreatePeerForElement(phone);
+        Assert.False(own.IsControlElement());
+        Assert.False(own.IsContentElement());
+        Assert.True(string.IsNullOrEmpty(own.GetName()));
+        Assert.Contains(own.GetChildren().SelectMany(c => c.GetChildren()), c => c.GetName() == PhoneInput.CountrySelectLabel);
         AutomationProperties.SetName(phone, null);
         Assert.Equal(PhoneInput.AriaLabelDefault, ControlAutomationPeer.CreatePeerForElement(phone.PhoneTextInput!).GetName());
     }

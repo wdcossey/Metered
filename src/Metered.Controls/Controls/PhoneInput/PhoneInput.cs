@@ -3,6 +3,7 @@ using System.Collections.Specialized;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Presenters;
@@ -195,6 +196,24 @@ public class PhoneInput : TemplatedControl
     internal PhoneInputFlagContainer ValueFlag => _valueFlag;
 
     protected override Type StyleKeyOverride => typeof(PhoneInput);
+
+    /// <summary>
+    /// To UI Automation the phone input is raw, as Base Web's root, a <c>div</c> with no role, is no node of a page's
+    /// accessibility tree: the picker and the input are the controls, the input named as Base Web's <c>aria-label</c> names it.
+    /// </summary>
+    protected override AutomationPeer OnCreateAutomationPeer() => new PhoneInputAutomationPeer(this);
+
+    private sealed class PhoneInputAutomationPeer(PhoneInput owner) : ControlAutomationPeer(owner)
+    {
+        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+
+        protected override bool IsControlElementCore() => false;
+
+        protected override bool IsContentElementCore() => false;
+
+        // Its name is the input's: said once.
+        protected override string? GetNameCore() => null;
+    }
 
     // ---- The template ----
 
