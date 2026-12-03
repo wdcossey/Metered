@@ -71,7 +71,7 @@ The tooling (2026-11-16):
 - [x] The literal-colour guard (`tests/Metered.Tests/Repository/`)
 - [x] The style budget for global rules (`tests/Metered.Tests/Performance/`,
       `docs/performance/README.md`). It doesn't replace item 1: a control's own cost isn't global.
-- [x] The breakage runner (`tools/breakage/run.js`)
+- [x] The breakage runner (`tools/breakage/run.cs`)
 - [x] The discovery tests (`tests/Metered.Tests/Discovery/`)
 - [x] How work runs: `docs/PROCESS.md`, `docs/agent-brief.md` and the pull request template, from the
       developer's shared ways of working
