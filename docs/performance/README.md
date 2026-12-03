@@ -7,9 +7,57 @@ trend, the sample's Debug line and the breakage runner. Some choices behind them
 
 Avalonia checks **every global style rule against every element**, in any app, even one that uses
 none of these controls. It keeps no cache by type, and it visits nested rules whether or not the
-parent matched. An earlier measurement, made outside this repository on one desktop PC, found about
-**30 ns for each alternative between commas**, and about 385 ns for a descendant selector on an
-element at a depth of 20; they haven't been measured again here.
+parent matched. What that costs each element, measured here (#223), depends on how far an
+alternative gets:
+
+| One global rule, per element, as it joins the tree | Cost |
+|---|---|
+| An alternative stopped by the element's type (`Image.a` on a `TextBlock` or a `Border`) | **7.5 to 8.5 ns** each, nothing allocated |
+| An alternative past its type (`TextBlock.a` on a `TextBlock`, `Border.a` on a `Border`) | **185 to 220 ns** each, and about 150 bytes |
+| The rule itself, whatever its alternatives | under 40 ns, within the spread (the intercepts of the fits stopped by type read −17 to 35) |
+| A descendant selector, its ancestor a type (`Grid TextBlock`) | **8.5 to 10.5 ns** an ancestor (the fit over every depth): 215 to 285 ns at a depth of 20 (23 ancestors), against 70 to 100 ns at a depth of 0 (3 ancestors) |
+| A descendant selector, its ancestor a class (`.a TextBlock`) | **123 to 127 ns** an ancestor (the fit over every depth) and about 140 bytes: 2.9 to 3.0 µs and 3.5 KB at a depth of 20 (23 ancestors), against 0.6 to 0.7 µs and 0.7 KB at a depth of 0 (3 ancestors) |
+
+An alternative that gets past the element's type costs some 25 times one that doesn't, and allocates:
+its class can still be added to the element later, so it stays attached to watch for it (Avalonia
+keeps nothing for one the type rules out). That is why the budget counts the alternatives past a
+common element's type apart, and allows none that looks at every ancestor: a class on an ancestor is
+watched on each one. For scale, a `TextBlock` takes 1.8 to 1.9 µs to join the tree with no rule (a
+`Border` 1.5 to 1.7), and about 19 µs with its layout and drawing (the trend below, on another machine). At the limits,
+10 alternatives of which 5 get past a `TextBlock`'s type, a `TextBlock` would pay about 1 µs: roughly
+5 % of its whole cost.
+
+**How it was measured.** `Spikes/GlobalRuleCostSpike`, by hand, in Release, with Avalonia's
+diagnostics off as an app has them:
+
+```sh
+METERED_BENCH=1 dotnet test tests/Metered.Tests -c Release --filter FullyQualifiedName~GlobalRuleCost
+```
+
+5,000 of an element, in a `StackPanel` built off the tree, join a shown headless window as the child
+of a host `Border` under a chain of `Border`s (20 for the alternatives, so 21 above the panel, one
+more than the trend's benchmark; 0 to 20 for the descendant selectors, the depth given), the rule in
+the window's `Styles`. The stopwatch times only the joining, where
+Avalonia styles each element, not layout or drawing, which a rule that matches nothing doesn't
+change. Each of 25 rounds, after 4 to warm up, times the same scene without the rule and with it,
+in alternating order; a point is the median of the paired differences per element. The alternatives
+are 1, 2, 5, 10, 20, 50, 100 and 200 classes on one type, in one rule, and the slope per alternative
+is a least-squares fit over them; a descendant selector's is a fit over the logical ancestors (the
+`Border`s, the host `Border`, the `StackPanel` and the window), so it is a little steeper than a line
+through the two ends: the cost doesn't grow evenly over the small depths (0 and 1 read the same). Allocation is
+`GC.GetAllocatedBytesForCurrentThread`, the same in every run. The spike takes about six minutes.
+
+Measured 2026-12-03 on Linux with 8 logical processors of a desktop-class x64 CPU,
+.NET 10.0.15, Avalonia 12.1.4, the load average 1 to 2 and nothing else of ours running; five runs,
+whose ranges are the table's. Within a run the quartiles of a point spread by about ±100 ns at the
+small counts (so a point under 10 alternatives stopped by type is within the noise, and the slope
+comes from the larger counts) and by a few per cent at the large ones. Up to 20 alternatives past
+the type, the slope reads 206 to 246 ns and the intercept below zero: the cost per alternative grows
+a little between 10 and 20 (1.5 to 1.8 µs at 10, 4.2 to 5.0 µs at 20, in every run), not explained
+yet. These figures replace an earlier measurement made outside this repository (about 30 ns an
+alternative, and 385 ns for a descendant selector at a depth of 20 against 27): that one didn't
+tell an alternative stopped by its type from one past it, and the descendant figure falls between
+an ancestor by type's and an ancestor by class's.
 
 **Rules inside a `ControlTheme` aren't global**: they cost only the controls that use the theme.
 All of Metered's styling is in `ControlTheme`s: a control's template, and each part's
@@ -46,8 +94,10 @@ METERED_BENCH=1 dotnet test tests/Metered.Tests -c Release --filter FullyQualifi
 move into the control's `ControlTheme`. If not, raise the limit in `StyleBudgetTests` in that
 commit, on purpose, and say so in its message, with the new total (`CLAUDE.md`, rule 6).
 
-**100 alternatives is a checkpoint,** about 3 µs per element at that rate. A test stops the
-limit going past it; at that point, measure on a phone before going on.
+**100 alternatives is a checkpoint**: 0.7 to 0.9 µs per element if every one is stopped by the
+element's type, and 18.7 to 20.3 µs, a `TextBlock`'s whole cost again, for each kind of element they
+all get past (the spike's points at 100, both elements, five runs). A test stops the limit going past it; at that point, measure on a phone
+before going on.
 
 ## What the budget doesn't cover
 
