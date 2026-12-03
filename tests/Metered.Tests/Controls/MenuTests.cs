@@ -823,6 +823,26 @@ public class MenuTests
         MenuKit.AssertLiveRegion(menu, "Nothing", empty.AriaLive, empty.AriaAtomic);
     }
 
+    // menu.js gives an EmptyState override's component aria-live="polite" too: a component theme that sets no live setting
+    // (no Menu.StyledEmptyState under it) leaves it polite, as does a part on its own.
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_EmptyState_component_override_keeps_menu_js_polite(bool control)
+    {
+        var component = new ControlTheme(typeof(ContentPresenter)) { Setters = { new Setter(ContentPresenter.PaddingProperty, new Thickness(3)) } };
+        var menu = new Menu
+        {
+            Overrides = [new Override { Part = Menu.EmptyStatePart, Component = component }],
+            NoResultsMsg = control ? new TextBlock { Text = "Nothing" } : "Nothing",
+        };
+        var alone = new MenuEmptyState { Content = new TextBlock { Text = "Alone" } };
+        using var scene = new Scene(new StackPanel { Children = { menu, alone } });
+        Assert.Equal(new Thickness(3), ((ContentPresenter)menu.Part(Menu.EmptyStatePart)!).Padding);
+        Assert.Equal(AutomationLiveSetting.Polite, EmptyStateLiveRegion(menu).GetLiveSetting());
+        Assert.Equal(AutomationLiveSetting.Polite, MenuKit.Peer(alone).GetLiveSetting());
+    }
+
     /// <summary>The peer of the empty state's live region: a text message's text block, or the part round a control.</summary>
     internal static AutomationPeer EmptyStateLiveRegion(Menu menu)
     {

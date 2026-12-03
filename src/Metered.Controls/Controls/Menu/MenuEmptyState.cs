@@ -21,6 +21,12 @@ public class MenuEmptyState : ContentPresenter
 {
     private IDisposable? _live;
 
+    // aria-live="polite" also where its theme isn't Menu.StyledEmptyState (an EmptyState override's component, a theme
+    // based on another, a part on its own): menu.js gives a component override the prop too. A default, which any theme
+    // replaces.
+    static MenuEmptyState() =>
+        AutomationProperties.LiveSettingProperty.OverrideDefaultValue<MenuEmptyState>(AutomationLiveSetting.Polite);
+
     /// <summary>The text block the presenter made from its content, when its content is no control: the message's text.</summary>
     internal TextBlock? MadeText => Content is not Control && Child is TextBlock text ? text : null;
 

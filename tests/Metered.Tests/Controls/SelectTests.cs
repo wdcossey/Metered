@@ -662,17 +662,27 @@ public class SelectTests
 
     // dropdown.js spreads the StatefulMenu override's props' overrides over the menu's (#210): an EmptyState override there
     // replaces menu.js's polite live setting in the dropdown, its style's (Off) and its props' (Assertive); with none, polite.
+    // The StatefulMenu props may be a theme based on another (used as it is, ADR 0001), the menu's overrides on its base.
     [AvaloniaTheory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void A_StatefulMenu_overrides_EmptyState_live_setting_replaces_the_dropdowns_polite(bool props)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void A_StatefulMenu_overrides_EmptyState_live_setting_replaces_the_dropdowns_polite(bool props, bool based)
     {
         var expected = props ? AutomationLiveSetting.Assertive : AutomationLiveSetting.Off;
         var theme = new ControlTheme(typeof(ContentPresenter)) { Setters = { new Setter(AutomationProperties.LiveSettingProperty, expected) } };
         var entry = props ? new Override { Part = Menu.EmptyStatePart, Props = theme } : new Override { Part = Menu.EmptyStatePart, Style = theme };
         var menuProps = new ControlTheme(typeof(Menu)) { Setters = { new Setter(Menu.OverridesProperty, new OverrideCollection { entry }) } };
-        var (select, scene, _) = Make(s => s.Overrides = [new Override { Part = Select.StatefulMenuPart, Props = menuProps }]);
+        var (select, scene, _) = Make();
         using var _s = scene;
+        if (based)
+        {
+            Assert.True(scene.Window.TryFindResource(typeof(Menu), out var own));
+            menuProps.BasedOn = (ControlTheme)own!;
+            menuProps = new ControlTheme(typeof(Menu)) { BasedOn = menuProps, Setters = { new Setter(Layoutable.MinWidthProperty, 1.0) } };
+        }
+
+        select.Overrides = [new Override { Part = Select.StatefulMenuPart, Props = menuProps }];
         select.FocusTarget!.Focus(NavigationMethod.Tab);
         scene.Window.KeyTextInput("zzz");
         scene.Pump();
@@ -690,7 +700,9 @@ public class SelectTests
     }
 
     // dropdown.js spreads the StatefulMenu override's props' overrides after Dropdown and DropdownOption: its List and Option
-    // replace those, under the dropdown's own (the list's max height, the option's label).
+    // replace those, under the dropdown's own (the list's max height, the option's label). An option's own part there
+    // (ListItem) reaches no option: dropdown.js's Option props give each option overrides of its own, which replace the
+    // menu's (menu.js spreads them after).
     [AvaloniaFact]
     public void A_StatefulMenu_overrides_List_and_Option_replace_Dropdown_and_DropdownOption()
     {
@@ -706,6 +718,7 @@ public class SelectTests
                 {
                     new Override { Part = Menu.ListPart, Style = list },
                     new Override { Part = Menu.OptionPart, Props = menuOption },
+                    new Override { Part = MenuOptionList.ListItemPart, Style = new ControlTheme(typeof(ContentPresenter)) { Setters = { new Setter(Layoutable.MinHeightProperty, 77.0) } } },
                 }),
             },
         };
@@ -728,6 +741,7 @@ public class SelectTests
         Assert.Equal(default, first.Margin);
         // The dropdown's getItemLabel stays under it.
         Assert.IsType<SelectOptionContent>(((ContentPresenter)first.Part(MenuOptionList.ListItemPart)!).Content);
+        Assert.NotEqual(77, ((Control)first.Part(MenuOptionList.ListItemPart)!).MinHeight);
     }
 
     // ---- Motion ----

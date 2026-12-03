@@ -1130,8 +1130,9 @@ public class Select : TemplatedControl
     /// The menu's overrides, dropdown.js's: its List with the dropdown's max height under an app's Dropdown, its Option with
     /// getItemLabel under an app's DropdownOption, its ListItem an app's DropdownListItem; and the overrides a StatefulMenu
     /// override's props give the menu (<c>overrides.StatefulMenu.props.overrides</c>), spread after Dropdown and
-    /// DropdownOption as dropdown.js spreads them: their List and Option in place of those, any other part's (EmptyState,
-    /// OptgroupHeader, MenuDivider) the menu's own (#210).
+    /// DropdownOption as dropdown.js spreads them: their List and Option in place of those, and EmptyState, OptgroupHeader and
+    /// MenuDivider, the other parts menu.js reads, the menu's own (#210). An option's own parts given there reach no option,
+    /// as dropdown.js's Option props give each option overrides of its own, which replace the menu's.
     /// </summary>
     private void ApplyMenuOverrides()
     {
@@ -1160,7 +1161,7 @@ public class Select : TemplatedControl
         if (item is not null) overrides.Add(new Override { Part = MenuOptionList.ListItemPart, Component = item.Component, Style = item.Style, Props = item.Props });
         foreach (var o in menu)
         {
-            if (o.Part is not (Menu.ListPart or Menu.OptionPart)) overrides.Add(o);
+            if (o.Part is Menu.EmptyStatePart or Menu.OptgroupHeaderPart or Menu.MenuDividerPart) overrides.Add(o);
         }
 
         _menu.Overrides = overrides;

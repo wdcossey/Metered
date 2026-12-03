@@ -65,8 +65,11 @@ select gives them to the menu as its overrides, under its own (the list's max he
 merges them. The overrides a `StatefulMenu` override's props give the menu (a setter of `Menu.Overrides`, Base Web's
 `overrides.StatefulMenu.props.overrides`) are spread after those, as dropdown.js spreads them: their `List` and `Option`
 in place of `Dropdown` and `DropdownOption`, under the select's own still, and any other part's (`EmptyState`,
-`OptgroupHeader`, `MenuDivider`) the menu's (#210; before, the select's own overrides of the menu outranked them and they
-did nothing). The `Popover` override's props are merged over select-component.js's own props for it (placement bottom, no
+`OptgroupHeader`, `MenuDivider`, the other parts menu.js reads) the menu's (#210; before, the select's own overrides of
+the menu outranked them and they did nothing). An option's own parts given there (`ListItem`) reach no option, as
+dropdown.js's `Option` props give each option overrides of its own, which replace the menu's. They are read from a
+setter of `Menu.Overrides` whose value is the collection itself (not a resource or a binding), in the props theme or its
+bases, when the dropdown opens and when the select's `Overrides` change, not as that collection changes. The `Popover` override's props are merged over select-component.js's own props for it (placement bottom, no
 margin, no auto focus or focus lock, accessibility none), as Base Web spreads them after.
 
 **The tag**: `SelectTag`, a Metered `Tag` (`docs/controls/Tag/`, #180) at what `multi-value.js` gives Base Web's Tag
@@ -138,7 +141,7 @@ every part recorded, and each part's style function evaluated with the props it 
 Popover's `content` as the Popover renders it; each tag rendered as Base Web's own Tag with `multi-value.js`'s props; and its
 own `Select` class driven step by step in Node as a browser and React would drive it (focus events, the document's
 listeners, React's batched state). The themes come from `tools/tokens/select.js`, which checks them against the style
-functions for every combination of states. 165 tests:
+functions for every combination of states. 166 tests:
 
 - `SelectBehaviourTests` (30): Base Web's state (open, focused, pseudo-focused, the text) and value after each step of 30
   sequences, replayed with a real mouse, real touch, real keys and typing: the click, the tap and the drag, the keys that
@@ -155,7 +158,7 @@ functions for every combination of states. 165 tests:
   padding, height, fonts, the icons, the input's box and the input, the single value, the search icon, the tags' boxes and
   places; the clear icon's sizes; tags wrapping and a long value cut.
 - `SelectFilterTests` (12): `defaultFilterOptions` against Base Web's.
-- `SelectTests` (36): a finger's drag over the select in a page that scrolls, a tap, a tap on an option leaving a page
+- `SelectTests` (37): a finger's drag over the select in a page that scrolls, a tap, a tap on an option leaving a page
   that scrolls where it is (#132), a drag in the dropdown, a finger down outside; typing and the menu's keys, Space's key and its text, the dropdown opened by a key, a tag's keys, the back request, disabled, `autoFocus`,
   the search icon's click; `controlRef`; labels and creatable; options changing while it is open; the dropdown's width and
   height; overrides (its own parts, the popover's, the dropdown's, a tag's, a collection changed after it is set; a
