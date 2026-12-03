@@ -350,22 +350,12 @@ public class Menu : TemplatedControl
         return sections;
     }
 
-    private OverrideCollection? _optionOverrides;
-
     /// <summary>
     /// The overrides an owner gives every option in place of the menu's and its <c>Option</c> override's nested ones: Select's,
-    /// dropdown.js's <c>Option</c> props' own with an app's merged over them (#227).
+    /// dropdown.js's <c>Option</c> props' own with an app's merged over them (#227). Read as the menu makes its options:
+    /// Select sets it before the menu's <see cref="Overrides"/>, which make them again.
     /// </summary>
-    internal OverrideCollection? OptionOverrides
-    {
-        get => _optionOverrides;
-        set
-        {
-            _optionOverrides = value;
-            var overrides = OverridesOfOptions();
-            foreach (var option in _options) option?.SetValue(MenuOptionBase.OverridesProperty, overrides);
-        }
-    }
+    internal OverrideCollection? OptionOverrides { get; set; }
 
     /// <summary>
     /// The overrides each option takes: menu.js gives it <c>overrides: props.overrides</c>, the menu's, and spreads the
@@ -375,7 +365,7 @@ public class Menu : TemplatedControl
     /// </summary>
     private OverrideCollection? OverridesOfOptions()
     {
-        if (_optionOverrides is not null) return _optionOverrides;
+        if (OptionOverrides is not null) return OptionOverrides;
         var entry = Overrides?.FirstOrDefault(o => o.Part == OptionPart);
         return OverrideProps.Nested(entry, MenuOptionBase.OverridesProperty) ?? Overrides;
     }
