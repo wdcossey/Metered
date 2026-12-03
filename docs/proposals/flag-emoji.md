@@ -1,8 +1,14 @@
 # Proposal: flag emoji where the platform has none (#236)
 
-Status: proposed, 2026-12-03. For the developer to decide: a new package and a new font are ask-first (PROCESS §2).
-Nothing here is built or published: the measurements come from fonts downloaded outside the repository, and the
-spike (`tests/Metered.Tests/Spikes/FlagEmojiSpike.cs`) runs only by hand.
+Status: **decided 2026-12-03, built** (#236): `Metered.Fonts.Flags` (`src/Metered.Fonts.Flags/`), Twemoji Mozilla
+0.7.0's flags as COLRv0, the regional indicators only, on only where the platform lacks flags, and the sample turns it
+on. Built as recommended below, but the subset is made by `tools/fonts/flags.py` with fontTools (not a Node tool: the
+HarfBuzz subsetter npm ships, harfbuzzjs 1.6.4, drops the `COLR` and `CPAL` tables) and the family is named
+"Metered Twemoji Flags". Its tests run on CI's Linux runner only, so the Windows column below is still read from Skia's
+source, not run (a Windows test job is a CI change, not made). Not published: publishing to NuGet is a separate
+go-ahead. The measurements below were made
+before, from fonts downloaded outside the repository; the spike (`tests/Metered.Tests/Spikes/FlagEmojiSpike.cs`) runs
+only by hand.
 
 ## The problem
 
@@ -216,7 +222,11 @@ The alternative worth weighing: **a COLRv0 font built from the public-domain fla
 (`third_party/region-flags/svg`, compiled with nanoemoji). No credit to hand on, flat flags as Wikipedia draws them, but
 a font Metered builds and maintains itself, of a size not measured here.
 
-## For the developer to decide
+## For the developer to decide (decided 2026-12-03)
+
+Decided: 1, `Metered.Fonts.Flags`; 2, Twemoji; 3, only where the platform lacks flags, an app able to force
+everywhere or nowhere; 4, yes. Publishing stays a separate go-ahead.
+
 
 1. A new package at all, and which: `Metered.Fonts.Flags` (recommended), a name of its own, or none (PhoneInput's
    `StyledFlag` pictures, already built, are the way to flags everywhere today).

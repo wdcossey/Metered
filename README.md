@@ -133,6 +133,7 @@ what Base Web leaves to the browser: `KeyboardInset` and the overflow scroll bar
 | `Metered.Controls` | The controls and the overrides API, no visual opinion |
 | `Metered.Themes` | Base Web's light and dark themes: `BaseTheme`, and the theme builder and `ThemeProvider` |
 | `Metered.Fonts` | The fonts, apart, so an app with its own carries none: Instrument Sans and Figtree (OFL-1.1) and `WithMeteredFonts()` |
+| `Metered.Fonts.Flags` | Optional: country flag emoji where the platform's fonts have none (Windows, Linux, the browser), Twemoji's flags as a font fallback, `FlagEmoji.With()`. Needs only Avalonia. The flags are CC BY 4.0: an app that ships it credits Twemoji ([its README](src/Metered.Fonts.Flags/README.md)) |
 
 Targets .NET 8, Avalonia 12.
 
@@ -147,6 +148,8 @@ AppBuilder.Configure<App>()
     .UsePlatformDetect()
     .WithMeteredFonts(); // from the Metered.Fonts package: UberMoveText and UberMove drawn in Instrument Sans and Figtree
 ```
+
+With `Metered.Fonts.Flags` too, one set of font options goes through both: `.WithMeteredFonts(FlagEmoji.With())`.
 
 An app with font options of its own passes them, `WithMeteredFonts(new FontManagerOptions { ... })`, and not to
 `With` as well: Avalonia keeps only the last `FontManagerOptions` an app gives it, so one of the two would be dropped.

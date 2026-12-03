@@ -23,6 +23,8 @@
     <ProjectReference Include="..\..\src\Metered.Themes\Metered.Themes.csproj" />
     <!-- The OFL substitutes for Uber Move (docs/decisions/0003-font.md), registered in Harness/TestApp.cs. -->
     <ProjectReference Include="..\..\src\Metered.Fonts\Metered.Fonts.csproj" />
+    <!-- The flags' fallback (#236), tested in Typography/FlagEmojiTests; never in the test app's options. -->
+    <ProjectReference Include="..\..\src\Metered.Fonts.Flags\Metered.Fonts.Flags.csproj" />
     <!-- The sample, so Sample/ tests its shell and pages and PreviewGallery draws its own MainWindow. -->
     <ProjectReference Include="..\..\samples\Metered.Sample\Metered.Sample.csproj" />
   </ItemGroup>
@@ -30,6 +32,11 @@
   <!-- What Base Web's own style functions give, written by tools/reference/cases.js. -->
   <ItemGroup>
     <EmbeddedResource Include="Reference/*.oracle.json" LogicalName="Metered.Tests.Reference.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- What tools/fonts/flags.py recorded of the flags' font, which FlagEmojiTests holds the packed font to. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\fonts\TwemojiFlags\source.json" LogicalName="Metered.Tests.TwemojiFlags.source.json" />
   </ItemGroup>
 
   <!-- The manifest target (Directory.Build.targets), proved on fixtures of the tests' own:
