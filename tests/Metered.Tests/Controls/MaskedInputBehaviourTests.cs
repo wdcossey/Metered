@@ -53,6 +53,7 @@ public class MaskedInputBehaviourTests
             MaskChar = c.Given.MaskChar,
             AlwaysShowMask = c.Given.AlwaysShowMask ?? false,
             IsReadOnly = c.Given.ReadOnly,
+            MaxLength = c.Given.MaxLength ?? 0,
             Clearable = true,
         };
         if (c.Given.FormatChars is { } rules) input.FormatChars = rules.ToDictionary(r => r.Key[0], r => r.Value);

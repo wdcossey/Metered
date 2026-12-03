@@ -29,7 +29,7 @@ internal sealed record MaskedInputOracleFile(string Baseui, string ReactInputMas
 /// </summary>
 internal sealed record MaskedInputGiven(
     string? Mask, string? MaskChar, Dictionary<string, string>? FormatChars, bool? AlwaysShowMask, string? BeforeMaskedValueChange,
-    string? Value, bool Disabled, bool ReadOnly);
+    string? Value, bool Disabled, bool ReadOnly, int? MaxLength);
 
 /// <summary>
 /// A case: its mask and props, its parent (null keeps the value it is given, <c>digits</c> only its digits), its steps, and

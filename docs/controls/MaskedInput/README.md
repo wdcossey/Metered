@@ -73,7 +73,7 @@ Automation's value is `Text`, the mask characters and literals in it.
 
 ## Held by
 
-- `Controls/MaskedInputBehaviourTests`: 47 sequences of react-input-mask's own `InputElement`, given the props Base Web's
+- `Controls/MaskedInputBehaviourTests`: 48 sequences of react-input-mask's own `InputElement`, given the props Base Web's
   MaskedInput gives it and driven step by step in Node (`MaskedInputOracle`), replayed with real input: Tab and a
   script's focus, a press held for a time, typed text, Backspace and Delete, a selection, a paste and a cut, Escape and
   the clear icon, an app's value, a new mask, the blur; after each step and a frame the value, the focus and (while
@@ -83,7 +83,7 @@ Automation's value is `Text`, the mask characters and literals in it.
   steps, an app's value), a parent that keeps only the digits (an app's view model bound both ways), masks changed (and
   the caret moved back to the new filled length), mask characters (`_`, another, empty, none: filled, pasted, a mask ending in a literal), letters,
   alphanumerics, escaped literals, a prefix, a card number, rules of its own, a mask always shown, the README's ZIP code
-  `beforeMaskedValueChange` and its calls, a unit after the value with no mask character, no mask, read-only.
+  `beforeMaskedValueChange` and its calls, a unit after the value with no mask character, no mask, maxlength the mask's length, read-only.
 - `Controls/MaskedInputTests`: Base Web's defaults (against the oracle's); Input's parts and look; a
   `BeforeMaskedValueChange` answering with no value (read as empty) and the read-only config it is given; no mask as a
   plain input; a paste in the frame of its selection; a paste in a text box in an enhancer left to it; a rule that

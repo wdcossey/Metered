@@ -4782,6 +4782,82 @@
    ]
   },
   {
+   "name": "maxlength",
+   "mask": "(999) 999-9999",
+   "maxLength": 14,
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "4"
+    },
+    {
+     "op": "select",
+     "start": 1,
+     "end": 2
+    },
+    {
+     "op": "type",
+     "text": "4"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "",
+    "disabled": false,
+    "readOnly": false,
+    "maxLength": 14
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      2
+     ],
+     "focused": true
+    },
+    {
+     "value": "(4  )    -    ",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
    "name": "read-only",
    "mask": "(999) 999-9999",
    "readOnly": true,

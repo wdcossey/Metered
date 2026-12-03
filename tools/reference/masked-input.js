@@ -37,7 +37,7 @@ function markup(element, theme) {
 }
 
 /** The props of react-input-mask's own that a case's InputElement is given. */
-const MASK_PROPS = ['mask', 'maskChar', 'formatChars', 'alwaysShowMask', 'beforeMaskedValueChange', 'value', 'disabled', 'readOnly'];
+const MASK_PROPS = ['mask', 'maskChar', 'formatChars', 'alwaysShowMask', 'beforeMaskedValueChange', 'value', 'disabled', 'readOnly', 'maxLength'];
 
 /**
  * Renders Base Web's MaskedInput with these props and returns the props masked-input.js's MaskOverride gave react-input-mask:
@@ -120,6 +120,7 @@ function drive(c) {
   if ('value' in c) baseProps.value = c.value;
   if (c.disabled) baseProps.disabled = true;
   if (c.readOnly) baseProps.readOnly = true;
+  if (c.maxLength) baseProps.maxLength = c.maxLength;
   const inputProps = {};
   if (c.formatChars) inputProps.formatChars = c.formatChars;
   if (c.alwaysShowMask) inputProps.alwaysShowMask = true;
@@ -254,6 +255,8 @@ function drive(c) {
             const a = node.selectionStart;
             const b = node.selectionEnd;
             const w = node.value;
+            // The HTML standard's maxlength: an insertion that would pass it is cut, here to nothing, and no input event.
+            if (el.props.maxLength && w.length - (b - a) + 1 > el.props.maxLength) continue;
             input(w.slice(0, a) + step.text[i] + w.slice(b), a + 1);
           }
           break;
@@ -442,6 +445,9 @@ const CASES = [
     { op: 'backspace' }, { op: 'value', value: '9' }, { op: 'blur' }, { op: 'focus', how: 'script' }, { op: 'select', start: 0, end: 5 },
     { op: 'delete' }, { op: 'blur' }] },
   // Read-only: the empty mask on focus, no edit.
+  // maxlength the mask's length: a full value takes no typed character, as a browser cuts the insertion.
+  { name: 'maxlength', mask: PHONE, maxLength: 14, value: '', steps: [
+    { op: 'focus', how: 'script' }, { op: 'type', text: '4' }, { op: 'select', start: 1, end: 2 }, { op: 'type', text: '4' }] },
   { name: 'read-only', mask: PHONE, readOnly: true, value: '415', steps: [
     { op: 'focus', how: 'script' }, { op: 'type', text: '5' }, { op: 'backspace' }, { op: 'blur' }] },
   { name: 'read-only-empty', mask: PHONE, readOnly: true, value: '', steps: [{ op: 'focus', how: 'script' }, { op: 'blur' }] },
