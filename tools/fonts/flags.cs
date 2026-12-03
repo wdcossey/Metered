@@ -136,6 +136,14 @@ static class FlagsTool
             Console.Error.WriteLine(e.Message);
             return 1;
         }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or HttpRequestException or TaskCanceledException
+                                      or OverflowException or ArgumentException or IndexOutOfRangeException or KeyNotFoundException)
+        {
+            // A file or the network failing, or a font this tool can't read (a table cut short, an offset out of range):
+            // said in one line, as a ToolError is, not as a crash.
+            Console.Error.WriteLine($"{e.GetType().Name}: {e.Message}");
+            return 1;
+        }
     }
 
     /// <summary>The font and its record, from the release's bytes.</summary>
