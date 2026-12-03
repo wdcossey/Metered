@@ -285,9 +285,10 @@ Measured at a render scaling of 4 (#220): an 8 px radius under 2 px is 9 outside
 input's 4 px radius was 5 outside. On a circle or a pill, where the radius is at least half the box's shorter side, the
 stroke's radius is clamped to the box and the two agree.
 
-**Metered's work round.** Every part with a border and a radius is a `RadioMark`, which strokes a uniform border round
-the radius less half its width, so its curves are CSS's, and draws uneven borders as the border box less the padding box
-(#220 moved Input's and Textarea's `Root` and Select's `ControlContainer`; #234 found no other `Border` part with both).
+**Metered's work round.** Every part with a border and a radius but one is a `RadioMark`, which strokes a uniform border
+round the radius less half its width, so its curves are CSS's, and draws uneven borders as the border box less the
+padding box (#220 moved Input's and Textarea's `Root` and Select's `ControlContainer`; #234 found no other `Border` part
+with both). The one is HintDot's ring, a `BadgeBox` (a content presenter), which the clamp above makes CSS's.
 `PaddingBoxClipTests` and `BorderCornersTests` check each one's drawn corners against CSS's geometry, light and dark.
 `Repository/BorderCornerGuard` fails on a control theme, template style or template element in
 `src/Metered.Themes/Controls/` for a `Border` or a content presenter with a border and a radius that aren't zero; HintDot's ring, a 16 px circle under a 4 px

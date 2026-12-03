@@ -28,7 +28,7 @@ internal static class CssCorners
     public const double PillTolerance = 0.3;
 
     /// <summary>The message of a pixel drawn off CSS's share, which no other failure of the check gives.</summary>
-    public const string Mismatch = "of the way from the inside to the border";
+    public const string Mismatch = "off CSS's corner";
 
     /// <summary>What lies inside the padding box, over the box's own background.</summary>
     public enum Inside
@@ -55,11 +55,12 @@ internal static class CssCorners
     /// that reach within a device pixel of the inner curve, so what a box draws well inside its padding box (a switch's
     /// knob, a radio's dot, a tag's text) is left out. Drawn as an Avalonia Border draws it, the outer curve would leave
     /// the page in pixels CSS's border covers, and the inner one would leave the border in pixels CSS's fill covers. At
-    /// least one pixel inside the border's width on both axes is the border's, at each corner. Only the left corners when
+    /// least one pixel inside the border's width on both axes is the border's, at each corner. Given the <paramref name="page"/>,
+/// each pixel wholly outside the outer curve is the page's too, where a curve squarer than CSS's would draw the border. Only the left corners when
     /// <paramref name="left"/>.
     /// </summary>
     public static void AssertDrawn(Scene scene, Visual box, double radius, double border, Color borderColour, Color inside,
-        Inside kind = Inside.Fill, bool ring = false, bool left = false, double tolerance = Tolerance)
+        Inside kind = Inside.Fill, bool ring = false, bool left = false, double tolerance = Tolerance, Color? page = null)
     {
         // Opaque, so a pixel lies on the line between them; a translucent colour would first be composited over the page.
         Assert.True(borderColour.A == 255 && inside.A == 255, $"{borderColour} and {inside}: both opaque");
@@ -93,6 +94,16 @@ internal static class CssCorners
             for (var j = 0; j < n; j++)
             for (var i = 0; i < n; i++)
             {
+                if (page is { } outsideColour && Nearest(i, j, r) > r)
+                {
+                    // Wholly outside the border box's curve: the page's, where a curve squarer than CSS's would draw.
+                    var (px, py) = pixel(i, j);
+                    var drawn = Share(Frames.PixelAt(frame, px, py), outsideColour, borderColour);
+                    Assert.True(Math.Abs(drawn) <= tolerance,
+                        $"{name} device pixel ({i}, {j}), outside a {radius} px radius at {Scaling}x: {drawn:F2} of the way from the page to the border, not the page ({Mismatch})");
+                    continue;
+                }
+
                 if (Farthest(i, j, r) > r - 1) continue;
                 if (ring && Farthest(i, j, r) < r - b - 1) continue;
                 var outside = OutsideShare(i, j, r, b);
@@ -100,7 +111,7 @@ internal static class CssCorners
                 var (x, y) = pixel(i, j);
                 var actual = Share(Frames.PixelAt(frame, x, y), inside, borderColour);
                 Assert.True(Math.Abs(actual - expected) <= tolerance,
-                    $"{name} device pixel ({i}, {j}) of a {radius} px radius under a {border} px border at {Scaling}x: {actual:F2} {Mismatch}, not {expected:F2}");
+                    $"{name} device pixel ({i}, {j}) of a {radius} px radius under a {border} px border at {Scaling}x: {actual:F2} of the way from the inside to the border, not {expected:F2} ({Mismatch})");
                 checkedPixels++;
                 if (i >= b && j >= b && expected >= 0.75) bordered++;
             }
@@ -108,6 +119,14 @@ internal static class CssCorners
             Assert.True(checkedPixels > 0, $"{name}: no pixel checked");
             Assert.True(bordered > 0, $"{name}: no border pixel inside the border's width on both axes");
         }
+    }
+
+    // The nearest point of the pixel to the curve's centre, (r, r).
+    private static double Nearest(int i, int j, double r)
+    {
+        var dx = r < i ? i - r : r > i + 1 ? r - (i + 1) : 0;
+        var dy = r < j ? j - r : r > j + 1 ? r - (j + 1) : 0;
+        return Math.Sqrt(dx * dx + dy * dy);
     }
 
     // The farthest of the pixel's corners from the curve's centre, (r, r).

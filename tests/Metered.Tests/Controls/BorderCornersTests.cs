@@ -34,7 +34,8 @@ public class BorderCornersTests
         var outer = (RadioMark)radio.Part(Radio.RadioMarkOuterPart)!;
         Assert.Equal(layout.OuterSize, outer.Bounds.Width);
         Assert.Equal(c.OuterBackground, c.OuterBorder);
-        CssCorners.AssertDrawn(scene, outer, layout.OuterSize / 2, layout.OuterBorder, Color.Parse(c.OuterBorder), Color.Parse(c.InnerBackground), ring: true);
+        CssCorners.AssertDrawn(scene, outer, layout.OuterSize / 2, layout.OuterBorder, Color.Parse(c.OuterBorder), Color.Parse(c.InnerBackground), ring: true,
+            page: Page(scene));
     }
 
     [AvaloniaTheory]
@@ -49,7 +50,7 @@ public class BorderCornersTests
         using var scene = Show(checkbox, theme);
         var mark = (RadioMark)checkbox.Part(Checkbox.CheckmarkPart)!;
         Assert.Equal(new CornerRadius(layout.MarkRadius), mark.CornerRadius);
-        CssCorners.AssertDrawn(scene, mark, layout.MarkRadius, layout.MarkBorder, Color.Parse(c.Border), Page(scene));
+        CssCorners.AssertDrawn(scene, mark, layout.MarkRadius, layout.MarkBorder, Color.Parse(c.Border), Page(scene), page: Page(scene));
     }
 
     [AvaloniaTheory]
@@ -67,7 +68,7 @@ public class BorderCornersTests
         Assert.Equal(new Size(layout.Track[0], layout.Track[1]), track.Bounds.Size);
         Assert.Equal(c.TrackBorderWidth, track.BorderThickness.Left);
         CssCorners.AssertDrawn(scene, track, radius, c.TrackBorderWidth, Color.Parse(c.TrackBorder), Color.Parse(c.TrackBackground), ring: true,
-            tolerance: CssCorners.PillTolerance);
+            tolerance: CssCorners.PillTolerance, page: Page(scene));
     }
 
     [AvaloniaTheory]
@@ -87,13 +88,14 @@ public class BorderCornersTests
         using var scene = Show(tag, theme);
         var root = (RadioMark)tag.Part(Tag.RootPart)!;
         Assert.Equal(new Thickness(layout.Border), root.BorderThickness);
-        CssCorners.AssertDrawn(scene, root, layout.Radius, layout.Border, Color.Parse(c.Border), Color.Parse(c.Background!), ring: true);
+        CssCorners.AssertDrawn(scene, root, layout.Radius, layout.Border, Color.Parse(c.Border), Color.Parse(c.Background!), ring: true, page: Page(scene));
     }
 
     [AvaloniaTheory]
     [MemberData(nameof(Themes))]
     public void A_select_tags_root_has_CSSs_corners(string theme)
     {
+        // On the select's control at rest: its fill round the tag.
         var s = SelectOracle.Data.Surfaces.Single(x => x.Theme == theme);
         var layout = SelectOracle.Data.Layout.First(x => x.Size == "default" && x.Tag is not null).Tag!;
         var options = SelectOracle.Options("OPTIONS");
@@ -101,7 +103,8 @@ public class BorderCornersTests
         using var scene = Show(select, theme);
         var root = (RadioMark)select.Tags[0].Part(SelectTag.RootPart)!;
         Assert.Equal(new CornerRadius(layout.Radius), root.CornerRadius);
-        CssCorners.AssertDrawn(scene, root, layout.Radius, layout.Border, Color.Parse(s.Tag.Border!), Color.Parse(s.Tag.Background), ring: true);
+        CssCorners.AssertDrawn(scene, root, layout.Radius, layout.Border, Color.Parse(s.Tag.Border!), Color.Parse(s.Tag.Background), ring: true,
+            page: Color.Parse(SelectOracle.Data.Colours.Single(x => x.Theme == theme && x.State == "rest").Background));
     }
 
     [AvaloniaTheory]

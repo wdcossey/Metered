@@ -72,6 +72,32 @@ public class BorderCornerGuardTests
         Assert.Empty(Check(theme + """<ControlTheme x:Key="{x:Type b:Tag}" TargetType="b:Tag"><Setter Property="Template"><ControlTemplate><Border BorderThickness="0" Theme="{DynamicResource Example.StyledRoot}" /></ControlTemplate></Setter></ControlTheme>"""));
     }
 
+    private static string Templated(string template, string styles = "") =>
+        $$"""<ControlTheme x:Key="{x:Type b:Tag}" TargetType="b:Tag"><Setter Property="Template"><ControlTemplate>{{template}}</ControlTemplate></Setter>{{styles}}</ControlTheme>""";
+
+    [Fact]
+    public void A_template_Border_with_one_of_them_and_the_other_in_a_state_style_fails()
+    {
+        // The radius on the element, the border in an error style: by its name, by its type, or by a name in a list.
+        const string element = """<Border Name="Root" CornerRadius="8" />""";
+        Assert.Single(Check(Templated(element, """<Style Selector="^:error /template/ Border#Root"><Setter Property="BorderThickness" Value="2" /></Style>""")));
+        Assert.Single(Check(Templated(element, """<Style Selector="^:error /template/ #Root"><Setter Property="BorderThickness" Value="2" /></Style>""")));
+        Assert.Single(Check(Templated(element, """<Style Selector="^:focus /template/ TextBlock, ^:error /template/ Border"><Setter Property="BorderThickness" Value="2" /></Style>""")));
+        // A style for another element doesn't reach it.
+        Assert.Empty(Check(Templated(element, """<Style Selector="^:error /template/ Border#Other"><Setter Property="BorderThickness" Value="2" /></Style>""")));
+    }
+
+    [Fact]
+    public void A_template_element_with_its_types_default_theme_or_a_based_on_theme_fails()
+    {
+        // No Theme of its own: its type's default theme sets the border.
+        Assert.Single(Check(Theme("{x:Type b:BadgeBox}", "b:BadgeBox", """<Setter Property="BorderThickness" Value="2" />""") +
+            Templated("""<b:BadgeBox CornerRadius="8" />""")));
+        // Its theme is based on one that sets the border.
+        Assert.Single(Check(Theme("Example.Base", "Border", """<Setter Property="BorderThickness" Value="2" />""") +
+            """<ControlTheme x:Key="Example.StyledRoot" TargetType="Border" BasedOn="{StaticResource Example.Base}"><Setter Property="CornerRadius" Value="8" /></ControlTheme>"""));
+    }
+
     [Fact]
     public void Only_the_themes_controls_are_checked() =>
         Assert.Empty(Check(Theme("Example.StyledRoot", "Border", """<Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="4" />"""),
