@@ -150,7 +150,7 @@ every part recorded, and each part's style function evaluated with the props it 
 Popover's `content` as the Popover renders it; each tag rendered as Base Web's own Tag with `multi-value.js`'s props; and its
 own `Select` class driven step by step in Node as a browser and React would drive it (focus events, the document's
 listeners, React's batched state). The themes come from `tools/tokens/select.js`, which checks them against the style
-functions for every combination of states. 189 tests:
+functions for every combination of states. 191 tests:
 
 - `SelectBehaviourTests` (30): Base Web's state (open, focused, pseudo-focused, the text) and value after each step of 30
   sequences, replayed with a real mouse, real touch, real keys and typing: the click, the tap and the drag, the keys that
@@ -179,10 +179,10 @@ functions for every combination of states. 189 tests:
   removed one after another while focused; a taller value container and a label that wraps; searchable changed at run
   time to UI Automation; an override based on another theme; UI Automation, and the empty state's live region after typed
   text matches nothing; the transition and the ring.
-- `SelectMenuPropsTests` (22): a `StatefulMenu` override's props against what dropdown.js gives Base Web's menu
+- `SelectMenuPropsTests` (24): a `StatefulMenu` override's props against what dropdown.js gives Base Web's menu
   (`menuProps`: none, `noResultsMsg`, `typeAhead`, `forceHighlight`, `initialState` with a highlighted index, focused
-  alone or nothing highlighted, `keyboardControlNode`; each in a theme and in one with a base of its own), the select's own back once the
-  override goes; and an `Option` override's nested `ListItem` against Base Web's merged one (`nested`: none, a style merged,
+  alone, nothing highlighted or past the end (no update before the menu is shown), `keyboardControlNode`; each in a
+  theme and in one with a base of its own), the select's own back once the override goes; and an `Option` override's nested `ListItem` against Base Web's merged one (`nested`: none, a style merged,
   a style that wins, a component that replaces with `DropdownListItem`'s style kept, the `StatefulMenu` override's `Option`
   in place of `DropdownOption`) (#227).
 - `SelectFrames` (5, and the gallery): drawn pixels of the control, a tag and a highlighted option; a tag's text drawn whole,
