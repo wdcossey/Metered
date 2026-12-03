@@ -4,8 +4,10 @@ namespace Metered.Fonts.Flags;
 public enum FlagEmojiWhere
 {
     /// <summary>
-    /// Only where the platform's own fonts draw no flags, as a browser leaves the flags to the platform: on Windows,
-    /// Linux, FreeBSD and the browser (WebAssembly), off on Android, iOS, Mac Catalyst, tvOS and macOS.
+    /// Only where the platform's fonts aren't taken to draw flags (<see cref="FlagEmoji.PlatformHasFlags"/>), as a browser
+    /// leaves the flags to the platform: on Windows, Linux, FreeBSD and the browser (WebAssembly), off on Android, iOS,
+    /// Mac Catalyst, tvOS and macOS. On Linux this replaces an installed emoji font's flags, which Avalonia's fallback
+    /// may not reach.
     /// </summary>
     PlatformLacksFlags,
 

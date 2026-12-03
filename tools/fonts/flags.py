@@ -22,7 +22,6 @@ import hashlib
 import io
 import json
 import sys
-import tempfile
 import urllib.request
 from pathlib import Path
 
@@ -131,13 +130,13 @@ def verify(font) -> None:
     cmap = font.getBestCmap()
     if sorted(cmap) != list(range(FIRST, LAST + 1)):
         sys.exit("the subset maps more or less than the regional indicators")
-    ligatures = [
-        lig.LigGlyph
+    # An Extension lookup (type 7) holds its subtable inside it: unwrapped, so no ligature is left unchecked.
+    subtables = [
+        getattr(table, "ExtSubTable", table)
         for lookup in font["GSUB"].table.LookupList.Lookup
         for table in lookup.SubTable
-        for ligs in getattr(table, "ligatures", {}).values()
-        for lig in ligs
     ]
+    ligatures = [lig.LigGlyph for table in subtables for ligs in getattr(table, "ligatures", {}).values() for lig in ligs]
     if not ligatures:
         sys.exit("the subset has no flag ligatures")
     uncoloured = [g for g in ligatures if g not in colr.ColorLayers]
@@ -145,21 +144,22 @@ def verify(font) -> None:
         sys.exit(f"flags with no colour layers: {uncoloured[:5]}")
 
 
-def download() -> Path:
-    folder = Path(tempfile.mkdtemp(prefix="metered-flags-"))
-    path = folder / "Twemoji.Mozilla.ttf"
+def download() -> bytes:
+    """The release's file, read into memory: nothing is left on disk."""
     with urllib.request.urlopen(UPSTREAM["url"]) as response:
-        path.write_bytes(response.read())
-    return path
+        return response.read()
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail unless the committed font is what its record says")
-    parser.add_argument("--source", type=Path, help="the release's Twemoji.Mozilla.ttf")
-    parser.add_argument("--download", action="store_true", help="download the release's file")
+    upstream = parser.add_mutually_exclusive_group()
+    upstream.add_argument("--source", type=Path, help="the release's Twemoji.Mozilla.ttf")
+    upstream.add_argument("--download", action="store_true", help="download the release's file")
     args = parser.parse_args()
-    source = args.source or (download() if args.download else None)
+
+    def source() -> bytes | None:
+        return args.source.read_bytes() if args.source else download() if args.download else None
 
     font_path, record_path = OUT_DIR / FONT, OUT_DIR / RECORD
     if args.check:
@@ -167,19 +167,21 @@ def main() -> None:
         committed = font_path.read_bytes()
         if sha256(committed) != record["font"]["sha256"] or len(committed) != record["font"]["bytes"]:
             sys.exit(f"fonts/TwemojiFlags/{FONT} is not the font {RECORD} records")
-        if source is None:
+        upstream_bytes = source()
+        if upstream_bytes is None:
             print(f"{FONT} is the font {RECORD} records (not made again: give --source or --download)")
             return
-        data, text = make(source.read_bytes())
+        data, text = make(upstream_bytes)
         stale = [n for n, same in ((FONT, data == committed), (RECORD, text == record_path.read_text(encoding="utf-8"))) if not same]
         if stale:
             sys.exit("Out of date: " + ", ".join(stale))
         print(f"{FONT} and {RECORD} are what {UPSTREAM['name']} makes")
         return
 
-    if source is None:
+    upstream_bytes = source()
+    if upstream_bytes is None:
         sys.exit("give --source <Twemoji.Mozilla.ttf> or --download")
-    data, text = make(source.read_bytes())
+    data, text = make(upstream_bytes)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     font_path.write_bytes(data)
     record_path.write_text(text, encoding="utf-8", newline="\n")

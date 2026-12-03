@@ -15,8 +15,11 @@ namespace Metered.Fonts.Flags;
 /// </remarks>
 public static class FlagEmoji
 {
-    /// <summary>The font's family, in the package's assets: no font collection to register.</summary>
-    public const string Family = Assets + "#Metered Twemoji Flags";
+    /// <summary>
+    /// The font's family, in the package's assets: no font collection to register. A property, not a constant, so an app
+    /// built against one version of the package follows the font if a later one moves it.
+    /// </summary>
+    public static string Family { get; } = Assets + "#Metered Twemoji Flags";
 
     /// <summary>Where the font is in the assembly.</summary>
     internal const string Assets = "avares://Metered.Fonts.Flags/Assets";
@@ -29,8 +32,12 @@ public static class FlagEmoji
         [new FontFallback { FontFamily = new FontFamily(Family), UnicodeRange = Range }];
 
     /// <summary>
-    /// Whether this platform's own fonts draw flags: Android, iOS, Mac Catalyst, tvOS and macOS (Noto Color Emoji,
-    /// Apple Color Emoji) do; Windows (Segoe UI Emoji has none), Linux, FreeBSD and the browser are taken not to.
+    /// Whether this platform's own fonts are taken to draw flags: Android, iOS, Mac Catalyst, tvOS and macOS (Noto Color
+    /// Emoji, Apple Color Emoji). Not Windows, whose Segoe UI Emoji has none; nor the browser, where Skia sees no system
+    /// font; nor Linux and FreeBSD, where an emoji font with flags may be installed but Avalonia's fallback can reach a font
+    /// that draws the two letters first (measured with Noto Color Emoji installed: docs/proposals/flag-emoji.md), and the
+    /// order isn't the app's to fix. Read from the platform's name: Avalonia offers no way to ask its font manager whether
+    /// its fallback shapes a pair as one flag before the options are read.
     /// </summary>
     public static bool PlatformHasFlags { get; } = HasFlags(OperatingSystem.IsOSPlatform);
 

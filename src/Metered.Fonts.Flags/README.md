@@ -28,8 +28,10 @@ Avalonia keeps only the last `FontManagerOptions` an app's builder is given, so 
 `FlagEmoji.With(options)` (its default family, mappings and fallbacks kept, the flags' fallback first), and the result
 is given once.
 
-**Where it is on.** By default (`FlagEmojiWhere.PlatformLacksFlags`) only where the platform's fonts draw no flags:
-Windows, Linux, FreeBSD and the browser. Off on Android, iOS and macOS, whose own emoji fonts draw flags, as a browser
+**Where it is on.** By default (`FlagEmojiWhere.PlatformLacksFlags`) only where the platform's fonts aren't taken to
+draw flags: Windows (Segoe UI Emoji has none), the browser, and Linux and FreeBSD, where an emoji font with flags may be
+installed but Avalonia's fallback can reach a font that draws the two letters first (so there it replaces an installed
+emoji font's flags). Off on Android, iOS and macOS, whose own emoji fonts draw flags, as a browser
 there draws them. `FlagEmojiWhere.Everywhere` draws Twemoji's flags on every platform; `FlagEmojiWhere.Nowhere` turns
 it off. `FlagEmoji.IsOn()` says whether it is on here.
 

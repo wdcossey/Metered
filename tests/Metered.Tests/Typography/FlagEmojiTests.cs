@@ -139,9 +139,11 @@ public class FlagEmojiTests
             }
         }
 
-        // The thinnest of them, the yellow edge of the green Y, a line a few pixels wide along its arms, is 256 pixels here
-        // (the red and the blue 1 302 and 1 303, the green 1 821): a hundred leaves room for another Skia port's
-        // antialiasing. None of the colours is in black text on white otherwise.
+        // A bound, not a measurement to match: the colours themselves are the font's (above); how many pixels each covers
+        // is Skia's rasterising of the font's outlines, which has no reference beside this drawing. Measured here (Linux,
+        // FreeType): the yellow edge of the green Y, the thinnest, 256; the red and the blue 1 302 and 1 303; the green
+        // 1 821. A hundred is under each by more than another port's antialiasing could take, and a flag not drawn in
+        // colour (two letters, or nothing) gives none, as no colour of these is in black text on white otherwise.
         Assert.True(matching >= 100, $"{matching} pixels of {expected} in the flag");
     }
 
