@@ -287,10 +287,7 @@ public class Menu : TemplatedControl
             WatchKeyboardNode();
             if (!_updating && !ThemesInitialState(change)) Updated();
         }
-        else if (p == ForceHighlightProperty)
-        {
-            if (!ThemesInitialState(change)) Updated();
-        }
+        else if (p == ForceHighlightProperty) Updated();
         else if (p == OverridesProperty)
         {
             WatchOverrides();

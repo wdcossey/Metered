@@ -36,7 +36,7 @@ Read from `node_modules/baseui/menu/` (`menu.js`, `stateful-menu.js`, `stateful-
 | Base Web | Metered |
 |---|---|
 | `items`: an array, or grouped (`{ __ungrouped: [...], Group: [...] }`) | `Items` (the XAML content) or `ItemsSource`: any objects; a `MenuItemData` has Base Web's `label`, `disabled`, `divider` and `href`; a `MenuGroup` (`Label`, `Items`) is a grouped key (known difference 2) |
-| `initialState` (`highlightedIndex`, `isFocused`), the state | `HighlightedIndex` (-1 for none) and `IsMenuFocused`, two-way; `State` reads both. Values a theme's setters give before it is first shown (with `ForceHighlight`'s) are its initialState, with no `componentDidUpdate` (#227) |
+| `initialState` (`highlightedIndex`, `isFocused`), the state | `HighlightedIndex` (-1 for none) and `IsMenuFocused`, two-way; `State` reads both. Values a theme's setters give them before it is first shown are its initialState, with no `componentDidUpdate` (#227) |
 | `stateReducer` | `StateReducer`: `(MenuStateChangeType, MenuState changes, MenuState current) => MenuState` (known difference 3) |
 | `onItemSelect` | the routed event `ItemSelect`, its `Item` |
 | `typeAhead` (true), `forceHighlight`, `keyboardControlNode` | `TypeAhead`, `ForceHighlight`, `KeyboardControlNode` (any element) |
