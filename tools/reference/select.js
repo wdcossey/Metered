@@ -297,6 +297,7 @@ const MENU_PROPS = [
   { name: 'forceHighlight', props: { forceHighlight: false } },
   { name: 'initialState: a highlighted index', value: ['Azure'], props: { initialState: { highlightedIndex: 2 } } },
   { name: 'initialState: focused', value: ['Azure'], props: { initialState: { isFocused: true } } },
+  { name: 'initialState: nothing highlighted', value: ['Azure'], props: { initialState: { highlightedIndex: -1 } } },
   { name: 'keyboardControlNode', props: { keyboardControlNode: 'app' } },
 ];
 
