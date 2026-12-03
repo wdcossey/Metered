@@ -837,8 +837,8 @@ public class Popover : TemplatedControl
         Unhide(body);
         _hidden = null;
         // UI Automation: a peer that read its children while the body was hidden took itself off as the body's parent
-        // (Avalonia 12.1.4's ControlAutomationPeer); AutomationShownAgain has them read again in a job at Send, ahead of the
-        // focus given back below at Loaded, as for every control shown (docs/avalonia-issues.md §7).
+        // (Avalonia 12.1.4's ControlAutomationPeer); AutomationShownAgain has them read again within Unhide's change, as for
+        // every control shown, so the focus given back below finds the body's parents (docs/avalonia-issues.md §7).
         GiveScopeFocusBack();
         var focus = _hiddenFocus;
         _hiddenFocus = null;

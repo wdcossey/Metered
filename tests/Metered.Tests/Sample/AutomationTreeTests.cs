@@ -184,6 +184,46 @@ public class AutomationTreeTests
             });
     }
 
+    // Shown and focused in one call, as a popover gives the focus back inside its body: when the focus arrives (where
+    // Avalonia's WindowBaseAutomationPeer raises UI Automation's focus event), the control's parents already reach the
+    // window, with no job run between. An app's own Avalonia Button, too.
+    [AvaloniaFact]
+    public void A_Control_Shown_And_Focused_In_One_Call_Reaches_The_Window_As_The_Focus_Arrives()
+    {
+        var input = new Input { Type = InputType.Password, Text = "a" };
+        var button = new Avalonia.Controls.Button { Content = "Own" };
+        using var scene = PopoverTests.Show(Wrap(new StackPanel { Children = { input, button } }));
+        scene.Pump();
+        var toggle = Assert.IsAssignableFrom<Control>(input.Part(BaseInput.MaskToggleButtonPart));
+        foreach (var (shown, hide, show) in new (Control, Action, Action)[]
+                 {
+                     (toggle, () => input.Type = InputType.Text, () => input.Type = InputType.Password),
+                     (button, () => button.IsVisible = false, () => button.IsVisible = true),
+                 })
+        {
+            AssertHoldsTogether(scene.Window);
+            hide();
+            scene.Pump();
+            AssertHoldsTogether(scene.Window);
+            var top = ControlAutomationPeer.CreatePeerForElement(scene.Window);
+            AutomationPeer? reached = null;
+            void OnGotFocus(object? s, Avalonia.Input.FocusChangedEventArgs e)
+            {
+                var up = ControlAutomationPeer.CreatePeerForElement(shown);
+                for (var hops = 0; up.GetProvider<IRootProvider>() is null && up.GetParent() is { } next && hops < 1000; hops++) up = next;
+                reached = up;
+            }
+
+            shown.GotFocus += OnGotFocus;
+            show();
+            Assert.True(shown.Focus(), $"{shown.Name} takes the focus");
+            shown.GotFocus -= OnGotFocus;
+            Assert.NotNull(reached);
+            Assert.True(ReferenceEquals(reached, top), $"{shown.GetType().Name}'s parents end at {reached!.GetClassName()}");
+            scene.Pump();
+        }
+    }
+
     /// <summary>A page that scrolls round the control, as the sample's do.</summary>
     private static Control Wrap(Control control) => new ScrollViewer { Content = new StackPanel { Margin = new Thickness(16), Children = { control } } };
 

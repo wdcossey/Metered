@@ -217,20 +217,22 @@ A walk from the top reads them as it goes; a hit test (`ElementProviderFromPoint
 control first finds no way up to the window.
 
 **Metered's work round.** For a control shown again (#206), `AutomationShownAgain`: a class handler on `IsVisible` for
-every control, added as Metered.Controls loads (a module initializer), has the visual parent's peer read its children
-again once a control with a peer is shown, so its parents reach the window before anything walks the tree. It covers an
-app's own controls as well as Metered's parts. The reading is posted at `Send`, ahead of input and other jobs, because a
-property's class handlers run before an object's own `PropertyChanged`, where the control's peer marks its parent's
-children out of date: read inside the class handler, they would be the list read while it was hidden. Nothing is done
-where no peer was made (no UI Automation client has asked): the handler's cost is then a field read for each change of
-`IsVisible`, about 15 to 25 ns beside the change's own 450 to 630 ns (headless, Release, 200,000 changes of a `Border`'s),
-and nothing per frame.
+every control, added as Metered.Controls loads (a module initializer: once any Metered control or `BaseTheme` is used),
+has the visual parent's peer read its children again once a control with a peer is shown, in the same call as the
+change, so its parents reach the window before anything walks the tree, and before a focus given to it next raises UI
+Automation's focus event. It covers an app's own controls as well as Metered's parts. The class handler can't read them
+itself: a property's class handlers run before an object's own `PropertyChanged`, where the control's peer marks its
+parent's children out of date, so a reading there gives back the list read while it was hidden. It waits instead for the
+parent's peer's `ChildrenChanged`, which that marking raises, and reads them there; a job posted at `Send` reads them
+too, and lets the wait go, for a peer that never raises it. Nothing is done where no peer was made (no UI Automation
+client has asked): the handler's cost is then one type test and one field read for each change of `IsVisible`, about 15
+to 25 ns beside the change's own 450 to 630 ns (headless, Release, 200,000 changes of a `Border`'s), and nothing per frame.
 
 For the popup's host (#195), which that doesn't help (it is hidden, not shown again, and listed while hidden by its
 `Popup`), the popover hides its body, the host's one child, not the host: the host stays shown, empty, with no size,
 listed by both as §4 says, and the body leaves the tree as any hidden control does, listed by nothing. Shown again, the
-body is a control shown again: `AutomationShownAgain`'s job has its parent's peer read its children, ahead of the focus
-the popover gives back inside it (posted at `Loaded`). Until #206 the popover read them itself as it showed the body.
+body is a control shown again: `AutomationShownAgain` has its parent's peer read its children within the change, before
+the popover gives the focus back inside it. Until #206 the popover read them itself as it showed the body.
 
 Tested headless by `PopoverOutOfViewTests` and `AutomationTreeTests` (the Popover page's examples hidden and shown, and
 the parts above shown again, the tree walked and every shown control's parents followed at each step).

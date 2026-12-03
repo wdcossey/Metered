@@ -17,15 +17,17 @@ namespace Metered.Controls;
 /// and Windows' search fails with E_FAIL (#169, #195).
 /// </summary>
 /// <remarks>
-/// <para>Every control in the app is covered, Metered's parts and an app's own alike: a class handler on
-/// <see cref="Visual.IsVisibleProperty"/>, added as this assembly loads, has the visual parent's peer read its children
-/// again once a control with a peer is shown. It runs after the change is done, posted at
-/// <see cref="DispatcherPriority.Send"/>, before any input or any other job: the class handler runs before the control's
-/// peer marks its parent's children out of date (Avalonia raises a property's class handlers before an object's own
-/// <c>PropertyChanged</c>), and a reading then would give back the list read while it was hidden.</para>
-/// <para>Its cost where no UI Automation client has asked for anything (no peer made) is one type test, one property
-/// read and one field read for each change of <c>IsVisible</c> anywhere, and nothing per frame. With peers made, one job
-/// for each control with a peer shown: the first job for a parent reads its children, and the rest find them read.</para>
+/// <para>Every control in the app is covered once this assembly is loaded (any Metered control or <c>BaseTheme</c> loads
+/// it), Metered's parts and an app's own alike: a class handler on <see cref="Visual.IsVisibleProperty"/>, added by a
+/// module initializer, has the visual parent's peer read its children again once a control with a peer is shown, in the
+/// same call as the change. The class handler runs before the control's peer marks its parent's children out of date
+/// (Avalonia raises a property's class handlers before an object's own <c>PropertyChanged</c>), so a reading in it would
+/// give back the list read while the control was hidden: it waits for the parent's peer's <c>ChildrenChanged</c>, which
+/// that marking raises, and reads them there, so the control has its parent before the change returns (a focus given to it
+/// next, and the focus event UI Automation raises, find it). A job posted at <see cref="DispatcherPriority.Send"/> reads
+/// them too, and lets the wait go, for a peer that never raises it.</para>
+/// <para>Its cost where no UI Automation client has asked for anything (no peer made) is one type test and one field read
+/// for each change of <c>IsVisible</c> anywhere, and nothing per frame.</para>
 /// </remarks>
 internal static class AutomationShownAgain
 {
@@ -37,10 +39,14 @@ internal static class AutomationShownAgain
     {
         // A control with no peer was never listed: a peer reading its children makes one for each of them, shown or not.
         if (ControlAutomationPeer.FromElement(control) is null || !control.IsVisible) return;
-        if (control.GetVisualParent() is not Control parent || ControlAutomationPeer.FromElement(parent) is null) return;
-        Dispatcher.UIThread.Post(() => ReadChildren(parent), DispatcherPriority.Send);
+        if (control.GetVisualParent() is not Control parent || ControlAutomationPeer.FromElement(parent) is not { } peer) return;
+        EventHandler? read = null;
+        read = (_, _) =>
+        {
+            peer.ChildrenChanged -= read;
+            peer.GetChildren();
+        };
+        peer.ChildrenChanged += read;
+        Dispatcher.UIThread.Post(() => read(peer, EventArgs.Empty), DispatcherPriority.Send);
     }
-
-    // Only a peer already made: with none, nothing has read them.
-    private static void ReadChildren(Control parent) => ControlAutomationPeer.FromElement(parent)?.GetChildren();
 }
