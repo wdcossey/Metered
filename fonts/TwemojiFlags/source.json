@@ -1,0 +1,21 @@
+{
+  "comment": "Written by tools/fonts/flags.py: never edit it by hand. What the font was made from, and its hash.",
+  "upstream": {
+    "name": "Twemoji Mozilla 0.7.0",
+    "url": "https://github.com/mozilla/twemoji-colr/releases/download/v0.7.0/Twemoji.Mozilla.ttf",
+    "sha256": "6d90152ee0d29e82fe2a87793af5aa4b7ad13e6538360889e141e81ed299ee8e",
+    "bytes": 1474284
+  },
+  "made": {
+    "tool": "tools/fonts/flags.py",
+    "subsetter": "fontTools 4.69.1",
+    "codepoints": "U+1F1E6-1F1FF",
+    "layoutFeatures": "all",
+    "family": "Metered Twemoji Flags"
+  },
+  "font": {
+    "file": "MeteredTwemojiFlags.ttf",
+    "sha256": "9d3aa83bdbd798a8e7049ab9e0c950cfac35342a65bc4f92abe55e48011cb5e9",
+    "bytes": 182592
+  }
+}

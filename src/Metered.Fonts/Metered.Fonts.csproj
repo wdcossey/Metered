@@ -16,9 +16,10 @@
     <PackageReference Include="Avalonia" />
   </ItemGroup>
 
-  <!-- The static TTFs at 400 to 700, from fonts/, the one copy in the repository: avares://Metered.Fonts/Assets. -->
+  <!-- The two families' static TTFs at 400 to 700, from fonts/, the one copy in the repository: avares://Metered.Fonts/Assets.
+       Named by family: fonts/TwemojiFlags is Metered.Fonts.Flags'. -->
   <ItemGroup>
-    <AvaloniaResource Include="..\..\fonts\*\*.ttf" Link="Assets\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="..\..\fonts\InstrumentSans\*.ttf;..\..\fonts\Figtree\*.ttf" Link="Assets\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- Each family's licence travels with its fonts; and Base Web's notice, whose family names the

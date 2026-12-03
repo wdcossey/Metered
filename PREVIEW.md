@@ -210,9 +210,9 @@ input's form control states, and a checkbox and a radio group in one. A tap on a
 
 Base Web's phone input: the stateful one, a country and a number, its four sizes, a few countries (PhoneInputLite's),
 the flag's picture by Base Web's `StyledFlag`, and its states (positive, error, disabled). A tap on the picker opens the
-countries, typing filters them; the number's input raises the phone's keypad. Its flags are emoji, as Base Web's: these
-pictures are drawn on a machine whose only font with the flags' regional letters draws them boxed, where a phone draws
-the flag.
+countries, typing filters them; the number's input raises the phone's keypad. Its flags are emoji, as Base Web's, drawn
+here in Twemoji's flags by `Metered.Fonts.Flags`, which the sample turns on where the platform has none (#236); a phone
+draws its own.
 
 <p>
 <img src="docs/preview/light__phoneinput-1.png" width="270" alt="PhoneInput, light: basic, a country and a number, the sizes">

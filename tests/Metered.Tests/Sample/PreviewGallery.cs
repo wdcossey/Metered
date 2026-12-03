@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Metered.Sample;
 using Metered.Sample.Pages;
+using Metered.Tests.Typography;
 using Button = Metered.Controls.Button;
 
 namespace Metered.Tests.Sample;
@@ -79,6 +80,9 @@ public class PreviewGallery
         if (themes.Length == 0)
             throw new InvalidOperationException("The sample's App.axaml has no styles: update PreviewGallery.");
         MainWindow? window = null;
+        // The sample's font fallbacks, as its options give them (SampleFonts.Options): the flags' (#236) where the
+        // platform has none, so PhoneInput's flags are drawn as flags. Put back at the end, as the styles are.
+        using var fallbacks = new FontFallbackScope(SampleFonts.Options().FontFallbacks);
         try
         {
             app.Styles.AddRange(themes);

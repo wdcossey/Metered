@@ -18,6 +18,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Metered\Metered.csproj" />
     <ProjectReference Include="..\..\src\Metered.Fonts\Metered.Fonts.csproj" />
+    <!-- Flag emoji where the platform has none (#236): PhoneInput's flags drawn as flags on Windows and Linux. -->
+    <ProjectReference Include="..\..\src\Metered.Fonts.Flags\Metered.Fonts.Flags.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Flag emoji where the platform's own fonts have none (#236, docs/proposals/flag-emoji.md): Twemoji Mozilla 0.7.0's
+       country flags as COLRv0, the one colour format every platform's Skia draws, as a font fallback for the regional
+       indicator symbols. Beside Metered.Fonts, and needing nothing of Metered: Avalonia alone. -->
+  <PropertyGroup>
+    <PackageId>Metered.Fonts.Flags</PackageId>
+    <Description>Country flag emoji for Avalonia where the platform's fonts have none (Windows, Linux, the browser): Twemoji's flags as a COLRv0 font fallback for the regional indicator symbols, and FlagEmoji.With and WithFlagEmoji to turn it on. The flags are Twemoji's (CC BY 4.0): an app that ships this package credits them.</Description>
+    <IsPackable>true</IsPackable>
+    <PackageTags>$(PackageTags);fonts;emoji;flags;twemoji</PackageTags>
+    <!-- The package's code is Apache-2.0; the flags' art CC-BY-4.0, through Mozilla's Apache-2.0 font
+         (fonts/TwemojiFlags/NOTICE.md). -->
+    <PackageLicenseExpression>Apache-2.0 AND CC-BY-4.0</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+  </ItemGroup>
+
+  <!-- The font, from fonts/, the one copy in the repository (tools/fonts/flags.py makes it): avares://Metered.Fonts.Flags/Assets. -->
+  <ItemGroup>
+    <AvaloniaResource Include="..\..\fonts\TwemojiFlags\MeteredTwemojiFlags.ttf" Link="Assets\MeteredTwemojiFlags.ttf" />
+  </ItemGroup>
+
+  <!-- The art's licence, the credit and what was changed, and Mozilla's notice travel with the font; the README tells an
+       app the credit it owes. -->
+  <ItemGroup>
+    <None Include="..\..\fonts\TwemojiFlags\LICENSE-CC-BY-4.0.txt" Link="Licences\LICENSE-CC-BY-4.0.txt" Pack="true" PackagePath="fonts/TwemojiFlags/LICENSE-CC-BY-4.0.txt" />
+    <None Include="..\..\fonts\TwemojiFlags\NOTICE.md" Link="Licences\NOTICE.md" Pack="true" PackagePath="fonts/TwemojiFlags/NOTICE.md" />
+    <None Include="..\..\fonts\TwemojiFlags\LICENSE-twemoji-colr.txt" Link="Licences\LICENSE-twemoji-colr.txt" Pack="true" PackagePath="fonts/TwemojiFlags/LICENSE-twemoji-colr.txt" />
+    <None Include="README.md" Pack="true" PackagePath="README.md" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Metered.Tests" />
+  </ItemGroup>
+
+</Project>

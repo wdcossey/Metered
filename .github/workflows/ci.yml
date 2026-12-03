@@ -59,6 +59,19 @@ jobs:
           done
           exit $missing
 
+      # The flags' package must carry the flags' licence (CC BY 4.0's legal code), the credit and what was changed
+      # (NOTICE.md), Mozilla's notice, and the README that tells an app the credit it owes (#236). A dropped one fails here.
+      # Packed into a folder of its own, so the fonts' step's pack/Metered.Fonts.*.nupkg never matches it.
+      - name: Pack the flags and check their licences travel
+        run: |
+          dotnet pack src/Metered.Fonts.Flags --no-build --configuration Release --output pack/flags
+          entries=$(unzip -Z1 pack/flags/Metered.Fonts.Flags.*.nupkg)
+          missing=0
+          for licence in fonts/TwemojiFlags/LICENSE-CC-BY-4.0.txt fonts/TwemojiFlags/NOTICE.md fonts/TwemojiFlags/LICENSE-twemoji-colr.txt README.md; do
+            grep -qxF "$licence" <<< "$entries" || { echo "::error::Metered.Fonts.Flags is missing $licence"; missing=1; }
+          done
+          exit $missing
+
       - uses: actions/upload-artifact@v7
         if: always()
         with:

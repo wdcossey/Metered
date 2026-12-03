@@ -43,6 +43,10 @@ Done since the pilot (2026-11-16):
       baseweb.design (ADR 0003, `tools/reference/fonts.js`)
 - [x] The fonts shipped (#9): `Metered.Fonts`, a package of its own after Avalonia.Fonts.Inter,
       with `WithMeteredFonts()` for the mapping; the tests and the sample use it. Not published
+- [x] Flag emoji where the platform has none (#236, `docs/proposals/flag-emoji.md`): `Metered.Fonts.Flags`, Twemoji
+      Mozilla 0.7.0's flags as COLRv0, subset to the regional indicators by `tools/fonts/flags.py`, a font fallback on
+      by default only where the platform has no flags (Windows, Linux, FreeBSD, the browser), `FlagEmoji.With()` and
+      `WithFlagEmoji()`; the sample turns it on. Not published; not yet run on Windows (CI's tests are Linux's)
 - [x] The sample as a library (#7): a shell that lists a page per control and
       times each to its first frame, `CatalogueTests` and a test per page, `PerformanceMonitor` (the
       Debug line) and the timing benchmark with its trend table (`docs/performance/README.md`)
@@ -127,8 +131,7 @@ tooltip, popover, menu, select), then the small new ones, then the overlays and 
       `Before`): Base Web's 241 countries and their flags, generated from baseui, the flag an emoji or by `StyledFlag` its
       picture (read when first drawn), sizes, error and positive, the state and its reducer, the overrides merged as
       `mergeOverrides` merges them, the input asking for the phone's keypad (`docs/controls/PhoneInput/`). On the Pixel and
-      in a real window: #230. Flag emoji where the platform has none, an optional package: proposed (#236,
-      `docs/proposals/flag-emoji.md`), for the developer to decide
+      in a real window: #230. Flag emoji where the platform has none: `Metered.Fonts.Flags` (#236, below)
 - [x] Popover (#106): Base Web's `baseui/popover` (no v2), `Popover` and `StatefulPopover` in one, on Avalonia's
       `Popup` in the window's overlay layer: opened by a click or a hover, placed as popper.js places it (`Tether`, against
       popper.js itself run headless), the arrow, dismissed by a press or a finger's tap outside and Escape by the top layer
