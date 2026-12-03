@@ -79,8 +79,8 @@ public class GlobalRuleCostSpike(ITestOutputHelper output)
         Dispatcher.UIThread.RunJobs();
 
         var first = panel.Children[0];
-        if (!((ILogical)first).IsAttachedToLogicalTree)
-            throw new InvalidOperationException("The elements never joined the window: nothing was styled.");
+        if (!((ILogical)first).IsAttachedToLogicalTree || TopLevel.GetTopLevel(first) is null)
+            throw new InvalidOperationException("The elements never joined the window's logical and visual trees.");
         var ancestors = first.GetLogicalAncestors().Count();
         return (watch.Elapsed.TotalMicroseconds, bytes, ancestors);
     }

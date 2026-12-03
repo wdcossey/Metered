@@ -14,9 +14,9 @@ alternative gets:
 |---|---|
 | An alternative stopped by the element's type (`Image.a` on a `TextBlock` or a `Border`) | **7.5 to 8.5 ns** each, nothing allocated |
 | An alternative past its type (`TextBlock.a` on a `TextBlock`, `Border.a` on a `Border`) | **185 to 220 ns** each, and about 150 bytes |
-| The rule itself, whatever its alternatives | about 15 to 35 ns (the intercept of the fits stopped by type; those past it leave it inside their spread) |
-| A descendant selector, its ancestor a type (`Grid TextBlock`) | **8.5 to 10 ns** an ancestor (the fit over every depth): 215 to 285 ns at a depth of 20 (23 ancestors), against 70 to 100 ns at a depth of 0 (3 ancestors) |
-| A descendant selector, its ancestor a class (`.a TextBlock`) | **123 to 126 ns** an ancestor (the fit over every depth) and about 140 bytes: 2.9 µs and 3.5 KB at a depth of 20 (23 ancestors), against 0.6 to 0.7 µs and 0.7 KB at a depth of 0 (3 ancestors) |
+| The rule itself, whatever its alternatives | under 40 ns, within the spread (the intercepts of the fits stopped by type read −17 to 35) |
+| A descendant selector, its ancestor a type (`Grid TextBlock`) | **8.5 to 10.5 ns** an ancestor (the fit over every depth): 215 to 285 ns at a depth of 20 (23 ancestors), against 70 to 100 ns at a depth of 0 (3 ancestors) |
+| A descendant selector, its ancestor a class (`.a TextBlock`) | **123 to 127 ns** an ancestor (the fit over every depth) and about 140 bytes: 2.9 to 3.0 µs and 3.5 KB at a depth of 20 (23 ancestors), against 0.6 to 0.7 µs and 0.7 KB at a depth of 0 (3 ancestors) |
 
 An alternative that gets past the element's type costs some 25 times one that doesn't, and allocates:
 its class can still be added to the element later, so it stays attached to watch for it (Avalonia
@@ -48,11 +48,11 @@ through the two ends: the cost doesn't grow evenly over the small depths (0 and 
 `GC.GetAllocatedBytesForCurrentThread`, the same in every run. The spike takes about six minutes.
 
 Measured 2026-12-03 on Linux with 8 logical processors (an AMD Ryzen AI 9 HX PRO 370),
-.NET 10.0.15, Avalonia 12.1.4, the load average about 1 and nothing else of ours running; four runs,
+.NET 10.0.15, Avalonia 12.1.4, the load average 1 to 2 and nothing else of ours running; five runs,
 whose ranges are the table's. Within a run the quartiles of a point spread by about ±100 ns at the
 small counts (so a point under 10 alternatives stopped by type is within the noise, and the slope
 comes from the larger counts) and by a few per cent at the large ones. Up to 20 alternatives past
-the type, the slope reads 207 to 246 ns and the intercept below zero: the cost per alternative grows
+the type, the slope reads 206 to 246 ns and the intercept below zero: the cost per alternative grows
 a little between 10 and 20 (1.5 to 1.8 µs at 10, 4.2 to 5.0 µs at 20, in every run), not explained
 yet. These figures replace an earlier measurement made outside this repository (about 30 ns an
 alternative, and 385 ns for a descendant selector at a depth of 20 against 27): that one didn't
@@ -94,9 +94,9 @@ METERED_BENCH=1 dotnet test tests/Metered.Tests -c Release --filter FullyQualifi
 move into the control's `ControlTheme`. If not, raise the limit in `StyleBudgetTests` in that
 commit, on purpose, and say so in its message, with the new total (`CLAUDE.md`, rule 6).
 
-**100 alternatives is a checkpoint**: about 0.8 µs per element if every one is stopped by the
-element's type, and about 20 µs, a `TextBlock`'s whole cost again, for each kind of element they all
-get past (the figures above). A test stops the limit going past it; at that point, measure on a phone
+**100 alternatives is a checkpoint**: 0.7 to 0.9 µs per element if every one is stopped by the
+element's type, and 18.7 to 20.3 µs, a `TextBlock`'s whole cost again, for each kind of element they
+all get past (the spike's points at 100, both elements, five runs). A test stops the limit going past it; at that point, measure on a phone
 before going on.
 
 ## What the budget doesn't cover

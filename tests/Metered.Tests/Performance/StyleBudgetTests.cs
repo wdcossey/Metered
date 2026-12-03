@@ -98,7 +98,8 @@ public class StyleBudgetTests
     };
 
     // Each ancestor is looked at: about 9 ns an ancestor when the selector's ancestor is a type, and 125 ns and
-    // 140 bytes when it is a class, so 2.9 µs at a depth of 20 (GlobalRuleCostSpike, #223; docs/performance/README.md).
+    // 140 bytes when it is a class: at a depth of 20, about 0.25 µs for a type and 2.9 µs for a class
+    // (GlobalRuleCostSpike, #223; docs/performance/README.md).
     [AvaloniaTheory]
     [MemberData(nameof(CommonElements))]
     public void No_Rule_Walks_The_Ancestors_Of_A_Common_Element(string name)
