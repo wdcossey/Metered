@@ -86,9 +86,8 @@
     <Setter Property="BorderThickness" Value="0,0,0,1" />
     <Setter Property="Margin" Value="12,4,12,4" />
   </ControlTheme>
-  <!-- EmptyState: the message of an empty menu, polite to UI Automation (aria-live). -->
+  <!-- EmptyState: the message of an empty menu. -->
   <ControlTheme x:Key="Menu.StyledEmptyState" TargetType="ContentPresenter">
-    <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="TextAlignment" Value="Center" />

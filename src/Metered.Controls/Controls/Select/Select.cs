@@ -1156,8 +1156,8 @@ public class Select : TemplatedControl
             new Override { Part = Menu.ListPart, Component = dropdown?.Component, Style = Combine(list, dropdown?.Style), Props = dropdown?.Props },
             new Override { Part = Menu.OptionPart, Component = option?.Component, Style = option?.Style, Props = Combine(_optionProps, option?.Props) },
         };
-        // The options' ListItem dropdown.js gives in the Option's own props, which outrank the menu's (menu.js spreads them
-        // last): first, so the menu finds it before a StatefulMenu override's.
+        // The options' ListItem, dropdown.js's in the Option's own props, which replace the menu's for each option (menu.js
+        // spreads them last): so a StatefulMenu override's ListItem is left out below.
         if (item is not null) overrides.Add(new Override { Part = MenuOptionList.ListItemPart, Component = item.Component, Style = item.Style, Props = item.Props });
         foreach (var o in menu)
         {

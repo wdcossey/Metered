@@ -823,6 +823,28 @@ public class MenuTests
         MenuKit.AssertLiveRegion(menu, "Nothing", empty.AriaLive, empty.AriaAtomic);
     }
 
+    // An EmptyState override added to the menu's collection while it is shown gives the part its theme in place (the menu
+    // isn't made again): the text block made from a text message follows its new live setting, and its old one when the
+    // override goes.
+    [AvaloniaFact]
+    public void An_EmptyState_override_added_while_shown_reaches_the_text_blocks_live_setting()
+    {
+        var overrides = new OverrideCollection();
+        var menu = new Menu { Overrides = overrides, NoResultsMsg = "Nothing" };
+        using var scene = new Scene(menu);
+        var part = menu.Part(Menu.EmptyStatePart);
+        Assert.Equal(AutomationLiveSetting.Polite, EmptyStateLiveRegion(menu).GetLiveSetting());
+        var theme = new ControlTheme(typeof(ContentPresenter)) { Setters = { new Setter(AutomationProperties.LiveSettingProperty, AutomationLiveSetting.Off) } };
+        overrides.Add(new Override { Part = Menu.EmptyStatePart, Style = theme });
+        scene.Pump();
+        Assert.Same(part, menu.Part(Menu.EmptyStatePart));
+        Assert.Equal(AutomationLiveSetting.Off, EmptyStateLiveRegion(menu).GetLiveSetting());
+        overrides.Clear();
+        scene.Pump();
+        Assert.Same(part, menu.Part(Menu.EmptyStatePart));
+        Assert.Equal(AutomationLiveSetting.Polite, EmptyStateLiveRegion(menu).GetLiveSetting());
+    }
+
     // menu.js gives an EmptyState override's component aria-live="polite" too: a component theme that sets no live setting
     // (no Menu.StyledEmptyState under it) leaves it polite, as does a part on its own.
     [AvaloniaTheory]

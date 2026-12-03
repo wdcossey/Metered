@@ -665,6 +665,7 @@ public class SelectTests
     // The StatefulMenu props may be a theme based on another (used as it is, ADR 0001), the menu's overrides on its base.
     [AvaloniaTheory]
     [InlineData(false, false)]
+    [InlineData(false, true)]
     [InlineData(true, false)]
     [InlineData(true, true)]
     public void A_StatefulMenu_overrides_EmptyState_live_setting_replaces_the_dropdowns_polite(bool props, bool based)

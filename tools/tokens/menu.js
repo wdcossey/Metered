@@ -11,8 +11,7 @@
 //   (:is-highlighted, :is-focused, :is-disabled), and its colour and background transition once loaded.
 // - ListItemAnchor: an href option's label: Base Web gives it none of the option's states, so its colour is always the
 //   default; a browser's own stylesheet underlines a link (a:any-link), which a descendant style gives its text.
-// - OptgroupHeader, MenuDivider, EmptyState: a group's header, a divider, the empty state (and its aria-live, its live
-//   setting, which an EmptyState override's theme can replace).
+// - OptgroupHeader, MenuDivider, EmptyState: a group's header, a divider, the empty state.
 // - The profile option's parts: ListItemProfile (tinted under a hovering mouse: its plain :hover), ProfileImgContainer,
 //   ProfileImg, ProfileLabelsContainer, ProfileTitle, ProfileSubtitle, ProfileBody.
 'use strict';
@@ -51,16 +50,6 @@ const optionProps = (c) => ({ $size: c.size, $isHighlighted: c.isHighlighted, $i
 const LIST = [{ name: 'isFocusVisible', values: [false, true], pseudo: () => ':focus-visible' }];
 const HOVER = [{ name: 'hover', values: [false, true], pseudo: () => ':hover' }];
 const NONE = [{ name: 'none', values: [false], pseudo: () => ':metered-never' }];
-
-/** The live setting menu.js gives the empty state (aria-live), read from Base Web's own StatefulMenu rendered with no items. */
-function live() {
-  const seen = require('../reference/menu').render({ items: [] }).filter((x) => x.part === 'EmptyState');
-  if (seen.length !== 1) throw new Error('EmptyState: rendered ' + seen.length + ' times');
-  const v = seen[0].props['aria-live'];
-  const setting = { off: 'Off', polite: 'Polite', assertive: 'Assertive' }[v];
-  if (!setting) throw new Error('EmptyState: aria-live ' + JSON.stringify(v));
-  return setting;
-}
 
 /** The declarations of a style object with its nested blocks: those named are applied when \`on\`, any other throws. */
 function declarations(style, what, blocks = {}) {
@@ -183,9 +172,6 @@ const PARTS = [
   },
   {
     part: 'EmptyState', type: 'ContentPresenter', axes: NONE,
-    // menu.js's aria-live on it, a prop an EmptyState override's props replace: in its theme, which an override's theme
-    // is merged over, not a local value, which would outrank it (#210).
-    fixed: { 'AutomationProperties.LiveSetting': live() },
     styled: () => declarations(styleOf(sc.StyledEmptyState, T, {}), 'EmptyState'),
     convert(s) {
       const what = 'EmptyState';
@@ -292,7 +278,7 @@ const DESCRIBE = {
   ListItemAnchor: 'an href option\'s label, as a link: the default colour whatever the option\'s state, underlined.',
   OptgroupHeader: 'a group\'s header.',
   MenuDivider: 'a divider: a line of the theme\'s border300, inset.',
-  EmptyState: 'the message of an empty menu, polite to UI Automation (aria-live).',
+  EmptyState: 'the message of an empty menu.',
   ListItemProfile: 'a profile option: its padding, tinted under a hovering mouse.',
   ProfileImgContainer: 'the profile\'s image box.',
   ProfileImg: 'the profile\'s image, round.',

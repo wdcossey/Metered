@@ -14,16 +14,15 @@ namespace Metered.Controls;
 /// A text message: the text block the presenter makes from it is the live region, given the part's live setting at the
 /// template's priority, and the presenter passes it over as before. A control as the message: the presenter's own peer is
 /// the live region round it (<see cref="MenuEmptyStateAutomationPeer"/>). The part's live setting, menu.js's
-/// <c>aria-live="polite"</c>, is its theme's (<c>Menu.StyledEmptyState</c>), so an <c>EmptyState</c> override's theme
-/// replaces it, as an override's props replace menu.js's (#210).
+/// <c>aria-live="polite"</c>, is its own default, the lowest of Avalonia's priorities, so an <c>EmptyState</c> override's
+/// theme replaces it, as an override's props replace menu.js's (#210); a theme that sets none (a component override's)
+/// leaves it polite, as menu.js gives a component override the prop too.
 /// </summary>
 public class MenuEmptyState : ContentPresenter
 {
     private IDisposable? _live;
 
-    // aria-live="polite" also where its theme isn't Menu.StyledEmptyState (an EmptyState override's component, a theme
-    // based on another, a part on its own): menu.js gives a component override the prop too. A default, which any theme
-    // replaces.
+    // aria-live="polite": a default, which any theme replaces. Not a local value, which would outrank an override's theme.
     static MenuEmptyState() =>
         AutomationProperties.LiveSettingProperty.OverrideDefaultValue<MenuEmptyState>(AutomationLiveSetting.Polite);
 
