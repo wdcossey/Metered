@@ -18,7 +18,7 @@ The sample's pages, drawn headless. More in [PREVIEW.md](PREVIEW.md).
 
 ## Components
 
-Every component of `baseui` 18.2.0: 20 done, 1 planned, 1 blocked, 53 not started, 6 not planned. **Done** means
+Every component of `baseui` 18.2.0: 21 done, 1 planned, 53 not started, 6 not planned. **Done** means
 built and tested headless against Base Web; a check still open on a phone or in a real window is named in its comment. The packages that aren't components (`a11y`, `helpers`, `layer`, `locale`, `styles`, `themes`, `tokens`,
 `types`, `utils`) are left out; Metered has its own theme builder and layers. Two helpers of Metered's own stand in for
 what Base Web leaves to the browser: `KeyboardInset` and the overflow scroll bars.
@@ -35,7 +35,6 @@ what Base Web leaves to the browser: `KeyboardInset` and the overflow scroll bar
 | Slider (`slider`) | Done | One thumb or a range, marks, dragged and stepped as react-range does it |
 | Input (`input`) | Done | Enhancers, clearable, the password toggle, a phone's touch menu. On the Pixel: #140 |
 | Textarea (`textarea`) | Done | Rows, the resize grip, its own scrolling under a finger |
-| MaskedInput (`input`) | Done | react-input-mask 2.0.4's rules, ported and held against it. On the Pixel: #228 |
 | FormControl (`form-control`) | Done | Label, caption, counter; the label focuses and clicks what it labels |
 | Popover (`popover`) | Done | Placed as popper.js places it, dismissal, Android's Back. On the Pixel and in a real window: #119, #175 |
 | Tooltip (`tooltip`) | Done | On the Pixel and in a real window: #161 |
@@ -45,7 +44,8 @@ what Base Web leaves to the browser: `KeyboardInset` and the overflow scroll bar
 | Tabs (`tabs-motion`) | Done | The animated highlight, vertical, fill. On the Pixel and in a real window: #159 |
 | Tag (`tag`) | Done | Its supported kinds, custom colour, closeable and clickable. On a phone and in a real window: #186 |
 | Badge (`badge`) | Done | Badge, NotificationCircle and HintDot, Base Web's fourteen placements. On the Pixel and in a real window: #189 |
-| PhoneInput (`phone-input`) | Blocked | #89: labelled blocked on Select (#97), which is now built |
+| PhoneInput (`phone-input`) | Done | The country picker and the dial code, Base Web's 241 countries, emoji flags or `StyledFlag`'s pictures. On the Pixel and in a real window: #230 |
+| MaskedInput (`input`) | Done | react-input-mask 2.0.4's rules, ported and held against it. On the Pixel: #228 |
 | ProgressBarRounded (`progress-bar`) | Planned | #61 |
 | Combobox (`combobox`) | Not started | A text input with a list of suggestions |
 | Datepicker (`datepicker`) | Not started | Calendar, date input and range |

@@ -112,6 +112,7 @@ public class CatalogueTests
                 ("Textarea", typeof(TextareaPage)),
                 ("MaskedInput", typeof(MaskedInputPage)),
                 ("FormControl", typeof(FormControlPage)),
+                ("PhoneInput", typeof(PhoneInputPage)),
                 ("Select", typeof(SelectPage)),
                 ("Popover", typeof(PopoverPage)),
                 ("Menu", typeof(MenuPage)),
@@ -141,7 +142,7 @@ public class CatalogueTests
     [AvaloniaFact]
     public void Every_Page_Can_Name_Its_Pictures_And_None_Takes_The_Lists()
     {
-        Assert.Equal(["button", "buttongroup", "checkbox", "radio", "switch", "progressbar", "spinner", "slider", "input", "textarea", "maskedinput", "formcontrol", "select", "popover", "menu", "tooltip", "tabs", "link", "tag", "badge", "theme"], SampleShell.Pages.Select(page => PreviewGallery.PictureName(page.Title)));
+        Assert.Equal(["button", "buttongroup", "checkbox", "radio", "switch", "progressbar", "spinner", "slider", "input", "textarea", "maskedinput", "formcontrol", "phoneinput", "select", "popover", "menu", "tooltip", "tabs", "link", "tag", "badge", "theme"], SampleShell.Pages.Select(page => PreviewGallery.PictureName(page.Title)));
         Assert.Throws<InvalidOperationException>(() => PreviewGallery.PictureName("List"));
         Assert.Throws<InvalidOperationException>(() => PreviewGallery.PictureName("Date/Time"));
     }
@@ -225,7 +226,7 @@ public class CatalogueTests
         var error = Assert.Throws<ArgumentException>(() => shell.Open("Accordion"));
 
         Assert.Contains("'Accordion'", error.Message);
-        Assert.Contains("'Button', 'ButtonGroup', 'Checkbox', 'Radio', 'Switch', 'ProgressBar', 'Spinner', 'Slider', 'Input', 'Textarea', 'MaskedInput', 'FormControl', 'Select', 'Popover', 'Menu', 'Tooltip', 'Tabs', 'Link', 'Tag', 'Badge', 'Theme'", error.Message);
+        Assert.Contains("'Button', 'ButtonGroup', 'Checkbox', 'Radio', 'Switch', 'ProgressBar', 'Spinner', 'Slider', 'Input', 'Textarea', 'MaskedInput', 'FormControl', 'PhoneInput', 'Select', 'Popover', 'Menu', 'Tooltip', 'Tabs', 'Link', 'Tag', 'Badge', 'Theme'", error.Message);
         Assert.False(shell.IsShowingPage);
     }
 

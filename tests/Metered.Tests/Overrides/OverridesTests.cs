@@ -236,3 +236,70 @@ public class OverridesTests
         }
     }
 }
+
+/// <summary>
+/// <c>Parts.Place</c>, for the elements a control makes (a dropdown's rows, #89): an element still placed keeps its theme
+/// binding, one that leaves lets it go, and one moved to another part in the same call is placed there, whatever the order.
+/// </summary>
+public class PartsPlaceTests
+{
+    private sealed class Owner : TemplatedControl
+    {
+        public Owner() => Parts = new Parts(this, "Owner", ["A", "B"]);
+
+        internal Parts Parts { get; }
+    }
+
+    [AvaloniaFact]
+    public void An_Element_Moved_To_A_Part_Named_First_Is_Placed_There()
+    {
+        var a = new ControlTheme(typeof(Border));
+        var b = new ControlTheme(typeof(Border));
+        var owner = new Owner { Resources = { ["Owner.StyledA"] = a, ["Owner.StyledB"] = b } };
+        using var scene = new Scene(owner);
+        var x = new Border();
+        var y = new Border();
+        owner.Parts.Place(("A", [x, y]), ("B", []));
+        Assert.Same(a, x.Theme);
+
+        owner.Parts.Place(("B", [x]), ("A", [y]));
+        Assert.Same(b, x.Theme);
+        Assert.Same(a, y.Theme);
+        Assert.Equal([x], owner.Parts.All("B"));
+
+        owner.Parts.Place(("B", []), ("A", []));
+        Assert.Null(x.Theme);
+        Assert.Null(y.Theme);
+    }
+
+    [AvaloniaFact]
+    public void An_Element_Moved_By_A_Call_That_Doesnt_Name_Its_Old_Part_Is_Placed_There_Alone()
+    {
+        var a = new ControlTheme(typeof(Border));
+        var b = new ControlTheme(typeof(Border));
+        var owner = new Owner { Resources = { ["Owner.StyledA"] = a, ["Owner.StyledB"] = b } };
+        using var scene = new Scene(owner);
+        var x = new Border();
+        owner.Parts.Place(("A", [x]));
+        owner.Parts.Place(("B", [x]));
+        Assert.Same(b, x.Theme);
+        Assert.Empty(owner.Parts.All("A"));
+        Assert.Equal([x], owner.Parts.All("B"));
+    }
+
+    [AvaloniaFact]
+    public void An_Element_Still_Placed_Keeps_Its_Theme_As_Others_Are_Added()
+    {
+        var a = new ControlTheme(typeof(Border));
+        var owner = new Owner { Resources = { ["Owner.StyledA"] = a } };
+        using var scene = new Scene(owner);
+        owner.Parts.SetOverrides([new Override { Part = "A", Style = new ControlTheme(typeof(Border)) { Setters = { new Setter(Border.WidthProperty, 3.0) } } }]);
+        var x = new Border();
+        owner.Parts.Place(("A", [x]));
+        var theme = x.Theme;
+        Assert.NotNull(theme);
+        // A dropdown places its rows one by one: the first is themed once, not again with each.
+        owner.Parts.Place(("A", [x, new Border()]));
+        Assert.Same(theme, x.Theme);
+    }
+}

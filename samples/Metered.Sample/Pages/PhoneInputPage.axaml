@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="https://github.com/wdcossey/Metered"
+             x:Class="Metered.Sample.Pages.PhoneInputPage">
+  <!-- Base Web's phone input: a country picker and the number's input, the country's dial code before the number. A tap
+       on the picker opens the countries, typing in it filters them; the number's input raises the phone's keypad.
+       Headings are the shell's. The examples set from code are in PhoneInputPage.axaml.cs. -->
+  <ScrollViewer b:MeteredConfig.FollowsOverflowScrollbars="True" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="16,0,16,320" Spacing="8">
+      <TextBlock Classes="heading" Text="Basic" />
+      <!-- The stateful phone input: the United States and no number to start. -->
+      <b:PhoneInput x:Name="Basic" />
+
+      <TextBlock Classes="heading" Text="A country and a number" />
+      <b:PhoneInput x:Name="Chosen" Country="GB" Text="7700 900123" />
+
+      <TextBlock Classes="heading" Text="Sizes" />
+      <b:PhoneInput x:Name="Mini" Size="Mini" />
+      <b:PhoneInput x:Name="Compact" Size="Compact" />
+      <b:PhoneInput x:Name="Default" Size="Default" />
+      <b:PhoneInput x:Name="Large" Size="Large" />
+
+      <TextBlock Classes="heading" Text="Some countries" />
+      <!-- PhoneInputLite's countries: only those the app lists. -->
+      <b:PhoneInput x:Name="Lite" />
+
+      <TextBlock Classes="heading" Text="Flag images" />
+      <!-- The FlagContainer's component Base Web's StyledFlag, the theme PhoneInput.StyledFlag (set from code, once the page
+           finds the theme): the flag's picture in place of the emoji. -->
+      <b:PhoneInput x:Name="Images" Country="ZA" />
+
+      <TextBlock Classes="heading" Text="States" />
+      <b:PhoneInput x:Name="Positive" Positive="True" />
+      <b:PhoneInput x:Name="Error" Error="True" />
+      <b:PhoneInput x:Name="Disabled" IsEnabled="False" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
