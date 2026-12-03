@@ -1,4 +1,5 @@
-// Tests run.cs's stray-kill on real processes: `dotnet run tools/breakage/strays.test.cs`. Exits 1 on a failure. CI runs it on Linux.
+// Tests run.cs's stray-kill on real processes: `dotnet run tools/breakage/strays.test.cs`. Exits 1 on a failure. CI runs it on Linux
+// (`generated`) and Windows (`real-window`).
 //
 // It makes a folder standing in for a breakage run's copy, `clone.v1+x`, and on Linux and macOS a symbolic link to it, and starts a
 // chain: two links with the path given (the symbolic link's) on their command lines, as a shell or a script that started a run may
