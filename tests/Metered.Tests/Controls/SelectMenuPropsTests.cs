@@ -88,6 +88,15 @@ public class SelectMenuPropsTests
         Assert.Equal(m.InitialState.IsFocused, menu.InitialState.IsFocused);
         var empty = menu.Elements(Menu.EmptyStatePart).Cast<ContentPresenter>().SingleOrDefault();
         Assert.Equal(c.EmptyState, empty?.Content as string);
+        // Shown, the Popover renders it again: its componentDidUpdate's state.
+        Assert.Equal(c.Updated.HighlightedIndex, menu.HighlightedIndex);
+        Assert.Equal(c.Updated.IsFocused, menu.IsMenuFocused);
+        // The override gone while it is shown: the container's state stays (initialState read once, in its constructor).
+        select.Overrides = null;
+        scene.Pump();
+        Assert.Same(menu, select.DropdownMenu);
+        Assert.Equal(c.Updated.HighlightedIndex, menu.HighlightedIndex);
+        Assert.Equal(c.Updated.IsFocused, menu.IsMenuFocused);
     }
 
     // The override taken away while the dropdown is open: the select's own values again, as Base Web renders the menu again

@@ -410,7 +410,7 @@ public class Menu : TemplatedControl
     /// <summary>
     /// Whether the options' overrides are the menu's own value for them, or the theme's: a setter of them in the
     /// <c>Option</c> override whose value is not the collection itself (a resource, a binding) is left to resolve as the
-    /// theme's, over the menu's overrides given at the template's priority.
+    /// theme's, the menu giving none.
     /// </summary>
     private bool OptionOverridesFromTheme() =>
         OptionOverrides is null
@@ -457,7 +457,6 @@ public class Menu : TemplatedControl
             var type = OptionType();
             var optionOverrides = OverridesOfOptions();
             var fromTheme = OptionOverridesFromTheme();
-            var priority = fromTheme ? BindingPriority.Template : BindingPriority.LocalValue;
             _builtOption = (type, optionOverrides, fromTheme);
             var index = -1;
             foreach (var (header, items) in sections)
@@ -489,9 +488,9 @@ public class Menu : TemplatedControl
                     option.SetValue(MenuOptionBase.IsHighlightedProperty, index == HighlightedIndex, BindingPriority.Template);
                     option.SetValue(MenuOptionBase.IsMenuFocusedProperty, IsMenuFocused, BindingPriority.Template);
                     // A local value: what the Option override's props give is read here, so no theme's setter of it outranks the menu's
-                    // choice (a theme Parts derives sets at a trigger's priority, which outranks the template's); the template's for
-                    // a setter whose value is a resource or a binding, which the theme resolves over it.
-                    option.SetValue(MenuOptionBase.OverridesProperty, optionOverrides, priority);
+                    // choice (a theme Parts derives sets at a trigger's priority, which outranks the template's). None for a setter
+                    // whose value is a resource or a binding: the theme's value alone, as it resolves.
+                    if (!fromTheme) option.SetValue(MenuOptionBase.OverridesProperty, optionOverrides);
                     options.Add(option);
                     children.Add(option);
                     _options.Add(option);
@@ -549,6 +548,12 @@ public class Menu : TemplatedControl
         else if (range == 0 && HighlightedIndex != -1) SetState(MenuStateChangeType.Enter, highlightedIndex: -1);
         else if (HighlightedIndex >= range && range > 0) SetState(MenuStateChangeType.Enter, highlightedIndex: 0);
     }
+
+    /// <summary>
+    /// A render with the same props once it is shown: componentDidUpdate's checks (Select's dropdown, whose Popover renders its
+    /// content again once mounted, #227).
+    /// </summary>
+    internal void Update() => Updated();
 
     /// <summary>The nested menus' hover moved: a deeper menu than the one hovered lets its highlight go (componentDidUpdate).</summary>
     internal void NestedHoverChanged(int hovered, int self)

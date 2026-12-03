@@ -104,10 +104,13 @@ public sealed record SelectMenuState(int HighlightedIndex, bool IsFocused);
 /// <summary>The props dropdown.js gives its StatefulMenu, a StatefulMenu override's props spread after its own (#227).</summary>
 public sealed record SelectMenuGiven(string? NoResultsMsg, bool TypeAhead, bool ForceHighlight, string KeyboardControlNode, SelectMenuState InitialState);
 
-/// <summary>A StatefulMenu override's props over the select's own, and what the menu is given (#227).</summary>
+/// <summary>
+/// A StatefulMenu override's props over the select's own, what the menu is given, and its state after the render the
+/// Popover gives its content again once mounted (its componentDidUpdate) (#227).
+/// </summary>
 public sealed record SelectMenuProps(
     string Name, string? Options, JsonElement? OptionsGiven, string[] Value, string? NoResultsMsg, JsonElement Props, SelectMenuGiven Menu,
-    string? EmptyState)
+    SelectMenuState Updated, string? EmptyState)
 {
     public override string ToString() => Name;
 }

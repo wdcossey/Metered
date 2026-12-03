@@ -2113,6 +2113,10 @@
      "isFocused": true
     }
    },
+   "updated": {
+    "highlightedIndex": 0,
+    "isFocused": true
+   },
    "emptyState": null
   },
   {
@@ -2133,6 +2137,10 @@
      "highlightedIndex": 0,
      "isFocused": true
     }
+   },
+   "updated": {
+    "highlightedIndex": -1,
+    "isFocused": true
    },
    "emptyState": "Nada"
   },
@@ -2155,6 +2163,10 @@
      "isFocused": true
     }
    },
+   "updated": {
+    "highlightedIndex": 0,
+    "isFocused": true
+   },
    "emptyState": null
   },
   {
@@ -2175,6 +2187,10 @@
      "highlightedIndex": 0,
      "isFocused": true
     }
+   },
+   "updated": {
+    "highlightedIndex": 0,
+    "isFocused": true
    },
    "emptyState": null
   },
@@ -2201,6 +2217,10 @@
      "isFocused": false
     }
    },
+   "updated": {
+    "highlightedIndex": 2,
+    "isFocused": false
+   },
    "emptyState": null
   },
   {
@@ -2225,6 +2245,10 @@
      "highlightedIndex": -1,
      "isFocused": true
     }
+   },
+   "updated": {
+    "highlightedIndex": 0,
+    "isFocused": true
    },
    "emptyState": null
   },
@@ -2251,6 +2275,10 @@
      "isFocused": false
     }
    },
+   "updated": {
+    "highlightedIndex": 0,
+    "isFocused": false
+   },
    "emptyState": null
   },
   {
@@ -2274,6 +2302,10 @@
      "highlightedIndex": 20,
      "isFocused": true
     }
+   },
+   "updated": {
+    "highlightedIndex": 0,
+    "isFocused": true
    },
    "emptyState": null
   },
@@ -2299,6 +2331,10 @@
      "isFocused": false
     }
    },
+   "updated": {
+    "highlightedIndex": 0,
+    "isFocused": false
+   },
    "emptyState": null
   },
   {
@@ -2319,6 +2355,10 @@
      "highlightedIndex": 0,
      "isFocused": true
     }
+   },
+   "updated": {
+    "highlightedIndex": 0,
+    "isFocused": true
    },
    "emptyState": null
   }

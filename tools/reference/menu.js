@@ -604,4 +604,4 @@ function oracle(version) {
   };
 }
 
-module.exports = { oracle, render, STYLED, styleOf };
+module.exports = { oracle, render, STYLED, styleOf, run, containerClass };

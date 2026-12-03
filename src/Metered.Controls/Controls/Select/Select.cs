@@ -942,6 +942,7 @@ public class Select : TemplatedControl
 
             _menu.ItemsSource = first;
             _menu.TemplateApplied += OnMenuTemplated;
+            _menu.Loaded += OnMenuLoaded;
             _parts.Place((DropdownContainerPart, [_dropdown]), (StatefulMenuPart, [_menu]));
             _popover.Content = _dropdown;
             return;
@@ -965,9 +966,6 @@ public class Select : TemplatedControl
     {
         // The list never takes the focus from the input: a press on it leaves it where it is (a browser's, given back to
         // the input by selectValue's focus(); docs/controls/Select).
-        // keyboardControlNode as the menu was made, the app's theme's or the select's, kept while it is shown, as
-        // stateful-container.js reads it once in its constructor, whatever the overrides become (#227).
-        if (_menu is { } menu) menu.SetValue(Menu.KeyboardControlNodeProperty, menu.KeyboardControlNode);
         if (_menu?.List is { } list)
         {
             list.SetValue(FocusableProperty, false, BindingPriority.Template);
@@ -976,9 +974,26 @@ public class Select : TemplatedControl
         }
     }
 
+    /// <summary>
+    /// The menu shown: what it was made with kept while it is shown, whatever the overrides become, as stateful-container.js
+    /// reads initialState and keyboardControlNode once in its constructor (an app's theme's, from a StatefulMenu override's
+    /// props, or the select's; a node not yet resolved left to its binding); then the render the Popover gives its content
+    /// again once mounted, the menu's componentDidUpdate (#227).
+    /// </summary>
+    private void OnMenuLoaded(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Menu menu || menu != _menu) return;
+        menu.Loaded -= OnMenuLoaded;
+        menu.SetValue(Menu.HighlightedIndexProperty, menu.HighlightedIndex);
+        menu.SetValue(Menu.IsMenuFocusedProperty, menu.IsMenuFocused);
+        if (menu.KeyboardControlNode is { } node) menu.SetValue(Menu.KeyboardControlNodeProperty, node);
+        menu.Update();
+    }
+
     private void CloseDropdown()
     {
         if (_menu is null) return;
+        _menu.Loaded -= OnMenuLoaded;
         _menu.ItemSelect -= OnItemSelect;
         _menu.TemplateApplied -= OnMenuTemplated;
         _menu = null;

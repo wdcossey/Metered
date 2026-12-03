@@ -82,8 +82,11 @@ public class MenuOptionOverridesTests
 
     // A setter whose value is a resource (not the collection itself) is left to the theme, which resolves it over the menu's
     // overrides, so the nested ones still replace the menu's.
-    [AvaloniaFact]
-    public void An_Option_overrides_nested_overrides_by_a_resource_replace_the_menus()
+    // In a props theme with a base of its own too (used as it is, ADR 0001: its setters at the style's priority).
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_Option_overrides_nested_overrides_by_a_resource_replace_the_menus(bool based)
     {
         var c = MenuOracle.Data.OptionOverrides.Single(x => x.Option?.ContainsKey(MenuOptionList.ListItemPart) == true);
         var overrides = Given(c.Menu);
@@ -91,6 +94,7 @@ public class MenuOptionOverridesTests
         {
             Setters = { new Setter(MenuOptionBase.OverridesProperty, new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("nested")) },
         };
+        if (based) props = new ControlTheme(typeof(MenuOptionList)) { BasedOn = props, Setters = { new Setter(Layoutable.MinWidthProperty, 1.0) } };
         overrides.Add(new Override { Part = Menu.OptionPart, Props = props });
         var menu = MenuKit.Make(MenuOracle.Items("BASIC", null), overrides);
         menu.Resources["nested"] = Given(c.Option!);

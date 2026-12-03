@@ -285,6 +285,8 @@ function dropdown() {
 // (restStatefulMenuProps) after them, so each one given wins; the menu's container merges initialState over its defaults.
 const MenuContainer = require('baseui/menu/stateful-container').default;
 const { StatefulMenu } = require('baseui/menu');
+const { run: runMenu, containerClass } = require('./menu');
+const MenuInner = containerClass();
 
 /** An app's keyboardControlNode, as a case names it. */
 const APP_NODE = { current: null };
@@ -317,14 +319,21 @@ function menuProps() {
     render({ ...selectProps(c), dropdown: true }, THEMES.Light, overrides);
     const p = first(seen, 'StatefulMenu');
     const empty = seen.find((x) => x.part === 'EmptyState');
+    // The Popover renders its content again once it is mounted (its isMounted state, its popper's update), so the menu has
+    // its componentDidUpdate at once: its container driven through one render with the same props (menu.js's run).
+    const initialState = { ...MenuContainer.defaultProps.initialState, ...p.initialState };
+    const [updated] = runMenu(MenuInner, {
+      items: p.items, initialState, forceHighlight: p.forceHighlight, typeAhead: p.typeAhead, steps: [{ items: p.items }],
+    });
     return {
       name: c.name, options: c.options === undefined ? 'OPTIONS' : null, optionsGiven: Array.isArray(c.options) ? c.options : null,
       value: c.value ?? [], noResultsMsg: c.noResultsMsg ?? null, props: c.props,
       menu: {
         noResultsMsg: p.noResultsMsg ?? null, typeAhead: p.typeAhead, forceHighlight: p.forceHighlight,
         keyboardControlNode: p.keyboardControlNode === APP_NODE ? 'app' : 'select',
-        initialState: { ...MenuContainer.defaultProps.initialState, ...p.initialState },
+        initialState,
       },
+      updated: { highlightedIndex: updated.highlightedIndex, isFocused: updated.isFocused },
       emptyState: empty ? text(empty.props.children) : null,
     };
   });

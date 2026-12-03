@@ -59,7 +59,7 @@ override's props after, so a setter of `MenuOptionBase.Overrides` in its props (
 replaces the menu's whole for every option, with no merge (#227; before, a props theme with a base of its own was
 outranked by the menu's value and did nothing). The menu reads it as it makes its options, which it makes again as its
 `Overrides` collection changes while it is in the tree, and gives it to each as its value (a setter whose value is a
-resource or a binding is left to resolve as the theme's, over the menu's own given at the template's priority); Select gives its options dropdown.js's own `ListItem` with an app's merged over it (`docs/controls/Select/`).
+resource or a binding is left to resolve as the theme's, the menu giving the options no value of its own); Select gives its options dropdown.js's own `ListItem` with an app's merged over it (`docs/controls/Select/`).
 
 The states: on each option and its parts, Base Web's `$isHighlighted`, `$isFocused` (the menu's) and `$disabled` as
 `:is-highlighted`, `:is-focused` and `:is-disabled` (an option is never Avalonia-disabled, so a disabled one keeps its
@@ -132,7 +132,7 @@ The oracle, `tools/reference/menu.js`, runs Base Web itself: its `StatefulMenu` 
 with every part recorded, and each part's style function evaluated with the props it was given; its own
 `MenuStatefulContainer` driven step by step in Node as a browser and React would drive it (DOM focus, React's batched
 state, `componentDidUpdate`); and its own `scrollItemIntoView` on the geometry its styles give. The themes come from
-`tools/tokens/menu.js`, which checks them against the style functions for every combination of states. 133 tests:
+`tools/tokens/menu.js`, which checks them against the style functions for every combination of states. 134 tests:
 
 - `MenuStructureTests` (14): what each case renders, in order, against Base Web's (basic, its states, compact, dividers,
   grouped, empty, empty groups, a message, href, href not as a link, named, profile): text, size, the parts' states, links,
@@ -158,10 +158,10 @@ state, `componentDidUpdate`); and its own `scrollItemIntoView` on the geometry i
   live setting (Off by its style, Assertive by its props) replacing polite for a text message and a control, and polite
   again once it is taken away, an override added in place followed by the text block, and a component override leaving
   it polite (#210), keys by name.
-- `MenuOptionOverridesTests` (10): an `Option` override's nested overrides against Base Web's (`optionOverrides`, three
+- `MenuOptionOverridesTests` (11): an `Option` override's nested overrides against Base Web's (`optionOverrides`, three
   cases: the menu's `ListItem`; the option's in its place; the option's with no `ListItem`, Base Web's own then), given in
   the override's props, its style, or a props theme with a base of its own, added to the menu's collection once it is
-  shown; and given by a resource (#227).
+  shown; and given by a resource, in a theme and in one with a base of its own (#227).
 - `MenuNestedTests` (14): a child open while highlighted, the arrow keys between menus, a child opened again afresh, Escape,
   the back request as that Escape (a child a tap opened, a focused child, a child above the popover the menu is in, a
   child that Escape leaves open, the parent's focus after an unfocused child closed), the nested hover, a hidden menu not
