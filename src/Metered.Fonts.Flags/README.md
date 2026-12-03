@@ -4,7 +4,8 @@ Country flag emoji for Avalonia apps where the platform's own fonts have none. A
 symbols (U+1F1E6 to U+1F1FF) that a colour emoji font draws as one flag: Windows' Segoe UI Emoji has no flags, so 🇿🇦
 is drawn there as the letters "ZA", and on Linux Avalonia's fallback can reach a font that draws the letters first. This
 package gives Avalonia a font fallback for those code points alone: Twemoji's 258 country flags, as COLRv0, the one
-colour font format Skia draws on every platform (182 KB).
+colour font format Skia draws on every platform (182 KB). Its family is "Metered Twemoji Flags": the name keeps
+"Twemoji" (kept 2026-12-03, third decisions page).
 
 It needs Avalonia and nothing else: Metered's controls (PhoneInput's flags) are one use; any Avalonia app is another.
 
@@ -33,10 +34,13 @@ draw flags: Windows (Segoe UI Emoji has none), the browser, and Linux and FreeBS
 installed but Avalonia's fallback can reach a font that draws the two letters first (so there it replaces an installed
 emoji font's flags). Off on Android, iOS and macOS, whose own emoji fonts draw flags, as a browser
 there draws them. `FlagEmojiWhere.Everywhere` draws Twemoji's flags on every platform; `FlagEmojiWhere.Nowhere` turns
-it off. `FlagEmoji.IsOn()` says whether it is on here.
+it off. `FlagEmoji.IsOn()` says whether it is on here. On by default on Linux too (kept 2026-12-03, third decisions
+page). Its tests run on Linux only: on Windows, the flags drawn in a real window are left to #230's hands-on check, with
+no Windows test job (kept 2026-12-03, third decisions page).
 
 In bold or italic text Avalonia draws the flag as its synthesised bold or oblique (the font has one face), as it does
-any font with one face, the platform's emoji font too: a slightly heavier or slanted flag.
+any font with one face, the platform's emoji font too: a slightly heavier or slanted flag (one face, kept 2026-12-03,
+third decisions page).
 
 Only the regional indicators fall back to it: the rest of a text, its other emoji, and the subdivision flags (England,
 Scotland, Wales: a black flag and tag letters) are the platform's.
@@ -53,8 +57,9 @@ About or licences page, or the README), for example:
 > (https://creativecommons.org/licenses/by/4.0/); via Mozilla's Twemoji Mozilla 0.7.0, subset to the country flags by
 > Metered.
 
-The package carries the licence's legal code (`fonts/TwemojiFlags/LICENSE-CC-BY-4.0.txt`), the credit and the changes
-made (`fonts/TwemojiFlags/NOTICE.md`), and Mozilla's notice (`fonts/TwemojiFlags/LICENSE-twemoji-colr.txt`). Neither
-Twitter nor Mozilla endorses this package or any app that uses it.
+The package carries, in its `licenses/` folder, the licence's legal code (`cc-by-4.0.txt`), the credit and the changes
+made (`twemoji-flags-notice.md`), Mozilla's notice (`twemoji-colr.txt`) and the Apache License 2.0's full text
+(`apache-2.0.txt`); in Metered's repository they are in `licenses/`. Neither Twitter nor Mozilla endorses this package
+or any app that uses it.
 
 Licence: `Apache-2.0 AND CC-BY-4.0`: the package's code Apache 2.0, the flags CC BY 4.0.

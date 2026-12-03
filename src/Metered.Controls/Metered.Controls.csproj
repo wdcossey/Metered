@@ -12,17 +12,17 @@
 
   <!--
     Base Web's flags (phone-input/flags), written out as the PNGs they are by tools/tokens/phone-input.js: FlagKit's (MIT,
-    © Bowtie AB), through Base Web (MIT). Both notices travel with the package.
+    © Bowtie AB), through Base Web (MIT). Both notices travel with the package, from licenses/ (the one copy) to its licenses/.
   -->
   <ItemGroup>
     <AvaloniaResource Include="Assets/Flags/*.png" />
-    <None Include="Assets/Flags/LICENSE-flagkit.txt" Pack="true" PackagePath="LICENSE-flagkit.txt" />
-    <None Include="../Metered.Themes/LICENSE-baseweb.txt" Pack="true" PackagePath="LICENSE-baseweb.txt" />
+    <None Include="..\..\licenses\flagkit.txt" Link="licenses\flagkit.txt" Pack="true" PackagePath="licenses/flagkit.txt" />
+    <None Include="..\..\licenses\baseweb.txt" Link="licenses\baseweb.txt" Pack="true" PackagePath="licenses/baseweb.txt" />
   </ItemGroup>
 
   <!-- MaskedInput's rules are ported from react-input-mask 2.0.4 (MIT): its notice travels with the package. -->
   <ItemGroup>
-    <None Include="LICENSE-react-input-mask.txt" Pack="true" PackagePath="LICENSE-react-input-mask.txt" />
+    <None Include="..\..\licenses\react-input-mask.txt" Link="licenses\react-input-mask.txt" Pack="true" PackagePath="licenses/react-input-mask.txt" />
   </ItemGroup>
 
   <ItemGroup>

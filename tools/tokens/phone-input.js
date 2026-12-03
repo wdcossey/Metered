@@ -308,16 +308,16 @@ ${rows.join('\n')}
 /** Base Web's flags, ISO to the PNG its component draws: the ones phone-input/flags exports, which its Flag can draw. */
 /**
  * The flags' licence, checked before they are written: baseui is MIT, each flag's module carries Uber's MIT header, and
- * FlagKit's MIT notice (© Bowtie AB, the flags' source) is beside them, packed with Metered.Controls. The notice is
+ * FlagKit's MIT notice (© Bowtie AB, the flags' source) is in licenses/, packed with Metered.Controls. The notice is
  * FlagKit's own LICENSE, kept by hand: it isn't in baseui.
  */
 function checkLicence(dir) {
   const pkg = require('baseui/package.json');
   if (pkg.license !== 'MIT') throw new Error(`baseui's licence is ${pkg.license}, not MIT: the flags can't be copied as they are`);
-  const notice = path.join(__dirname, '../../src/Metered.Controls/Assets/Flags/LICENSE-flagkit.txt');
+  const notice = path.join(__dirname, '../../licenses/flagkit.txt');
   const text = fs.existsSync(notice) ? fs.readFileSync(notice, 'utf8') : '';
   if (!/^The MIT License/.test(text) || !/Copyright \(c\) 2016 Bowtie AB/.test(text)) {
-    throw new Error('src/Metered.Controls/Assets/Flags/LICENSE-flagkit.txt is not FlagKit\'s MIT notice');
+    throw new Error('licenses/flagkit.txt is not FlagKit\'s MIT notice');
   }
   for (const name of fs.readdirSync(dir).filter((f) => /^Flag[A-Z]{2}\.js$/.test(f))) {
     const source = fs.readFileSync(path.join(dir, name), 'utf8');

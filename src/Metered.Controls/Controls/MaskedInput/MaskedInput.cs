@@ -23,7 +23,7 @@ namespace Metered.Controls;
 /// Web passes through <c>overrides.Input.props</c>, are <see cref="FormatChars"/>, <see cref="AlwaysShowMask"/> and
 /// <see cref="BeforeMaskedValueChange"/> here. In a mask, <c>9</c> is a digit, <c>a</c> a letter, <c>*</c> either, and
 /// any other character (or one escaped with <c>\</c>) a literal the caret passes over.</para>
-/// <para>react-input-mask's rules and handlers are ported (its MIT notice is in <c>LICENSE-react-input-mask.txt</c>): the
+/// <para>react-input-mask's rules and handlers are ported (its MIT notice is in <c>licenses/react-input-mask.txt</c>): the
 /// text box applies an edit as a browser applies it, and the mask then makes of it what react-input-mask's <c>onChange</c>
 /// makes (typed or committed text, Backspace and Delete, a paste, a cut, the clear icon and Escape); the focus shows the
 /// empty mask and puts the caret at the first empty position, the blur empties it again unless it shows always, a quick
