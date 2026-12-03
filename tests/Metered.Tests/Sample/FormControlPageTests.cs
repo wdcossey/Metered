@@ -46,7 +46,7 @@ public class FormControlPageTests
 
         Assert.Equal("FormControl", entry.Title);
         Assert.Equal(88, typeof(FormControlPage).GetCustomAttributes(typeof(SamplePageAttribute), false).Cast<SamplePageAttribute>().Single().Order);
-        Assert.Equal(titles.IndexOf("Textarea") + 1, titles.IndexOf(entry.Title));
+        Assert.True(titles.IndexOf("Textarea") < titles.IndexOf(entry.Title));
         Assert.True(titles.IndexOf(entry.Title) < titles.IndexOf("Theme"));
     }
 

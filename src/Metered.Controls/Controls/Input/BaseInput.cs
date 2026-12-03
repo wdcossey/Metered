@@ -309,7 +309,7 @@ public abstract class BaseInput : TextBox
         // Android's back key comes as an Escape (#191): it isn't one, and clears nothing.
         if (e.Key == Key.Escape && Clearable && ClearOnEscape && !IsReadOnly && !AndroidBackKey.Is(e))
         {
-            Clear();
+            ClearValue();
             e.Handled = true;
             return;
         }
@@ -336,8 +336,17 @@ public abstract class BaseInput : TextBox
             return;
         }
 
-        base.OnTextInput(e);
+        InsertText(e);
     }
+
+    /// <summary>The text box's own handling of typed or committed text: the masked input's applies it itself.</summary>
+    private protected virtual void InsertText(TextInputEventArgs e) => base.OnTextInput(e);
+
+    /// <summary>
+    /// base-input.js's clearValue, the clear icon's and Escape's: the text box's <see cref="TextBox.Clear"/>. The masked
+    /// input's sends it through its mask, as Base Web's input event does.
+    /// </summary>
+    private protected virtual void ClearValue() => Clear();
 
     protected override void OnGotFocus(FocusChangedEventArgs e)
     {
@@ -554,7 +563,7 @@ public abstract class BaseInput : TextBox
     // base-input.js's onClearIconClick: clear, then focus the input.
     private void OnClearIconClick()
     {
-        Clear();
+        ClearValue();
         Focus();
     }
 

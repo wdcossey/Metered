@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="https://github.com/wdcossey/Metered"
+             x:Class="Metered.Sample.Pages.MaskedInputPage">
+  <!-- Base Web's masked input, as its documentation's example and its scenario show it, then the rest of react-input-mask's
+       rules: another mask character, none, a mask always shown, rules of its own, clearable. Headings are the shell's. -->
+  <ScrollViewer b:MeteredConfig.FollowsOverflowScrollbars="True" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="16,0,16,32">
+      <TextBlock Classes="heading" Text="MaskedInput" />
+      <b:MaskedInput x:Name="Phone" Mask="(999) 999-9999" PlaceholderText="Phone number" AutomationProperties.Name="Phone number" />
+      <TextBlock Classes="label" x:Name="State" />
+      <!-- The documentation's note, under its example. -->
+      <TextBlock Classes="label" TextWrapping="Wrap" Margin="0,8,0,0"
+                 Text="Masking an input can lead to accessibility problems. Screen-readers will read out the value of the input on focus and change events. With masking, an input's value might make visual sense, but sound strange when read aloud." />
+      <TextBlock Classes="label" TextWrapping="Wrap" Margin="0,8,0,0"
+                 Text="Consider if you can format the value of the input on a blur event, rather than on change events. This still gives users visual feedback but also provides a much smoother experience for someone using a screenreader." />
+
+      <TextBlock Classes="heading" Text="A date" />
+      <!-- Base Web's scenario (input-mask.scenario.tsx): its value given unformatted. -->
+      <b:MaskedInput x:Name="Date" Mask="9999/99/99" Text="20000101" AutomationProperties.Name="Date" />
+
+      <TextBlock Classes="heading" Text="Mask characters" />
+      <StackPanel Spacing="8">
+        <b:MaskedInput x:Name="Underscore" Mask="+1 (999) 999-9999" MaskChar="_" PlaceholderText="Mask character _" AutomationProperties.Name="Mask character underscore" />
+        <b:MaskedInput x:Name="NoMaskChar" Mask="9999 9999 9999 9999" MaskChar="{x:Null}" PlaceholderText="No mask character" AutomationProperties.Name="No mask character" />
+        <b:MaskedInput x:Name="Always" Mask="(999) 999-9999" MaskChar="_" AlwaysShowMask="True" AutomationProperties.Name="Always shown" />
+      </StackPanel>
+
+      <TextBlock Classes="heading" Text="Letters and rules" />
+      <StackPanel Spacing="8">
+        <b:MaskedInput x:Name="Plate" Mask="aaa-9999" MaskChar="_" PlaceholderText="Letters, then digits" AutomationProperties.Name="Letters then digits" />
+        <b:MaskedInput x:Name="Time" Mask="#9:59" MaskChar="_" PlaceholderText="A time of day" AutomationProperties.Name="Time of day" />
+      </StackPanel>
+
+      <TextBlock Classes="heading" Text="Clearable" />
+      <b:MaskedInput x:Name="Clearable" Mask="(999) 999-9999" Text="4155550123" Clearable="True" AutomationProperties.Name="Clearable" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -20,6 +20,11 @@
     <None Include="../Metered.Themes/LICENSE-baseweb.txt" Pack="true" PackagePath="LICENSE-baseweb.txt" />
   </ItemGroup>
 
+  <!-- MaskedInput's rules are ported from react-input-mask 2.0.4 (MIT): its notice travels with the package. -->
+  <ItemGroup>
+    <None Include="LICENSE-react-input-mask.txt" Pack="true" PackagePath="LICENSE-react-input-mask.txt" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="Metered.Themes" />
     <InternalsVisibleTo Include="Metered.Tests" />

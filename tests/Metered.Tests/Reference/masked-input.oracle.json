@@ -1,0 +1,4982 @@
+{
+ "baseui": "18.2.0",
+ "reactInputMask": "2.0.4",
+ "defaults": {
+  "maskChar": " ",
+  "disabled": false,
+  "readOnly": false
+ },
+ "cases": [
+  {
+   "name": "scenario",
+   "mask": "9999/99/99",
+   "value": "20000101",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "select",
+     "start": 9,
+     "end": 9
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "type",
+     "text": "5"
+    },
+    {
+     "op": "select",
+     "start": 4,
+     "end": 4
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "type",
+     "text": "7"
+    },
+    {
+     "op": "blur"
+    }
+   ],
+   "given": {
+    "mask": "9999/99/99",
+    "maskChar": " ",
+    "value": "20000101",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "2000/01/01",
+    "selection": [
+     10,
+     10
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "2000/01/01",
+     "selection": [
+      10,
+      10
+     ],
+     "focused": true
+    },
+    {
+     "value": "2000/01/01",
+     "selection": [
+      9,
+      9
+     ],
+     "focused": true
+    },
+    {
+     "value": "2000/01/ 1",
+     "selection": [
+      8,
+      8
+     ],
+     "focused": true
+    },
+    {
+     "value": "2000/01/51",
+     "selection": [
+      9,
+      9
+     ],
+     "focused": true
+    },
+    {
+     "value": "2000/01/51",
+     "selection": [
+      4,
+      4
+     ],
+     "focused": true
+    },
+    {
+     "value": "200 /01/51",
+     "selection": [
+      3,
+      3
+     ],
+     "focused": true
+    },
+    {
+     "value": "2007/01/51",
+     "selection": [
+      5,
+      5
+     ],
+     "focused": true
+    },
+    {
+     "value": "2007/01/51",
+     "selection": [
+      5,
+      5
+     ],
+     "focused": false
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-typed",
+   "mask": "(999) 999-9999",
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "4155550123"
+    },
+    {
+     "op": "type",
+     "text": "9"
+    },
+    {
+     "op": "blur"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": false
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-letters-rejected",
+   "mask": "(999) 999-9999",
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "a1b2 c3"
+    },
+    {
+     "op": "type",
+     "text": "("
+    },
+    {
+     "op": "type",
+     "text": ")"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(12 ) 3  -    ",
+     "selection": [
+      7,
+      7
+     ],
+     "focused": true
+    },
+    {
+     "value": "(12 ) 3  -    ",
+     "selection": [
+      7,
+      7
+     ],
+     "focused": true
+    },
+    {
+     "value": "(12 ) 3  -    ",
+     "selection": [
+      7,
+      7
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-blur-empty",
+   "mask": "(999) 999-9999",
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "tab"
+    },
+    {
+     "op": "blur"
+    },
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "1"
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "blur"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": false
+    },
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(1  )    -    ",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": true
+    },
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": false
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-literals-typed",
+   "mask": "(999) 999-9999",
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "(415) 555-0123"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415)  55-5012",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-backspace-middle",
+   "mask": "(999) 999-9999",
+   "value": "4155550123",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "select",
+     "start": 6,
+     "end": 6
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "type",
+     "text": "9"
+    },
+    {
+     "op": "select",
+     "start": 1,
+     "end": 1
+    },
+    {
+     "op": "backspace"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "4155550123",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415) 555-0123",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "(41 ) 555-0123",
+     "selection": [
+      3,
+      3
+     ],
+     "focused": true
+    },
+    {
+     "value": "(4  ) 555-0123",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": true
+    },
+    {
+     "value": "(   ) 555-0123",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(9  ) 555-0123",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": true
+    },
+    {
+     "value": "(9  ) 555-0123",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(9  ) 555-0123",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-delete-middle",
+   "mask": "(999) 999-9999",
+   "value": "4155550123",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "select",
+     "start": 4,
+     "end": 4
+    },
+    {
+     "op": "delete"
+    },
+    {
+     "op": "delete"
+    },
+    {
+     "op": "delete"
+    },
+    {
+     "op": "select",
+     "start": 13,
+     "end": 13
+    },
+    {
+     "op": "delete"
+    },
+    {
+     "op": "select",
+     "start": 14,
+     "end": 14
+    },
+    {
+     "op": "delete"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "4155550123",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415) 555-0123",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      4,
+      4
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415)  55-0123",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415)  55-0123",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415)  55-0123",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415)  55-0123",
+     "selection": [
+      13,
+      13
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415)  55-012 ",
+     "selection": [
+      13,
+      13
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415)  55-012 ",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415)  55-012 ",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "parent-digits-typed",
+   "mask": "(999) 999-9999",
+   "value": "",
+   "parent": "digits",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "4155"
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "blur"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 5  -    ",
+     "selection": [
+      7,
+      7
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415)    -    ",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415)    -    ",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": false
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "parent-digits-delete",
+   "mask": "(999) 999-9999",
+   "value": "4155550123",
+   "parent": "digits",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "select",
+     "start": 4,
+     "end": 4
+    },
+    {
+     "op": "delete"
+    },
+    {
+     "op": "select",
+     "start": 9,
+     "end": 9
+    },
+    {
+     "op": "backspace"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "4155550123",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415) 555-0123",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      4,
+      4
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 550-123 ",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 550-123 ",
+     "selection": [
+      9,
+      9
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 551-23  ",
+     "selection": [
+      8,
+      8
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-selection-replaced",
+   "mask": "(999) 999-9999",
+   "value": "4155550123",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "select",
+     "start": 1,
+     "end": 4
+    },
+    {
+     "op": "type",
+     "text": "6"
+    },
+    {
+     "op": "select",
+     "start": 6,
+     "end": 14
+    },
+    {
+     "op": "type",
+     "text": "78"
+    },
+    {
+     "op": "select",
+     "start": 0,
+     "end": 14
+    },
+    {
+     "op": "backspace"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "4155550123",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415) 555-0123",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      1,
+      4
+     ],
+     "focused": true
+    },
+    {
+     "value": "(6  ) 555-0123",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": true
+    },
+    {
+     "value": "(6  ) 555-0123",
+     "selection": [
+      6,
+      14
+     ],
+     "focused": true
+    },
+    {
+     "value": "(6  ) 78 -    ",
+     "selection": [
+      8,
+      8
+     ],
+     "focused": true
+    },
+    {
+     "value": "(6  ) 78 -    ",
+     "selection": [
+      0,
+      14
+     ],
+     "focused": true
+    },
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-selection-deleted",
+   "mask": "(999) 999-9999",
+   "value": "4155550123",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "select",
+     "start": 2,
+     "end": 11
+    },
+    {
+     "op": "delete"
+    },
+    {
+     "op": "select",
+     "start": 0,
+     "end": 14
+    },
+    {
+     "op": "delete"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "4155550123",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415) 555-0123",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      2,
+      11
+     ],
+     "focused": true
+    },
+    {
+     "value": "(4  )    - 123",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": true
+    },
+    {
+     "value": "(4  )    - 123",
+     "selection": [
+      0,
+      14
+     ],
+     "focused": true
+    },
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-paste",
+   "mask": "(999) 999-9999",
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "paste",
+     "text": "415-555-0123"
+    },
+    {
+     "op": "blur"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": false
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-paste-middle",
+   "mask": "(999) 999-9999",
+   "value": "4155550123",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "select",
+     "start": 6,
+     "end": 6
+    },
+    {
+     "op": "paste",
+     "text": "99"
+    },
+    {
+     "op": "select",
+     "start": 1,
+     "end": 9
+    },
+    {
+     "op": "paste",
+     "text": "x7y8"
+    },
+    {
+     "op": "select",
+     "start": 13,
+     "end": 13
+    },
+    {
+     "op": "paste",
+     "text": "123"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "4155550123",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415) 555-0123",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 995-0123",
+     "selection": [
+      8,
+      8
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 995-0123",
+     "selection": [
+      1,
+      9
+     ],
+     "focused": true
+    },
+    {
+     "value": "(78 )    -0123",
+     "selection": [
+      3,
+      3
+     ],
+     "focused": true
+    },
+    {
+     "value": "(78 )    -0123",
+     "selection": [
+      13,
+      13
+     ],
+     "focused": true
+    },
+    {
+     "value": "(78 )    -0121",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-cut",
+   "mask": "(999) 999-9999",
+   "value": "4155550123",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "select",
+     "start": 1,
+     "end": 5
+    },
+    {
+     "op": "cut"
+    },
+    {
+     "op": "type",
+     "text": "2"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "4155550123",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415) 555-0123",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      1,
+      5
+     ],
+     "focused": true
+    },
+    {
+     "value": "(   ) 555-0123",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(2  ) 555-0123",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-focus-tab-filled",
+   "mask": "(999) 999-9999",
+   "value": "4155550123",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "tab"
+    },
+    {
+     "op": "type",
+     "text": "7"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "4155550123",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415) 555-0123",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": "(715) 555-0123",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-focus-tab-part",
+   "mask": "(999) 999-9999",
+   "value": "415",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "tab"
+    },
+    {
+     "op": "type",
+     "text": "7"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "415",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415)    -    ",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415)    -    ",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 7  -    ",
+     "selection": [
+      7,
+      7
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-click-quick",
+   "mask": "(999) 999-9999",
+   "value": "415",
+   "steps": [
+    {
+     "op": "click",
+     "at": 12,
+     "hold": 100
+    },
+    {
+     "op": "type",
+     "text": "5"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "415",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415)    -    ",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415)    -    ",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 5  -    ",
+     "selection": [
+      7,
+      7
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-click-slow",
+   "mask": "(999) 999-9999",
+   "value": "415",
+   "steps": [
+    {
+     "op": "click",
+     "at": 12,
+     "hold": 400
+    },
+    {
+     "op": "type",
+     "text": "5"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "415",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415)    -    ",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415)    -    ",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 5  -    ",
+     "selection": [
+      7,
+      7
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-click-filled",
+   "mask": "(999) 999-9999",
+   "value": "4155550123",
+   "steps": [
+    {
+     "op": "click",
+     "at": 7,
+     "hold": 100
+    },
+    {
+     "op": "type",
+     "text": "5"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "4155550123",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415) 555-0123",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      7,
+      7
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      8,
+      8
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-click-filled-slow",
+   "mask": "(999) 999-9999",
+   "value": "4155550123",
+   "steps": [
+    {
+     "op": "click",
+     "at": 3,
+     "hold": 400
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "4155550123",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415) 555-0123",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      3,
+      3
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-click-empty",
+   "mask": "(999) 999-9999",
+   "value": "",
+   "steps": [
+    {
+     "op": "click",
+     "at": 10,
+     "hold": 100
+    },
+    {
+     "op": "type",
+     "text": "5"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(5  )    -    ",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-clear-escape",
+   "mask": "(999) 999-9999",
+   "value": "4155550123",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "select",
+     "start": 5,
+     "end": 5
+    },
+    {
+     "op": "clear",
+     "how": "escape"
+    },
+    {
+     "op": "type",
+     "text": "1"
+    },
+    {
+     "op": "select",
+     "start": 14,
+     "end": 14
+    },
+    {
+     "op": "clear",
+     "how": "escape"
+    },
+    {
+     "op": "blur"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "4155550123",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415) 555-0123",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      5,
+      5
+     ],
+     "focused": true
+    },
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(1  )    -    ",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": true
+    },
+    {
+     "value": "(1  )    -    ",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": true
+    },
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": false
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-clear-icon",
+   "mask": "(999) 999-9999",
+   "value": "4155550123",
+   "steps": [
+    {
+     "op": "clear",
+     "how": "icon"
+    },
+    {
+     "op": "type",
+     "text": "2"
+    },
+    {
+     "op": "blur"
+    },
+    {
+     "op": "clear",
+     "how": "icon"
+    },
+    {
+     "op": "blur"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "4155550123",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415) 555-0123",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(2  )    -    ",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": true
+    },
+    {
+     "value": "(2  )    -    ",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": false
+    },
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": false
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "phone-value-set",
+   "mask": "(999) 999-9999",
+   "value": "",
+   "steps": [
+    {
+     "op": "value",
+     "value": "4155550123"
+    },
+    {
+     "op": "value",
+     "value": "41a"
+    },
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "value",
+     "value": ""
+    },
+    {
+     "op": "blur"
+    },
+    {
+     "op": "value",
+     "value": ""
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": false
+    },
+    {
+     "value": "(41 )    -    ",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": false
+    },
+    {
+     "value": "(41 )    -    ",
+     "selection": [
+      3,
+      3
+     ],
+     "focused": true
+    },
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      3,
+      3
+     ],
+     "focused": true
+    },
+    {
+     "value": "",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": false
+    },
+    {
+     "value": "",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": false
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "mask-changed",
+   "mask": "(999) 999-9999",
+   "value": "4155550123",
+   "steps": [
+    {
+     "op": "mask",
+     "mask": "9999/99/99"
+    },
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "mask",
+     "mask": "999-999"
+    },
+    {
+     "op": "type",
+     "text": "8"
+    },
+    {
+     "op": "mask",
+     "mask": ""
+    },
+    {
+     "op": "type",
+     "text": "x"
+    },
+    {
+     "op": "mask",
+     "mask": "(999) 999-9999"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "4155550123",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415) 555-0123",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "4155/55/01",
+     "selection": [
+      10,
+      10
+     ],
+     "focused": false
+    },
+    {
+     "value": "4155/55/01",
+     "selection": [
+      10,
+      10
+     ],
+     "focused": true
+    },
+    {
+     "value": "415-555",
+     "selection": [
+      7,
+      7
+     ],
+     "focused": true
+    },
+    {
+     "value": "415-555",
+     "selection": [
+      7,
+      7
+     ],
+     "focused": true
+    },
+    {
+     "value": "415-555",
+     "selection": [
+      7,
+      7
+     ],
+     "focused": true
+    },
+    {
+     "value": "415-555x",
+     "selection": [
+      8,
+      8
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 555-    ",
+     "selection": [
+      10,
+      10
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "mask-changed-caret",
+   "mask": "(999) 999-9999",
+   "value": "4155550123",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "mask",
+     "mask": "9999 9999 9999"
+    },
+    {
+     "op": "type",
+     "text": "7"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "4155550123",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415) 555-0123",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": true
+    },
+    {
+     "value": "4155 5501 23  ",
+     "selection": [
+      12,
+      12
+     ],
+     "focused": true
+    },
+    {
+     "value": "4155 5501 237 ",
+     "selection": [
+      13,
+      13
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "maskchar-underscore",
+   "mask": "(999) 999-9999",
+   "maskChar": "_",
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "415"
+    },
+    {
+     "op": "select",
+     "start": 2,
+     "end": 2
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "blur"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": "_",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(___) ___-____",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) ___-____",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) ___-____",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": true
+    },
+    {
+     "value": "(_15) ___-____",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(_15) ___-____",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": false
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "maskchar-custom",
+   "mask": "+1 (999) 999 99 99",
+   "maskChar": "#",
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "1#2"
+    },
+    {
+     "op": "paste",
+     "text": "345"
+    },
+    {
+     "op": "select",
+     "start": 5,
+     "end": 8
+    },
+    {
+     "op": "delete"
+    }
+   ],
+   "given": {
+    "mask": "+1 (999) 999 99 99",
+    "maskChar": "#",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "+1 (###) ### ## ##",
+     "selection": [
+      4,
+      4
+     ],
+     "focused": true
+    },
+    {
+     "value": "+1 (1#2) ### ## ##",
+     "selection": [
+      9,
+      9
+     ],
+     "focused": true
+    },
+    {
+     "value": "+1 (1#2) 345 ## ##",
+     "selection": [
+      13,
+      13
+     ],
+     "focused": true
+    },
+    {
+     "value": "+1 (1#2) 345 ## ##",
+     "selection": [
+      5,
+      8
+     ],
+     "focused": true
+    },
+    {
+     "value": "+1 (1##) 345 ## ##",
+     "selection": [
+      5,
+      5
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "maskchar-empty-string",
+   "mask": "9999/99/99",
+   "maskChar": "",
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "20"
+    }
+   ],
+   "given": {
+    "mask": "9999/99/99",
+    "maskChar": "",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": "20",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "maskchar-null",
+   "mask": "(999) 999-9999",
+   "maskChar": null,
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "4155"
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "type",
+     "text": "9"
+    },
+    {
+     "op": "select",
+     "start": 2,
+     "end": 2
+    },
+    {
+     "op": "type",
+     "text": "7"
+    },
+    {
+     "op": "select",
+     "start": 1,
+     "end": 3
+    },
+    {
+     "op": "delete"
+    },
+    {
+     "op": "blur"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": null,
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 5",
+     "selection": [
+      7,
+      7
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) ",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "(41",
+     "selection": [
+      3,
+      3
+     ],
+     "focused": true
+    },
+    {
+     "value": "(419) ",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "(419) ",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": true
+    },
+    {
+     "value": "(471) 9",
+     "selection": [
+      3,
+      3
+     ],
+     "focused": true
+    },
+    {
+     "value": "(471) 9",
+     "selection": [
+      1,
+      3
+     ],
+     "focused": true
+    },
+    {
+     "value": "(19",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(19",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": false
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "maskchar-null-filled",
+   "mask": "(999) 999-9999",
+   "maskChar": null,
+   "value": "4155550123",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "select",
+     "start": 7,
+     "end": 7
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "type",
+     "text": "8"
+    },
+    {
+     "op": "select",
+     "start": 0,
+     "end": 0
+    },
+    {
+     "op": "type",
+     "text": "2"
+    },
+    {
+     "op": "select",
+     "start": 13,
+     "end": 13
+    },
+    {
+     "op": "delete"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": null,
+    "value": "4155550123",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(415) 555-0123",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      14,
+      14
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 555-0123",
+     "selection": [
+      7,
+      7
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 550-123",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 855-0123",
+     "selection": [
+      7,
+      7
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415) 855-0123",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": "(215) 855-0123",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": true
+    },
+    {
+     "value": "(215) 855-0123",
+     "selection": [
+      13,
+      13
+     ],
+     "focused": true
+    },
+    {
+     "value": "(215) 855-012",
+     "selection": [
+      13,
+      13
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "maskchar-null-mask-changed",
+   "mask": "9999",
+   "maskChar": null,
+   "value": "1234",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "mask",
+     "mask": "999)"
+    },
+    {
+     "op": "backspace"
+    }
+   ],
+   "given": {
+    "mask": "9999",
+    "maskChar": null,
+    "value": "1234",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "1234",
+    "selection": [
+     4,
+     4
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "1234",
+     "selection": [
+      4,
+      4
+     ],
+     "focused": true
+    },
+    {
+     "value": "123)",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": "123)",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "maskchar-null-paste",
+   "mask": "+7 (999) 999-99-99",
+   "maskChar": null,
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "paste",
+     "text": "9161234567"
+    },
+    {
+     "op": "select",
+     "start": 4,
+     "end": 4
+    },
+    {
+     "op": "paste",
+     "text": "8"
+    }
+   ],
+   "given": {
+    "mask": "+7 (999) 999-99-99",
+    "maskChar": null,
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "+7 (",
+     "selection": [
+      4,
+      4
+     ],
+     "focused": true
+    },
+    {
+     "value": "+7 (916) 123-45-67",
+     "selection": [
+      18,
+      18
+     ],
+     "focused": true
+    },
+    {
+     "value": "+7 (916) 123-45-67",
+     "selection": [
+      4,
+      4
+     ],
+     "focused": true
+    },
+    {
+     "value": "+7 (816) 123-45-67",
+     "selection": [
+      5,
+      5
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "letters",
+   "mask": "aaa-999",
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "ab1c2d34"
+    },
+    {
+     "op": "select",
+     "start": 1,
+     "end": 1
+    },
+    {
+     "op": "type",
+     "text": "9Z"
+    }
+   ],
+   "given": {
+    "mask": "aaa-999",
+    "maskChar": " ",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "   -   ",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": "abc-234",
+     "selection": [
+      7,
+      7
+     ],
+     "focused": true
+    },
+    {
+     "value": "abc-234",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "aZc-234",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "alphanumeric",
+   "mask": "****-****",
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "a1-B2_c3D4e"
+    },
+    {
+     "op": "select",
+     "start": 3,
+     "end": 6
+    },
+    {
+     "op": "backspace"
+    }
+   ],
+   "given": {
+    "mask": "****-****",
+    "maskChar": " ",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "    -    ",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": "a1B2-c3D4",
+     "selection": [
+      9,
+      9
+     ],
+     "focused": true
+    },
+    {
+     "value": "a1B2-c3D4",
+     "selection": [
+      3,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "a1B - 3D4",
+     "selection": [
+      3,
+      3
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "escaped-literals",
+   "mask": "\\9\\a-99",
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "12"
+    },
+    {
+     "op": "select",
+     "start": 0,
+     "end": 0
+    },
+    {
+     "op": "type",
+     "text": "9a3"
+    },
+    {
+     "op": "blur"
+    }
+   ],
+   "given": {
+    "mask": "\\9\\a-99",
+    "maskChar": " ",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "9a-  ",
+     "selection": [
+      3,
+      3
+     ],
+     "focused": true
+    },
+    {
+     "value": "9a-12",
+     "selection": [
+      5,
+      5
+     ],
+     "focused": true
+    },
+    {
+     "value": "9a-12",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": "9a-32",
+     "selection": [
+      4,
+      4
+     ],
+     "focused": true
+    },
+    {
+     "value": "9a-32",
+     "selection": [
+      4,
+      4
+     ],
+     "focused": false
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "prefix",
+   "mask": "ID: 999",
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "select",
+     "start": 0,
+     "end": 0
+    },
+    {
+     "op": "type",
+     "text": "1"
+    },
+    {
+     "op": "select",
+     "start": 1,
+     "end": 1
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "type",
+     "text": "ID: 23"
+    },
+    {
+     "op": "select",
+     "start": 0,
+     "end": 7
+    },
+    {
+     "op": "delete"
+    }
+   ],
+   "given": {
+    "mask": "ID: 999",
+    "maskChar": " ",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "ID:    ",
+     "selection": [
+      4,
+      4
+     ],
+     "focused": true
+    },
+    {
+     "value": "ID:    ",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": "ID: 1  ",
+     "selection": [
+      5,
+      5
+     ],
+     "focused": true
+    },
+    {
+     "value": "ID: 1  ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "ID: 1  ",
+     "selection": [
+      4,
+      4
+     ],
+     "focused": true
+    },
+    {
+     "value": "ID:  23",
+     "selection": [
+      7,
+      7
+     ],
+     "focused": true
+    },
+    {
+     "value": "ID:  23",
+     "selection": [
+      0,
+      7
+     ],
+     "focused": true
+    },
+    {
+     "value": "ID:    ",
+     "selection": [
+      4,
+      4
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "card",
+   "mask": "9999 9999 9999 9999",
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "paste",
+     "text": "4242 4242 4242 4242"
+    },
+    {
+     "op": "select",
+     "start": 4,
+     "end": 4
+    },
+    {
+     "op": "delete"
+    },
+    {
+     "op": "backspace"
+    }
+   ],
+   "given": {
+    "mask": "9999 9999 9999 9999",
+    "maskChar": " ",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "                   ",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": "4242 4242 4242 4242",
+     "selection": [
+      19,
+      19
+     ],
+     "focused": true
+    },
+    {
+     "value": "4242 4242 4242 4242",
+     "selection": [
+      4,
+      4
+     ],
+     "focused": true
+    },
+    {
+     "value": "4242  242 4242 4242",
+     "selection": [
+      5,
+      5
+     ],
+     "focused": true
+    },
+    {
+     "value": "424   242 4242 4242",
+     "selection": [
+      3,
+      3
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "format-chars",
+   "mask": "#H:M9",
+   "formatChars": {
+    "9": "[0-9]",
+    "#": "[0-2]",
+    "H": "[0-9]",
+    "M": "[0-5]"
+   },
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "3"
+    },
+    {
+     "op": "type",
+     "text": "27"
+    },
+    {
+     "op": "type",
+     "text": "9"
+    },
+    {
+     "op": "type",
+     "text": "59"
+    }
+   ],
+   "given": {
+    "mask": "#H:M9",
+    "maskChar": " ",
+    "formatChars": {
+     "9": "[0-9]",
+     "#": "[0-2]",
+     "H": "[0-9]",
+     "M": "[0-5]"
+    },
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "  :  ",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": "  :  ",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": "27:  ",
+     "selection": [
+      3,
+      3
+     ],
+     "focused": true
+    },
+    {
+     "value": "27:  ",
+     "selection": [
+      3,
+      3
+     ],
+     "focused": true
+    },
+    {
+     "value": "27:59",
+     "selection": [
+      5,
+      5
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "always-show-mask",
+   "mask": "(999) 999-9999",
+   "maskChar": "_",
+   "alwaysShowMask": true,
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "1"
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "blur"
+    },
+    {
+     "op": "value",
+     "value": ""
+    },
+    {
+     "op": "clear",
+     "how": "icon"
+    },
+    {
+     "op": "blur"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": "_",
+    "alwaysShowMask": true,
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "(___) ___-____",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(___) ___-____",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(1__) ___-____",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": true
+    },
+    {
+     "value": "(___) ___-____",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(___) ___-____",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": false
+    },
+    {
+     "value": "(___) ___-____",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": false
+    },
+    {
+     "value": "(___) ___-____",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(___) ___-____",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": false
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "always-show-mask-default-char",
+   "mask": "9999/99/99",
+   "alwaysShowMask": true,
+   "value": "19991231",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "tab"
+    },
+    {
+     "op": "delete"
+    },
+    {
+     "op": "blur"
+    }
+   ],
+   "given": {
+    "mask": "9999/99/99",
+    "maskChar": " ",
+    "alwaysShowMask": true,
+    "value": "19991231",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "1999/12/31",
+    "selection": [
+     10,
+     10
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "1999/12/31",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": " 999/12/31",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": " 999/12/31",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": false
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "before-zip",
+   "mask": "99999-9999",
+   "maskChar": null,
+   "before": "zip",
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "94103"
+    },
+    {
+     "op": "type",
+     "text": "-"
+    },
+    {
+     "op": "type",
+     "text": "12"
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "backspace"
+    }
+   ],
+   "given": {
+    "mask": "99999-9999",
+    "maskChar": null,
+    "beforeMaskedValueChange": "zip",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": "94103",
+     "selection": [
+      5,
+      5
+     ],
+     "focused": true
+    },
+    {
+     "value": "94103-",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "94103-12",
+     "selection": [
+      8,
+      8
+     ],
+     "focused": true
+    },
+    {
+     "value": "94103-1",
+     "selection": [
+      7,
+      7
+     ],
+     "focused": true
+    },
+    {
+     "value": "94103",
+     "selection": [
+      5,
+      5
+     ],
+     "focused": true
+    },
+    {
+     "value": "9410",
+     "selection": [
+      4,
+      4
+     ],
+     "focused": true
+    }
+   ],
+   "calls": [
+    {
+     "newValue": "",
+     "newSelection": [
+      0,
+      0
+     ],
+     "oldValue": "",
+     "oldSelection": null,
+     "userInput": null,
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "",
+     "newSelection": [
+      0,
+      0
+     ],
+     "oldValue": "",
+     "oldSelection": [
+      0,
+      0
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "9",
+     "newSelection": [
+      1,
+      1
+     ],
+     "oldValue": "",
+     "oldSelection": [
+      0,
+      0
+     ],
+     "userInput": "9",
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "9",
+     "newSelection": [
+      1,
+      1
+     ],
+     "oldValue": "9",
+     "oldSelection": [
+      1,
+      1
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "94",
+     "newSelection": [
+      2,
+      2
+     ],
+     "oldValue": "9",
+     "oldSelection": [
+      1,
+      1
+     ],
+     "userInput": "4",
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "94",
+     "newSelection": [
+      2,
+      2
+     ],
+     "oldValue": "94",
+     "oldSelection": [
+      2,
+      2
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "941",
+     "newSelection": [
+      3,
+      3
+     ],
+     "oldValue": "94",
+     "oldSelection": [
+      2,
+      2
+     ],
+     "userInput": "1",
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "941",
+     "newSelection": [
+      3,
+      3
+     ],
+     "oldValue": "941",
+     "oldSelection": [
+      3,
+      3
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "9410",
+     "newSelection": [
+      4,
+      4
+     ],
+     "oldValue": "941",
+     "oldSelection": [
+      3,
+      3
+     ],
+     "userInput": "0",
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "9410",
+     "newSelection": [
+      4,
+      4
+     ],
+     "oldValue": "9410",
+     "oldSelection": [
+      4,
+      4
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "94103-",
+     "newSelection": [
+      6,
+      6
+     ],
+     "oldValue": "9410",
+     "oldSelection": [
+      4,
+      4
+     ],
+     "userInput": "3",
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "94103-",
+     "newSelection": [
+      5,
+      5
+     ],
+     "oldValue": "94103",
+     "oldSelection": [
+      5,
+      5
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "94103-",
+     "newSelection": [
+      6,
+      6
+     ],
+     "oldValue": "94103",
+     "oldSelection": [
+      5,
+      5
+     ],
+     "userInput": "-",
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "94103-",
+     "newSelection": [
+      6,
+      6
+     ],
+     "oldValue": "94103-",
+     "oldSelection": [
+      6,
+      6
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "94103-1",
+     "newSelection": [
+      7,
+      7
+     ],
+     "oldValue": "94103-",
+     "oldSelection": [
+      6,
+      6
+     ],
+     "userInput": "1",
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "94103-1",
+     "newSelection": [
+      7,
+      7
+     ],
+     "oldValue": "94103-1",
+     "oldSelection": [
+      7,
+      7
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "94103-12",
+     "newSelection": [
+      8,
+      8
+     ],
+     "oldValue": "94103-1",
+     "oldSelection": [
+      7,
+      7
+     ],
+     "userInput": "2",
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "94103-12",
+     "newSelection": [
+      8,
+      8
+     ],
+     "oldValue": "94103-12",
+     "oldSelection": [
+      8,
+      8
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "94103-1",
+     "newSelection": [
+      7,
+      7
+     ],
+     "oldValue": "94103-12",
+     "oldSelection": [
+      8,
+      8
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "94103-1",
+     "newSelection": [
+      7,
+      7
+     ],
+     "oldValue": "94103-1",
+     "oldSelection": [
+      7,
+      7
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "94103-",
+     "newSelection": [
+      6,
+      6
+     ],
+     "oldValue": "94103-1",
+     "oldSelection": [
+      7,
+      7
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "94103-",
+     "newSelection": [
+      5,
+      5
+     ],
+     "oldValue": "94103",
+     "oldSelection": [
+      5,
+      5
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "9410",
+     "newSelection": [
+      4,
+      4
+     ],
+     "oldValue": "94103",
+     "oldSelection": [
+      5,
+      5
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "9410",
+     "newSelection": [
+      4,
+      4
+     ],
+     "oldValue": "9410",
+     "oldSelection": [
+      4,
+      4
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99999-9999",
+      "maskChar": null,
+      "permanents": [
+       5
+      ],
+      "alwaysShowMask": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "before-kg",
+   "mask": "999",
+   "maskChar": null,
+   "before": "kg",
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "12"
+    },
+    {
+     "op": "select",
+     "start": 5,
+     "end": 5
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "type",
+     "text": "7"
+    }
+   ],
+   "given": {
+    "mask": "999",
+    "maskChar": null,
+    "beforeMaskedValueChange": "kg",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": "12 kg",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": true
+    },
+    {
+     "value": "12 kg",
+     "selection": [
+      5,
+      5
+     ],
+     "focused": true
+    },
+    {
+     "value": "129 kg",
+     "selection": [
+      3,
+      3
+     ],
+     "focused": true
+    },
+    {
+     "value": "129 kg",
+     "selection": [
+      3,
+      3
+     ],
+     "focused": true
+    }
+   ],
+   "calls": [
+    {
+     "newValue": "",
+     "newSelection": [
+      0,
+      0
+     ],
+     "oldValue": "",
+     "oldSelection": null,
+     "userInput": null,
+     "config": {
+      "mask": "999",
+      "maskChar": null,
+      "permanents": [],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "",
+     "newSelection": [
+      0,
+      0
+     ],
+     "oldValue": "",
+     "oldSelection": [
+      0,
+      0
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "999",
+      "maskChar": null,
+      "permanents": [],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "1",
+     "newSelection": [
+      1,
+      1
+     ],
+     "oldValue": "",
+     "oldSelection": [
+      0,
+      0
+     ],
+     "userInput": "1",
+     "config": {
+      "mask": "999",
+      "maskChar": null,
+      "permanents": [],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "1",
+     "newSelection": [
+      1,
+      1
+     ],
+     "oldValue": "1 kg",
+     "oldSelection": [
+      1,
+      1
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "999",
+      "maskChar": null,
+      "permanents": [],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "12",
+     "newSelection": [
+      2,
+      2
+     ],
+     "oldValue": "1 kg",
+     "oldSelection": [
+      1,
+      1
+     ],
+     "userInput": "2",
+     "config": {
+      "mask": "999",
+      "maskChar": null,
+      "permanents": [],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "12",
+     "newSelection": [
+      2,
+      2
+     ],
+     "oldValue": "12 kg",
+     "oldSelection": [
+      2,
+      2
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "999",
+      "maskChar": null,
+      "permanents": [],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "129",
+     "newSelection": [
+      3,
+      3
+     ],
+     "oldValue": "12 kg",
+     "oldSelection": [
+      5,
+      5
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "999",
+      "maskChar": null,
+      "permanents": [],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "129",
+     "newSelection": [
+      3,
+      3
+     ],
+     "oldValue": "129 kg",
+     "oldSelection": [
+      3,
+      3
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "999",
+      "maskChar": null,
+      "permanents": [],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "129",
+     "newSelection": [
+      3,
+      3
+     ],
+     "oldValue": "129 kg",
+     "oldSelection": [
+      3,
+      3
+     ],
+     "userInput": "7",
+     "config": {
+      "mask": "999",
+      "maskChar": null,
+      "permanents": [],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "129",
+     "newSelection": [
+      3,
+      3
+     ],
+     "oldValue": "129 kg",
+     "oldSelection": [
+      3,
+      3
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "999",
+      "maskChar": null,
+      "permanents": [],
+      "alwaysShowMask": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "no-mask",
+   "mask": "",
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "ab1 ("
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "blur"
+    }
+   ],
+   "given": {
+    "mask": "",
+    "maskChar": " ",
+    "value": "",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": "ab1 (",
+     "selection": [
+      5,
+      5
+     ],
+     "focused": true
+    },
+    {
+     "value": "ab1 ",
+     "selection": [
+      4,
+      4
+     ],
+     "focused": true
+    },
+    {
+     "value": "ab1 ",
+     "selection": [
+      4,
+      4
+     ],
+     "focused": false
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "before-calls",
+   "mask": "99-99",
+   "maskChar": "_",
+   "before": "log",
+   "value": "1",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "2"
+    },
+    {
+     "op": "paste",
+     "text": "34"
+    },
+    {
+     "op": "select",
+     "start": 1,
+     "end": 1
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "value",
+     "value": "9"
+    },
+    {
+     "op": "blur"
+    },
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "select",
+     "start": 0,
+     "end": 5
+    },
+    {
+     "op": "delete"
+    },
+    {
+     "op": "blur"
+    }
+   ],
+   "given": {
+    "mask": "99-99",
+    "maskChar": "_",
+    "beforeMaskedValueChange": "log",
+    "value": "1",
+    "disabled": false,
+    "readOnly": false
+   },
+   "initial": {
+    "value": "1_-__",
+    "selection": [
+     5,
+     5
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "1_-__",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "12-__",
+     "selection": [
+      3,
+      3
+     ],
+     "focused": true
+    },
+    {
+     "value": "12-34",
+     "selection": [
+      5,
+      5
+     ],
+     "focused": true
+    },
+    {
+     "value": "12-34",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "_2-34",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": "9_-__",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": "9_-__",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": false
+    },
+    {
+     "value": "9_-__",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "9_-__",
+     "selection": [
+      0,
+      5
+     ],
+     "focused": true
+    },
+    {
+     "value": "__-__",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": true
+    },
+    {
+     "value": "",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": false
+    }
+   ],
+   "calls": [
+    {
+     "newValue": "1_-__",
+     "newSelection": [
+      1,
+      1
+     ],
+     "oldValue": "1_-__",
+     "oldSelection": [
+      1,
+      1
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99-99",
+      "maskChar": "_",
+      "permanents": [
+       2
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "12-__",
+     "newSelection": [
+      3,
+      3
+     ],
+     "oldValue": "1_-__",
+     "oldSelection": [
+      1,
+      1
+     ],
+     "userInput": "2",
+     "config": {
+      "mask": "99-99",
+      "maskChar": "_",
+      "permanents": [
+       2
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "12-__",
+     "newSelection": [
+      3,
+      3
+     ],
+     "oldValue": "12-__",
+     "oldSelection": [
+      3,
+      3
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99-99",
+      "maskChar": "_",
+      "permanents": [
+       2
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "12-34",
+     "newSelection": [
+      5,
+      5
+     ],
+     "oldValue": "12-__",
+     "oldSelection": [
+      3,
+      3
+     ],
+     "userInput": "34",
+     "config": {
+      "mask": "99-99",
+      "maskChar": "_",
+      "permanents": [
+       2
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "12-34",
+     "newSelection": [
+      5,
+      5
+     ],
+     "oldValue": "12-34",
+     "oldSelection": [
+      5,
+      5
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99-99",
+      "maskChar": "_",
+      "permanents": [
+       2
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "_2-34",
+     "newSelection": [
+      0,
+      0
+     ],
+     "oldValue": "12-34",
+     "oldSelection": [
+      1,
+      1
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99-99",
+      "maskChar": "_",
+      "permanents": [
+       2
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "_2-34",
+     "newSelection": [
+      0,
+      0
+     ],
+     "oldValue": "_2-34",
+     "oldSelection": [
+      0,
+      0
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99-99",
+      "maskChar": "_",
+      "permanents": [
+       2
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "9_-__",
+     "newSelection": [
+      0,
+      0
+     ],
+     "oldValue": "_2-34",
+     "oldSelection": [
+      0,
+      0
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99-99",
+      "maskChar": "_",
+      "permanents": [
+       2
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "9_-__",
+     "newSelection": null,
+     "oldValue": "9_-__",
+     "oldSelection": null,
+     "userInput": null,
+     "config": {
+      "mask": "99-99",
+      "maskChar": "_",
+      "permanents": [
+       2
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "9_-__",
+     "newSelection": [
+      1,
+      1
+     ],
+     "oldValue": "9_-__",
+     "oldSelection": [
+      1,
+      1
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99-99",
+      "maskChar": "_",
+      "permanents": [
+       2
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "__-__",
+     "newSelection": [
+      0,
+      0
+     ],
+     "oldValue": "9_-__",
+     "oldSelection": [
+      0,
+      5
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99-99",
+      "maskChar": "_",
+      "permanents": [
+       2
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "__-__",
+     "newSelection": [
+      0,
+      0
+     ],
+     "oldValue": "__-__",
+     "oldSelection": [
+      0,
+      0
+     ],
+     "userInput": null,
+     "config": {
+      "mask": "99-99",
+      "maskChar": "_",
+      "permanents": [
+       2
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "",
+     "newSelection": null,
+     "oldValue": "__-__",
+     "oldSelection": null,
+     "userInput": null,
+     "config": {
+      "mask": "99-99",
+      "maskChar": "_",
+      "permanents": [
+       2
+      ],
+      "alwaysShowMask": false
+     }
+    },
+    {
+     "newValue": "",
+     "newSelection": null,
+     "oldValue": "",
+     "oldSelection": null,
+     "userInput": null,
+     "config": {
+      "mask": "99-99",
+      "maskChar": "_",
+      "permanents": [
+       2
+      ],
+      "alwaysShowMask": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "maxlength",
+   "mask": "(999) 999-9999",
+   "maxLength": 14,
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "4"
+    },
+    {
+     "op": "select",
+     "start": 1,
+     "end": 2
+    },
+    {
+     "op": "type",
+     "text": "4"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "",
+    "disabled": false,
+    "readOnly": false,
+    "maxLength": 14
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      2
+     ],
+     "focused": true
+    },
+    {
+     "value": "(4  )    -    ",
+     "selection": [
+      2,
+      2
+     ],
+     "focused": true
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "read-only",
+   "mask": "(999) 999-9999",
+   "readOnly": true,
+   "value": "415",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "type",
+     "text": "5"
+    },
+    {
+     "op": "backspace"
+    },
+    {
+     "op": "blur"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "415",
+    "disabled": false,
+    "readOnly": true
+   },
+   "initial": {
+    "value": "(415)    -    ",
+    "selection": [
+     14,
+     14
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(415)    -    ",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415)    -    ",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415)    -    ",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": true
+    },
+    {
+     "value": "(415)    -    ",
+     "selection": [
+      6,
+      6
+     ],
+     "focused": false
+    }
+   ],
+   "calls": []
+  },
+  {
+   "name": "read-only-empty",
+   "mask": "(999) 999-9999",
+   "readOnly": true,
+   "value": "",
+   "steps": [
+    {
+     "op": "focus",
+     "how": "script"
+    },
+    {
+     "op": "blur"
+    }
+   ],
+   "given": {
+    "mask": "(999) 999-9999",
+    "maskChar": " ",
+    "value": "",
+    "disabled": false,
+    "readOnly": true
+   },
+   "initial": {
+    "value": "",
+    "selection": [
+     0,
+     0
+    ],
+    "focused": false
+   },
+   "results": [
+    {
+     "value": "(   )    -    ",
+     "selection": [
+      1,
+      1
+     ],
+     "focused": true
+    },
+    {
+     "value": "",
+     "selection": [
+      0,
+      0
+     ],
+     "focused": false
+    }
+   ],
+   "calls": []
+  }
+ ]
+}

@@ -168,6 +168,21 @@ with the theme's scroll bar beside it, as on a desktop (#200).
 <img src="docs/preview/dark__textarea-2.png" width="270" alt="Textarea, dark, scrolled: sizes, resizable, clearable, a long text">
 </p>
 
+## MaskedInput
+
+Base Web's masked input, as its documentation's example: a phone number with its value under it and the
+documentation's accessibility note; then its scenario's date, given unformatted, a mask character of `_`, none, a mask
+always shown, letters, rules of its own (a time of day) and a clearable one.
+
+<p>
+<img src="docs/preview/light__maskedinput-1.png" width="270" alt="MaskedInput, light: a phone number, the accessibility note, a date, mask characters">
+<img src="docs/preview/dark__maskedinput-1.png" width="270" alt="MaskedInput, dark: a phone number, the accessibility note, a date, mask characters">
+</p>
+<p>
+<img src="docs/preview/light__maskedinput-2.png" width="270" alt="MaskedInput, light, scrolled: mask characters, letters and rules, clearable">
+<img src="docs/preview/dark__maskedinput-2.png" width="270" alt="MaskedInput, dark, scrolled: mask characters, letters and rules, clearable">
+</p>
+
 ## FormControl
 
 Base Web's form control round an input and a textarea, as its documentation's examples: basic, the validation example

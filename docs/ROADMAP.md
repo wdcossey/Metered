@@ -111,6 +111,11 @@ tooltip, popover, menu, select), then the small new ones, then the overlays and 
       error and positive, disabled and read-only, clearable and Escape, maxLength, its parts and overrides; the text wraps,
       scrolls under its padding, and a finger's drag scrolls it, not the page, until it is at its end
       (`docs/controls/Textarea/`). On the Pixel: #90
+- [x] MaskedInput (#87): Base Web's `MaskedInput` (`baseui/input/masked-input.js`), an `Input` held to a mask by
+      react-input-mask 2.0.4's rules and handlers, ported (no dependency) and replayed against react-input-mask itself run
+      in Node: typing, Backspace and Delete, selections, paste and cut, focus and blur, a quick press, the clear icon, an
+      app's value; mask characters, rules of its own, a mask always shown, `beforeMaskedValueChange`; Android's soft
+      keyboard as Avalonia's backend sends it (`docs/controls/MaskedInput/`). On the Pixel: #228
 - [x] FormControl (#88): Base Web's `baseui/form-control` (no v2) round its one child: the label, the caption, the error
       and positive messages with Base Web's two icons, the label's end enhancer and the counter, disabled, what the child
       is given (`cloneElement`'s), its seven parts and overrides; the label focuses what it labels on a click or a tap,

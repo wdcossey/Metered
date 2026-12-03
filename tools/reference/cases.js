@@ -150,6 +150,8 @@ const files = {
   'slider.oracle.json': require('./slider').oracle(version),
   // Base Web's Input, rendered (input.js).
   'input.oracle.json': require('./input').oracle(version),
+  // Base Web's MaskedInput: the props it gives react-input-mask, and react-input-mask's own InputElement driven (masked-input.js).
+  'masked-input.oracle.json': require('./masked-input').oracle(version),
   // Base Web's Textarea, rendered (textarea.js).
   'textarea.oracle.json': require('./textarea').oracle(version),
   // Base Web's FormControl, rendered round each child it is given (form-control.js).
