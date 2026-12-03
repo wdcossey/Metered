@@ -33,8 +33,7 @@ using System.Text.RegularExpressions;
 
 if (args is ["--kill-strays", var where])
 {
-    Strays.Kill(where);
-    return 0;
+    return Strays.Kill(where) ? 0 : 1;
 }
 
 if (args.Length is < 4 or > 5)
@@ -70,9 +69,11 @@ Log($"baseline green: {ran} tests in {project}");
 var caught = 0;
 foreach (var (name, file, from, to) in breakages)
 {
-    var full = Path.Combine(clone, file);
-    var original = File.ReadAllText(full);
-    var text = original.Replace("\r\n", "\n");
+    // Joined, never combined: a rooted name stays in the copy, as Node's path.join kept it.
+    var full = Path.Join(clone, file);
+    var original = File.ReadAllBytes(full);
+    var bom = original.AsSpan().StartsWith((byte[])[0xEF, 0xBB, 0xBF]);
+    var text = File.ReadAllText(full).Replace("\r\n", "\n");
     var at = text.IndexOf(from, StringComparison.Ordinal);
     if (at < 0)
     {
@@ -81,17 +82,18 @@ foreach (var (name, file, from, to) in breakages)
     }
 
     // The first occurrence only, and the text put there as it is.
-    File.WriteAllText(full, string.Concat(text.AsSpan(0, at), to, text.AsSpan(at + from.Length)));
+    File.WriteAllText(full, string.Concat(text.AsSpan(0, at), to, text.AsSpan(at + from.Length)), new UTF8Encoding(bom));
     var result = Test();
-    File.WriteAllText(full, original);
-    if (!result.Built)
+    // Its own bytes back, a byte-order mark and all.
+    File.WriteAllBytes(full, original);
+    if (result.TimedOut)
+    {
+        Log($"TIMED OUT    {name}{(result.Built ? "" : " (the build)")}");
+    }
+    else if (!result.Built)
     {
         var error = Regex.Match(result.Text, "error [^\n]*").Value;
         Log($"NO BUILD     {name}: {(error.Length > 140 ? error[..140] : error)}");
-    }
-    else if (result.TimedOut)
-    {
-        Log($"TIMED OUT    {name}");
     }
     else if (result.Passed)
     {
@@ -146,6 +148,9 @@ return caught < breakages.Count ? 1 : 0;
     {
         // As Node's timeout did: SIGTERM to `dotnet` alone, not its tree, whose MSBuild nodes other builds may share.
         Strays.Terminate(process);
+        // As Node's did, it is waited for, and then killed if it won't go, so that nothing of it overlaps the next step.
+        if (!process.WaitForExit(10_000)) process.Kill();
+        process.WaitForExit(10_000);
         // What it left running from the copy would lock its binaries for the next build.
         Strays.Kill(clone);
         // A process it left may hold its output open: take what has come.
@@ -216,11 +221,11 @@ static partial class Strays
     const string Before = "(^|[ =:;,\"'])";
     const string After = "([/ :;,\"']|$)";
 
-    public static void Kill(string clone)
+    // False if it couldn't look: the process table, or a query, failed.
+    public static bool Kill(string clone)
     {
         var where = Path.GetFullPath(clone);
-        if (OperatingSystem.IsWindows()) KillWindows(where);
-        else KillPosix(where);
+        return OperatingSystem.IsWindows() ? KillWindows(where) : KillPosix(where);
     }
 
     // SIGTERM on Linux and macOS, as Node's timeout and `pkill` send; on Windows there is only the one way.
@@ -237,23 +242,25 @@ static partial class Strays
         }
     }
 
-    static void KillPosix(string where)
+    static bool KillPosix(string where)
     {
         var paths = new[] { where, Real(where) }.Distinct().Select(Literal);
         var (listed, status, _) = Read("pgrep", "-f", "--", $"{Before}({string.Join("|", paths)}){After}");
         if (status != 0)
         {
             // pgrep exits 1 when nothing matches.
-            if (status != 1) Console.Error.WriteLine($"Strays left running: pgrep failed ({(status < 0 ? "not started" : $"exit {status}")}).");
-            return;
+            if (status == 1) return true;
+            Console.Error.WriteLine($"Strays left running: pgrep failed ({(status < 0 ? "not started" : $"exit {status}")}).");
+            return false;
         }
         var spared = AncestryPosix();
         if (spared is null)
         {
             Console.Error.WriteLine("Strays left running: ps failed, so run.cs could not tell its own ancestors from them.");
-            return;
+            return false;
         }
         foreach (var pid in Numbers(listed).Where(pid => pid > 0 && !spared.Contains(pid))) Signal(pid);
+        return true;
     }
 
     // This process and every process above it, or null if the process table can't be read.
@@ -267,31 +274,34 @@ static partial class Strays
             var pair = Numbers(line).ToArray();
             if (pair.Length == 2 && pair[0] > 0) parents[pair[0]] = pair[1];
         }
-        return Ancestry(parents);
+        return Ancestry(parents, null);
     }
 
-    static void KillWindows(string where)
+    static bool KillWindows(string where)
     {
-        // The snapshot only: every process's id, parent, and whether it matches, a line each. The path is quoted as before.
+        // The snapshot only: every process's id, parent, whether it matches, and when it started, a line each. The path is quoted
+        // as before.
         var quoted = where.Replace("'", "''");
-        var command = "Get-CimInstance Win32_Process | ForEach-Object { '{0} {1} {2}' -f $_.ProcessId, $_.ParentProcessId, "
-            + $"[int]($_.ExecutablePath -like '{quoted}*' -or $_.CommandLine -like '*{quoted}*') }}";
+        var command = "Get-CimInstance Win32_Process | ForEach-Object { '{0} {1} {2} {3}' -f $_.ProcessId, $_.ParentProcessId, "
+            + $"[int]($_.ExecutablePath -like '{quoted}*' -or $_.CommandLine -like '*{quoted}*'), $_.CreationDate.ToFileTimeUtc() }}";
         var (table, status, query) = Read("powershell", "-NoProfile", "-NonInteractive", "-Command", command);
         if (status != 0)
         {
             Console.Error.WriteLine($"Strays left running: the process query failed ({(status < 0 ? "not started" : $"exit {status}")}).");
-            return;
+            return false;
         }
         var parents = new Dictionary<int, int>();
+        var started = new Dictionary<int, long>();
         var matched = new List<int>();
         foreach (var line in table.Split('\n'))
         {
-            var row = Numbers(line).ToArray();
-            if (row.Length != 3) continue;
-            parents[row[0]] = row[1];
-            if (row[2] == 1) matched.Add(row[0]);
+            var row = line.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (row.Length != 4 || !int.TryParse(row[0], out var pid) || !int.TryParse(row[1], out var parent)) continue;
+            parents[pid] = parent;
+            started[pid] = long.TryParse(row[3], out var time) ? time : 0;
+            if (row[2] == "1") matched.Add(pid);
         }
-        var spared = Ancestry(parents);
+        var spared = Ancestry(parents, started);
         // The query has the path on its command line too, and has exited.
         foreach (var pid in matched.Where(pid => pid > 0 && pid != query && !spared.Contains(pid)))
         {
@@ -305,12 +315,20 @@ static partial class Strays
                 // It has gone already, or it isn't ours to stop.
             }
         }
+        return true;
     }
 
-    static HashSet<int> Ancestry(Dictionary<int, int> parents)
+    // This process and its parent, its parent's parent, and so on. Windows keeps a parent's id after the parent exits and gives it
+    // to a new process, so there a parent started after its child isn't one, and the chain ends.
+    static HashSet<int> Ancestry(Dictionary<int, int> parents, Dictionary<int, long>? started)
     {
         var pids = new HashSet<int>();
-        for (var pid = Environment.ProcessId; pid > 0 && pids.Add(pid);) pid = parents.GetValueOrDefault(pid);
+        for (var pid = Environment.ProcessId; pid > 0 && pids.Add(pid);)
+        {
+            var parent = parents.GetValueOrDefault(pid);
+            if (started is not null && started.GetValueOrDefault(parent) > started.GetValueOrDefault(pid)) break;
+            pid = parent;
+        }
         return pids;
     }
 
