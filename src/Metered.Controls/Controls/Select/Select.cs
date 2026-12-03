@@ -1128,7 +1128,11 @@ public class Select : TemplatedControl
 
     /// <summary>
     /// The menu's overrides, dropdown.js's: its List with the dropdown's max height under an app's Dropdown, its Option with
-    /// getItemLabel under an app's DropdownOption, its ListItem an app's DropdownListItem.
+    /// getItemLabel under an app's DropdownOption, its ListItem an app's DropdownListItem; and the overrides a StatefulMenu
+    /// override's props give the menu (<c>overrides.StatefulMenu.props.overrides</c>), spread after Dropdown and
+    /// DropdownOption as dropdown.js spreads them: their List and Option in place of those, and EmptyState, OptgroupHeader and
+    /// MenuDivider, the other parts menu.js reads, the menu's own (#210). An option's own parts given there reach no option,
+    /// as dropdown.js's Option props give each option overrides of its own, which replace the menu's.
     /// </summary>
     private void ApplyMenuOverrides()
     {
@@ -1142,16 +1146,40 @@ public class Select : TemplatedControl
 
         var list = _listStyle.Value.Theme;
 
-        var dropdown = Find(DropdownPart);
-        var option = Find(DropdownOptionPart);
+        var menu = MenuOverrides(Find(StatefulMenuPart)?.Props);
+        Override? Spread(string part, string own) => menu.FirstOrDefault(o => o.Part == part) ?? Find(own);
+        var dropdown = Spread(Menu.ListPart, DropdownPart);
+        var option = Spread(Menu.OptionPart, DropdownOptionPart);
         var item = Find(DropdownListItemPart);
         var overrides = new OverrideCollection
         {
             new Override { Part = Menu.ListPart, Component = dropdown?.Component, Style = Combine(list, dropdown?.Style), Props = dropdown?.Props },
             new Override { Part = Menu.OptionPart, Component = option?.Component, Style = option?.Style, Props = Combine(_optionProps, option?.Props) },
         };
+        // The options' ListItem, dropdown.js's in the Option's own props, which replace the menu's for each option (menu.js
+        // spreads them last): so a StatefulMenu override's ListItem is left out below.
         if (item is not null) overrides.Add(new Override { Part = MenuOptionList.ListItemPart, Component = item.Component, Style = item.Style, Props = item.Props });
+        foreach (var o in menu)
+        {
+            if (o.Part is Menu.EmptyStatePart or Menu.OptgroupHeaderPart or Menu.MenuDividerPart) overrides.Add(o);
+        }
+
         _menu.Overrides = overrides;
+    }
+
+    /// <summary>
+    /// The overrides a StatefulMenu override's props give the menu: their <see cref="Menu.OverridesProperty"/> setter's, or
+    /// their base's; none without one. The select sets the menu's overrides itself, which would outrank the setter.
+    /// </summary>
+    private static IReadOnlyList<Override> MenuOverrides(ControlTheme? props)
+    {
+        for (var theme = props; theme is not null; theme = theme.BasedOn)
+        {
+            if (theme.Setters.OfType<Setter>().LastOrDefault(s => s.Property == Menu.OverridesProperty) is { } setter)
+                return setter.Value as OverrideCollection ?? (IReadOnlyList<Override>)[];
+        }
+
+        return [];
     }
 
     /// <summary>maxDropdownHeight in pixels: a CSS length in vh (of the window's height) or px; anything else none.</summary>
