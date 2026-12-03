@@ -10,6 +10,7 @@ Questions about Avalonia 12.1.4 that the research raised (`docs/research.md`
 | 3 | Can a part's template be replaced after the template is applied? | Its **theme** can (`StyledElement.Theme` set at run time restyles it at once); its element type can't. That decides what `Override.Component` can do (ADR 0001). | `Overrides/OverridesTests` |
 | 4 | Are about 15 state pseudoclasses per control a problem for selector matching? | Not for correctness: all 308 colour cases resolve as Base Web's cascade does. For cost, see 2. | `Controls/ButtonColourTests` |
 | 5 | Do Avalonia's `BoxShadows` draw Base Web's overlays and rings? | **Yes, pixel for pixel**: `inset 999px 999px 0` is a full-cover tint over the fill and under the content, clipped to the radius; `0 0 0 2px` a ring outside the bounds, which needs the Button's `ClipToBounds` off (Avalonia's Button clips by default). | `Controls/ButtonFrames` |
+| 6 | What does one global style rule cost each element? | Measured 2026-12-03 (#223): **7.5 to 8.5 ns** an alternative the element's type stops, nothing allocated; **185 to 220 ns** and about 150 bytes an alternative past its type (a class on its own type); a descendant selector **8.5 to 10 ns** an ancestor when its ancestor is a type, **123 to 126 ns** and about 140 bytes when it is a class (2.9 µs at a depth of 20). The budget's figures; see `docs/performance/README.md`. | `Spikes/GlobalRuleCostSpike` (`METERED_BENCH=1`) |
 
 ## Other findings
 
