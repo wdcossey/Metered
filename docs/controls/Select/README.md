@@ -54,7 +54,7 @@ renders it (`tag/tag.js`, `tag/styled-components.js`), its scenarios and tests (
 
 **Parts**, by Base Web's override keys. The template's: `Popover` (the dropdown's: a `ControlledPopover`, the root its
 anchor), `Root`, `ControlContainer` (a `RadioMark`, drawn as CSS draws its 2 px border and radius, and `overflow:
-hidden`: its content clipped to its padding box, the radius less the border, by `PaddingBoxClip`, #220; an app's override of it targets `RadioMark`, not the `Border` it was before), `ValueContainer` (a `SelectValueContainer`: CSS's flex row, wrapping for multi),
+hidden`: its content clipped to its padding box, the radius less the border, by `PaddingBoxClip`, #220; an app's override of it targets `RadioMark`, not the `Border` it was before, kept 2026-12-03), `ValueContainer` (a `SelectValueContainer`: CSS's flex row, wrapping for multi),
 `SingleValue`, `InputContainer` (a `SelectInputContainer`), `Input` (a `SelectInput`, Base Web's `AutosizeInput`: a bare
 text box as wide as its text and 2 px), `Placeholder`, `IconsContainer`, `LoadingIndicator` (a `SpinnerRing`),
 `ClearIcon`, `SelectArrow`, `SearchIconContainer`, `SearchIcon` (each icon an `InputIcon` with Base Web's own path). The
@@ -216,7 +216,7 @@ functions for every combination of states. 167 tests:
     has measured its sizer once mounted; here it is measured before it is drawn.
 14. **On a phone and in a real window** (not yet): tested headless only (#133).
 15. **A `StatefulMenu` override's props** (not yet): Base Web spreads all of them over dropdown.js's own. Here only their
-    `Menu.Overrides` reach the menu (#210), and only from a setter whose value is the collection itself, in the props theme
+    `Menu.Overrides` reach the menu (#210, wired in Select: kept 2026-12-03), and only from a setter whose value is the collection itself, in the props theme
     or its bases (not a resource, a binding or a nested style), read when the dropdown opens and when the select's
     `Overrides` change, not as that collection changes. Its plain props (`NoResultsMsg`, `TypeAhead`, …) the select's own
     values outrank, and an `Option` override's nested `Overrides` the menu's for its options (#227).

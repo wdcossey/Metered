@@ -94,36 +94,54 @@ public class CatalogueTests
         Assert.Throws<InvalidOperationException>(() => SamplePageCatalog.Discover([typeof(First), typeof(FirstInCapitals)]));
     }
 
-    // Base Web's names for its components, each control's page by its order, the theme last.
-    [AvaloniaFact]
-    public void The_Samples_Pages_Are_Each_Control_Then_The_Theme()
+    // The sample's pages as their own attributes give them (#235), read here apart from SamplePageCatalog so its
+    // discovery and order are still checked: every UserControl named "…Page" in the sample's Pages namespace, each
+    // with [SamplePage] under its own name less "Page" (Base Web's name for the component), no two with one order or
+    // one title, by order, the theme's last. A new page needs no edit here. The attribute's Order is the source of the
+    // order (a page's issue number): a page given the wrong one moves with it. A page deleted outright is caught by its
+    // own page tests, which name its type. Read in each test that uses it, so a page that breaks the reading fails
+    // those tests alone, not the class.
+    private static IReadOnlyList<(string Title, Type Type)> ReadSamplesPages()
     {
-        Assert.Equal(
-            [
-                ("Button", typeof(ButtonPage)),
-                ("ButtonGroup", typeof(ButtonGroupPage)),
-                ("Checkbox", typeof(CheckboxPage)),
-                ("Radio", typeof(RadioPage)),
-                ("Switch", typeof(SwitchPage)),
-                ("ProgressBar", typeof(ProgressBarPage)),
-                ("Spinner", typeof(SpinnerPage)),
-                ("Slider", typeof(SliderPage)),
-                ("Input", typeof(InputPage)),
-                ("Textarea", typeof(TextareaPage)),
-                ("MaskedInput", typeof(MaskedInputPage)),
-                ("FormControl", typeof(FormControlPage)),
-                ("PhoneInput", typeof(PhoneInputPage)),
-                ("Select", typeof(SelectPage)),
-                ("Popover", typeof(PopoverPage)),
-                ("Menu", typeof(MenuPage)),
-                ("Tooltip", typeof(TooltipPage)),
-                ("Tabs", typeof(TabsPage)),
-                ("Link", typeof(LinkPage)),
-                ("Tag", typeof(TagPage)),
-                ("Badge", typeof(BadgePage)),
-                ("Theme", typeof(ThemePage)),
-            ],
-            SampleShell.Pages.Select(page => (page.Title, page.Type)));
+        var types = typeof(SampleShell).Assembly.GetTypes()
+            .Where(type => type.Namespace == typeof(ButtonPage).Namespace && !type.IsNested && type.Name.EndsWith("Page", StringComparison.Ordinal) && typeof(UserControl).IsAssignableFrom(type))
+            .ToArray();
+
+        var pages = new List<(int Order, string Title, Type Type)>();
+        foreach (var type in types)
+        {
+            var attribute = type.GetCustomAttributes(typeof(SamplePageAttribute), false).Cast<SamplePageAttribute>().SingleOrDefault()
+                ?? throw new InvalidOperationException($"{type.Name} is a page of the sample with no [SamplePage].");
+            if (attribute.Title != type.Name[..^"Page".Length])
+                throw new InvalidOperationException($"{type.Name}'s title is '{attribute.Title}', not its own name.");
+            if (attribute.Order == int.MaxValue)
+                throw new InvalidOperationException($"{type.Name} has no Order: a control's page takes its issue number.");
+            pages.Add((attribute.Order, attribute.Title, type));
+        }
+
+        var order = pages.GroupBy(page => page.Order).FirstOrDefault(group => group.Count() > 1);
+        if (order is not null)
+            throw new InvalidOperationException($"Two pages have the order {order.Key}: {string.Join(", ", order.Select(page => page.Type.Name))}.");
+        var title = pages.GroupBy(page => page.Title, StringComparer.OrdinalIgnoreCase).FirstOrDefault(group => group.Count() > 1);
+        if (title is not null)
+            throw new InvalidOperationException($"Two pages have the title '{title.Key}'.");
+
+        // Orders are distinct, so the order alone places each page.
+        pages.Sort((a, b) => a.Order.CompareTo(b.Order));
+        return [.. pages.Select(page => (page.Title, page.Type))];
+    }
+
+    [AvaloniaFact]
+    public void The_Samples_Pages_Are_Each_Control_By_Its_Order_Then_The_Theme()
+    {
+        var expected = ReadSamplesPages();
+        Assert.True(expected.Count > 2, "The sample's Pages namespace has no pages: has it moved?");
+        Assert.Equal(("Button", typeof(ButtonPage)), expected[0]);
+        Assert.Equal(("ButtonGroup", typeof(ButtonGroupPage)), expected[1]);
+        Assert.Equal(("Theme", typeof(ThemePage)), expected[^1]);
+        Assert.Equal(SamplePageAttribute.AfterTheControls, typeof(ThemePage).GetCustomAttributes(typeof(SamplePageAttribute), false).Cast<SamplePageAttribute>().Single().Order);
+
+        Assert.Equal(expected, SampleShell.Pages.Select(page => (page.Title, page.Type)));
     }
 
     // A control's page takes its issue number, which is above the pilot's 1 and 2: the theme's page still closes the list.
@@ -142,7 +160,7 @@ public class CatalogueTests
     [AvaloniaFact]
     public void Every_Page_Can_Name_Its_Pictures_And_None_Takes_The_Lists()
     {
-        Assert.Equal(["button", "buttongroup", "checkbox", "radio", "switch", "progressbar", "spinner", "slider", "input", "textarea", "maskedinput", "formcontrol", "phoneinput", "select", "popover", "menu", "tooltip", "tabs", "link", "tag", "badge", "theme"], SampleShell.Pages.Select(page => PreviewGallery.PictureName(page.Title)));
+        Assert.Equal(ReadSamplesPages().Select(page => page.Title.ToLowerInvariant()), SampleShell.Pages.Select(page => PreviewGallery.PictureName(page.Title)));
         Assert.Throws<InvalidOperationException>(() => PreviewGallery.PictureName("List"));
         Assert.Throws<InvalidOperationException>(() => PreviewGallery.PictureName("Date/Time"));
     }
@@ -226,7 +244,7 @@ public class CatalogueTests
         var error = Assert.Throws<ArgumentException>(() => shell.Open("Accordion"));
 
         Assert.Contains("'Accordion'", error.Message);
-        Assert.Contains("'Button', 'ButtonGroup', 'Checkbox', 'Radio', 'Switch', 'ProgressBar', 'Spinner', 'Slider', 'Input', 'Textarea', 'MaskedInput', 'FormControl', 'PhoneInput', 'Select', 'Popover', 'Menu', 'Tooltip', 'Tabs', 'Link', 'Tag', 'Badge', 'Theme'", error.Message);
+        Assert.Contains(string.Join(", ", ReadSamplesPages().Select(page => $"'{page.Title}'")), error.Message);
         Assert.False(shell.IsShowingPage);
     }
 
