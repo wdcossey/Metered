@@ -222,6 +222,21 @@ public class PhoneInputFlagTests
         AssertRows(expected.GetProperty("ink"), Inked(scene, flag, frame), "the whole flag");
     }
 
+    // A size changed while shown: the flag's font size and line change, and it is drawn where the browser draws the new size's.
+    [AvaloniaTheory]
+    [MemberData(nameof(Fonts))]
+    public void The_Values_Flag_Follows_A_Size_Changed_While_Shown(string font)
+    {
+        using var _ = Fallback(font);
+        var phone = new PhoneInput { Size = InputSize.Mini };
+        using var scene = Show(phone);
+        Inked(scene, phone.ValueFlag, phone.CountrySelect!.P<Control>(Select.ValueContainerPart));
+        phone.Size = InputSize.Large;
+        scene.Pump();
+        var expected = In(font).GetProperty("value").GetProperty("large");
+        AssertRows(expected.GetProperty("visible"), Inked(scene, phone.ValueFlag, phone.CountrySelect!.P<Control>(Select.ValueContainerPart)), "the flag made large");
+    }
+
     // A dropdown option's flag: no size, so the default's 32 px emoji on the list item's 20 px line, whole in its 42 px row.
     [AvaloniaTheory]
     [MemberData(nameof(Fonts))]
