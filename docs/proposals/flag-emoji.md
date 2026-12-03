@@ -17,7 +17,7 @@ as two letters:
 - **Linux, measured here.** The headless test machine has Noto Color Emoji (its COLRv1 cut) installed, and still
   Avalonia 12.1.4's fallback for U+1F1FF picks the first font that has the code point, Adwaita Mono, which draws each
   letter in a dotted box. The black flag and tag sequence for England, which Adwaita Mono lacks, goes on to Noto Color
-  Emoji and is drawn as a flag. (The spike's first line, below.)
+  Emoji and is drawn as a flag. (The spike's "no fallback" line, below.)
 - **Android, iOS, macOS** have flag emoji in their system fonts (Noto Color Emoji, Apple Color Emoji). Whether
   Avalonia's fallback reaches them on a device is part of #230.
 
@@ -44,8 +44,9 @@ redistributed. Microsoft's Fluent Emoji (MIT) has no country flags.
 
 - **OFL 1.1 (Noto).** "Original or Modified Versions of the Font Software may be bundled, redistributed and/or sold
   with any software, provided that each copy contains the above copyright notice and this license" (condition 2); but
-  not "sold by itself" (condition 1). A subset is a Modified Version; with no Reserved Font Name it may keep its name. Nothing is asked of an app
-  beyond shipping the licence with the font, which the package does. As `Metered.Fonts` does today.
+  not "sold by itself" (condition 1). A subset is a Modified Version; with no Reserved Font Name it may keep its name.
+  Nothing is asked of an app beyond shipping the licence with the font, which the package does, as `Metered.Fonts`
+  does today.
 - **CC BY 4.0 (Twemoji's art).** Share and adapt for any purpose, if the licensor is credited, the licence linked, and
   changes indicated (§3(a)); no added restrictions. A subset is an adaptation: the package says so. The credit has to
   reach whoever sees the work, so it is a duty every app that ships the package takes on. Twemoji's own guidance makes
@@ -77,7 +78,7 @@ Android; DirectWrite on Windows (the GDI font manager is off); CoreText on macOS
 | sbix | **yes** | yes: the same port | as CBDT | yes: Apple Color Emoji's own format |
 | SVG | **no**: nothing drawn at all | no: the same port | no: Skia asks for an SVG decoder factory SkiaSharp doesn't set | not by Skia; by CoreText, untested |
 
-The Linux column is the spike's: Avalonia.Headless with Skia, on this machine's Linux. The others are read from Skia's
+The Linux column is the spike's: Avalonia.Headless with Skia, on Linux. The others are read from Skia's
 source at that commit, not run:
 [`SkFontHost_FreeType.cpp`](https://github.com/mono/skia/blob/7dbfc07dd33181f84e0958afb7ee805c6c769f0b/src/ports/SkFontHost_FreeType.cpp)
 (COLRv1 under `TT_SUPPORT_COLRV1`; SVG only with `FT_CONFIG_OPTION_SVG` and a decoder factory),
@@ -113,24 +114,28 @@ For scale: the eight faces of `Metered.Fonts` are 578 KB; PhoneInput's 241 flag 
 
 `FlagEmojiSpike` (by hand: `METERED_FLAG_FONTS` names a folder of `.ttf` files; `METERED_FLAG_OUT` keeps the drawings)
 draws ZA, GB and England at 48 px in each font, then draws "Phone 🇿🇦 +27, 🇬🇧 +44, 🏴󠁧󠁢󠁥󠁮󠁧󠁿" in Base Web's
-`UberMoveText` (Instrument Sans) with each font as a `FontManagerOptions.FontFallbacks` entry for U+1F1E6–1F1FF,
-U+1F3F4 and U+E0061–E007F. Run on 2026-12-03, on Linux:
+`UberMoveText` (Instrument Sans) with each font as a `FontManagerOptions.FontFallbacks` entry, twice: for the regional
+indicators U+1F1E6–1F1FF alone (what this proposal recommends), and for those with the black flag U+1F3F4 and the tags
+U+E0061–E007F. It counts the drawing's colourful pixels (the text's own antialiased edges alone give 1 204) and its
+glyphs. Run on 2026-12-03, on Linux:
 
 - With no fallback: drawn in Instrument Sans, Adwaita Mono (ZA and GB as boxed letters) and Noto Color Emoji
   (England); 23 glyphs, 2 775 colourful pixels.
-- With each COLRv0, COLRv1, CBDT and sbix font as the fallback: 21 glyphs, each flag one glyph (the pair shaped together
-  as a ligature in the fallback font, the rest of the text still Instrument Sans), and every flag drawn in colour
-  (4 023 colourful pixels for Twemoji's subset, 4 972 for Noto's CBDT).
-- With the SVG-only OpenMoji: the flags take up their room and nothing is drawn (1 202 colourful pixels, the
-  antialiased edges of the text alone; drawn on its own, the font gives none).
-- Noto's own flags-only file has no tag sequences: England went on to the system's font.
+- With each COLRv0, COLRv1, CBDT and sbix font as the fallback for the regional indicators alone: 21 glyphs, ZA and GB
+  each one glyph (the pair shaped together as a ligature in the fallback font, the rest of the text still Instrument
+  Sans), both drawn in colour (4 078 colourful pixels for Twemoji's subset, 4 958 for Noto's CBDT); England left to the
+  platform, here Noto Color Emoji. Claiming the black flag and the tags too draws England in the fallback font as well
+  (4 023 for Twemoji's).
+- With the SVG-only OpenMoji: the flags take up their room and nothing is drawn (1 202 colourful pixels with all three
+  claimed, the text's alone; drawn on its own, the font gives none).
+- Noto's own flags-only file has no tag sequences: England went on to the system's font either way.
 
 So the mechanism works as a package would use it: Avalonia's `FontManager.TryMatchCharacter` tries `FontFallbacks`
 before anything else (`FontManager.cs` at 12.1.4: "A fallback is fullfilled before anything else when the font manager
 tries to match a specific codepoint", `FontManagerOptions.cs`), only for a code point the run's own font lacks, and
 a regional indicator pair falls back to one font and is shaped there as one flag.
 
-Not tried: a real Windows, macOS, iOS or Android device (Windows is where it matters; see the follow-ups).
+Not tried: Windows, macOS, iOS or Android. Windows is where it matters: the package's own tests, run on CI's Windows runner, would measure it before any release (see the recommendation).
 
 ## How an app turns it on
 

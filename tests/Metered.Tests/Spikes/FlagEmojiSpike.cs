@@ -17,7 +17,8 @@ namespace Metered.Tests.Spikes;
 /// </summary>
 /// <remarks>
 /// Run it alone (<c>--filter FullyQualifiedName~FlagEmojiSpike</c>): the fallback is set on the app's
-/// <see cref="FontManager"/> while it draws, as an app's options would set it, and taken off after.
+/// <see cref="FontManager"/>, which every test shares, while it draws, as an app's options would set it, and taken off
+/// after; a test beside it that shaped text meanwhile would get the flag font.
 /// Set <c>METERED_FLAG_OUT</c> to an absolute folder to keep each drawing as a PNG.
 /// </remarks>
 public class FlagEmojiSpike(ITestOutputHelper output)
@@ -31,8 +32,15 @@ public class FlagEmojiSpike(ITestOutputHelper output)
     private const string England = "\U0001F3F4\U000E0067\U000E0062\U000E0065\U000E006E\U000E0067\U000E007F";
     private const string Flags = ZA + " " + GB + " " + England;
 
-    /// <summary>The ranges a flag package would claim: the regional indicators, and the black flag with the tag letters.</summary>
-    public static readonly string[] Ranges = ["U+1F1E6-1F1FF", "U+1F3F4", "U+E0061-E007F"];
+    /// <summary>
+    /// The code points a fallback claims: the regional indicators alone (what the proposal recommends), or with the black
+    /// flag and the tag letters (England, Scotland and Wales too).
+    /// </summary>
+    public static readonly (string Name, string[] Ranges)[] Claims =
+    [
+        ("regional indicators", ["U+1F1E6-1F1FF"]),
+        ("regional indicators, black flag, tags", ["U+1F1E6-1F1FF", "U+1F3F4", "U+E0061-E007F"]),
+    ];
 
     [AvaloniaFact]
     public void Each_font_draws_the_flags()
@@ -41,12 +49,19 @@ public class FlagEmojiSpike(ITestOutputHelper output)
         var i = 0;
         foreach (var path in Directory.GetFiles(folder, "*.ttf").Order(StringComparer.Ordinal))
         {
-            var collection = new FileFontCollection(new Uri($"fonts:FlagSpike{i++}"), path);
+            if (Read(new Uri($"fonts:FlagSpike{i++}"), path) is not { } collection) continue;
             FontManager.Current.AddFontCollection(collection);
-            var family = new FontFamily($"{collection.Key}#{collection.FamilyName}");
-            var (colourful, glyphs, families) = Draw(Flags, family, Path.GetFileNameWithoutExtension(path));
-            output.WriteLine($"{Path.GetFileName(path)} ({collection.FamilyName}, {new FileInfo(path).Length} bytes): " +
-                             $"{colourful} colourful pixels; {glyphs} glyphs for 3 flags and 2 spaces; drawn in {families}");
+            try
+            {
+                var family = new FontFamily($"{collection.Key}#{collection.FamilyName}");
+                var (colourful, glyphs, families) = Draw(Flags, family, Path.GetFileNameWithoutExtension(path));
+                output.WriteLine($"{Path.GetFileName(path)} ({collection.FamilyName}, {new FileInfo(path).Length} bytes): " +
+                                 $"{colourful} colourful pixels; {glyphs} glyphs for 3 flags and 2 spaces; drawn in {families}");
+            }
+            finally
+            {
+                FontManager.Current.RemoveFontCollection(collection.Key);
+            }
         }
     }
 
@@ -57,33 +72,55 @@ public class FlagEmojiSpike(ITestOutputHelper output)
         const string text = "Phone " + ZA + " +27, " + GB + " +44, " + England;
         var tokens = new FontFamily("UberMoveText");
 
+        // The text's own antialiased edges count as colourful too: drawn without the flags, they are the baseline.
+        var (baseline, _, _) = Draw("Phone  +27,  +44, ", tokens, "text-only");
+        output.WriteLine($"The text without flags: {baseline} colourful pixels");
         var (before, beforeGlyphs, beforeFamilies) = Draw(text, tokens, "no-fallback");
         output.WriteLine($"No fallback: {before} colourful pixels, {beforeGlyphs} glyphs, drawn in {beforeFamilies}");
 
-        foreach (var path in Directory.GetFiles(folder, "*.ttf").Order(StringComparer.Ordinal))
+        // Avalonia reads FontManagerOptions.FontFallbacks once, into the manager's _fontFallbacks (FontManager.cs at
+        // 12.1.4), and a test app's options are set before any test runs; so the spike sets that field, as an app's
+        // options would, and puts it back after.
+        var manager = FontManager.Current;
+        var field = typeof(FontManager).GetField("_fontFallbacks", BindingFlags.Instance | BindingFlags.NonPublic)
+                    ?? throw new InvalidOperationException("FontManager._fontFallbacks is gone: Avalonia changed");
+        var old = field.GetValue(manager);
+        foreach (var (claim, ranges) in Claims)
         {
-            // Avalonia reads FontManagerOptions.FontFallbacks once, into the manager's _fontFallbacks (FontManager.cs at
-            // 12.1.4), and a test app's options are set before any test runs; so the spike sets that field, as an app's
-            // options would, and puts it back after.
-            var manager = FontManager.Current;
-            var field = typeof(FontManager).GetField("_fontFallbacks", BindingFlags.Instance | BindingFlags.NonPublic)
-                        ?? throw new InvalidOperationException("FontManager._fontFallbacks is gone: Avalonia changed");
-            var old = field.GetValue(manager);
-            var collection = new FileFontCollection(new Uri("fonts:FlagFallback"), path);
-            var flags = new FontFamily($"fonts:FlagFallback#{collection.FamilyName}");
-            manager.AddFontCollection(collection);
-            field.SetValue(manager, (IReadOnlyList<FontFallback>)
-                [.. Ranges.Select(range => new FontFallback { FontFamily = flags, UnicodeRange = UnicodeRange.Parse(range) })]);
-            try
+            foreach (var path in Directory.GetFiles(folder, "*.ttf").Order(StringComparer.Ordinal))
             {
-                var (colourful, glyphs, families) = Draw(text, tokens, "fallback-" + Path.GetFileNameWithoutExtension(path));
-                output.WriteLine($"Fallback to {Path.GetFileName(path)}: {colourful} colourful pixels, {glyphs} glyphs, drawn in {families}");
+                if (Read(new Uri("fonts:FlagFallback"), path) is not { } collection) continue;
+                var flags = new FontFamily($"fonts:FlagFallback#{collection.FamilyName}");
+                try
+                {
+                    manager.AddFontCollection(collection);
+                    field.SetValue(manager, (IReadOnlyList<FontFallback>)
+                        [.. ranges.Select(range => new FontFallback { FontFamily = flags, UnicodeRange = UnicodeRange.Parse(range) })]);
+                    var name = Path.GetFileNameWithoutExtension(path);
+                    var (colourful, glyphs, families) = Draw(text, tokens, $"fallback-{ranges.Length}-{name}");
+                    output.WriteLine($"Fallback to {Path.GetFileName(path)} for the {claim}: {colourful} colourful pixels, " +
+                                     $"{glyphs} glyphs, drawn in {families}");
+                }
+                finally
+                {
+                    field.SetValue(manager, old);
+                    manager.RemoveFontCollection(collection.Key);
+                }
             }
-            finally
-            {
-                field.SetValue(manager, old);
-                manager.RemoveFontCollection(collection.Key);
-            }
+        }
+    }
+
+    /// <summary>The font as a collection, or null (and a line saying so) if Avalonia reads no typeface from it.</summary>
+    private FileFontCollection? Read(Uri key, string path)
+    {
+        try
+        {
+            return new FileFontCollection(key, path);
+        }
+        catch (InvalidOperationException e)
+        {
+            output.WriteLine($"{Path.GetFileName(path)}: {e.Message}");
+            return null;
         }
     }
 
@@ -100,6 +137,7 @@ public class FlagEmojiSpike(ITestOutputHelper output)
         var frame = scene.Capture();
         if (Environment.GetEnvironmentVariable(OutVariable) is { Length: > 0 } outFolder && Path.IsPathFullyQualified(outFolder))
         {
+            Directory.CreateDirectory(outFolder);
             frame.Save(Path.Combine(outFolder, name + ".png"), PngBitmapEncoderOptions.Default);
         }
 
