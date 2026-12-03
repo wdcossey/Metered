@@ -258,10 +258,12 @@ public class PhoneInputFlagTests
         var phone = new PhoneInput { Size = Enum.Parse<InputSize>(size, ignoreCase: true) };
         using var scene = Show(phone);
         var text = phone.ValueFlag.GetVisualDescendants().OfType<CssLineTextBlock>().Single();
-        // The tall font is the one drawn: Avalonia's line takes its ascent, larger than the primary font's.
+        // The font asked for is the one drawn: the flags', or the tall one, whose ascent Avalonia's line takes, larger than
+        // the primary font's.
+        var run = text.TextLayout.TextLines[0].TextRuns.OfType<Avalonia.Media.TextFormatting.ShapedTextRun>().Single();
+        Assert.Equal("Metered Twemoji Flags", run.GlyphRun.GlyphTypeface.FamilyName);
         if (font == "tall")
         {
-            var run = text.TextLayout.TextLines[0].TextRuns.OfType<Avalonia.Media.TextFormatting.ShapedTextRun>().Single();
             var m = run.GlyphRun.GlyphTypeface.Metrics;
             Assert.Equal(Math.Floor(Layout.GetProperty("tall").GetProperty("ascent").GetDouble() * m.DesignEmHeight + 0.5), -m.Ascent);
             Assert.Equal(-m.Ascent * text.FontSize / m.DesignEmHeight, text.TextLayout.TextLines[0].Baseline, 3);

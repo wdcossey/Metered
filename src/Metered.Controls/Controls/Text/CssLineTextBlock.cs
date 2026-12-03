@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
 
 namespace Metered.Controls;
 
@@ -20,7 +21,9 @@ namespace Metered.Controls;
 /// <c>baseline = ascent + floor((line-height − (ascent + descent)) / 2)</c>. The primary font is the typeface of the
 /// TextBlock's own font family, style, weight and stretch, as Avalonia resolves it for the line's default run, whatever font
 /// a fallback draws the glyphs in (a flag emoji's), as CSS's strut is the first available font's. Chromium on Linux and
-/// Android borrows a pixel from the ascent where the descent rounds down under subpixel positioning; that isn't done here.</para>
+/// Android borrows a pixel from the ascent where the descent rounds down, under subpixel positioning only; headless
+/// Chromium 141 on Linux didn't (Instrument Sans at 21, 25, 29 and 33 px on a 16 px line: no borrow), and it isn't done
+/// here. Where a typeface can't be resolved, the text draws as a TextBlock's.</para>
 /// <para>Every line is moved by the first line's difference, so it is for one line of text, a flag emoji's
 /// (<see cref="PhoneInputFlagContainer"/>). With no line height set (CSS's <c>normal</c>) it draws as a TextBlock.</para>
 /// </remarks>
@@ -32,23 +35,41 @@ internal class CssLineTextBlock : TextBlock
         ClipToBoundsProperty.OverrideDefaultValue<CssLineTextBlock>(false);
     }
 
+    // The shift for the layout it was worked out for: a TextBlock makes a new layout whenever its text, font, size or
+    // line height changes, so a layout of its own is the key.
+    private TextLayout? _shiftLayout;
+    private double _shift;
+
     /// <summary>How far down Chromium's baseline is from Avalonia's on the first line: what the drawing is moved by.</summary>
     internal double LeadingShift
     {
         get
         {
-            var lineHeight = LineHeight;
-            if (double.IsNaN(lineHeight) || lineHeight <= 0) return 0;
-            var lines = TextLayout.TextLines;
-            if (lines.Count == 0) return 0;
-            var metrics = new Typeface(FontFamily, FontStyle, FontWeight, FontStretch).GlyphTypeface.Metrics;
-            var scale = FontSize / metrics.DesignEmHeight;
-            // SkScalarRoundToScalar: floor(x + 0.5). Avalonia's ascent is negative, as Skia's fAscent.
-            var ascent = Math.Floor(-metrics.Ascent * scale + 0.5);
-            var descent = Math.Floor(metrics.Descent * scale + 0.5);
-            var baseline = ascent + Math.Floor((lineHeight - (ascent + descent)) / 2);
-            return baseline - lines[0].Baseline;
+            var layout = TextLayout;
+            if (!ReferenceEquals(layout, _shiftLayout))
+            {
+                _shift = Shift(layout);
+                _shiftLayout = layout;
+            }
+
+            return _shift;
         }
+    }
+
+    private double Shift(TextLayout layout)
+    {
+        var lineHeight = LineHeight;
+        if (double.IsNaN(lineHeight) || lineHeight <= 0) return 0;
+        var lines = layout.TextLines;
+        if (lines.Count == 0) return 0;
+        if (!FontManager.Current.TryGetGlyphTypeface(new Typeface(FontFamily, FontStyle, FontWeight, FontStretch), out var glyphs)) return 0;
+        var metrics = glyphs.Metrics;
+        var scale = FontSize / metrics.DesignEmHeight;
+        // SkScalarRoundToScalar: floor(x + 0.5). Avalonia's ascent is negative, as Skia's fAscent.
+        var ascent = Math.Floor(-metrics.Ascent * scale + 0.5);
+        var descent = Math.Floor(metrics.Descent * scale + 0.5);
+        var baseline = ascent + Math.Floor((lineHeight - (ascent + descent)) / 2);
+        return baseline - lines[0].Baseline;
     }
 
     protected override void RenderTextLayout(DrawingContext context, Point origin) =>
