@@ -128,7 +128,7 @@ When a unit of work runs into one of these it doesn't try it: it finishes the re
    `high` on the same head, with what each found. Then the developer decides: keep, go back to `high`, or lower them
    further. In a batch the coordinator does this; agents only record their levels and tokens.
 3. **Prove the tests can fail.** For each new test, break the behaviour it covers (on committed work, so a
-   restore is safe), run it, see it go red, restore. `tools/breakage/run.js` does this in a fresh clone.
+   restore is safe), run it, see it go red, restore. `tools/breakage/run.cs` does this in a fresh clone.
    A test for a bug must fail with the bug in place. Report the numbers.
 4. **Clean run:** in a fresh clone of the pushed branch: `npm ci`, `dotnet build Metered.sln -c Release`,
    `dotnet test Metered.sln -c Release`, both `--check` runs.
