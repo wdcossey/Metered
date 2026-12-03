@@ -2095,6 +2095,387 @@
    ]
   }
  ],
+ "menuProps": [
+  {
+   "name": "none",
+   "options": "OPTIONS",
+   "optionsGiven": null,
+   "value": [],
+   "noResultsMsg": null,
+   "props": {},
+   "menu": {
+    "noResultsMsg": null,
+    "typeAhead": false,
+    "forceHighlight": true,
+    "keyboardControlNode": "select",
+    "initialState": {
+     "highlightedIndex": 0,
+     "isFocused": true
+    }
+   },
+   "updated": {
+    "highlightedIndex": 0,
+    "isFocused": true
+   },
+   "emptyState": null
+  },
+  {
+   "name": "noResultsMsg",
+   "options": null,
+   "optionsGiven": [],
+   "value": [],
+   "noResultsMsg": "Nothing here",
+   "props": {
+    "noResultsMsg": "Nada"
+   },
+   "menu": {
+    "noResultsMsg": "Nada",
+    "typeAhead": false,
+    "forceHighlight": true,
+    "keyboardControlNode": "select",
+    "initialState": {
+     "highlightedIndex": 0,
+     "isFocused": true
+    }
+   },
+   "updated": {
+    "highlightedIndex": -1,
+    "isFocused": true
+   },
+   "emptyState": "Nada"
+  },
+  {
+   "name": "typeAhead",
+   "options": "OPTIONS",
+   "optionsGiven": null,
+   "value": [],
+   "noResultsMsg": null,
+   "props": {
+    "typeAhead": true
+   },
+   "menu": {
+    "noResultsMsg": null,
+    "typeAhead": true,
+    "forceHighlight": true,
+    "keyboardControlNode": "select",
+    "initialState": {
+     "highlightedIndex": 0,
+     "isFocused": true
+    }
+   },
+   "updated": {
+    "highlightedIndex": 0,
+    "isFocused": true
+   },
+   "emptyState": null
+  },
+  {
+   "name": "forceHighlight",
+   "options": "OPTIONS",
+   "optionsGiven": null,
+   "value": [],
+   "noResultsMsg": null,
+   "props": {
+    "forceHighlight": false
+   },
+   "menu": {
+    "noResultsMsg": null,
+    "typeAhead": false,
+    "forceHighlight": false,
+    "keyboardControlNode": "select",
+    "initialState": {
+     "highlightedIndex": 0,
+     "isFocused": true
+    }
+   },
+   "updated": {
+    "highlightedIndex": 0,
+    "isFocused": true
+   },
+   "emptyState": null
+  },
+  {
+   "name": "initialState: a highlighted index",
+   "options": "OPTIONS",
+   "optionsGiven": null,
+   "value": [
+    "Azure"
+   ],
+   "noResultsMsg": null,
+   "props": {
+    "initialState": {
+     "highlightedIndex": 2
+    }
+   },
+   "menu": {
+    "noResultsMsg": null,
+    "typeAhead": false,
+    "forceHighlight": true,
+    "keyboardControlNode": "select",
+    "initialState": {
+     "highlightedIndex": 2,
+     "isFocused": false
+    }
+   },
+   "updated": {
+    "highlightedIndex": 2,
+    "isFocused": false
+   },
+   "emptyState": null
+  },
+  {
+   "name": "initialState: focused",
+   "options": "OPTIONS",
+   "optionsGiven": null,
+   "value": [
+    "Azure"
+   ],
+   "noResultsMsg": null,
+   "props": {
+    "initialState": {
+     "isFocused": true
+    }
+   },
+   "menu": {
+    "noResultsMsg": null,
+    "typeAhead": false,
+    "forceHighlight": true,
+    "keyboardControlNode": "select",
+    "initialState": {
+     "highlightedIndex": -1,
+     "isFocused": true
+    }
+   },
+   "updated": {
+    "highlightedIndex": 0,
+    "isFocused": true
+   },
+   "emptyState": null
+  },
+  {
+   "name": "initialState: nothing highlighted",
+   "options": "OPTIONS",
+   "optionsGiven": null,
+   "value": [
+    "Azure"
+   ],
+   "noResultsMsg": null,
+   "props": {
+    "initialState": {
+     "highlightedIndex": -1
+    }
+   },
+   "menu": {
+    "noResultsMsg": null,
+    "typeAhead": false,
+    "forceHighlight": true,
+    "keyboardControlNode": "select",
+    "initialState": {
+     "highlightedIndex": -1,
+     "isFocused": false
+    }
+   },
+   "updated": {
+    "highlightedIndex": 0,
+    "isFocused": false
+   },
+   "emptyState": null
+  },
+  {
+   "name": "initialState: past the end",
+   "options": "OPTIONS",
+   "optionsGiven": null,
+   "value": [],
+   "noResultsMsg": null,
+   "props": {
+    "initialState": {
+     "highlightedIndex": 20,
+     "isFocused": true
+    }
+   },
+   "menu": {
+    "noResultsMsg": null,
+    "typeAhead": false,
+    "forceHighlight": true,
+    "keyboardControlNode": "select",
+    "initialState": {
+     "highlightedIndex": 20,
+     "isFocused": true
+    }
+   },
+   "updated": {
+    "highlightedIndex": 0,
+    "isFocused": true
+   },
+   "emptyState": null
+  },
+  {
+   "name": "forceHighlight, nothing highlighted",
+   "options": "OPTIONS",
+   "optionsGiven": null,
+   "value": [],
+   "noResultsMsg": null,
+   "props": {
+    "forceHighlight": true,
+    "initialState": {
+     "highlightedIndex": -1
+    }
+   },
+   "menu": {
+    "noResultsMsg": null,
+    "typeAhead": false,
+    "forceHighlight": true,
+    "keyboardControlNode": "select",
+    "initialState": {
+     "highlightedIndex": -1,
+     "isFocused": false
+    }
+   },
+   "updated": {
+    "highlightedIndex": 0,
+    "isFocused": false
+   },
+   "emptyState": null
+  },
+  {
+   "name": "keyboardControlNode",
+   "options": "OPTIONS",
+   "optionsGiven": null,
+   "value": [],
+   "noResultsMsg": null,
+   "props": {
+    "keyboardControlNode": "app"
+   },
+   "menu": {
+    "noResultsMsg": null,
+    "typeAhead": false,
+    "forceHighlight": true,
+    "keyboardControlNode": "app",
+    "initialState": {
+     "highlightedIndex": 0,
+     "isFocused": true
+    }
+   },
+   "updated": {
+    "highlightedIndex": 0,
+    "isFocused": true
+   },
+   "emptyState": null
+  }
+ ],
+ "nested": [
+  {
+   "name": "no nested overrides",
+   "listItem": {
+    "style": {
+     "opacity": 0.5
+    }
+   },
+   "dropdownOption": null,
+   "menuOption": null,
+   "component": "DropdownListItem",
+   "role": "option",
+   "style": {
+    "opacity": 0.5
+   }
+  },
+  {
+   "name": "a nested ListItem style merged over DropdownListItem",
+   "listItem": {
+    "style": {
+     "opacity": 0.5
+    }
+   },
+   "dropdownOption": {
+    "ListItem": {
+     "style": {
+      "minHeight": 50
+     }
+    }
+   },
+   "menuOption": null,
+   "component": "DropdownListItem",
+   "role": "option",
+   "style": {
+    "opacity": 0.5,
+    "minHeight": 50
+   }
+  },
+  {
+   "name": "the nested ListItem style wins",
+   "listItem": {
+    "style": {
+     "opacity": 0.5,
+     "minHeight": 50
+    }
+   },
+   "dropdownOption": {
+    "ListItem": {
+     "style": {
+      "opacity": 0.25
+     }
+    }
+   },
+   "menuOption": null,
+   "component": "DropdownListItem",
+   "role": "option",
+   "style": {
+    "opacity": 0.25,
+    "minHeight": 50
+   }
+  },
+  {
+   "name": "a nested component replaces, DropdownListItem style kept",
+   "listItem": {
+    "style": {
+     "opacity": 0.5
+    }
+   },
+   "dropdownOption": {
+    "ListItem": {
+     "component": "app",
+     "style": {
+      "minHeight": 50
+     }
+    }
+   },
+   "menuOption": null,
+   "component": "app",
+   "role": "option",
+   "style": {
+    "opacity": 0.5,
+    "minHeight": 50
+   }
+  },
+  {
+   "name": "StatefulMenu Option in place of DropdownOption",
+   "listItem": {
+    "style": {
+     "opacity": 0.5
+    }
+   },
+   "dropdownOption": {
+    "ListItem": {
+     "style": {
+      "opacity": 0.25
+     }
+    }
+   },
+   "menuOption": {
+    "ListItem": {
+     "style": {
+      "minHeight": 50
+     }
+    }
+   },
+   "component": "DropdownListItem",
+   "role": "option",
+   "style": {
+    "opacity": 0.5,
+    "minHeight": 50
+   }
+  }
+ ],
  "colours": [
   {
    "theme": "Light",

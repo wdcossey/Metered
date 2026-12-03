@@ -3623,5 +3623,62 @@
     }
    ]
   }
+ ],
+ "optionOverrides": [
+  {
+   "name": "the menu's ListItem",
+   "menu": {
+    "ListItem": {
+     "style": {
+      "opacity": 0.5
+     }
+    }
+   },
+   "option": null,
+   "listItem": "menu",
+   "style": {
+    "opacity": 0.5
+   }
+  },
+  {
+   "name": "an Option's nested ListItem in place of the menu's",
+   "menu": {
+    "ListItem": {
+     "style": {
+      "opacity": 0.5
+     }
+    }
+   },
+   "option": {
+    "ListItem": {
+     "style": {
+      "minHeight": 50
+     }
+    }
+   },
+   "listItem": "option",
+   "style": {
+    "minHeight": 50
+   }
+  },
+  {
+   "name": "an Option's nested overrides without a ListItem: the menu's gone",
+   "menu": {
+    "ListItem": {
+     "style": {
+      "opacity": 0.5
+     }
+    }
+   },
+   "option": {
+    "ListItemAnchor": {
+     "style": {
+      "opacity": 0.25
+     }
+    }
+   },
+   "listItem": null,
+   "style": null
+  }
  ]
 }

@@ -69,13 +69,15 @@ function text(children) {
  * Renders Base Web's Select with these props: every part it rendered, in order ({ part, props }), the dropdown's after
  * (rendered from the Popover's content, as the Popover renders it once open), and each tag's own parts ({ part: 'Tag.Root' }).
  */
-function render(props, theme = THEMES.Light) {
+function render(props, theme = THEMES.Light, extra = {}) {
   const seen = [];
   const overrides = {};
   for (const name of [...SELECT_PARTS, ...DROPDOWN_PARTS]) overrides[name] = recorder(seen, name);
   const menu = {};
   for (const name of MENU_PARTS) menu[name] = recorder(seen, name);
   overrides.StatefulMenu = { props: { overrides: menu } };
+  // A case's own overrides in place of the recorders' (#227).
+  Object.assign(overrides, extra);
   const warn = console.warn;
   console.warn = (m, ...rest) => { if (!/both set to/.test(String(m))) warn(m, ...rest); };
   try {
@@ -273,6 +275,105 @@ function dropdown() {
       // The container's width is the anchor's clientWidth once it is mounted (null in a server render): the select's.
       containerWidth: container.$width === null ? 'anchor' : container.$width,
       elements: seen.filter((x) => [...DROPDOWN_PARTS, ...MENU_PARTS].includes(x.part) && x.part !== 'DropdownContainer').map(element),
+    };
+  });
+}
+
+// ---- A StatefulMenu override's props, and an Option override's nested overrides (#227) ----
+
+// dropdown.js renders the menu with its own props, then spreads a StatefulMenu override's props but its overrides
+// (restStatefulMenuProps) after them, so each one given wins; the menu's container merges initialState over its defaults.
+const MenuContainer = require('baseui/menu/stateful-container').default;
+const { StatefulMenu } = require('baseui/menu');
+const { run: runMenu, containerClass } = require('./menu');
+const MenuInner = containerClass();
+
+/** An app's keyboardControlNode, as a case names it. */
+const APP_NODE = { current: null };
+
+/** The cases: a StatefulMenu override's props, each over the select's own (its options, value and noResultsMsg). */
+const MENU_PROPS = [
+  { name: 'none', props: {} },
+  { name: 'noResultsMsg', options: [], noResultsMsg: 'Nothing here', props: { noResultsMsg: 'Nada' } },
+  { name: 'typeAhead', props: { typeAhead: true } },
+  { name: 'forceHighlight', props: { forceHighlight: false } },
+  { name: 'initialState: a highlighted index', value: ['Azure'], props: { initialState: { highlightedIndex: 2 } } },
+  { name: 'initialState: focused', value: ['Azure'], props: { initialState: { isFocused: true } } },
+  { name: 'initialState: nothing highlighted', value: ['Azure'], props: { initialState: { highlightedIndex: -1 } } },
+  { name: 'initialState: past the end', props: { initialState: { highlightedIndex: 20, isFocused: true } } },
+  { name: 'forceHighlight, nothing highlighted', props: { forceHighlight: true, initialState: { highlightedIndex: -1 } } },
+  { name: 'keyboardControlNode', props: { keyboardControlNode: 'app' } },
+];
+
+function menuProps() {
+  return MENU_PROPS.map((c) => {
+    const seen = [];
+    const given = { ...c.props };
+    if (given.keyboardControlNode === 'app') given.keyboardControlNode = APP_NODE;
+    const menu = {};
+    for (const name of MENU_PARTS) menu[name] = recorder(seen, name);
+    // The menu dropdown.js renders, its props recorded, then rendered as Base Web's own.
+    // eslint-disable-next-line react/display-name
+    const wrapper = React.forwardRef((p, ref) => { seen.push({ part: 'StatefulMenu', props: p }); void ref; return React.createElement(StatefulMenu, p); });
+    const overrides = { StatefulMenu: { component: wrapper, props: { ...given, overrides: menu } } };
+    render({ ...selectProps(c), dropdown: true }, THEMES.Light, overrides);
+    const p = first(seen, 'StatefulMenu');
+    const empty = seen.find((x) => x.part === 'EmptyState');
+    // The Popover renders its content again once it is mounted (its isMounted state, its popper's update), so the menu has
+    // its componentDidUpdate at once: its container driven through one render with the same props (menu.js's run).
+    const initialState = { ...MenuContainer.defaultProps.initialState, ...p.initialState };
+    const [updated] = runMenu(MenuInner, {
+      items: p.items, initialState, forceHighlight: p.forceHighlight, typeAhead: p.typeAhead, steps: [{ items: p.items }],
+    });
+    return {
+      name: c.name, options: c.options === undefined ? 'OPTIONS' : null, optionsGiven: Array.isArray(c.options) ? c.options : null,
+      value: c.value ?? [], noResultsMsg: c.noResultsMsg ?? null, props: c.props,
+      menu: {
+        noResultsMsg: p.noResultsMsg ?? null, typeAhead: p.typeAhead, forceHighlight: p.forceHighlight,
+        keyboardControlNode: p.keyboardControlNode === APP_NODE ? 'app' : 'select',
+        initialState,
+      },
+      updated: { highlightedIndex: updated.highlightedIndex, isFocused: updated.isFocused },
+      emptyState: empty ? text(empty.props.children) : null,
+    };
+  });
+}
+
+// dropdown.js's Option props give each option overrides of its own, a ListItem of DropdownListItem's component, props and
+// style; mergeOverrides merges the app's Option (StatefulMenu's overrides.Option, else DropdownOption) over them: a nested
+// ListItem's component replaces, its style and props deep-merged over. The styles are CSS's opacity and min-height.
+const NESTED = [
+  { name: 'no nested overrides', listItem: { style: { opacity: 0.5 } } },
+  { name: 'a nested ListItem style merged over DropdownListItem', listItem: { style: { opacity: 0.5 } },
+    dropdownOption: { ListItem: { style: { minHeight: '50px' } } } },
+  { name: 'the nested ListItem style wins', listItem: { style: { opacity: 0.5, minHeight: '50px' } },
+    dropdownOption: { ListItem: { style: { opacity: 0.25 } } } },
+  { name: 'a nested component replaces, DropdownListItem style kept', listItem: { style: { opacity: 0.5 } },
+    dropdownOption: { ListItem: { component: 'app', style: { minHeight: '50px' } } } },
+  { name: 'StatefulMenu Option in place of DropdownOption', listItem: { style: { opacity: 0.5 } },
+    dropdownOption: { ListItem: { style: { opacity: 0.25 } } }, menuOption: { ListItem: { style: { minHeight: '50px' } } } },
+];
+
+/** A case's style in Avalonia's units: opacity as it is, min-height in pixels. */
+const units = (style) => (style ? Object.fromEntries(Object.entries(style).map(([k, v]) => [k, k === 'minHeight' ? css.px(v) : v])) : null);
+/** A case's nested overrides in Avalonia's units. */
+const nestedUnits = (o) => (o ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { ...v, style: units(v.style) }])) : null);
+
+function nested() {
+  return NESTED.map((c) => {
+    const seen = [];
+    const rec = (name) => recorder(seen, name).component;
+    // A case's nested overrides, its 'app' component a recorder of its own.
+    const given = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { ...v, ...(v.component === 'app' ? { component: rec('app') } : {}) }]));
+    const overrides = { DropdownListItem: { component: rec('DropdownListItem'), ...c.listItem } };
+    if (c.dropdownOption) overrides.DropdownOption = { props: { overrides: given(c.dropdownOption) } };
+    if (c.menuOption) overrides.StatefulMenu = { props: { overrides: { Option: { props: { overrides: given(c.menuOption) } } } } };
+    render({ ...selectProps({}), dropdown: true }, THEMES.Light, overrides);
+    const item = seen.find((x) => x.part === 'DropdownListItem' || x.part === 'app');
+    return {
+      name: c.name, listItem: { style: units(c.listItem.style) }, dropdownOption: nestedUnits(c.dropdownOption),
+      menuOption: nestedUnits(c.menuOption),
+      component: item.part === 'app' ? 'app' : 'DropdownListItem', role: item.props.role ?? null, style: units(item.props.$style),
     };
   });
 }
@@ -664,7 +765,8 @@ function filtering() {
 
 function oracle(version) {
   return {
-    baseui: version, lists: LISTS, locale, structure: structure(), dropdown: dropdown(), colours: colours(), surfaces: surfaces(),
+    baseui: version, lists: LISTS, locale, structure: structure(), dropdown: dropdown(), menuProps: menuProps(), nested: nested(),
+    colours: colours(), surfaces: surfaces(),
     layout: layout(), behaviour: behaviour(), filtering: filtering(),
     transition: (() => {
       const s = flat(evaluate(sc.StyledControlContainer, THEMES.Light, { $size: 'default' }));

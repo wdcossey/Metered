@@ -67,9 +67,20 @@ merges them. The overrides a `StatefulMenu` override's props give the menu (a se
 in place of `Dropdown` and `DropdownOption`, under the select's own still, and any other part's (`EmptyState`,
 `OptgroupHeader`, `MenuDivider`, the other parts menu.js reads) the menu's (#210; before, the select's own overrides of
 the menu outranked them and they did nothing). An option's own parts given there (`ListItem`) reach no option, as
-dropdown.js's `Option` props give each option overrides of its own, which replace the menu's. They are read from a
-setter of `Menu.Overrides` whose value is the collection itself (not a resource or a binding), in the props theme or its
-bases, when the dropdown opens and when the select's `Overrides` change, not as that collection changes. The `Popover` override's props are merged over select-component.js's own props for it (placement bottom, no
+dropdown.js's `Option` props give each option overrides of its own, which replace the menu's: a `ListItem` of
+`DropdownListItem`'s, over which the overrides nested in the app's `Option` override (the `StatefulMenu` override's
+`Option`, else `DropdownOption`: a setter of `MenuOptionBase.Overrides` in its props) are merged as `mergeOverrides`
+merges them, a nested `ListItem`'s component replacing and its style and props merged over `DropdownListItem`'s, any
+other part of theirs as it is (#227). The `StatefulMenu` override's plain props win over dropdown.js's own as Base Web
+spreads them after (#227; before, the select's own values outranked them): a setter of `Menu.NoResultsMsg`,
+`TypeAhead`, `ForceHighlight` or `KeyboardControlNode` (a binding to the control, as a control can't be a setter's
+value; kept while the menu is shown, as stateful-container.js's constructor reads it once) leaves the select's own unset, and one of `HighlightedIndex` or `IsMenuFocused` is the menu's whole
+`initialState`, the other the menu's default, as Base Web replaces dropdown.js's and merges it over the container's
+defaults; kept while the menu is shown, whatever the overrides become, once the render the Popover gives its content
+again as it mounts has run the menu's `componentDidUpdate` (a highlight past the end, or none under `forceHighlight`, the
+first). All of these are read from setters in the props theme (or its style theme, or their bases), the overrides'
+collections as they are (a nested collection given by a resource or a binding is not merged), when the dropdown opens and when the select's `Overrides`
+change, not as a nested collection changes; `initialState` only as the dropdown opens. The `Popover` override's props are merged over select-component.js's own props for it (placement bottom, no
 margin, no auto focus or focus lock, accessibility none), as Base Web spreads them after.
 
 **The tag**: `SelectTag`, a Metered `Tag` (`docs/controls/Tag/`, #180) at what `multi-value.js` gives Base Web's Tag
@@ -109,7 +120,7 @@ Its state is `select-component.js`'s, its handlers ported one by one, their `set
   `Create “text”` when no option or value has exactly that label (`ignoreCase`).
 - **The dropdown**: as wide as the select, below it (`placement: bottom`, no margin), its menu at most `maxDropdownHeight`
   high, made afresh each time it opens, its `initialState` focused and highlighting the first value's option (or the first),
-  `forceHighlight` on, type-ahead off; options grouped as `groupOptions` groups them (the ungrouped first). Choosing an
+  `forceHighlight` on, type-ahead off, the keys the select's (each replaced by a `StatefulMenu` override's props, below); options grouped as `groupOptions` groups them (the ungrouped first). Choosing an
   option (a click, a tap, Enter) sets the value (single), adds it or removes it if chosen (multi), resets the text
   (`onSelectResetsInput`) and closes it (`closeOnSelect`). A disabled option is never chosen. The menu's list never takes
   the focus from the input (known difference 3).
@@ -141,7 +152,7 @@ every part recorded, and each part's style function evaluated with the props it 
 Popover's `content` as the Popover renders it; each tag rendered as Base Web's own Tag with `multi-value.js`'s props; and its
 own `Select` class driven step by step in Node as a browser and React would drive it (focus events, the document's
 listeners, React's batched state). The themes come from `tools/tokens/select.js`, which checks them against the style
-functions for every combination of states. 167 tests:
+functions for every combination of states. 196 tests:
 
 - `SelectBehaviourTests` (30): Base Web's state (open, focused, pseudo-focused, the text) and value after each step of 30
   sequences, replayed with a real mouse, real touch, real keys and typing: the click, the tap and the drag, the keys that
@@ -170,6 +181,14 @@ functions for every combination of states. 167 tests:
   removed one after another while focused; a taller value container and a label that wraps; searchable changed at run
   time to UI Automation; an override based on another theme; UI Automation, and the empty state's live region after typed
   text matches nothing; the transition and the ring.
+- `SelectMenuPropsTests` (29): a `StatefulMenu` override's props against what dropdown.js gives Base Web's menu
+  (`menuProps`: none, `noResultsMsg`, `typeAhead`, `forceHighlight`, `initialState` with a highlighted index, focused
+  alone, nothing highlighted (under `forceHighlight` too) or past the end (no update before the menu is shown), `keyboardControlNode`; each in a
+  theme and in one with a base of its own; its state after the Popover's second render, kept when the override goes while
+  it is shown), the select's own back once the override goes, and an app's given while it is open, an app's
+  `keyboardControlNode` kept while the menu is shown; and an `Option` override's nested `ListItem` against Base Web's merged one (`nested`: none, a style merged,
+  a style that wins, a component that replaces with `DropdownListItem`'s style kept, the `StatefulMenu` override's `Option`
+  in place of `DropdownOption`; and a `DropdownListItem` theme with a base of its own, kept under the nested style) (#227).
 - `SelectFrames` (5, and the gallery): drawn pixels of the control, a tag and a highlighted option; a tag's text drawn whole,
   its line centred in the tag (a string, and a number under another culture). `SelectPageTests` (4):
   the sample's page.
@@ -215,8 +234,9 @@ functions for every combination of states. 167 tests:
 13. **The autosize input starts at the text's width** (forced, and invisible): Base Web's `AutosizeInput` is 5 px until it
     has measured its sizer once mounted; here it is measured before it is drawn.
 14. **On a phone and in a real window** (not yet): tested headless only (#133).
-15. **A `StatefulMenu` override's props** (not yet): Base Web spreads all of them over dropdown.js's own. Here only their
-    `Menu.Overrides` reach the menu (#210, wired in Select: kept 2026-12-03), and only from a setter whose value is the collection itself, in the props theme
-    or its bases (not a resource, a binding or a nested style), read when the dropdown opens and when the select's
-    `Overrides` change, not as that collection changes. Its plain props (`NoResultsMsg`, `TypeAhead`, …) the select's own
-    values outrank, and an `Option` override's nested `Overrides` the menu's for its options (#227).
+15. **A `StatefulMenu` override's props** (#227, built as Base Web's; what is left, not yet): dropdown.js's own props, the
+    options' `ListItem` and the menu's overrides are given as Base Web spreads and merges them (see Parts). Left: its
+    `items` and `onItemSelect` (the select's options and its own handler stay; an event isn't a setter); all of it is read
+    when the dropdown opens and when the select's `Overrides` change, not as a nested collection changes; an `Option`
+    override's nested overrides given by a resource or a binding are not merged (only the collection itself is); and
+    `keyboardControlNode` is given by a binding, as a control can't be a setter's value.

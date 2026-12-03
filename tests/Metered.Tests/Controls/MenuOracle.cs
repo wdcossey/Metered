@@ -70,7 +70,22 @@ internal sealed record Person(string? Title, string? Subtitle, string? Body);
 
 internal sealed record MenuReference(
     string Baseui, Dictionary<string, JsonElement> Lists, MenuColourCase[] Colours, MenuSurfaceCase[] Surfaces, MenuLayout Layout,
-    MenuStructureCase[] Structure, MenuBehaviourCase[] Behaviour, MenuScrollCase[] Scroll);
+    MenuStructureCase[] Structure, MenuBehaviourCase[] Behaviour, MenuScrollCase[] Scroll, MenuOptionOverridesCase[] OptionOverrides);
+
+/// <summary>A style a case gives or Base Web resolves: CSS's opacity, and min-height in pixels.</summary>
+internal sealed record MenuItemStyle(double? Opacity, double? MinHeight);
+
+internal sealed record MenuGivenOverride(MenuItemStyle? Style);
+
+/// <summary>
+/// The menu's overrides and its Option override's nested ones (#227): which ListItem the first option renders (the menu's,
+/// the option's, or none, Base Web's own) and its style.
+/// </summary>
+internal sealed record MenuOptionOverridesCase(
+    string Name, Dictionary<string, MenuGivenOverride> Menu, Dictionary<string, MenuGivenOverride>? Option, string? ListItem, MenuItemStyle? Style)
+{
+    public override string ToString() => Name;
+}
 
 /// <summary>An option in a state, by theme: its text and fill colours and its cursor, and its anchor's colour (null where not drawn).</summary>
 internal sealed record MenuColourCase(string Theme, string State, string Foreground, string Background, string Cursor, string? Anchor)
