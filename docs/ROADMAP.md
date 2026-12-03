@@ -164,7 +164,9 @@ tooltip, popover, menu, select), then the small new ones, then the overlays and 
       Web's Tag it uses), sizes, error and positive, loading, the search type, grouped options, its state through
       select-component.js's own handlers (against its own class driven in Node), a click or a tap that opens it and a drag
       that doesn't, a finger down outside closing it, the back request, its parts and overrides (`docs/controls/Select/`).
-      On the Pixel and in a real window: #133. Its tag is a Tag since #180
+      On the Pixel and in a real window: #133. Its tag is a Tag since #180. Since #227 a `StatefulMenu` override's plain
+      props win over the dropdown's own, and an `Option` override's nested overrides merge over its `ListItem`, as Base Web
+      gives them (a plain Menu's replace the menu's)
 - [x] Tabs (#155): Base Web's `baseui/tabs-motion` (its `baseui/tabs` is deprecated in its favour), `Tabs` and `StatefulTabs`
       in one: the tab list that scrolls when intrinsic (its tabs shrinking to their longest word first, as CSS's flex
       items do) and shares its room when fixed, vertical, the highlight placed on mount and moved by its transition (at its

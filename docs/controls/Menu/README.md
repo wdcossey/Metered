@@ -54,7 +54,11 @@ for each group, an `Option` for each item, a `MenuDivider` (a `Border`) for each
 as Base Web's `component` is: the menu makes the elements itself, of the type the `Option` override's theme targets. Each
 option is a templated control with parts of its own (`ListItem`, a `ContentPresenter`, round its label or its
 `ListItemAnchor`; or the profile's), made in code as its item needs them, which take the menu's overrides (menu.js gives
-`overrides: props.overrides`) unless its own `Overrides` replace them (dropdown.js does).
+`overrides: props.overrides`) unless the `Option` override's own `Overrides` replace them: menu.js spreads the `Option`
+override's props after, so a setter of `MenuOptionBase.Overrides` in its props (or its style, or a theme either is based on)
+replaces the menu's whole for every option, with no merge (#227; before, a props theme with a base of its own was
+outranked by the menu's value and did nothing). The menu reads it as it makes its options, and gives it to each as its
+value; Select gives its options dropdown.js's own `ListItem` with an app's merged over it (`docs/controls/Select/`).
 
 The states: on each option and its parts, Base Web's `$isHighlighted`, `$isFocused` (the menu's) and `$disabled` as
 `:is-highlighted`, `:is-focused` and `:is-disabled` (an option is never Avalonia-disabled, so a disabled one keeps its
@@ -127,7 +131,7 @@ The oracle, `tools/reference/menu.js`, runs Base Web itself: its `StatefulMenu` 
 with every part recorded, and each part's style function evaluated with the props it was given; its own
 `MenuStatefulContainer` driven step by step in Node as a browser and React would drive it (DOM focus, React's batched
 state, `componentDidUpdate`); and its own `scrollItemIntoView` on the geometry its styles give. The themes come from
-`tools/tokens/menu.js`, which checks them against the style functions for every combination of states. 123 tests:
+`tools/tokens/menu.js`, which checks them against the style functions for every combination of states. 132 tests:
 
 - `MenuStructureTests` (14): what each case renders, in order, against Base Web's (basic, its states, compact, dividers,
   grouped, empty, empty groups, a message, href, href not as a link, named, profile): text, size, the parts' states, links,
@@ -153,6 +157,9 @@ state, `componentDidUpdate`); and its own `scrollItemIntoView` on the geometry i
   live setting (Off by its style, Assertive by its props) replacing polite for a text message and a control, and polite
   again once it is taken away, an override added in place followed by the text block, and a component override leaving
   it polite (#210), keys by name.
+- `MenuOptionOverridesTests` (9): an `Option` override's nested overrides against Base Web's (`optionOverrides`, three
+  cases: the menu's `ListItem`; the option's in its place; the option's with no `ListItem`, Base Web's own then), given in
+  the override's props, its style, or a props theme with a base of its own (#227).
 - `MenuNestedTests` (14): a child open while highlighted, the arrow keys between menus, a child opened again afresh, Escape,
   the back request as that Escape (a child a tap opened, a focused child, a child above the popover the menu is in, a
   child that Escape leaves open, the parent's focus after an unfocused child closed), the nested hover, a hidden menu not
