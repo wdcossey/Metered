@@ -660,6 +660,76 @@ public class SelectTests
         Assert.Empty(MenuKit.ControlChildren(state));
     }
 
+    // dropdown.js spreads the StatefulMenu override's props' overrides over the menu's (#210): an EmptyState override there
+    // replaces menu.js's polite live setting in the dropdown, its style's (Off) and its props' (Assertive); with none, polite.
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_StatefulMenu_overrides_EmptyState_live_setting_replaces_the_dropdowns_polite(bool props)
+    {
+        var expected = props ? AutomationLiveSetting.Assertive : AutomationLiveSetting.Off;
+        var theme = new ControlTheme(typeof(ContentPresenter)) { Setters = { new Setter(AutomationProperties.LiveSettingProperty, expected) } };
+        var entry = props ? new Override { Part = Menu.EmptyStatePart, Props = theme } : new Override { Part = Menu.EmptyStatePart, Style = theme };
+        var menuProps = new ControlTheme(typeof(Menu)) { Setters = { new Setter(Menu.OverridesProperty, new OverrideCollection { entry }) } };
+        var (select, scene, _) = Make(s => s.Overrides = [new Override { Part = Select.StatefulMenuPart, Props = menuProps }]);
+        using var _s = scene;
+        select.FocusTarget!.Focus(NavigationMethod.Tab);
+        scene.Window.KeyTextInput("zzz");
+        scene.Pump();
+        Assert.True(select.IsOpen);
+        Assert.Equal(expected, MenuTests.EmptyStateLiveRegion(select.DropdownMenu!).GetLiveSetting());
+
+        // The override taken away: menu.js's polite again, in the menu the dropdown makes when it opens again.
+        select.Overrides = null;
+        select.SetDropdownOpen(false);
+        scene.Pump();
+        select.SetDropdownOpen(true);
+        scene.Pump();
+        var empty = SelectOracle.Data.Dropdown.Single(d => d.Name == "no options").Elements.Single(e => e.Part == "EmptyState");
+        MenuKit.AssertLiveRegion(select.DropdownMenu!, empty.Text, empty.AriaLive, empty.AriaAtomic);
+    }
+
+    // dropdown.js spreads the StatefulMenu override's props' overrides after Dropdown and DropdownOption: its List and Option
+    // replace those, under the dropdown's own (the list's max height, the option's label).
+    [AvaloniaFact]
+    public void A_StatefulMenu_overrides_List_and_Option_replace_Dropdown_and_DropdownOption()
+    {
+        var dropdown = new ControlTheme(typeof(MenuList)) { Setters = { new Setter(Layoutable.MinWidthProperty, 90.0) } };
+        var list = new ControlTheme(typeof(MenuList)) { Setters = { new Setter(Layoutable.MinWidthProperty, 120.0) } };
+        var option = new ControlTheme(typeof(MenuOptionList)) { Setters = { new Setter(Layoutable.MarginProperty, new Thickness(2)) } };
+        var menuOption = new ControlTheme(typeof(MenuOptionList)) { Setters = { new Setter(MenuOptionList.SizeProperty, MenuOptionSize.Compact) } };
+        var menuProps = new ControlTheme(typeof(Menu))
+        {
+            Setters =
+            {
+                new Setter(Menu.OverridesProperty, new OverrideCollection
+                {
+                    new Override { Part = Menu.ListPart, Style = list },
+                    new Override { Part = Menu.OptionPart, Props = menuOption },
+                }),
+            },
+        };
+        var (select, scene, _) = Make(s => s.Overrides =
+        [
+            new Override { Part = Select.DropdownPart, Style = dropdown },
+            new Override { Part = Select.DropdownOptionPart, Props = option },
+            new Override { Part = Select.StatefulMenuPart, Props = menuProps },
+        ]);
+        using var _s = scene;
+        select.SetDropdownOpen(true);
+        PopoverTests.Settle(scene);
+        var menu = select.DropdownMenu!;
+        var listPart = (MenuList)menu.Part(Menu.ListPart)!;
+        Assert.Equal(120, listPart.MinWidth);
+        // The dropdown's max height stays under it.
+        Assert.True(double.IsFinite(listPart.MaxHeight));
+        var first = menu.Elements(Menu.OptionPart).Cast<MenuOptionList>().First();
+        Assert.Equal(MenuOptionSize.Compact, first.Size);
+        Assert.Equal(default, first.Margin);
+        // The dropdown's getItemLabel stays under it.
+        Assert.IsType<SelectOptionContent>(((ContentPresenter)first.Part(MenuOptionList.ListItemPart)!).Content);
+    }
+
     // ---- Motion ----
 
     [AvaloniaFact]

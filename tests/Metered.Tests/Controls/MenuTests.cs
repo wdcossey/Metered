@@ -797,6 +797,39 @@ public class MenuTests
         Assert.DoesNotContain(state, Listeners(MenuKit.Peer(text)));
     }
 
+    // Base Web's getOverrides spreads an override's props over menu.js's own, aria-live="polite" among them: an EmptyState
+    // override's theme setting the live setting replaces it (#210), its style's (Off) and its props' (Assertive), for a text
+    // message (the text block made from it the live region) and a control (the part's group round it). With none, polite.
+    [AvaloniaTheory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void An_EmptyState_overrides_live_setting_replaces_menu_js_polite(bool props, bool control)
+    {
+        var expected = props ? AutomationLiveSetting.Assertive : AutomationLiveSetting.Off;
+        var theme = new ControlTheme(typeof(ContentPresenter)) { Setters = { new Setter(AutomationProperties.LiveSettingProperty, expected) } };
+        var entry = props ? new Override { Part = Menu.EmptyStatePart, Props = theme } : new Override { Part = Menu.EmptyStatePart, Style = theme };
+        var menu = new Menu { Overrides = [entry], NoResultsMsg = control ? new TextBlock { Text = "Nothing" } : "Nothing" };
+        var plain = new Menu { NoResultsMsg = control ? new TextBlock { Text = "Nothing" } : "Nothing" };
+        using var scene = new Scene(new StackPanel { Children = { menu, plain } });
+        Assert.Equal(expected, EmptyStateLiveRegion(menu).GetLiveSetting());
+        var empty = MenuOracle.Data.Structure.Single(c => c.Name == "empty").Elements.Single(e => e.Part == "EmptyState");
+        MenuKit.AssertLiveRegion(plain, "Nothing", empty.AriaLive, empty.AriaAtomic);
+
+        // The override taken away: menu.js's polite again.
+        menu.Overrides = null;
+        scene.Pump();
+        MenuKit.AssertLiveRegion(menu, "Nothing", empty.AriaLive, empty.AriaAtomic);
+    }
+
+    /// <summary>The peer of the empty state's live region: a text message's text block, or the part round a control.</summary>
+    internal static AutomationPeer EmptyStateLiveRegion(Menu menu)
+    {
+        var part = (ContentPresenter)menu.Part(Menu.EmptyStatePart)!;
+        return MenuKit.Peer(part.Content is not Control && part.Child is TextBlock made ? made : part);
+    }
+
     // The part taken out of the tree and shown again follows its message's names still (a menu shown again makes its parts
     // again, so the part alone).
     [AvaloniaFact]

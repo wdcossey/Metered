@@ -174,7 +174,8 @@ internal sealed class Parts
 
     /// <summary>
     /// The part's own theme: <c>{Component}.Styled{Part}</c>, or for a part with none (a part that
-    /// is a control with a theme of its own, as a Metered control inside another), its type's theme.
+    /// is a control with a theme of its own, as a Metered control inside another), its type's theme: from the element, or,
+    /// for one the control makes before it is in the tree (Select's dropdown menu), from the control.
     /// </summary>
     private ControlTheme? DefaultTheme(string part, StyledElement element)
     {
@@ -182,6 +183,7 @@ internal sealed class Parts
         for (var type = element.GetType(); type is not null && type != typeof(StyledElement); type = type.BaseType)
         {
             if (element.TryFindResource(type, element.ActualThemeVariant, out var typed) && typed is ControlTheme byType) return byType;
+            if (_owner.TryFindResource(type, _owner.ActualThemeVariant, out var owned) && owned is ControlTheme byOwner) return byOwner;
         }
 
         return null;
