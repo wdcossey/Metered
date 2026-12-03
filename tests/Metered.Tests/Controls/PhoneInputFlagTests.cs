@@ -259,8 +259,12 @@ public class PhoneInputFlagTests
         Assert.Equal(expected.GetProperty("frame").GetProperty("height").GetDouble(), listItem.Bounds.Height, 3);
         AssertBox(expected.GetProperty("flag"), Box(flag, listItem));
         Assert.Equal(expected.GetProperty("fontSize").GetDouble(), flag.FontSize);
-        AssertRows(expected.GetProperty("visible"), Inked(scene, flag, listItem), "the option's flag");
-        AssertRows(expected.GetProperty("ink"), Inked(scene, flag, listItem), "the option's flag");
+        AssertRows(expected.GetProperty("visible"), Inked(scene, flag, listItem), "the option's flag as drawn");
+
+        // The whole glyph, with nothing round it clipping, up to the dropdown's list.
+        var list = phone.CountrySelect.DropdownMenu!;
+        foreach (var v in flag.GetVisualAncestors().TakeWhile(v => v != list).Prepend(flag)) v.ClipToBounds = false;
+        AssertRows(expected.GetProperty("ink"), Inked(scene, flag, listItem), "the option's whole flag");
     }
 
     // The baseline itself, from the flag's top: Chromium's, as the oracle's zero-size inline block reads it.

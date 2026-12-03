@@ -6,8 +6,8 @@ using Avalonia.Media.TextFormatting;
 namespace Metered.Controls;
 
 /// <summary>
-/// A <see cref="TextBlock"/> whose text sits in its <see cref="TextBlock.LineHeight"/> as a browser sets it, where the line
-/// height is less than the font's own height (#245). CSS splits the difference between a fixed <c>line-height</c> and the
+/// A <see cref="TextBlock"/> whose text sits in its <see cref="TextBlock.LineHeight"/> as a browser sets it, whatever the line
+/// height, and in particular where it is less than the font's own height (#245). CSS splits the difference between a fixed <c>line-height</c> and the
 /// primary font's ascent and descent into half-leading above and below, negative where the line is shorter (CSS 2.2 §10.8.1),
 /// so the glyphs stay centred on the line and overflow it on both sides. Avalonia 12.1.4 centres them only where the line is
 /// taller; a shorter line is clamped at the top (<c>TextLineImpl.CreateLineMetrics</c>: the baseline at the ascent), so the
@@ -23,7 +23,12 @@ namespace Metered.Controls;
 /// a fallback draws the glyphs in (a flag emoji's), as CSS's strut is the first available font's. Chromium on Linux and
 /// Android borrows a pixel from the ascent where the descent rounds down, under subpixel positioning only; headless
 /// Chromium 141 on Linux didn't (Instrument Sans at 21, 25, 29 and 33 px on a 16 px line: no borrow), and it isn't done
-/// here. Where a typeface can't be resolved, the text draws as a TextBlock's.</para>
+/// here. The rounding is in CSS pixels, as headless Chromium at a device scale of 4 rounds it (its baselines whole CSS
+/// pixels, and the flag's inked rows the same as Metered's at a render scaling of 4). Where a typeface can't be resolved,
+/// the text draws as a TextBlock's (a TextBlock's own layout needs the same typeface).</para>
+/// <para>Only the drawing moves: the box, its layout, hit testing and <see cref="TextLayout"/>'s positions are a
+/// TextBlock's, as CSS's line box is the line height's whatever its glyphs overflow; the shift is at most half the
+/// difference between the font's height and the line's.</para>
 /// <para>Every line is moved by the first line's difference, so it is for one line of text, a flag emoji's
 /// (<see cref="PhoneInputFlagContainer"/>). With no line height set (CSS's <c>normal</c>) it draws as a TextBlock.</para>
 /// </remarks>
