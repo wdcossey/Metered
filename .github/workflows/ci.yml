@@ -47,6 +47,18 @@ jobs:
           done
           exit $missing
 
+      # The controls' package must carry every notice it packs (Metered.Controls.csproj): Base Web's, FlagKit's (the
+      # flags) and react-input-mask's (MaskedInput's rules). A dropped licence fails here.
+      - name: Pack the controls and check their licences travel
+        run: |
+          dotnet pack src/Metered.Controls --no-build --configuration Release --output pack
+          entries=$(unzip -Z1 pack/Metered.Controls.*.nupkg)
+          missing=0
+          for licence in LICENSE-baseweb.txt LICENSE-flagkit.txt LICENSE-react-input-mask.txt; do
+            grep -qxF "$licence" <<< "$entries" || { echo "::error::Metered.Controls is missing $licence"; missing=1; }
+          done
+          exit $missing
+
       - uses: actions/upload-artifact@v7
         if: always()
         with:

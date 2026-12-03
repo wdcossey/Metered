@@ -243,7 +243,8 @@ state, `componentDidUpdate`); and its own `scrollItemIntoView` on the geometry i
     spaces, unless an app names the part; it follows those names and raises its own name's change, even after it is shown
     again, but not while the menu is made again and lets it go, which would say an empty region. For a text message an
     app's name on the part isn't read, as the part is passed over; the part's live setting is its own default, which an
-    `EmptyState` override's theme replaces, as Base Web's override props replace its `aria-live` (#210). Forced: UI Automation
+    `EmptyState` override's theme replaces, as Base Web's override props replace its `aria-live` (#210; the live setting a
+    default value an override replaces: kept 2026-12-03). Forced: UI Automation
     has no `aria-atomic`, and a screen reader says a live region's name, so the group's name is its whole message; a
     control with no named element in it (an icon alone) leaves it unnamed, as a browser's region of an unnamed image says
     nothing. Forced too: Avalonia's Android helper (12.1.4) never reads a live setting, and its Windows provider raises a

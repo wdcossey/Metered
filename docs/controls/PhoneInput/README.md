@@ -19,7 +19,8 @@ Read from `node_modules/baseui/phone-input/` (`phone-input.js`, `phone-input-lit
 `constants.js`, `default-props.js`, `utils.js`, `flag.js`, `flags/`, `country-select-dropdown.js`, `types.d.ts`) and its
 end-to-end test (`src/phone-input/__tests__/phone-input.e2e.ts`) at the 18.2.0 publish. There is no v2.
 
-`PhoneInput` is `PhoneInputLite` with all of Base Web's 241 countries; Lite's `countries` is `Countries` here.
+`PhoneInput` is `PhoneInputLite` with all of Base Web's 241 countries; Lite's `countries` is `Countries` here (one
+control for both, and for the stateful one: kept 2026-12-03).
 `CountryPicker` gives `SingleSelect` its props and overrides, and the dropdown's options are rendered by the select's own
 menu: `country-select-dropdown.js`, a virtualised list, is no longer rendered by 18.2.0's PhoneInput, and is not built.
 Base Web's `CountrySelect` (deprecated) is not built either.
@@ -106,26 +107,29 @@ its width by size (20, 24, 32, 40), as an app gives it in Base Web:
 Measured headless (Release, `Avalonia.Headless` with Skia, on a development machine; not a phone's timings):
 
 - The country table (241 records, generated into `PhoneInputCountries.g.cs`) is built on first use: under 1 ms.
-- The flags: 241 PNGs, 142 KB, as resources of `Metered.Controls` (611 KB in Release with them). None is read until a
+- The flags: 241 PNGs, 142 KB, as resources of `Metered.Controls` (611 KB in Release with them; kept there, not a
+  package of their own, 2026-12-03). None is read until a
   `Flag` of its code is measured or drawn, and each once (`Flag.ImagesRead`): a phone input that shows emoji reads none.
   All 241 read: 9 ms.
 - Opening the dropdown makes 241 rows (Base Web's renders all 241 too): about 0.5 s, against 0.1 s for a plain `Select`
   of the same 241 labels. About half of the difference is the emoji's font fallback, the rest the rows' four parts.
   The rows are made once for a dropdown, each themed once, and let go when its menu leaves the window. On the Pixel: #230.
+  Every row rendered, not a virtualised list: kept for now (2026-12-03), to be looked at again with the Pixel's figure
+  from #230.
 
 ## Known differences
 
-1. **Controlled and stateful in one** (chosen, as built): `Country` and `Text` are set by the phone input whatever bound
+1. **Controlled and stateful in one** (chosen, kept 2026-12-03): `Country` and `Text` are set by the phone input whatever bound
    them, through `StateReducer`, as Select's are (Select's known difference 1).
 2. **No `id`, `name` or `autoComplete`** (forced): an Avalonia text box has no form name, no element id and no autofill
    hint for `tel-national`.
 3. **`TextChange` gives the text** (forced): Base Web's `onTextChange` gets the input's DOM change event; there is none.
-4. **`MaxDropdownWidth` in pixels** (chosen, as built): a number, or one with `px`; any other CSS length (`50vw`,
+4. **`MaxDropdownWidth` in pixels** (chosen, kept 2026-12-03): a number, or one with `px`; any other CSS length (`50vw`,
    `calc(…)`) is dropped, as a browser drops a length it can't read, and the dropdown is the select's width.
 5. **The phone's keypad** (forced): Base Web's `inputMode="tel"` is Avalonia's `TextInputContentType.Digits`, which
    Avalonia documents as the numeric keypad ("i.e. Phone number"); Avalonia has no telephone type. Headless, only the
    content type asked for is tested: which keyboard Android shows, and whether it has `+`, is #230.
-6. **The flags** (not a difference: as a browser): emoji, drawn by the platform's emoji font; on Windows, whose emoji
+6. **The flags** (not a difference: as a browser; kept 2026-12-03, an optional flag-emoji package is #236): emoji, drawn by the platform's emoji font; on Windows, whose emoji
    font has no flags, the two letters, as a browser on Windows shows them. Not yet seen on a device: #230.
 7. **Overrides** (forced, ADR 0001): an override is a theme for the part's element; `CountrySelectContainer` is the
    deprecated CountrySelect's and is not built.
