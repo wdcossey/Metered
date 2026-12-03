@@ -54,7 +54,7 @@ small counts (so a point under 10 alternatives stopped by type is within the noi
 comes from the larger counts) and by a few per cent at the large ones. Up to 20 alternatives past
 the type, the slope reads 206 to 246 ns and the intercept below zero: the cost per alternative grows
 a little between 10 and 20 (1.5 to 1.8 µs at 10, 4.2 to 5.0 µs at 20, in every run), not explained
-yet. These figures replace an earlier measurement made outside this repository (about 30 ns an
+yet, and left so (2026-12-03): it doesn't matter at today's 0 alternatives. These figures replace an earlier measurement made outside this repository (about 30 ns an
 alternative, and 385 ns for a descendant selector at a depth of 20 against 27): that one didn't
 tell an alternative stopped by its type from one past it, and the descendant figure falls between
 an ancestor by type's and an ancestor by class's.

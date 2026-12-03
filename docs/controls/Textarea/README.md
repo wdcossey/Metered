@@ -35,7 +35,7 @@ examples (`documentation-site/pages/components/textarea.mdx`, `components/yard/c
 behaviour, #110); the clear icon, Escape, the states, the parts' guards and the overrides are
 BaseInput's, unchanged. Its root is Input's: a `RadioMark`, `overflow: hidden`, its content clipped to its padding box
 with the radius less the border (`PaddingBoxClip`, #220); an app's override of `Root` targets `RadioMark` (an override
-written for the `Border` it was before #220 no longer applies).
+written for the `Border` it was before #220 no longer applies; kept 2026-12-03).
 
 ## API
 

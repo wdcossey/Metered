@@ -101,7 +101,7 @@ the selection, a mouse press focuses before it places the caret), its frames 16 
 
 ## Known differences
 
-1. **react-input-mask's props are the masked input's own properties.** Base Web passes `formatChars`, `alwaysShowMask`
+1. **react-input-mask's props are the masked input's own properties** (kept 2026-12-03). Base Web passes `formatChars`, `alwaysShowMask`
    and `beforeMaskedValueChange` through `overrides.Input.props`; an Avalonia override is a theme for a part (ADR 0001),
    so they are `FormatChars`, `AlwaysShowMask` and `BeforeMaskedValueChange`, beside `Mask` and `MaskChar`.
 2. **An `Input` override restyles the field and keeps the mask.** In Base Web an `Input` override's `component`
@@ -109,7 +109,7 @@ the selection, a mouse press focuses before it places the caret), its frames 16 
 3. **No `:-webkit-autofill`.** react-input-mask reads a browser's autofill from that pseudoclass or from a change the
    selection couldn't make; Avalonia has no autofill, so only the second test is kept (a change while it hasn't focus,
    or one that moved the caret to the end where the selection before couldn't).
-4. **The selection before an edit is saved a frame after it changes**, where react-input-mask's loop saves it every
+4. **The selection before an edit is saved a frame after it changes** (kept 2026-12-03), where react-input-mask's loop saves it every
    frame while it has focus. It is the same selection whenever an edit comes a frame or more after the last change, as a
    person's do; a selection set and an edit in the same frame (Android's backend does so) read as react-input-mask's
    loop would have read them, the selection before the frame.

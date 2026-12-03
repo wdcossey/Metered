@@ -217,10 +217,11 @@ A walk from the top reads them as it goes; a hit test (`ElementProviderFromPoint
 control first finds no way up to the window.
 
 **Metered's work round.** For a control shown again (#206), `AutomationShownAgain`: a class handler on `IsVisible` for
-every control, added as Metered.Controls loads (a module initializer: once any Metered control or `BaseTheme` is used),
+every control, added as Metered.Controls loads (a module initializer: once any Metered control or `BaseTheme` is used;
+kept 2026-12-03),
 has the visual parent's peer read its children again once a control with a peer is shown, in the same call as the
 change, so its parents reach the window before anything walks the tree, and before a focus given to it next raises UI
-Automation's focus event. It covers an app's own controls as well as Metered's parts. The class handler can't read them
+Automation's focus event. It covers an app's own controls as well as Metered's parts (kept 2026-12-03). The class handler can't read them
 itself: a property's class handlers run before an object's own `PropertyChanged`, where the control's peer marks its
 parent's children out of date, so a reading there gives back the list read while it was hidden. It waits instead for the
 parent's peer's `ChildrenChanged`, which that marking raises, and reads them there; a job posted at `Send` reads them
@@ -261,12 +262,17 @@ window and back would snap the page back the same way.
 **Metered's work round** (#214). While the popover hides a body that holds the focus, it handles the `GettingFocus` that
 move raises and redirects it to nothing (`FocusChangingEventArgs.TrySetNewFocusedElement(null)`; the move is
 cancellable). Then it clears the element the window's scope remembers, `FocusManager`'s private attached
-`FocusedElement`, found by its public registration (`AvaloniaPropertyRegistry.GetRegisteredAttached`), so the window's
+`FocusedElement`, found by its public registration (`AvaloniaPropertyRegistry.GetRegisteredAttached`; reaching it so
+kept 2026-12-03), so the window's
 activation focuses nothing either, as a browser's window gives the focus back to its document's focused area, then the
 body. It gives the scope that element back as the body is shown or the opening ends, unless the scope has had another
 since, as the popup's closing gives the focus back to it (`Focus(null)` again, as its host leaves the tree). The focus is then on nothing, as a browser's, and the popover gives it back as it shows the body, if nothing has
 it. Tested headless by `PopoverOutOfViewTests`, by mouse and by touch, with the window activated again while hidden,
-and the popover closed after it is shown again (the focus back on the anchor).
+and the popover closed after it is shown again (the focus back on the anchor). Left as it is (kept 2026-12-03): the work
+round acts only when the focused element is inside the body as it hides, so a body hidden while its window is inactive
+(another window has the keyboard focus) is not covered, and the window's activation later focuses the anchor and the
+page snaps back; covering it would mean reading the popup host's remembered element, more of `FocusManager`'s private
+state.
 
 **Look again** when Avalonia is upgraded: a `FocusManager` that leaves the focus on nothing when a focused control is
 hidden, one whose redirect no longer reaches the change, or one that renames or drops the scope's private
