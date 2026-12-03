@@ -101,7 +101,12 @@ def make(upstream: bytes) -> tuple[bytes, str]:
     out = io.BytesIO()
     font.save(out)
     data = out.getvalue()
-    record = {
+    return data, json.dumps(record(data), indent=2) + "\n"
+
+
+def record(data: bytes) -> dict:
+    """What source.json says of the font made of `data`: the release, how it was made, the font's hash."""
+    return {
         "comment": "Written by tools/fonts/flags.py: never edit it by hand. What the font was made from, and its hash.",
         "upstream": UPSTREAM,
         "made": {
@@ -113,7 +118,6 @@ def make(upstream: bytes) -> tuple[bytes, str]:
         },
         "font": {"file": FONT, "sha256": sha256(data), "bytes": len(data)},
     }
-    return data, json.dumps(record, indent=2) + "\n"
 
 
 def verify(font) -> None:
@@ -146,7 +150,7 @@ def verify(font) -> None:
 
 def download() -> bytes:
     """The release's file, read into memory: nothing is left on disk."""
-    with urllib.request.urlopen(UPSTREAM["url"]) as response:
+    with urllib.request.urlopen(UPSTREAM["url"], timeout=120) as response:
         return response.read()
 
 
@@ -163,10 +167,12 @@ def main() -> None:
 
     font_path, record_path = OUT_DIR / FONT, OUT_DIR / RECORD
     if args.check:
-        record = json.loads(record_path.read_text(encoding="utf-8"))
+        recorded = record_path.read_text(encoding="utf-8")
         committed = font_path.read_bytes()
-        if sha256(committed) != record["font"]["sha256"] or len(committed) != record["font"]["bytes"]:
-            sys.exit(f"fonts/TwemojiFlags/{FONT} is not the font {RECORD} records")
+        # The whole record, as this script would write it of the committed font: its hash, and the release, tool and
+        # names the script now says, so a change to them without the font made again fails here too.
+        if recorded != json.dumps(record(committed), indent=2) + "\n":
+            sys.exit(f"fonts/TwemojiFlags/{FONT} and {RECORD} are not what this script records: make the font again")
         upstream_bytes = source()
         if upstream_bytes is None:
             print(f"{FONT} is the font {RECORD} records (not made again: give --source or --download)")

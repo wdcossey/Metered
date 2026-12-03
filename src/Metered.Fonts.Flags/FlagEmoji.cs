@@ -46,8 +46,8 @@ public static class FlagEmoji
 
     /// <summary>
     /// <paramref name="options"/> with the fallback put first, as new options, the app's left as they were: its default
-    /// family and its mappings kept, and its own fallbacks after the flags'. Off (<paramref name="where"/>), the same
-    /// values with nothing added. Combines with Metered.Fonts: <c>WithMeteredFonts(FlagEmoji.With())</c>.
+    /// family and its mappings kept, and its own fallbacks after the flags'. Off (<paramref name="where"/>), or with the
+    /// flags' fallback already in them, the same values with nothing added. Combines with Metered.Fonts: <c>WithMeteredFonts(FlagEmoji.With())</c>.
     /// </summary>
     /// <remarks>
     /// Avalonia takes fallbacks only from <see cref="FontManagerOptions"/>, and keeps only the last options an
@@ -62,8 +62,14 @@ public static class FlagEmoji
         {
             DefaultFamilyName = options?.DefaultFamilyName,
             FontFamilyMappings = options?.FontFamilyMappings,
-            FontFallbacks = on ? [.. Fallbacks, .. options?.FontFallbacks ?? []] : options?.FontFallbacks,
+            FontFallbacks = on && !HasFlagFallback(options?.FontFallbacks)
+                ? [.. Fallbacks, .. options?.FontFallbacks ?? []]
+                : options?.FontFallbacks,
         };
+
+    /// <summary>Whether <paramref name="fallbacks"/> already hold the flags' (options passed through <see cref="With(FontManagerOptions?, FlagEmojiWhere)"/> twice).</summary>
+    private static bool HasFlagFallback(IReadOnlyList<FontFallback>? fallbacks) =>
+        fallbacks?.Any(f => f.FontFamily == new FontFamily(Family) && f.UnicodeRange == Range) == true;
 
     internal static bool IsOn(FlagEmojiWhere where, bool platformHasFlags) => where switch
     {

@@ -243,6 +243,19 @@ public class FlagEmojiTests
         Assert.Null(FlagEmoji.With(where: FlagEmojiWhere.Nowhere).FontFallbacks);
     }
 
+    // Options that already went through it keep one flags' fallback: WithFlagEmoji(FlagEmoji.With(options)) adds none.
+    [Fact]
+    public void Twice_through_it_the_flags_are_there_once()
+    {
+        var own = new FontFallback { FontFamily = new FontFamily("Arial") };
+        var once = FlagEmoji.With(new FontManagerOptions { FontFallbacks = [own] }, FlagEmojiWhere.Everywhere);
+        var twice = FlagEmoji.With(once, FlagEmojiWhere.Everywhere);
+
+        Assert.Same(once.FontFallbacks, twice.FontFallbacks);
+        Assert.Equal(2, twice.FontFallbacks!.Count);
+        Assert.Same(own, twice.FontFallbacks[1]);
+    }
+
     // With Metered.Fonts: its mapping copy keeps the flags' fallback, and the flags keep its mappings, whichever goes
     // inside the other.
     [Fact]

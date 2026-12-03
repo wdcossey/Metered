@@ -35,6 +35,9 @@ emoji font's flags). Off on Android, iOS and macOS, whose own emoji fonts draw f
 there draws them. `FlagEmojiWhere.Everywhere` draws Twemoji's flags on every platform; `FlagEmojiWhere.Nowhere` turns
 it off. `FlagEmoji.IsOn()` says whether it is on here.
 
+In bold or italic text Avalonia draws the flag as its synthesised bold or oblique (the font has one face), as it does
+any font with one face, the platform's emoji font too: a slightly heavier or slanted flag.
+
 Only the regional indicators fall back to it: the rest of a text, its other emoji, and the subdivision flags (England,
 Scotland, Wales: a black flag and tag letters) are the platform's.
 
