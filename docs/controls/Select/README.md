@@ -234,9 +234,10 @@ functions for every combination of states. 196 tests:
 13. **The autosize input starts at the text's width** (forced, and invisible): Base Web's `AutosizeInput` is 5 px until it
     has measured its sizer once mounted; here it is measured before it is drawn.
 14. **On a phone and in a real window** (not yet): tested headless only (#133).
-15. **A `StatefulMenu` override's props** (#227, built as Base Web's; what is left, not yet): dropdown.js's own props, the
-    options' `ListItem` and the menu's overrides are given as Base Web spreads and merges them (see Parts). Left: its
-    `items` and `onItemSelect` (the select's options and its own handler stay; an event isn't a setter); all of it is read
-    when the dropdown opens and when the select's `Overrides` change, not as a nested collection changes; an `Option`
-    override's nested overrides given by a resource or a binding are not merged (only the collection itself is); and
-    `keyboardControlNode` is given by a binding, as a control can't be a setter's value.
+15. **A `StatefulMenu` override's props** (#227, built as Base Web's; two choices kept 2026-12-03, second decisions page
+    of 2026-12-03; the rest not yet): dropdown.js's own props, the options' `ListItem` and the menu's overrides are given
+    as Base Web spreads and merges them (see Parts). Kept: its `items` and `onItemSelect` are ignored (the select's
+    options and its own handler stay; an event isn't a setter), and `keyboardControlNode` is given by a binding, as a
+    control can't be a setter's value. Not yet: all of it is read when the dropdown opens and when the select's
+    `Overrides` change, not as a nested collection changes; and an `Option` override's nested overrides given by a
+    resource or a binding are not merged (only the collection itself is).
