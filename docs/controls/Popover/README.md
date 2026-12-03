@@ -297,8 +297,8 @@ entrance's transition and the hover body's pointer as Base Web's.
    on a focusable one opened it, and the page's scroll viewer would bring that into view, snapping the page back: the
    popover sends that move to nothing, and has the window forget that element while hidden, which its activation would
    focus too, giving it back as the body is shown or the opening ends, so closing still gives the focus to the anchor,
-   #214, docs/avalonia-issues.md §8) and gets it back as it is shown, unless the
-   focus has gone elsewhere meanwhile; a
+   #214, docs/avalonia-issues.md §8) and gets it back as it is shown, even after a tap on empty page while hidden, which
+   leaves the focus on nothing (kept 2026-12-03), unless the focus has gone to another element meanwhile; a
    Select's keys still drive its hidden dropdown, as the select keeps the focus, and is placed again as it is shown, as soon as any of the anchor is in view, where
    popper.js puts it then. "Wholly out" is popper.js 1.16.1's own `hide` modifier (`dist/popper.js`, `function hide`): the
    reference's rectangle against `preventOverflow`'s boundaries, which are the anchor's scroll parent's own box when it
