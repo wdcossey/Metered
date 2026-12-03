@@ -10,10 +10,10 @@
   `6d90152ee0d29e82fe2a87793af5aa4b7ad13e6538360889e141e81ed299ee8e`). Its licence file is `LICENSE-twemoji-colr.txt`,
   beside this file.
 
-**Changed from the original, by Metered:** subset with fontTools 4.69.1 to the regional indicator symbols U+1F1E6 to
-U+1F1FF and the 258 flags their pairs make, every other glyph removed; the family renamed from "Twemoji Mozilla" to
-"Metered Twemoji Flags", its name table rewritten with this credit, and its glyph names dropped. The flags' drawings
-are unchanged. `tools/fonts/flags.py` makes it from the release's file, and `source.json` records both hashes.
+**Changed from the original, by Metered:** subset, as fontTools 4.69.1 subsets it, to the regional indicator symbols
+U+1F1E6 to U+1F1FF and the 258 flags their pairs make, every other glyph removed; the family renamed from "Twemoji
+Mozilla" to "Metered Twemoji Flags", its name table rewritten with this credit, and its glyph names dropped. The flags'
+drawings are unchanged. `tools/fonts/flags.cs` makes it from the release's file, and `source.json` records both hashes.
 
 Neither Twitter nor Mozilla endorses Metered or any app that uses this font.
 

@@ -2,8 +2,10 @@
 
 Status: **decided 2026-12-03, built** (#236): `Metered.Fonts.Flags` (`src/Metered.Fonts.Flags/`), Twemoji Mozilla
 0.7.0's flags as COLRv0, the regional indicators only, on only where the platform lacks flags, and the sample turns it
-on. Built as recommended below, but the subset is made by `tools/fonts/flags.py` with fontTools (not a Node tool: the
-HarfBuzz subsetter npm ships, harfbuzzjs 1.6.4, drops the `COLR` and `CPAL` tables) and the family is named
+on. Built as recommended below, but the subset was made by `tools/fonts/flags.py` with fontTools (not a Node tool: the
+HarfBuzz subsetter npm ships, harfbuzzjs 1.6.4, drops the `COLR` and `CPAL` tables; since #249 it is made by
+`tools/fonts/flags.cs`, a .NET file-based app that ports fontTools 4.69.1's subset of this font and makes the same
+bytes) and the family is named
 "Metered Twemoji Flags". Its tests run on CI's Linux runner only, so the Windows column below is still read from Skia's
 source, not run (a Windows test job is a CI change, not made). Not published: publishing to NuGet is a separate
 go-ahead. The measurements below were made

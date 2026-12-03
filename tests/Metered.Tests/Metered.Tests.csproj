@@ -34,7 +34,7 @@
     <EmbeddedResource Include="Reference/*.oracle.json" LogicalName="Metered.Tests.Reference.%(Filename)%(Extension)" />
   </ItemGroup>
 
-  <!-- What tools/fonts/flags.py recorded of the flags' font, which FlagEmojiTests holds the packed font to. -->
+  <!-- What tools/fonts/flags.cs recorded of the flags' font, which FlagEmojiTests holds the packed font to. -->
   <ItemGroup>
     <EmbeddedResource Include="..\..\fonts\TwemojiFlags\source.json" LogicalName="Metered.Tests.TwemojiFlags.source.json" />
   </ItemGroup>

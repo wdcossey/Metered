@@ -18,7 +18,7 @@
     <PackageReference Include="Avalonia" />
   </ItemGroup>
 
-  <!-- The font, from fonts/, the one copy in the repository (tools/fonts/flags.py makes it): avares://Metered.Fonts.Flags/Assets. -->
+  <!-- The font, from fonts/, the one copy in the repository (tools/fonts/flags.cs makes it): avares://Metered.Fonts.Flags/Assets. -->
   <ItemGroup>
     <AvaloniaResource Include="..\..\fonts\TwemojiFlags\MeteredTwemojiFlags.ttf" Link="Assets\MeteredTwemojiFlags.ttf" />
   </ItemGroup>

@@ -23,7 +23,7 @@ namespace Metered.Tests.Typography;
 /// </summary>
 public class FlagEmojiTests
 {
-    /// <summary>What the font's name table calls its family (<c>tools/fonts/flags.py</c>'s <c>FAMILY</c>).</summary>
+    /// <summary>What the font's name table calls its family (<c>tools/fonts/flags.cs</c>'s <c>Family</c>).</summary>
     private const string FamilyName = "Metered Twemoji Flags";
 
     // South Africa and the United Kingdom, each two regional indicators; England, the black flag and tag letters.
@@ -309,7 +309,7 @@ public class FlagEmojiTests
 
     // ---- The package ----
 
-    // Its one asset is the font, the bytes tools/fonts/flags.py made and fonts/TwemojiFlags/source.json records.
+    // Its one asset is the font, the bytes tools/fonts/flags.cs makes and fonts/TwemojiFlags/source.json records.
     [AvaloniaFact]
     public void The_package_carries_the_one_font_source_json_records()
     {

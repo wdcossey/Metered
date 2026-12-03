@@ -1,5 +1,5 @@
 {
-  "comment": "Written by tools/fonts/flags.py: never edit it by hand. What the font was made from, and its hash.",
+  "comment": "Written by tools/fonts/flags.cs: never edit it by hand. What the font was made from, and its hash.",
   "upstream": {
     "name": "Twemoji Mozilla 0.7.0",
     "url": "https://github.com/mozilla/twemoji-colr/releases/download/v0.7.0/Twemoji.Mozilla.ttf",
@@ -7,8 +7,8 @@
     "bytes": 1474284
   },
   "made": {
-    "tool": "tools/fonts/flags.py",
-    "subsetter": "fontTools 4.69.1",
+    "tool": "tools/fonts/flags.cs",
+    "subsetter": "fontTools 4.69.1's subset, ported (tools/fonts/flags.cs)",
     "codepoints": "U+1F1E6-1F1FF",
     "layoutFeatures": "all",
     "family": "Metered Twemoji Flags"

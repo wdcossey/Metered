@@ -44,7 +44,7 @@ Done since the pilot (2026-11-16):
 - [x] The fonts shipped (#9): `Metered.Fonts`, a package of its own after Avalonia.Fonts.Inter,
       with `WithMeteredFonts()` for the mapping; the tests and the sample use it. Not published
 - [x] Flag emoji where the platform has none (#236, `docs/proposals/flag-emoji.md`): `Metered.Fonts.Flags`, Twemoji
-      Mozilla 0.7.0's flags as COLRv0, subset to the regional indicators by `tools/fonts/flags.py`, a font fallback on
+      Mozilla 0.7.0's flags as COLRv0, subset to the regional indicators by `tools/fonts/flags.cs`, a font fallback on
       by default only where the platform has no flags (Windows, Linux, FreeBSD, the browser), `FlagEmoji.With()` and
       `WithFlagEmoji()`; the sample turns it on. Not published; not yet run on Windows (CI's tests are Linux's)
 - [x] The sample as a library (#7): a shell that lists a page per control and
