@@ -7,6 +7,10 @@
 // indicators from Metered.Fonts.Flags' font (fonts/TwemojiFlags), as @font-face rules, so the primary font and the
 // flag's glyphs are the ones Metered draws with.
 //
+// Then the same with a taller emoji font: the flags' font with a larger ascent and descent than the primary font's
+// (`tall`), as another platform's emoji font may have; CSS's line reads the primary font alone, so the flag sits where it
+// did.
+//
 // For each, in CSS pixels from the ValueContainer's (or the option's) top left: the boxes, the flag's baseline (a zero-size
 // inline block's top at its end, from the flag's top), and the rows its glyph inks, read from a screenshot at a device scale of 4 over the flag's
 // width (a pixel that isn't grey, or is dark), once as drawn (`visible`) and once with every box's overflow visible
@@ -38,15 +42,53 @@ const outFile = path.join(__dirname, 'phone-input-flag.g.json');
 const write = process.argv.includes('--write');
 const FONTS = { primary: 'fonts/InstrumentSans/InstrumentSans-Regular.ttf', flags: 'fonts/TwemojiFlags/MeteredTwemojiFlags.ttf' };
 const SCALE = 4;
+// The tall font's ascent and descent, in ems: each larger than Instrument Sans's (0.97 and 0.25).
+const TALL = { ascent: 1.1, descent: 0.35 };
 
 const read = (f) => fs.readFileSync(path.join(root, f));
 const sha256 = (f) => crypto.createHash('sha256').update(read(f)).digest('hex');
 
 /**
+ * The flags' font with its vertical metrics set to an ascent and a descent in ems (hhea's, and OS/2's typographic and
+ * Windows ones), its table checksums and head's checkSumAdjustment made again: an emoji font whose glyphs sit as the
+ * flags' do but whose ascent and descent are larger than the primary font's, as another platform's emoji font may have, which
+ * Avalonia's line takes and CSS's doesn't. PhoneInputFlagTests makes the same font the same way.
+ */
+function tall(bytes, ascent, descent) {
+  const b = Buffer.from(bytes);
+  const tables = {};
+  const count = b.readUInt16BE(4);
+  for (let i = 0; i < count; i++) {
+    const at = 12 + 16 * i;
+    tables[b.toString('latin1', at, at + 4)] = { entry: at, offset: b.readUInt32BE(at + 8), length: b.readUInt32BE(at + 12) };
+  }
+  const upm = b.readUInt16BE(tables.head.offset + 18);
+  const a = Math.round(ascent * upm), d = Math.round(descent * upm);
+  b.writeInt16BE(a, tables.hhea.offset + 4);
+  b.writeInt16BE(-d, tables.hhea.offset + 6);
+  b.writeInt16BE(a, tables['OS/2'].offset + 68);
+  b.writeInt16BE(-d, tables['OS/2'].offset + 70);
+  b.writeUInt16BE(a, tables['OS/2'].offset + 74);
+  b.writeUInt16BE(d, tables['OS/2'].offset + 76);
+  const sum = (from, length) => {
+    let s = 0;
+    for (let i = 0; i < length; i += 4) {
+      const word = [0, 1, 2, 3].reduce((w, k) => (w * 256) + (from + i + k < from + length ? b[from + i + k] : 0), 0);
+      s = (s + word) >>> 0;
+    }
+    return s;
+  };
+  b.writeUInt32BE(0, tables.head.offset + 8);
+  for (const t of Object.values(tables)) b.writeUInt32BE(sum(t.offset, t.length), t.entry + 4);
+  b.writeUInt32BE((0xB1B0AFBA - sum(0, b.length)) >>> 0, tables.head.offset + 8);
+  return b;
+}
+
+/**
  * Base Web's PhoneInput at a size with a country, its ValueContainer and SingleValue marked by their overrides' props, the
  * flag by its own; with the dropdown, the select's popover's content rendered after it, as the popover renders it once open.
  */
-function markup(size, iso, dropdown) {
+function markup(size, iso, dropdown, flags) {
   const engine = new Server();
   const error = console.error;
   console.error = () => {}; // React's warnings about Base Web's defaultProps and keys aren't the case's.
@@ -62,9 +104,9 @@ function markup(size, iso, dropdown) {
     };
     const html = renderToStaticMarkup(React.createElement(Provider, { value: engine }, React.createElement(ThemeProvider, { theme: LightTheme },
       React.createElement(PhoneInput, { size, country: COUNTRIES[iso], text: '', onTextChange() {}, onCountryChange() {}, overrides }))));
-    const face = (file, extra = '') => `@font-face { font-family: UberMoveText; src: url(data:font/ttf;base64,${read(file).toString('base64')});${extra} }`;
+    const face = (bytes, extra = '') => `@font-face { font-family: UberMoveText; src: url(data:font/ttf;base64,${bytes.toString('base64')});${extra} }`;
     return '<!DOCTYPE html><html><head><style>' +
-      face(FONTS.primary) + face(FONTS.flags, ' unicode-range: U+1F1E6-1F1FF;') +
+      face(read(FONTS.primary)) + face(flags, ' unicode-range: U+1F1E6-1F1FF;') +
       `${engine.getCss()}</style></head><body style="margin:40px;background:#fff">${html}</body></html>`;
   } finally {
     console.error = error;
@@ -143,22 +185,30 @@ async function main() {
     fonts: Object.fromEntries(Object.entries(FONTS).map(([k, f]) => [k, { file: f, sha256: sha256(f) }])),
     scale: SCALE,
     country: 'US',
-    value: {},
-    option: null,
   };
   try {
     const page = await browser.newPage({ deviceScaleFactor: SCALE, viewport: { width: 600, height: 400 } });
     const load = async (html) => {
       await page.setContent(html);
-      await page.evaluate(() => document.fonts.ready);
+      // Both faces loaded and used, or the flag would be drawn in whatever emoji font the machine has.
+      const faces = await page.evaluate(async () => {
+        await document.fonts.ready;
+        return [...document.fonts].map((f) => `${f.unicodeRange} ${f.status}`);
+      });
+      if (faces.length !== 2 || faces.some((f) => !f.endsWith(' loaded'))) throw new Error('a font face didn\'t load: ' + faces.join(', '));
     };
-    for (const size of Object.values(SIZE)) {
-      await load(markup(size, out.country, false));
-      out.value[size] = await measure(page, '#single-value [data-iso]', 'value-container');
-    }
-    // The dropdown's first option, Afghanistan, with it as the country so it is the row in view; its flag has no $size.
-    await load(markup(SIZE.default, 'AF', true));
-    out.option = { iso: 'AF', ...(await measure(page, '#dropdown [data-iso="AF"]', 'li')) };
+    const measureAll = async (flags) => {
+      const value = {};
+      for (const size of Object.values(SIZE)) {
+        await load(markup(size, out.country, false, flags));
+        value[size] = await measure(page, '#single-value [data-iso]', 'value-container');
+      }
+      // The dropdown's first option, Afghanistan, with it as the country so it is the row in view; its flag has no $size.
+      await load(markup(SIZE.default, 'AF', true, flags));
+      return { value, option: { iso: 'AF', ...(await measure(page, '#dropdown [data-iso="AF"]', 'li')) } };
+    };
+    Object.assign(out, await measureAll(read(FONTS.flags)));
+    out.tall = { ...TALL, ...(await measureAll(tall(read(FONTS.flags), TALL.ascent, TALL.descent))) };
   } finally {
     await browser.close();
   }

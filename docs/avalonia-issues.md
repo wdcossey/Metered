@@ -304,3 +304,32 @@ border, is the one exception, as the clamp makes it CSS's. The guard reads the X
 
 **Look again** when Avalonia is upgraded: a `Border` that draws CSS's corners would let parts stay `Border`s; the
 tests and the guard keep holding either way.
+
+## 10. A line shorter than its font hangs its text below it (#245)
+
+**Seen** in PhoneInput's preview pictures (#245): the selected country's emoji flag in the country picker was cut off, its
+foot missing at the default and large sizes and its top pushed down at every size.
+
+**Why.** Read in the 12.1.4 source (`TextLineImpl.CreateLineMetrics`). Where a `TextBlock`'s `LineHeight` is larger than
+the line's natural height (its fonts' ascent, descent and line gap), the extra is split above and below, as CSS's
+half-leading; where it is smaller, the line is clamped with its baseline at the ascent (`baseline = -ascent`), so the
+glyphs keep their top and hang below the line, and a `TextBlock` clips to its bounds (`ClipToBounds` is true by default
+for it). CSS splits a shorter line the same way, with a negative half-leading (CSS 2.2 §10.8.1), from the primary font's
+ascent and descent alone; Chromium 141 rounds each to a whole pixel and floors the half above (`font_metrics.cc`,
+`line_utils.cc`'s `CalculateLeadingSpace`). Avalonia's ascent and descent are also the largest of every run's font, a
+fallback's (an emoji's) among them, where CSS's are the primary font's. Base Web's flag is a 32 px emoji on a 24 px line
+(20, 24, 32 and 40 px on 20, 20, 24 and 28 by size; a dropdown option's 32 on 20): measured in headless Chromium with
+Metered's fonts (`tools/reference/phone-input-flag.js`), the default flag's glyph sat 8 px lower in Metered, its bottom
+7 px cut, and the large one's 10.75 px lower.
+
+**Metered's work round.** `CssLineTextBlock` (internal), the flag container's text: draws its first line's baseline
+where Chromium puts it (the primary font's rounded ascent and descent, the half-leading floored), whatever fonts the
+line holds, and doesn't clip to its bounds, as CSS's inline content overflows its line; the box round it clips, if it
+is an `overflow: hidden` box (the select's SingleValue). `PhoneInputFlagTests` checks the boxes, the baseline and the rows
+the glyph inks, as drawn and unclipped, against Chromium's at every size and in a dropdown option, with the flags' font
+and with one whose ascent and descent are larger than the primary font's. Other text keeps Avalonia's lines. A few of Base Web's
+type tokens are shorter than their font too (Instrument Sans and Figtree are 1.22 em tall: `font250`/`LabelSmall`, 14 px on
+16, and the display sizes from `font950` up): their text is clamped the same way, by a pixel or less, not measured yet.
+
+**Look again** when Avalonia is upgraded: a line that centres a shorter line height as CSS does would let the flag be a
+`TextBlock` again; the tests keep holding either way.

@@ -14,6 +14,8 @@
 //   given: which parts render, in what order, their text, ARIA and every declaration are Base Web's, with nothing
 //   decided here.
 // - The countries are phone-input/constants.js's COUNTRIES, in order; the flags, the ISO codes phone-input/flags exports.
+// - Where a browser draws the flag emoji (flagLayout): phone-input-flag.js's measurement in headless Chromium,
+//   phone-input-flag.g.json, checked against the fonts it was made with.
 'use strict';
 
 const fs = require('fs');
@@ -302,7 +304,7 @@ function flagLayout() {
     if (now !== sha256) throw new Error(`phone-input-flag.g.json is stale (${font} changed): run node tools/reference/phone-input-flag.js --write`);
   }
   if (g.baseui !== require('baseui/package.json').version) throw new Error('phone-input-flag.g.json is stale (baseui changed): run node tools/reference/phone-input-flag.js --write');
-  return { chromium: g.chromium, country: g.country, value: g.value, option: g.option };
+  return { chromium: g.chromium, country: g.country, value: g.value, option: g.option, tall: g.tall };
 }
 
 function oracle(version) {
