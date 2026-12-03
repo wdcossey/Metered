@@ -13,17 +13,18 @@ namespace Metered.Controls;
 /// UI Automation's control view shows (#184), where a plain presenter's live setting was on an element the view passes over.
 /// A text message: the text block the presenter makes from it is the live region, given the part's live setting at the
 /// template's priority, and the presenter passes it over as before. A control as the message: the presenter's own peer is
-/// the live region round it (<see cref="MenuEmptyStateAutomationPeer"/>).
+/// the live region round it (<see cref="MenuEmptyStateAutomationPeer"/>). The part's live setting, menu.js's
+/// <c>aria-live="polite"</c>, is its own default, the lowest of Avalonia's priorities, so an <c>EmptyState</c> override's
+/// theme replaces it, as an override's props replace menu.js's (#210); a theme that sets none (a component override's)
+/// leaves it polite, as menu.js gives a component override the prop too.
 /// </summary>
 public class MenuEmptyState : ContentPresenter
 {
     private IDisposable? _live;
 
-    public MenuEmptyState()
-    {
-        // aria-live="polite": said when it changes.
-        AutomationProperties.SetLiveSetting(this, AutomationLiveSetting.Polite);
-    }
+    // aria-live="polite": a default, which any theme replaces. Not a local value, which would outrank an override's theme.
+    static MenuEmptyState() =>
+        AutomationProperties.LiveSettingProperty.OverrideDefaultValue<MenuEmptyState>(AutomationLiveSetting.Polite);
 
     /// <summary>The text block the presenter made from its content, when its content is no control: the message's text.</summary>
     internal TextBlock? MadeText => Content is not Control && Child is TextBlock text ? text : null;

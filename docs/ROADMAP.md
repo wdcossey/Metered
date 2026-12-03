@@ -145,7 +145,8 @@ tooltip, popover, menu, select), then the small new ones, then the overlays and 
       override, nested menus in a Popover (`NestedMenus`), its parts and overrides (`docs/controls/Menu/`). On the Pixel
       and in a real window: #126. Then (#132): the focus a pointer gives the list scrolls no page round it (headless; the
       phone to check); (#184) the empty state's polite live region an element UI Automation's control view shows, in
-      Select's dropdown too (headless; Narrator and TalkBack to hear it)
+      Select's dropdown too (headless; Narrator and TalkBack to hear it); (#210) its live setting a default, which an
+      `EmptyState` override replaces, in Select's dropdown through a `StatefulMenu` override
 - [x] Select (#97): Base Web's `baseui/select` (no v2), `Select` and `StatefulSelect` in one, its dropdown Metered's Popover
       round Metered's Menu: single and multi, searchable and creatable, clearable, its tags (`SelectTag`, the part of Base
       Web's Tag it uses), sizes, error and positive, loading, the search type, grouped options, its state through
