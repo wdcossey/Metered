@@ -193,6 +193,33 @@ public class SelectMenuPropsTests
         Assert.IsType<SelectOptionContent>(item.Content);
     }
 
+    // An override given while the dropdown is open: Base Web renders the menu again with its props spread over dropdown.js's.
+    [AvaloniaFact]
+    public void An_overrides_props_given_while_open_win_over_the_dropdowns_own()
+    {
+        var c = SelectOracle.Data.MenuProps.Single(x => x.Name == "noResultsMsg");
+        var options = SelectOracle.Options(null, c.OptionsGiven);
+        var select = new Select { Options = options, NoResultsMsg = c.NoResultsMsg };
+        var (scene, _) = SelectKit.Page(select);
+        using var _s = scene;
+        select.SetDropdownOpen(true);
+        scene.Pump();
+        var menu = select.DropdownMenu!;
+        Assert.Equal(c.NoResultsMsg, menu.NoResultsMsg as string);
+        select.Overrides =
+        [
+            new Override
+            {
+                Part = Select.StatefulMenuPart,
+                Props = new ControlTheme(typeof(Menu)) { Setters = { new Setter(Menu.NoResultsMsgProperty, c.Props.GetProperty("noResultsMsg").GetString()) } },
+            },
+        ];
+        scene.Pump();
+        Assert.Same(menu, select.DropdownMenu);
+        Assert.Equal(c.Menu.NoResultsMsg, menu.NoResultsMsg as string);
+        Assert.Equal(c.EmptyState, menu.Elements(Menu.EmptyStatePart).Cast<ContentPresenter>().Single().Content as string);
+    }
+
     private static ControlTheme ItemStyle(SelectItemStyle? style)
     {
         var theme = new ControlTheme(typeof(ContentPresenter));
