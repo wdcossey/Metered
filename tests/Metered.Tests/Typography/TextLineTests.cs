@@ -78,12 +78,23 @@ public class TextLineTests
     /// </summary>
     internal static (double Top, double Bottom, double Foot) Inked(Scene scene, TextBlock text, Visual frame)
     {
-        WriteableBitmap drawn = scene.Capture();
+        // Each capture the whole window drawn afresh: a redraw of the text's region alone draws the antialiased edges of what
+        // is round it over themselves (ProgressBarRounded's track), which would read as ink.
+        WriteableBitmap Whole()
+        {
+            var background = scene.Window.Background;
+            scene.Window.Background = new SolidColorBrush(background is ISolidColorBrush b ? b.Color : default);
+            scene.Pump();
+            scene.Window.Background = background;
+            return scene.Capture();
+        }
+
+        WriteableBitmap drawn = Whole();
         // Over whatever foreground it has, at animation priority, and let go after: its own value kept.
         WriteableBitmap blank;
         using (text.SetValue(TextBlock.ForegroundProperty, Brushes.Transparent, BindingPriority.Animation))
         {
-            blank = scene.Capture();
+            blank = Whole();
         }
 
         var at = text.TranslatePoint(default, scene.Window)!.Value;
@@ -282,6 +293,14 @@ public class TextLineTests
                     GetProgressLabel = (_, _, _) => Sample,
                 };
                 return (c, () => Named<Control>(c, ProgressBar.LabelPart));
+            }
+            case "progressBarRounded":
+            {
+                // Its text is the percentage, set as its template is applied; the sample in its place, as the oracle's own
+                // styled component is given it.
+                var c = new ProgressBarRounded { Progress = 0.5, Animate = false, Size = Enum.Parse<ProgressBarSize>(size!, ignoreCase: true) };
+                c.TemplateApplied += (_, _) => ((TextBlock)Named<Control>(c, ProgressBarRounded.TextPart)).Text = Sample;
+                return (c, () => Named<Control>(c, ProgressBarRounded.TextPart));
             }
             case "menuOptgroupHeader":
             {

@@ -48,7 +48,7 @@ const { Badge, HIERARCHY: BADGE_HIERARCHY } = require('baseui/badge');
 const { Button, SIZE: BUTTON_SIZE } = require('baseui/button');
 const { Tabs, Tab } = require('baseui/tabs-motion');
 const { Radio } = require('baseui/radio-v2');
-const { ProgressBar, SIZE: PROGRESS_SIZE } = require('baseui/progress-bar');
+const { ProgressBar, ProgressBarRounded, StyledProgressBarRoundedText, SIZE: PROGRESS_SIZE } = require('baseui/progress-bar');
 const { StatefulMenu } = require('baseui/menu');
 const { Tag, SIZE: TAG_SIZE } = require('baseui/tag');
 const { Select } = require('baseui/select');
@@ -124,6 +124,15 @@ function controlCases() {
   for (const size of Object.values(PROGRESS_SIZE)) {
     add(`progressBar.${size}`, progressToken[size], React.createElement(ProgressBar, {
       value: 50, size, showLabel: true, getProgressLabel: () => SAMPLE, overrides: { Label: id('frame') },
+    }));
+  }
+  // progress-bar/styled-components.js StyledProgressBarRoundedText: PROGRESS_BAR_ROUNDED_SIZES' LabelSmall, LabelMedium,
+  // LabelLarge by size. Its children are the percentage, which no prop sets: its own styled component, given the sample.
+  const roundedText = React.forwardRef((props, ref) =>
+    React.createElement(StyledProgressBarRoundedText, { ...props, ref, id: 'frame' }, SAMPLE));
+  for (const size of Object.values(PROGRESS_SIZE)) {
+    add(`progressBarRounded.${size}`, progressToken[size], React.createElement(ProgressBarRounded, {
+      progress: 0.5, size, animate: false, overrides: { Text: { component: roundedText } },
     }));
   }
   // menu/styled-components.js StyledOptgroupHeader: font250.

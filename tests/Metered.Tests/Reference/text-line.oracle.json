@@ -1444,6 +1444,84 @@
     "foot": 18
    }
   },
+  "progressBarRounded.small": {
+   "token": "LabelSmall",
+   "fontSize": 14,
+   "fontWeight": 500,
+   "lineHeight": 16,
+   "frame": {
+    "width": 55,
+    "height": 16
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 55,
+    "height": 16
+   },
+   "ink": {
+    "top": -0.5,
+    "bottom": 16,
+    "foot": 13
+   },
+   "visible": {
+    "top": -0.5,
+    "bottom": 16,
+    "foot": 13
+   }
+  },
+  "progressBarRounded.medium": {
+   "token": "LabelMedium",
+   "fontSize": 16,
+   "fontWeight": 500,
+   "lineHeight": 20,
+   "frame": {
+    "width": 61,
+    "height": 20
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 61,
+    "height": 20
+   },
+   "ink": {
+    "top": 1,
+    "bottom": 19.5,
+    "foot": 16
+   },
+   "visible": {
+    "top": 1,
+    "bottom": 19.5,
+    "foot": 16
+   }
+  },
+  "progressBarRounded.large": {
+   "token": "LabelLarge",
+   "fontSize": 18,
+   "fontWeight": 500,
+   "lineHeight": 24,
+   "frame": {
+    "width": 69,
+    "height": 24
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 69,
+    "height": 24
+   },
+   "ink": {
+    "top": 0.5,
+    "bottom": 22,
+    "foot": 18
+   },
+   "visible": {
+    "top": 0.5,
+    "bottom": 22,
+    "foot": 18
+   }
+  },
   "menuOptgroupHeader": {
    "token": "font250",
    "fontSize": 14,

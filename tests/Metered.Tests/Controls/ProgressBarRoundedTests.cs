@@ -455,7 +455,8 @@ public class ProgressBarRoundedTests
         var bar = new ProgressBarRounded { Size = ProgressBarSize.Small, Overrides = [new Override { Part = part, Style = style }] };
         using var scene = new Scene(bar);
         var element = (Visual)bar.Part(part)!;
-        Assert.IsType(type, element);
+        // The Text part a text block that centres its line (#259): an app's theme of TextBlock reaches it.
+        Assert.IsAssignableFrom(type, element);
         Assert.Equal(0.5, element.Opacity);
         // The rest of Base Web's style is still there: the small size's.
         if (element is ProgressBarRoundedTrack track) Assert.Equal(Data.Layout.First(l => l.Size == "small").StrokeWidth.Background, track.StrokeThickness);

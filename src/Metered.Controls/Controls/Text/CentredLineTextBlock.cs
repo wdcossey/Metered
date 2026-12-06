@@ -24,7 +24,7 @@ namespace Metered.Controls;
 /// Avalonia makes for text content. Where the text of Base Web's controls is a presenter's text content, their parts make one of
 /// these (<see cref="CentredLineText"/>; <see cref="CentredLineAccessText"/> where a presenter recognises access keys): PhoneInput's
 /// flag (<see cref="PhoneInputFlagContainer"/>), FormControl's label, Badge's text, the Button's, a tab's title, Radio's
-/// label, ProgressBar's label, Menu's group headers and Tag's text.</para>
+/// label, ProgressBar's label, ProgressBarRounded's percentage, Menu's group headers and Tag's text.</para>
 /// </remarks>
 internal class CentredLineTextBlock : TextBlock
 {
