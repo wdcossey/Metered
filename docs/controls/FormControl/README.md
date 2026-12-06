@@ -83,7 +83,7 @@ From `form-control.js`:
 
 From its style functions (`styled-components.js`):
 
-- The label: `font250`, `contentPrimary`, `contentSecondary` when disabled; `display: block`, `width: 100%`.
+- The label: `font250`, `contentPrimary`, `contentSecondary` when disabled; `display: block`, `width: 100%`. Its text sits on its line where a browser puts it, the font's glyphs overflowing a line shorter than them evenly (`CentredLineTextBlock`, #259, against Base Web's own in headless Chromium: `TextLineTests`).
 - The label's row: a flex row, 8 px (`scale300`) above and below. The end enhancer: `font100`; `contentPrimary`,
   `contentStateDisabled` when disabled, `contentNegative` past the counter's maximum; `flex: 0` with `width: 100%`, so a
   basis of 0 that doesn't grow: its min-content width (its widest word; "Optional field" wraps to two lines), the label

@@ -61,7 +61,7 @@ Avalonia's progress bar automation peer.
   from the middle rightwards, their outer corners rounded. The label, if shown, says Base Web's 0 %.
 - The fill's moves take 0.5 s on CSS's `ease`, once the bar is loaded, as CSS doesn't transition a first paint.
 - The label: `LabelSmall`, `LabelMedium` or `LabelLarge` by size, `contentPrimary`, centred inside 16 (`scale600`) on
-  each side. Base Web's default: `${Math.round(percent)}% Complete`, JavaScript's rounding (a half up) and numbers kept.
+  each side, its text on its line where a browser puts it (`CentredLineTextBlock`, #259: `TextLineTests`). Base Web's default: `${Math.round(percent)}% Complete`, JavaScript's rounding (a half up) and numbers kept.
 - The accessible name: the app's, or Base Web's: "Loading" when infinite, "Step 3 of 4" with steps
   (`Math.ceil` of the steps reached), otherwise the label. Its role is a progress bar, its range read only, and it is
   a polite live region (`aria-live="polite"`), whose name's change is raised as the value, the steps or the label move it.

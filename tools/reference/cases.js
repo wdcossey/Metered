@@ -181,6 +181,9 @@ const files = {
   'button-group.oracle.json': { baseui: version, root: groupRoot },
   // Base Web's createTheme and createDarkTheme on a few foundations and overrides (themes.js).
   'theme.oracle.json': require('./themes').oracle(version),
+  // Where a browser draws text on its line: the type tokens, and the controls' parts set in LabelSmall or font250
+  // (text-line.js, text-line.g.json).
+  'text-line.oracle.json': require('./text-line').oracle(version),
 };
 
 fs.mkdirSync(outDir, { recursive: true });

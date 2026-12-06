@@ -66,4 +66,5 @@ substitute for Uber Move Text ([ADR 0003](../../decisions/0003-font.md)).
 8. **Fonts**: Base Web's stack starts with Uber Move, which can't ship. The label's UberMoveText
    draws in Instrument Sans ([ADR 0003](../../decisions/0003-font.md)): at the label's four sizes its
    width is within 0.53 px of baseweb.design's on average (worst 1.1 px narrower), and its baseline
-   sits 0.04 to 0.76 px lower.
+   sits 0.04 to 0.76 px lower. With Instrument Sans in both, a string label sits where headless Chromium puts it at every
+   size (`CentredLineAccessText`, #259: `TextLineTests`), LabelSmall's line shorter than its font included.

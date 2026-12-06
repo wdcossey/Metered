@@ -60,7 +60,8 @@ padding for a 48 px target under `@media (pointer: coarse)`).
 - Label placement: the label right (default) or left of the mark, top-aligned, 4 apart, the label wrapper 8 down so
   the first line sits by the mark; or above or below it, centred. Horizontal: the label wrapper at most 240 wide, the
   label and description at most three lines each, then an ellipsis.
-- The label in `LabelSmall`, `contentPrimary` (`contentSecondary` disabled); the description in `ParagraphSmall`,
+- The label in `LabelSmall`, `contentPrimary` (`contentSecondary` disabled), a string on its line where a browser puts it
+  (`CentredLineAccessText`, #259: `TextLineTests`); the description in `ParagraphSmall`,
   `contentSecondary`, with a text cursor. Neither is there unless given.
 - A coarse pointer (a phone or tablet) pads the radio by 8 all round, so a tap 8 outside the backplate still checks it.
 - The group: a column 8 apart, or a row 16 apart that wraps onto lines 8 apart, the radios at the top of a line (at

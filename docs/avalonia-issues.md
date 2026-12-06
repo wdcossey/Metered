@@ -322,14 +322,31 @@ fallback's (an emoji's) among them, where CSS's are the primary font's. Base Web
 Metered's fonts (`tools/reference/phone-input-flag.js`), the default flag's glyph sat 8 px lower in Metered, its bottom
 7 px cut, and the large one's 10.75 px lower.
 
-**Metered's work round.** `CssLineTextBlock` (internal), the flag container's text: draws its first line's baseline
-where Chromium puts it (the primary font's rounded ascent and descent, the half-leading floored), whatever fonts the
-line holds, and doesn't clip to its bounds, as CSS's inline content overflows its line; the box round it clips, if it
-is an `overflow: hidden` box (the select's SingleValue). `PhoneInputFlagTests` checks the boxes, the baseline and the rows
-the glyph inks, as drawn and unclipped, against Chromium's at every size and in a dropdown option, with the flags' font
-and with one whose ascent and descent are larger than the primary font's. Other text keeps Avalonia's lines. A few of Base Web's
-type tokens are shorter than their font too (Instrument Sans and Figtree are 1.22 em tall: `font250`/`LabelSmall`, 14 px on
-16, and the display sizes from `font950` up): their text is clamped the same way, by a pixel or less, not measured yet.
+**Metered's work round.** `CentredLineTextBlock` (internal; `CentredLineAccessText` as an `AccessText`), the flag
+container's text: draws its first line's baseline where Chromium puts it (the primary font's rounded ascent and descent,
+the half-leading floored), whatever fonts the line holds, and doesn't clip to its bounds, as CSS's inline content overflows
+its line; the box round it clips, if it is an `overflow: hidden` box (the select's SingleValue). `PhoneInputFlagTests`
+checks the boxes, the baseline and the rows the glyph inks, as drawn and unclipped, against Chromium's at every size and in
+a dropdown option, with the flags' font and with one whose ascent and descent are larger than the primary font's.
 
-**Look again** when Avalonia is upgraded: a line that centres a shorter line height as CSS does would let the flag be a
-`TextBlock` again; the tests keep holding either way.
+**Base Web's type tokens (#259).** Measured in headless Chromium 141 with Metered's fonts
+(`tools/reference/text-line-chromium.js`): three of Base Web's tokens are lines shorter than their font, `font250` and
+`LabelSmall` (14 px on 16: Instrument Sans's rounded ascent and descent are 14 + 4), `font1250` and `DisplaySmall` (44 on
+52; the display sizes are Figtree's, 1.2 em, so `font950`, 36 on 44, isn't), and `font1450` and `DisplayLarge` (96 on 112).
+Avalonia's text sat 0.58, 0.8 and 2.2 px below Chromium's in them, and a `TextBlock` cut LabelSmall's descenders at the foot
+of its line. Only LabelSmall and font250 are a control's: FormControl's label, Badge (primary), the Button (small), a tab,
+Radio's label, ProgressBar (small), Menu's group headers, Tag (small) and a multi Select's tags. Their text is drawn by
+`CentredLineTextBlock` (a presenter's string by its `TextTemplate`), at every size, and `TextLineTests` checks each part's
+baseline as drawn (the foot of its first capital) to a device pixel at a render scaling of 4, and its inked rows to a
+pixel, against Base Web's own component in Chromium, and the block itself at every token. The cap height and the
+descenders aren't the place of the line: Avalonia's Skia and Chromium rasterise the same outlines up to a pixel apart
+(Instrument Sans's capital at 18 px is 12.25 px tall in Avalonia, 13.25 in Chromium, on the same baseline, whatever
+Avalonia's `TextHintingMode`). Chromium's rounding also
+moves text on a line taller than its font, by under a pixel (Avalonia centres it unrounded): by up to 0.6 px at Base Web's
+other tokens (`font950` 0.6 px lower in Avalonia, `LabelLarge` 0.48 lower, `LabelMedium` 0.24 higher), which the
+centred line follows where it draws; other text (the controls' parts in a token whose line is taller than its font, a
+text box's, an app's own) is still on Avalonia's line, within 0.6 px of Chromium's at Base Web's tokens
+(`docs/deviations.md`).
+
+**Look again** when Avalonia is upgraded: a line that centres a shorter line height as CSS does, with Chromium's rounding,
+would let these be `TextBlock`s again; the tests keep holding either way.

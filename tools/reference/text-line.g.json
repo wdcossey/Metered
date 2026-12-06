@@ -1,0 +1,1520 @@
+{
+ "baseui": "18.2.0",
+ "chromium": "141.0.7390.37",
+ "fonts": {
+  "InstrumentSans-Regular": {
+   "file": "fonts/InstrumentSans/InstrumentSans-Regular.ttf",
+   "sha256": "69fd3f7c467c70c1f73b232812407f688f3d87dd7a801ea7281aa97d29cf53d5"
+  },
+  "Figtree-Regular": {
+   "file": "fonts/Figtree/Figtree-Regular.ttf",
+   "sha256": "448d74e778cc9774db27bd86cf451bba982b2e4dc348f610390eb6e3439cf6ca"
+  },
+  "InstrumentSans-Medium": {
+   "file": "fonts/InstrumentSans/InstrumentSans-Medium.ttf",
+   "sha256": "56ba599d12b7cf2fff4eebf46d29253231b6f49bc5b6ce7733dfbf3d7940bfae"
+  },
+  "Figtree-Medium": {
+   "file": "fonts/Figtree/Figtree-Medium.ttf",
+   "sha256": "358a4de79ae6c3fd7c6a54fcd778c1101ba376af75b8463e715df6988387bc19"
+  },
+  "InstrumentSans-SemiBold": {
+   "file": "fonts/InstrumentSans/InstrumentSans-SemiBold.ttf",
+   "sha256": "7151cf505f897e17b4e9b956293b5a60046ec39da3923a8feba29ce86fd14e12"
+  },
+  "Figtree-SemiBold": {
+   "file": "fonts/Figtree/Figtree-SemiBold.ttf",
+   "sha256": "35fc4508d627f8402a7d5ae91d842d1adb36846eea902c0a849642afecd0ac74"
+  },
+  "InstrumentSans-Bold": {
+   "file": "fonts/InstrumentSans/InstrumentSans-Bold.ttf",
+   "sha256": "735badeb8b2046cee6f5e1226412ab6c29db04accbca413af03d70e991dce10d"
+  },
+  "Figtree-Bold": {
+   "file": "fonts/Figtree/Figtree-Bold.ttf",
+   "sha256": "71a35e2bd92a05427e2dc9897bab41f8a865800e148238007735b5934508198a"
+  }
+ },
+ "scale": 4,
+ "sample": "Hxgjpqy",
+ "tokens": {
+  "font100": {
+   "token": "font100",
+   "fontSize": 12,
+   "fontWeight": 400,
+   "lineHeight": 20,
+   "frame": {
+    "width": 46,
+    "height": 20
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 46,
+    "height": 20
+   },
+   "baseline": 14,
+   "contentArea": 15,
+   "ink": {
+    "top": 5.25,
+    "bottom": 16.5,
+    "foot": 14
+   },
+   "visible": {
+    "top": 5.25,
+    "bottom": 16.5,
+    "foot": 14
+   }
+  },
+  "font150": {
+   "token": "font150",
+   "fontSize": 12,
+   "fontWeight": 500,
+   "lineHeight": 16,
+   "frame": {
+    "width": 46,
+    "height": 16
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 46,
+    "height": 16
+   },
+   "baseline": 12,
+   "contentArea": 15,
+   "ink": {
+    "top": 3.25,
+    "bottom": 14.5,
+    "foot": 12
+   },
+   "visible": {
+    "top": 3.25,
+    "bottom": 14.5,
+    "foot": 12
+   }
+  },
+  "font200": {
+   "token": "font200",
+   "fontSize": 14,
+   "fontWeight": 400,
+   "lineHeight": 20,
+   "frame": {
+    "width": 52,
+    "height": 20
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 52,
+    "height": 20
+   },
+   "baseline": 15,
+   "contentArea": 18,
+   "ink": {
+    "top": 5,
+    "bottom": 18,
+    "foot": 15
+   },
+   "visible": {
+    "top": 5,
+    "bottom": 18,
+    "foot": 15
+   }
+  },
+  "font250": {
+   "token": "font250",
+   "fontSize": 14,
+   "fontWeight": 500,
+   "lineHeight": 16,
+   "frame": {
+    "width": 56,
+    "height": 16
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 56,
+    "height": 16
+   },
+   "baseline": 13,
+   "contentArea": 18,
+   "ink": {
+    "top": 2.75,
+    "bottom": 16,
+    "foot": 13
+   },
+   "visible": {
+    "top": 2.75,
+    "bottom": 16,
+    "foot": 13
+   }
+  },
+  "font300": {
+   "token": "font300",
+   "fontSize": 16,
+   "fontWeight": 400,
+   "lineHeight": 24,
+   "frame": {
+    "width": 63,
+    "height": 24
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 63,
+    "height": 24
+   },
+   "baseline": 18,
+   "contentArea": 20,
+   "ink": {
+    "top": 6.5,
+    "bottom": 21.5,
+    "foot": 18
+   },
+   "visible": {
+    "top": 6.5,
+    "bottom": 21.5,
+    "foot": 18
+   }
+  },
+  "font350": {
+   "token": "font350",
+   "fontSize": 16,
+   "fontWeight": 500,
+   "lineHeight": 20,
+   "frame": {
+    "width": 63,
+    "height": 20
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 63,
+    "height": 20
+   },
+   "baseline": 16,
+   "contentArea": 20,
+   "ink": {
+    "top": 4.5,
+    "bottom": 19.5,
+    "foot": 16
+   },
+   "visible": {
+    "top": 4.5,
+    "bottom": 19.5,
+    "foot": 16
+   }
+  },
+  "font400": {
+   "token": "font400",
+   "fontSize": 18,
+   "fontWeight": 400,
+   "lineHeight": 28,
+   "frame": {
+    "width": 69,
+    "height": 28
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 69,
+    "height": 28
+   },
+   "baseline": 20,
+   "contentArea": 22,
+   "ink": {
+    "top": 6.75,
+    "bottom": 24,
+    "foot": 20
+   },
+   "visible": {
+    "top": 6.75,
+    "bottom": 24,
+    "foot": 20
+   }
+  },
+  "font450": {
+   "token": "font450",
+   "fontSize": 18,
+   "fontWeight": 500,
+   "lineHeight": 24,
+   "frame": {
+    "width": 71,
+    "height": 24
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 71,
+    "height": 24
+   },
+   "baseline": 18,
+   "contentArea": 22,
+   "ink": {
+    "top": 4.5,
+    "bottom": 22,
+    "foot": 18
+   },
+   "visible": {
+    "top": 4.5,
+    "bottom": 22,
+    "foot": 18
+   }
+  },
+  "font550": {
+   "token": "font550",
+   "fontSize": 20,
+   "fontWeight": 700,
+   "lineHeight": 28,
+   "frame": {
+    "width": 80,
+    "height": 28
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 80,
+    "height": 28
+   },
+   "baseline": 21,
+   "contentArea": 24,
+   "ink": {
+    "top": 6.25,
+    "bottom": 25.25,
+    "foot": 21
+   },
+   "visible": {
+    "top": 6.25,
+    "bottom": 25.25,
+    "foot": 21
+   }
+  },
+  "font650": {
+   "token": "font650",
+   "fontSize": 24,
+   "fontWeight": 700,
+   "lineHeight": 32,
+   "frame": {
+    "width": 94,
+    "height": 32
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 94,
+    "height": 32
+   },
+   "baseline": 24,
+   "contentArea": 29,
+   "ink": {
+    "top": 6.25,
+    "bottom": 29,
+    "foot": 24
+   },
+   "visible": {
+    "top": 6.25,
+    "bottom": 29,
+    "foot": 24
+   }
+  },
+  "font750": {
+   "token": "font750",
+   "fontSize": 28,
+   "fontWeight": 700,
+   "lineHeight": 36,
+   "frame": {
+    "width": 110,
+    "height": 36
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 110,
+    "height": 36
+   },
+   "baseline": 28,
+   "contentArea": 34,
+   "ink": {
+    "top": 7.5,
+    "bottom": 33.75,
+    "foot": 28
+   },
+   "visible": {
+    "top": 7.5,
+    "bottom": 33.75,
+    "foot": 28
+   }
+  },
+  "font850": {
+   "token": "font850",
+   "fontSize": 32,
+   "fontWeight": 700,
+   "lineHeight": 40,
+   "frame": {
+    "width": 124,
+    "height": 40
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 124,
+    "height": 40
+   },
+   "baseline": 31,
+   "contentArea": 38,
+   "ink": {
+    "top": 7.25,
+    "bottom": 37.75,
+    "foot": 31
+   },
+   "visible": {
+    "top": 7.25,
+    "bottom": 37.75,
+    "foot": 31
+   }
+  },
+  "font950": {
+   "token": "font950",
+   "fontSize": 36,
+   "fontWeight": 700,
+   "lineHeight": 44,
+   "frame": {
+    "width": 141,
+    "height": 44
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 141,
+    "height": 44
+   },
+   "baseline": 34,
+   "contentArea": 43,
+   "ink": {
+    "top": 7.25,
+    "bottom": 41.5,
+    "foot": 34
+   },
+   "visible": {
+    "top": 7.25,
+    "bottom": 41.5,
+    "foot": 34
+   }
+  },
+  "font1050": {
+   "token": "font1050",
+   "fontSize": 40,
+   "fontWeight": 700,
+   "lineHeight": 52,
+   "frame": {
+    "width": 157,
+    "height": 52
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 157,
+    "height": 52
+   },
+   "baseline": 40,
+   "contentArea": 48,
+   "ink": {
+    "top": 10.25,
+    "bottom": 48.25,
+    "foot": 40
+   },
+   "visible": {
+    "top": 10.25,
+    "bottom": 48.25,
+    "foot": 40
+   }
+  },
+  "font1150": {
+   "token": "font1150",
+   "fontSize": 36,
+   "fontWeight": 700,
+   "lineHeight": 44,
+   "frame": {
+    "width": 141,
+    "height": 44
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 141,
+    "height": 44
+   },
+   "baseline": 34,
+   "contentArea": 43,
+   "ink": {
+    "top": 7.25,
+    "bottom": 41.5,
+    "foot": 34
+   },
+   "visible": {
+    "top": 7.25,
+    "bottom": 41.5,
+    "foot": 34
+   }
+  },
+  "font1250": {
+   "token": "font1250",
+   "fontSize": 44,
+   "fontWeight": 700,
+   "lineHeight": 52,
+   "frame": {
+    "width": 172,
+    "height": 52
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 172,
+    "height": 52
+   },
+   "baseline": 41,
+   "contentArea": 53,
+   "ink": {
+    "top": 8.25,
+    "bottom": 50,
+    "foot": 41
+   },
+   "visible": {
+    "top": 8.25,
+    "bottom": 50,
+    "foot": 41
+   }
+  },
+  "font1350": {
+   "token": "font1350",
+   "fontSize": 52,
+   "fontWeight": 700,
+   "lineHeight": 64,
+   "frame": {
+    "width": 204,
+    "height": 64
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 204,
+    "height": 64
+   },
+   "baseline": 50,
+   "contentArea": 62,
+   "ink": {
+    "top": 11.75,
+    "bottom": 61.25,
+    "foot": 50
+   },
+   "visible": {
+    "top": 11.75,
+    "bottom": 61.25,
+    "foot": 50
+   }
+  },
+  "font1450": {
+   "token": "font1450",
+   "fontSize": 96,
+   "fontWeight": 700,
+   "lineHeight": 112,
+   "frame": {
+    "width": 377,
+    "height": 112
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 377,
+    "height": 112
+   },
+   "baseline": 89,
+   "contentArea": 115,
+   "ink": {
+    "top": 18.5,
+    "bottom": 109.75,
+    "foot": 89
+   },
+   "visible": {
+    "top": 18.5,
+    "bottom": 109.75,
+    "foot": 89
+   }
+  },
+  "ParagraphXSmall": {
+   "token": "ParagraphXSmall",
+   "fontSize": 12,
+   "fontWeight": 400,
+   "lineHeight": 20,
+   "frame": {
+    "width": 46,
+    "height": 20
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 46,
+    "height": 20
+   },
+   "baseline": 14,
+   "contentArea": 15,
+   "ink": {
+    "top": 5.25,
+    "bottom": 16.5,
+    "foot": 14
+   },
+   "visible": {
+    "top": 5.25,
+    "bottom": 16.5,
+    "foot": 14
+   }
+  },
+  "ParagraphSmall": {
+   "token": "ParagraphSmall",
+   "fontSize": 14,
+   "fontWeight": 400,
+   "lineHeight": 20,
+   "frame": {
+    "width": 52,
+    "height": 20
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 52,
+    "height": 20
+   },
+   "baseline": 15,
+   "contentArea": 18,
+   "ink": {
+    "top": 5,
+    "bottom": 18,
+    "foot": 15
+   },
+   "visible": {
+    "top": 5,
+    "bottom": 18,
+    "foot": 15
+   }
+  },
+  "ParagraphMedium": {
+   "token": "ParagraphMedium",
+   "fontSize": 16,
+   "fontWeight": 400,
+   "lineHeight": 24,
+   "frame": {
+    "width": 63,
+    "height": 24
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 63,
+    "height": 24
+   },
+   "baseline": 18,
+   "contentArea": 20,
+   "ink": {
+    "top": 6.5,
+    "bottom": 21.5,
+    "foot": 18
+   },
+   "visible": {
+    "top": 6.5,
+    "bottom": 21.5,
+    "foot": 18
+   }
+  },
+  "ParagraphLarge": {
+   "token": "ParagraphLarge",
+   "fontSize": 18,
+   "fontWeight": 400,
+   "lineHeight": 28,
+   "frame": {
+    "width": 69,
+    "height": 28
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 69,
+    "height": 28
+   },
+   "baseline": 20,
+   "contentArea": 22,
+   "ink": {
+    "top": 6.75,
+    "bottom": 24,
+    "foot": 20
+   },
+   "visible": {
+    "top": 6.75,
+    "bottom": 24,
+    "foot": 20
+   }
+  },
+  "LabelXSmall": {
+   "token": "LabelXSmall",
+   "fontSize": 12,
+   "fontWeight": 500,
+   "lineHeight": 16,
+   "frame": {
+    "width": 46,
+    "height": 16
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 46,
+    "height": 16
+   },
+   "baseline": 12,
+   "contentArea": 15,
+   "ink": {
+    "top": 3.25,
+    "bottom": 14.5,
+    "foot": 12
+   },
+   "visible": {
+    "top": 3.25,
+    "bottom": 14.5,
+    "foot": 12
+   }
+  },
+  "LabelSmall": {
+   "token": "LabelSmall",
+   "fontSize": 14,
+   "fontWeight": 500,
+   "lineHeight": 16,
+   "frame": {
+    "width": 56,
+    "height": 16
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 56,
+    "height": 16
+   },
+   "baseline": 13,
+   "contentArea": 18,
+   "ink": {
+    "top": 2.75,
+    "bottom": 16,
+    "foot": 13
+   },
+   "visible": {
+    "top": 2.75,
+    "bottom": 16,
+    "foot": 13
+   }
+  },
+  "LabelMedium": {
+   "token": "LabelMedium",
+   "fontSize": 16,
+   "fontWeight": 500,
+   "lineHeight": 20,
+   "frame": {
+    "width": 63,
+    "height": 20
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 63,
+    "height": 20
+   },
+   "baseline": 16,
+   "contentArea": 20,
+   "ink": {
+    "top": 4.5,
+    "bottom": 19.5,
+    "foot": 16
+   },
+   "visible": {
+    "top": 4.5,
+    "bottom": 19.5,
+    "foot": 16
+   }
+  },
+  "LabelLarge": {
+   "token": "LabelLarge",
+   "fontSize": 18,
+   "fontWeight": 500,
+   "lineHeight": 24,
+   "frame": {
+    "width": 71,
+    "height": 24
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 71,
+    "height": 24
+   },
+   "baseline": 18,
+   "contentArea": 22,
+   "ink": {
+    "top": 4.5,
+    "bottom": 22,
+    "foot": 18
+   },
+   "visible": {
+    "top": 4.5,
+    "bottom": 22,
+    "foot": 18
+   }
+  },
+  "HeadingXSmall": {
+   "token": "HeadingXSmall",
+   "fontSize": 20,
+   "fontWeight": 700,
+   "lineHeight": 28,
+   "frame": {
+    "width": 80,
+    "height": 28
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 80,
+    "height": 28
+   },
+   "baseline": 21,
+   "contentArea": 24,
+   "ink": {
+    "top": 6.25,
+    "bottom": 25.25,
+    "foot": 21
+   },
+   "visible": {
+    "top": 6.25,
+    "bottom": 25.25,
+    "foot": 21
+   }
+  },
+  "HeadingSmall": {
+   "token": "HeadingSmall",
+   "fontSize": 24,
+   "fontWeight": 700,
+   "lineHeight": 32,
+   "frame": {
+    "width": 94,
+    "height": 32
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 94,
+    "height": 32
+   },
+   "baseline": 24,
+   "contentArea": 29,
+   "ink": {
+    "top": 6.25,
+    "bottom": 29,
+    "foot": 24
+   },
+   "visible": {
+    "top": 6.25,
+    "bottom": 29,
+    "foot": 24
+   }
+  },
+  "HeadingMedium": {
+   "token": "HeadingMedium",
+   "fontSize": 28,
+   "fontWeight": 700,
+   "lineHeight": 36,
+   "frame": {
+    "width": 110,
+    "height": 36
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 110,
+    "height": 36
+   },
+   "baseline": 28,
+   "contentArea": 34,
+   "ink": {
+    "top": 7.5,
+    "bottom": 33.75,
+    "foot": 28
+   },
+   "visible": {
+    "top": 7.5,
+    "bottom": 33.75,
+    "foot": 28
+   }
+  },
+  "HeadingLarge": {
+   "token": "HeadingLarge",
+   "fontSize": 32,
+   "fontWeight": 700,
+   "lineHeight": 40,
+   "frame": {
+    "width": 124,
+    "height": 40
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 124,
+    "height": 40
+   },
+   "baseline": 31,
+   "contentArea": 38,
+   "ink": {
+    "top": 7.25,
+    "bottom": 37.75,
+    "foot": 31
+   },
+   "visible": {
+    "top": 7.25,
+    "bottom": 37.75,
+    "foot": 31
+   }
+  },
+  "HeadingXLarge": {
+   "token": "HeadingXLarge",
+   "fontSize": 36,
+   "fontWeight": 700,
+   "lineHeight": 44,
+   "frame": {
+    "width": 141,
+    "height": 44
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 141,
+    "height": 44
+   },
+   "baseline": 34,
+   "contentArea": 43,
+   "ink": {
+    "top": 7.25,
+    "bottom": 41.5,
+    "foot": 34
+   },
+   "visible": {
+    "top": 7.25,
+    "bottom": 41.5,
+    "foot": 34
+   }
+  },
+  "HeadingXXLarge": {
+   "token": "HeadingXXLarge",
+   "fontSize": 40,
+   "fontWeight": 700,
+   "lineHeight": 52,
+   "frame": {
+    "width": 157,
+    "height": 52
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 157,
+    "height": 52
+   },
+   "baseline": 40,
+   "contentArea": 48,
+   "ink": {
+    "top": 10.25,
+    "bottom": 48.25,
+    "foot": 40
+   },
+   "visible": {
+    "top": 10.25,
+    "bottom": 48.25,
+    "foot": 40
+   }
+  },
+  "DisplayXSmall": {
+   "token": "DisplayXSmall",
+   "fontSize": 36,
+   "fontWeight": 700,
+   "lineHeight": 44,
+   "frame": {
+    "width": 141,
+    "height": 44
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 141,
+    "height": 44
+   },
+   "baseline": 34,
+   "contentArea": 43,
+   "ink": {
+    "top": 7.25,
+    "bottom": 41.5,
+    "foot": 34
+   },
+   "visible": {
+    "top": 7.25,
+    "bottom": 41.5,
+    "foot": 34
+   }
+  },
+  "DisplaySmall": {
+   "token": "DisplaySmall",
+   "fontSize": 44,
+   "fontWeight": 700,
+   "lineHeight": 52,
+   "frame": {
+    "width": 172,
+    "height": 52
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 172,
+    "height": 52
+   },
+   "baseline": 41,
+   "contentArea": 53,
+   "ink": {
+    "top": 8.25,
+    "bottom": 50,
+    "foot": 41
+   },
+   "visible": {
+    "top": 8.25,
+    "bottom": 50,
+    "foot": 41
+   }
+  },
+  "DisplayMedium": {
+   "token": "DisplayMedium",
+   "fontSize": 52,
+   "fontWeight": 700,
+   "lineHeight": 64,
+   "frame": {
+    "width": 204,
+    "height": 64
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 204,
+    "height": 64
+   },
+   "baseline": 50,
+   "contentArea": 62,
+   "ink": {
+    "top": 11.75,
+    "bottom": 61.25,
+    "foot": 50
+   },
+   "visible": {
+    "top": 11.75,
+    "bottom": 61.25,
+    "foot": 50
+   }
+  },
+  "DisplayLarge": {
+   "token": "DisplayLarge",
+   "fontSize": 96,
+   "fontWeight": 700,
+   "lineHeight": 112,
+   "frame": {
+    "width": 377,
+    "height": 112
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 377,
+    "height": 112
+   },
+   "baseline": 89,
+   "contentArea": 115,
+   "ink": {
+    "top": 18.5,
+    "bottom": 109.75,
+    "foot": 89
+   },
+   "visible": {
+    "top": 18.5,
+    "bottom": 109.75,
+    "foot": 89
+   }
+  }
+ },
+ "controls": {
+  "formControlLabel": {
+   "token": "font250",
+   "fontSize": 14,
+   "fontWeight": 500,
+   "lineHeight": 16,
+   "frame": {
+    "width": 390,
+    "height": 16
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 16
+   },
+   "ink": {
+    "top": 2.75,
+    "bottom": 16,
+    "foot": 13
+   },
+   "visible": {
+    "top": 2.75,
+    "bottom": 16,
+    "foot": 13
+   }
+  },
+  "badge.primary": {
+   "token": "LabelSmall",
+   "fontSize": 14,
+   "fontWeight": 500,
+   "lineHeight": 16,
+   "frame": {
+    "width": 64,
+    "height": 20
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 64,
+    "height": 20
+   },
+   "ink": {
+    "top": 4.75,
+    "bottom": 18,
+    "foot": 15
+   },
+   "visible": {
+    "top": 4.75,
+    "bottom": 18,
+    "foot": 15
+   }
+  },
+  "badge.secondary": {
+   "token": "ParagraphSmall",
+   "fontSize": 14,
+   "fontWeight": 400,
+   "lineHeight": 20,
+   "frame": {
+    "width": 60,
+    "height": 20
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 60,
+    "height": 20
+   },
+   "ink": {
+    "top": 5,
+    "bottom": 18,
+    "foot": 15
+   },
+   "visible": {
+    "top": 5,
+    "bottom": 18,
+    "foot": 15
+   }
+  },
+  "button.xSmall": {
+   "token": "LabelXSmall",
+   "fontSize": 12,
+   "fontWeight": 500,
+   "lineHeight": 16,
+   "frame": {
+    "width": 62,
+    "height": 28
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 62,
+    "height": 28
+   },
+   "ink": {
+    "top": 9.25,
+    "bottom": 20.5,
+    "foot": 18
+   },
+   "visible": {
+    "top": 9.25,
+    "bottom": 20.5,
+    "foot": 18
+   }
+  },
+  "button.small": {
+   "token": "LabelSmall",
+   "fontSize": 14,
+   "fontWeight": 500,
+   "lineHeight": 16,
+   "frame": {
+    "width": 80,
+    "height": 36
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 80,
+    "height": 36
+   },
+   "ink": {
+    "top": 12.75,
+    "bottom": 26,
+    "foot": 23
+   },
+   "visible": {
+    "top": 12.75,
+    "bottom": 26,
+    "foot": 23
+   }
+  },
+  "button.medium": {
+   "token": "LabelMedium",
+   "fontSize": 16,
+   "fontWeight": 500,
+   "lineHeight": 20,
+   "frame": {
+    "width": 95,
+    "height": 48
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 95,
+    "height": 48
+   },
+   "ink": {
+    "top": 18.5,
+    "bottom": 33.5,
+    "foot": 30
+   },
+   "visible": {
+    "top": 18.5,
+    "bottom": 33.5,
+    "foot": 30
+   }
+  },
+  "button.large": {
+   "token": "LabelLarge",
+   "fontSize": 18,
+   "fontWeight": 500,
+   "lineHeight": 24,
+   "frame": {
+    "width": 111,
+    "height": 56
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 111,
+    "height": 56
+   },
+   "ink": {
+    "top": 20.5,
+    "bottom": 38,
+    "foot": 34
+   },
+   "visible": {
+    "top": 20.5,
+    "bottom": 38,
+    "foot": 34
+   }
+  },
+  "tab": {
+   "token": "LabelSmall",
+   "fontSize": 14,
+   "fontWeight": 500,
+   "lineHeight": 16,
+   "frame": {
+    "width": 88,
+    "height": 48
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 88,
+    "height": 48
+   },
+   "ink": {
+    "top": 18.75,
+    "bottom": 32,
+    "foot": 29
+   },
+   "visible": {
+    "top": 18.75,
+    "bottom": 32,
+    "foot": 29
+   }
+  },
+  "radio": {
+   "token": "LabelSmall",
+   "fontSize": 14,
+   "fontWeight": 500,
+   "lineHeight": 16,
+   "frame": {
+    "width": 56,
+    "height": 16
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 56,
+    "height": 16
+   },
+   "ink": {
+    "top": 2.75,
+    "bottom": 16,
+    "foot": 13
+   },
+   "visible": {
+    "top": 2.75,
+    "bottom": 16,
+    "foot": 13
+   }
+  },
+  "progressBar.small": {
+   "token": "LabelSmall",
+   "fontSize": 14,
+   "fontWeight": 500,
+   "lineHeight": 16,
+   "frame": {
+    "width": 390,
+    "height": 16
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 16
+   },
+   "ink": {
+    "top": 2.75,
+    "bottom": 16,
+    "foot": 13
+   },
+   "visible": {
+    "top": 2.75,
+    "bottom": 16,
+    "foot": 13
+   }
+  },
+  "progressBar.medium": {
+   "token": "LabelMedium",
+   "fontSize": 16,
+   "fontWeight": 500,
+   "lineHeight": 20,
+   "frame": {
+    "width": 390,
+    "height": 20
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 20
+   },
+   "ink": {
+    "top": 4.5,
+    "bottom": 19.5,
+    "foot": 16
+   },
+   "visible": {
+    "top": 4.5,
+    "bottom": 19.5,
+    "foot": 16
+   }
+  },
+  "progressBar.large": {
+   "token": "LabelLarge",
+   "fontSize": 18,
+   "fontWeight": 500,
+   "lineHeight": 24,
+   "frame": {
+    "width": 390,
+    "height": 24
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 24
+   },
+   "ink": {
+    "top": 4.5,
+    "bottom": 22,
+    "foot": 18
+   },
+   "visible": {
+    "top": 4.5,
+    "bottom": 22,
+    "foot": 18
+   }
+  },
+  "menuOptgroupHeader": {
+   "token": "font250",
+   "fontSize": 14,
+   "fontWeight": 500,
+   "lineHeight": 16,
+   "frame": {
+    "width": 390,
+    "height": 28
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 28
+   },
+   "ink": {
+    "top": 8.75,
+    "bottom": 22,
+    "foot": 19
+   },
+   "visible": {
+    "top": 8.75,
+    "bottom": 22,
+    "foot": 19
+   }
+  },
+  "tag.xSmall": {
+   "token": "LabelXSmall",
+   "fontSize": 12,
+   "fontWeight": 500,
+   "lineHeight": 16,
+   "frame": {
+    "width": 54,
+    "height": 20
+   },
+   "text": {
+    "x": 4,
+    "y": 2,
+    "width": 46,
+    "height": 16
+   },
+   "ink": {
+    "top": 5.25,
+    "bottom": 16.5,
+    "foot": 14
+   },
+   "visible": {
+    "top": 5.25,
+    "bottom": 16.5,
+    "foot": 14
+   }
+  },
+  "tag.small": {
+   "token": "LabelSmall",
+   "fontSize": 14,
+   "fontWeight": 500,
+   "lineHeight": 16,
+   "frame": {
+    "width": 68,
+    "height": 24
+   },
+   "text": {
+    "x": 6,
+    "y": 4,
+    "width": 56,
+    "height": 16
+   },
+   "ink": {
+    "top": 6.75,
+    "bottom": 20,
+    "foot": 17
+   },
+   "visible": {
+    "top": 6.75,
+    "bottom": 20,
+    "foot": 17
+   }
+  },
+  "tag.medium": {
+   "token": "LabelMedium",
+   "fontSize": 16,
+   "fontWeight": 500,
+   "lineHeight": 20,
+   "frame": {
+    "width": 79,
+    "height": 32
+   },
+   "text": {
+    "x": 8,
+    "y": 6,
+    "width": 63,
+    "height": 20
+   },
+   "ink": {
+    "top": 10.5,
+    "bottom": 25.5,
+    "foot": 22
+   },
+   "visible": {
+    "top": 10.5,
+    "bottom": 25.5,
+    "foot": 22
+   }
+  },
+  "tag.large": {
+   "token": "LabelLarge",
+   "fontSize": 18,
+   "fontWeight": 500,
+   "lineHeight": 24,
+   "frame": {
+    "width": 91,
+    "height": 40
+   },
+   "text": {
+    "x": 10,
+    "y": 8,
+    "width": 71,
+    "height": 24
+   },
+   "ink": {
+    "top": 12.5,
+    "bottom": 30,
+    "foot": 26
+   },
+   "visible": {
+    "top": 12.5,
+    "bottom": 30,
+    "foot": 26
+   }
+  },
+  "selectTag": {
+   "token": "LabelSmall",
+   "fontSize": 14,
+   "fontWeight": 500,
+   "lineHeight": 16,
+   "frame": {
+    "width": 90,
+    "height": 24
+   },
+   "text": {
+    "x": 7,
+    "y": 4,
+    "width": 56,
+    "height": 16
+   },
+   "ink": {
+    "top": 6.75,
+    "bottom": 20,
+    "foot": 17
+   },
+   "visible": {
+    "top": 6.75,
+    "bottom": 20,
+    "foot": 17
+   }
+  }
+ }
+}

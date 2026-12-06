@@ -62,6 +62,8 @@ public class FormControlLabel : AvaloniaLabel, ICustomHitTest
                 [!ContentPresenter.HorizontalContentAlignmentProperty] = label[!HorizontalContentAlignmentProperty],
                 [!ContentPresenter.VerticalContentAlignmentProperty] = label[!VerticalContentAlignmentProperty],
             };
+            // A string on its line where a browser puts it (#259).
+            content.DataTemplates.Add(CentredLineTextBlock.TextTemplate);
             scope.Register(content.Name, content);
             return content;
         }));

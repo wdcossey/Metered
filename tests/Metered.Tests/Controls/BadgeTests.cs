@@ -92,7 +92,7 @@ public class BadgeTests
 
         // A hint dot renders its part empty.
         if (string.IsNullOrEmpty(c.Text)) Assert.Null(part.Child);
-        else Assert.Equal(c.Text, Assert.IsType<TextBlock>(part.Child).Text);
+        else Assert.Equal(c.Text, Assert.IsType<CentredLineTextBlock>(part.Child).Text);
     }
 
     [AvaloniaFact]
@@ -293,7 +293,7 @@ public class BadgeTests
         var look = BadgeOracle.Value.Looks.First(l => l.Component == "NotificationCircle" && l.Theme == "Light");
         var circle = new NotificationCircle { Content = "NEW" };
         using var scene = new Scene(new StackPanel { Margin = new Thickness(40), Children = { circle } });
-        var line = Assert.IsType<TextBlock>(Part(circle).Child);
+        var line = Assert.IsType<CentredLineTextBlock>(Part(circle).Child);
         Assert.True(line.Bounds.Width > look.Width);
         Assert.Equal(look.Width!.Value / 2, line.Bounds.Center.X, 0.5);
         Assert.Equal((look.Width.Value, look.Height), (Part(circle).Bounds.Width, Part(circle).Bounds.Height));
@@ -345,7 +345,7 @@ public class BadgeTests
         // Its own text has it.
         badge.Content = "New";
         scene.Pump();
-        Assert.Equal(Part(badge).LineHeight, Assert.IsType<TextBlock>(Part(badge).Child).Height);
+        Assert.Equal(Part(badge).LineHeight, Assert.IsType<CentredLineTextBlock>(Part(badge).Child).Height);
     }
 
     [AvaloniaFact]
@@ -517,13 +517,13 @@ public class BadgeTests
         {
             var circle = new NotificationCircle { Content = 2.5 };
             using var scene = new Scene(circle);
-            Assert.Equal("2.5", Assert.IsType<TextBlock>(Part(circle).Child).Text);
+            Assert.Equal("2.5", Assert.IsType<CentredLineTextBlock>(Part(circle).Child).Text);
             // JavaScript's numbers: a float's own shortest digits, a decimal without its trailing zeros.
             foreach (var (n, text) in new (object, string)[] { (0.1f, "0.1"), (1.50m, "1.5"), (-3, "-3"), (2.5f, "2.5") })
             {
                 circle.Content = n;
                 scene.Pump();
-                Assert.Equal(text, Assert.IsType<TextBlock>(Part(circle).Child).Text);
+                Assert.Equal(text, Assert.IsType<CentredLineTextBlock>(Part(circle).Child).Text);
             }
         }
         finally
@@ -579,7 +579,7 @@ public class BadgeTests
     {
         var badge = new Badge { Content = "Closest stop", Hierarchy = BadgeHierarchy.Secondary };
         using var scene = new Scene(badge);
-        var text = Assert.IsType<TextBlock>(Part(badge).Child);
+        var text = Assert.IsType<CentredLineTextBlock>(Part(badge).Child);
         foreach (var hierarchy in new[] { "secondary", "primary" })
         {
             badge.Hierarchy = Enum.Parse<BadgeHierarchy>(hierarchy, ignoreCase: true);
@@ -599,7 +599,7 @@ public class BadgeTests
             var circle = new NotificationCircle { Content = n };
             scene.Window.Content = circle;
             scene.Pump();
-            var line = Assert.IsType<TextBlock>(Part(circle).Child);
+            var line = Assert.IsType<CentredLineTextBlock>(Part(circle).Child);
             Assert.Equal(look.Width!.Value / 2, line.Bounds.Center.X, 0.5);
             Assert.Equal((look.Height - look.Font!.LineHeight) / 2, line.Bounds.Y);
         }

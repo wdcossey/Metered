@@ -60,7 +60,7 @@ functions evaluated with them (`tools/reference/badge.js`):
   its ends as CSS scales radii that overlap), its padding `scale100` or `scale300` each side, its content at the start
   and down the middle (`inline-flex`, `align-items: center`), at its own size, content larger than the part centred over
   it and overflowing it evenly; a primary badge's text `LabelSmall`, a secondary one's
-  `ParagraphSmall`. A notification circle 20 × 20, round, `LabelXSmall`, its content in its middle. A hint dot 8 × 8 in a
+  `ParagraphSmall`, on its line where a browser puts it (`CentredLineTextBlock`, #259: `TextLineTests`). A notification circle 20 × 20, round, `LabelXSmall`, its content in its middle. A hint dot 8 × 8 in a
   4 px ring of `backgroundPrimary`, 16 across (`content-box`). The colours by hierarchy and colour, as
   `getColorStyles` gives them; a hint dot's and a circle's the primary hierarchy's.
 - **The anchor.** Base Web's `getAnchorFromChildren` takes the first child React keeps (`Children.toArray` drops none and

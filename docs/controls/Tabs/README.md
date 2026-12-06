@@ -53,7 +53,8 @@ its animated highlight and its WAI-ARIA 1.1 keys. No prop of tabs-motion is mark
   (`role="tablist"`) the tabs and the highlight. Each tab is a `TabButton` (Base Web's `<button role="tab">`): its
   `ArtworkContainer` and title. Each tab has a `TabPanel`, hidden but the active tab's, holding its content only while
   active, or always with `RenderAll` (e2e: "does not mount non selected tab content", "[renderAll] mounts").
-- **A tab**: `LabelSmall`, `contentPrimary` on `backgroundPrimary`, 16 (`scale600`) of padding; under a mouse
+- **A tab**: `LabelSmall` (a string title on its line where a browser puts it: `CentredLineTextBlock`, #259, `TextLineTests`),
+  `contentPrimary` on `backgroundPrimary`, 16 (`scale600`) of padding; under a mouse
   `backgroundSecondary` (its fill's change takes `timing200`, linear, once it is loaded); disabled `contentStateDisabled`
   with a not-allowed cursor (its line shows it: Avalonia hits nothing disabled), and no fill at all hovered
   (`:disabled:hover { background: none }`); focused by the keyboard a 3 px `borderAccent` outline drawn inside it

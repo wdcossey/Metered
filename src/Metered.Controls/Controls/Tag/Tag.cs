@@ -241,11 +241,16 @@ public class Tag : TemplatedControl
 
     /// <summary>
     /// The text's line: a text block as wide as its text, or, where the text is wider than the room, as the room (CSS's
-    /// span with a <c>max-width</c> and <c>overflow: hidden</c>), where Avalonia's would be as wide as its cut text.
+    /// span with a <c>max-width</c> and <c>overflow: hidden</c>), where Avalonia's would be as wide as its cut text; its
+    /// text where a browser puts it on its line (<see cref="CentredLineTextBlock"/>, #259), cut at its box as the span's
+    /// <c>overflow: hidden</c> cuts it.
     /// </summary>
-    private sealed class TextLine : TextBlock
+    private sealed class TextLine : CentredLineTextBlock
     {
-        protected override Type StyleKeyOverride => typeof(TextBlock);
+        static TextLine()
+        {
+            ClipToBoundsProperty.OverrideDefaultValue<TextLine>(true);
+        }
 
         protected override Size MeasureOverride(Size availableSize)
         {

@@ -29,7 +29,7 @@ const SIZES = ['default', 'mini', 'compact', 'large'];
 const EMOJI = `    <Setter Property="ClipToBounds" Value="False" />
     <Setter Property="Template">
       <ControlTemplate>
-        <b:CssLineTextBlock Text="{TemplateBinding Emoji}" VerticalAlignment="Center" />
+        <b:CentredLineTextBlock Text="{TemplateBinding Emoji}" VerticalAlignment="Center" />
       </ControlTemplate>
     </Setter>`;
 /** StyledFlag's: Base Web's Flag, an <img> as wide as the container, its own aspect. */
