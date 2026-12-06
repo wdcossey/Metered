@@ -8,6 +8,7 @@ using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
@@ -418,9 +419,13 @@ public class TextLineTests
         var number = new Button { Content = 42 };
         var inner = new ContentPresenter { Content = "inner" };
         var nested = new FormControl { Label = inner, Content = new Input() };
+        // A presenter of its own, the logical parent of its content (the controls' own keep their content's), round another.
+        var innerOwned = new ContentPresenter { Content = "inner owned" };
+        var owner = new ContentPresenter { Content = innerOwned };
+        CentredLineText.SetKind(owner, CentredLineTextKind.Text);
         var host = new StackPanel { Children = { new Radio { Content = Sample } } };
         host.DataTemplates.Add(new FuncDataTemplate<string>((s, _) => new TextBlock { Text = s, Name = "host" }));
-        using var scene = Show(new StackPanel { Children = { templated, labelled, number, host, nested } });
+        using var scene = Show(new StackPanel { Children = { templated, labelled, number, host, nested, owner } });
 
         var appText = templated.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == Sample);
         Assert.Equal("app", appText.Name);
@@ -432,6 +437,10 @@ public class TextLineTests
         Assert.IsNotType<CentredLineAccessText>(hosted);
         // A presenter inside the label's content keeps Avalonia's own.
         Assert.Equal(typeof(TextBlock), inner.GetVisualDescendants().OfType<TextBlock>().Single().GetType());
+        // And where the presenter is its content's logical parent, so the inner one finds its template: only the presenter's own
+        // content is its.
+        Assert.Contains(owner, innerOwned.GetLogicalAncestors());
+        Assert.Equal(typeof(TextBlock), innerOwned.GetVisualDescendants().OfType<TextBlock>().Single().GetType());
     }
 
     // The shift follows a change of size: the Button made small then large draws its text where the browser draws each.
