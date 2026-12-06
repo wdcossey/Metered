@@ -27,7 +27,9 @@
             <b:ProgressBarRoundedTrack Name="TrackBackground" Theme="{DynamicResource ProgressBarRounded.StyledTrackBackground}" />
             <b:ProgressBarRoundedTrack Name="TrackForeground" Theme="{DynamicResource ProgressBarRounded.StyledTrackForeground}" />
           </b:ProgressBarRoundedSvg>
-          <TextBlock Name="Text" Theme="{DynamicResource ProgressBarRounded.StyledText}" />
+          <!-- role="progressbar"'s children are presentational (WAI-ARIA 1.2): the percentage is the bar's name, not a
+               text of its own, so raw to UI Automation. -->
+          <TextBlock Name="Text" Theme="{DynamicResource ProgressBarRounded.StyledText}" AutomationProperties.AccessibilityView="Raw" />
         </Panel>
       </ControlTemplate>
     </Setter>

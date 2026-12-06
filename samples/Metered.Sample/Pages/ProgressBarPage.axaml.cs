@@ -29,7 +29,9 @@ public partial class ProgressBarPage : UserControl
         Next.Click += (_, _) => Steps.Value += StepSize;
         Steps.ValueChanged += (_, _) => UpdateButtons();
         UpdateButtons();
-        // rounded.tsx's tick: 0.1 more until it reaches 1, then 0 again.
+        // rounded.tsx's tick: 0.1 more until it reaches 1, then 0 again. As JavaScript adds them, ten tenths are
+        // 0.9999999999999999, under 1, so the eleventh tick takes it to 1.0999999999999999 (still "100%") and the twelfth
+        // to 0, as the docs example's does.
         RoundedNext.Click += (_, _) => Rounded.Progress = Rounded.Progress < 1 ? Rounded.Progress + 0.1 : 0;
     }
 

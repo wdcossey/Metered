@@ -5,8 +5,8 @@ Base Web's `ProgressBarRounded` (baseui 18.2.0, `progress-bar/progressbar-rounde
 progress goes, the percentage inside.
 
 <p>
-<img src="../../preview/light__progressbar-3.png" width="270" alt="The ProgressBar page's rounded bars, light">
-<img src="../../preview/dark__progressbar-3.png" width="270" alt="The ProgressBar page's rounded bars, dark">
+<img src="../../preview/light__progressbar-2.png" width="270" alt="The ProgressBar page's rounded bars, light">
+<img src="../../preview/dark__progressbar-2.png" width="270" alt="The ProgressBar page's rounded bars, dark">
 </p>
 
 The sample's ProgressBar page, at its rounded bars, drawn headless by `PreviewGallery` in Instrument Sans, the
@@ -62,7 +62,8 @@ minimum or maximum of its own, so it is a `double` property, and the automation 
 - A bar that isn't shown draws nothing; shown again, it moves from 0 again, as Base Web's mounted again.
 - The accessible name: the app's, or Base Web's "50% complete". Its role is a progress bar, its range read only: the
   value the progress as given, 0 to 1. A polite live region (`aria-live="polite"`), whose name's change and value's are
-  raised as the progress moves them. Not focusable, nothing to press.
+  raised as the progress moves them. Its percentage is raw to UI Automation, as `role="progressbar"`'s children are
+  presentational (WAI-ARIA 1.2), so it isn't read twice. Not focusable, nothing to press.
 
 ## Motion
 
@@ -118,7 +119,9 @@ part's style function with them on the real light and dark themes; it drives the
 5. **Layout rounding**: a fractional box (the overrides scenario's 433.33 wide) is laid out to a whole pixel (434),
    where a browser keeps the fraction; the drawing is scaled by the smaller ratio either way.
 6. **Text on a line shorter than its font** (the small bar's `LabelSmall`, 14 px on 16): Avalonia clamps such a line at
-   the top where CSS centres it, by a pixel or less ([Avalonia's own issues, 10](../../avalonia-issues.md)).
+   the top where CSS centres it, by a pixel or less ([Avalonia's own issues, 10](../../avalonia-issues.md)). The
+   internal text block that places such a line as CSS does (PhoneInput's flag's, #245) is being renamed and reworked by
+   #259, so the Text part is a plain `TextBlock` until that lands.
 7. **Right to left isn't done**: Base Web's path doesn't turn for `rtl` either; a `FlowDirection` of `RightToLeft`
    hasn't been tried.
 8. **Fonts**: Base Web's stack starts with Uber Move, which can't ship ([ADR 0003](../../decisions/0003-font.md)).

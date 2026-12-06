@@ -184,7 +184,7 @@ const FRAME_MS = 16;
  * A small hooks renderer for one function component: React's own dispatcher replaced while the function runs, so
  * Base Web's ProgressBarRounded runs as written. Each update re-renders it before anything else happens (React batches
  * the updates of one task); after each render that commits, the effects whose dependencies changed run, in order, as
- * React's passive effects do. useMemo, useState, useRef and useEffect are what progressbar-rounded.js and
+ * React's passive effects do; an update made while it renders or runs its effects is rendered after them. useMemo, useState, useRef and useEffect are what progressbar-rounded.js and
  * useOverrides call; any other hook fails.
  */
 function mount(Component, initialProps) {
@@ -193,7 +193,8 @@ function mount(Component, initialProps) {
   let props = initialProps;
   let index = 0;
   let dirty = false;
-  let rendering = false;
+  // Rendering or running effects: an update then waits for the loop in flush, as React's waits for its commit.
+  let busy = false;
   let last = null;
   const pending = [];
   const changed = (a, b) => !a || !b || a.length !== b.length || a.some((x, i) => !Object.is(x, b[i]));
@@ -212,7 +213,7 @@ function mount(Component, initialProps) {
           if (Object.is(next, h.value)) return;
           h.value = next;
           dirty = true;
-          if (!rendering) flush();
+          if (!busy) flush();
         };
         hooks[i] = h;
       }
@@ -228,7 +229,9 @@ function mount(Component, initialProps) {
       if (!hooks[i] || changed(hooks[i].deps, deps)) {
         pending.push(() => {
           if (hooks[i] && typeof hooks[i].cleanup === 'function') hooks[i].cleanup();
-          hooks[i] = { deps, cleanup: f() };
+          // Its dependencies are recorded before it runs, so a render its own update makes doesn't run it again.
+          hooks[i] = { deps };
+          hooks[i].cleanup = f();
         });
       } else pending.push(() => {});
     },
@@ -242,24 +245,28 @@ function mount(Component, initialProps) {
   function renderOnce() {
     const before = internals.ReactCurrentDispatcher.current;
     internals.ReactCurrentDispatcher.current = dispatcher;
-    rendering = true;
     try {
       index = 0;
       pending.length = 0;
       last = Component(props);
     } finally {
-      rendering = false;
       internals.ReactCurrentDispatcher.current = before;
     }
   }
 
+  /** Renders, then runs the effects, again while an update is pending: an update made in either waits for the next turn. */
   function flush() {
-    do {
-      dirty = false;
-      renderOnce();
-      const effects = pending.splice(0);
-      for (const e of effects) e();
-    } while (dirty);
+    busy = true;
+    try {
+      do {
+        dirty = false;
+        renderOnce();
+        const effects = pending.splice(0);
+        for (const e of effects) e();
+      } while (dirty);
+    } finally {
+      busy = false;
+    }
   }
 
   flush();

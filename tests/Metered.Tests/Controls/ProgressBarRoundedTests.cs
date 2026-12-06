@@ -171,6 +171,12 @@ public class ProgressBarRoundedTests
         Assert.Equal(AutomationLiveSetting.Polite, AutomationProperties.GetLiveSetting(bar));
         Assert.True(peer.IsControlElement());
         Assert.False(bar.Focusable);
+
+        // role="progressbar"'s children are presentational (WAI-ARIA 1.2): the percentage is the name, not a text of its
+        // own, so it is in neither UI Automation's control view nor its content view.
+        var text = ControlAutomationPeer.CreatePeerForElement((Control)bar.Part(ProgressBarRounded.TextPart)!);
+        Assert.False(text.IsControlElement());
+        Assert.False(text.IsContentElement());
     }
 
     // aria-live="polite" says a changed aria-label: the peer raises the name's change, and the value's, as the progress
