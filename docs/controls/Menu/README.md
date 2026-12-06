@@ -48,7 +48,7 @@ Read from `node_modules/baseui/menu/` (`menu.js`, `stateful-menu.js`, `stateful-
 | `NestedMenus` | `NestedMenus`, a `Decorator` round the menu |
 | `renderAll`, `rootRef`, `getRequiredItemProps`, `onActiveDescendantChange`, the options' `id` | none (known differences 9 and 10) |
 
-The menu makes the parts Base Web renders some number of times (`Parts.Place`): an `OptgroupHeader` (a `TextBlock`)
+The menu makes the parts Base Web renders some number of times (`Parts.Place`): an `OptgroupHeader` (a `TextBlock`, its `font250` text on its line where a browser puts it: `CentredLineTextBlock`, #259)
 for each group, an `Option` for each item, a `MenuDivider` (a `Border`) for each divider, and `EmptyState` (a
 `MenuEmptyState`, a `ContentPresenter` with a peer of its own) when no group has an item. Unlike any other part's, an option's element type is chosen by its override,
 as Base Web's `component` is: the menu makes the elements itself, of the type the `Option` override's theme targets. Each

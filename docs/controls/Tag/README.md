@@ -87,7 +87,8 @@ From `styled-components.js`:
 - **The text:** one line, cut with an ellipsis at `contentMaxWidth` (`scale3200`, 128, unset). A line of text is as tall
   as its line height and centred in the row, overflowing the padding where it is taller than the inside (large), as the
   flex row centres its span (`Tag.TextTemplate`, Select's #137); a line longer than the room is as wide as the room, as
-  the span's `max-width` makes it (Avalonia's text block would be as wide as its cut text).
+  the span's `max-width` makes it (Avalonia's text block would be as wide as its cut text). Its text sits on that line where a
+  browser puts it, cut at the line's box as the span's `overflow: hidden` cuts it (`CentredLineTextBlock`, #259: `TextLineTests`).
 - **The action:** its margin before it (`scale100`, `scale300`, `scale300`, `scale500`), its icon `actionSize`; a pointer
   cursor, not-allowed when disabled. **The enhancer's container:** a padding of `scale300` (8) after it at every size:
   tag.js gives it none of its sharedProps, so its `$size` is always its default.

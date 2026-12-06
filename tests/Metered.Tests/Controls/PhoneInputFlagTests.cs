@@ -21,7 +21,7 @@ namespace Metered.Tests.Controls;
 /// Where the PhoneInput's flag emoji is drawn and how much of it shows (#245), against Base Web's PhoneInput laid out in
 /// headless Chromium with Metered's fonts (<c>tools/reference/phone-input-flag.js</c>, the oracle's <c>flagLayout</c>): the
 /// value's flag at each size, in the select's SingleValue, whose line is shorter than the emoji (a negative half-leading,
-/// CSS 2.2 §10.8.1, that Avalonia clamps; <see cref="CssLineTextBlock"/>), and cut by its <c>overflow: hidden</c> as the
+/// CSS 2.2 §10.8.1, that Avalonia clamps; <see cref="CentredLineTextBlock"/>), and cut by its <c>overflow: hidden</c> as the
 /// browser cuts it; and a dropdown option's. Drawn at a render scaling of 4, as the browser was measured at a device scale
 /// of 4, so a row is a quarter of a pixel. Each in two emoji fonts: Metered.Fonts.Flags', as an app on a platform with no
 /// flags has it (<c>flags</c>), and the same font with an ascent and a descent larger than the primary font's
@@ -276,7 +276,7 @@ public class PhoneInputFlagTests
         var expected = In(font).GetProperty("value").GetProperty(size);
         var phone = new PhoneInput { Size = Enum.Parse<InputSize>(size, ignoreCase: true) };
         using var scene = Show(phone);
-        var text = phone.ValueFlag.GetVisualDescendants().OfType<CssLineTextBlock>().Single();
+        var text = phone.ValueFlag.GetVisualDescendants().OfType<CentredLineTextBlock>().Single();
         // The font asked for is the one drawn: the flags', or the tall one, whose ascent Avalonia's line takes, larger than
         // the primary font's.
         var run = text.TextLayout.TextLines[0].TextRuns.OfType<Avalonia.Media.TextFormatting.ShapedTextRun>().Single();

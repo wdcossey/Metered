@@ -46,15 +46,15 @@ public class FormControlLabel : AvaloniaLabel, ICustomHitTest
 {
     static FormControlLabel()
     {
-        // A templated control clips to its bounds, hit tests too: its hit area is wider. Its content is still clipped to
-        // its box, by its presenter.
+        // A templated control clips to its bounds, hit tests too: its hit area is wider. Its content isn't clipped either,
+        // as form-control.js's label (a block, overflow visible) cuts nothing: text on its 16 px line, an accent above it
+        // included (#259).
         ClipToBoundsProperty.OverrideDefaultValue<FormControlLabel>(false);
         TemplateProperty.OverrideDefaultValue<FormControlLabel>(new FuncControlTemplate<FormControlLabel>((label, scope) =>
         {
             var content = new ContentPresenter
             {
                 Name = "PART_ContentPresenter",
-                ClipToBounds = true,
                 [!ContentPresenter.ContentProperty] = label[!ContentProperty],
                 [!ContentPresenter.ContentTemplateProperty] = label[!ContentTemplateProperty],
                 [!ContentPresenter.BackgroundProperty] = label[!BackgroundProperty],
@@ -62,6 +62,8 @@ public class FormControlLabel : AvaloniaLabel, ICustomHitTest
                 [!ContentPresenter.HorizontalContentAlignmentProperty] = label[!HorizontalContentAlignmentProperty],
                 [!ContentPresenter.VerticalContentAlignmentProperty] = label[!VerticalContentAlignmentProperty],
             };
+            // Text on its line where a browser puts it (#259).
+            CentredLineText.SetKind(content, CentredLineTextKind.Text);
             scope.Register(content.Name, content);
             return content;
         }));

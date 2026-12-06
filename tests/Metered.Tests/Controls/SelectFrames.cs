@@ -74,7 +74,8 @@ public class SelectFrames
         }
 
         using var restore = new Restore(() => System.Globalization.CultureInfo.CurrentCulture = culture);
-        var reference = new TextBlock { Text = number ? "1.5" : "Aqua" };
+        // A line drawn where a browser puts it on its line, as the tag's is (#259).
+        var reference = new CentredLineTextBlock { Text = number ? "1.5" : "Aqua" };
         var page = new StackPanel { Margin = new Thickness(20), Spacing = 20, Children = { multi } };
         using var scene = SelectKit.Show(page, SelectColourTests.Variant(theme));
         var root = (Visual)multi.Tags[0].Part(SelectTag.RootPart)!;

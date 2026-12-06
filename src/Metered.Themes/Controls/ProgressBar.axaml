@@ -26,7 +26,8 @@
         <StackPanel Name="Root" Theme="{DynamicResource ProgressBar.StyledRoot}">
           <b:ProgressBarContainer Name="BarContainer" Theme="{DynamicResource ProgressBar.StyledBarContainer}" />
           <!-- Hidden without ShowLabel (Metered.Controls.ProgressBar). -->
-          <TextBlock Name="Label" Theme="{DynamicResource ProgressBar.StyledLabel}" />
+          <!-- Its text on its line where a browser puts it (Metered.Controls.CentredLineTextBlock, #259). -->
+          <b:CentredLineTextBlock Name="Label" Theme="{DynamicResource ProgressBar.StyledLabel}" />
         </StackPanel>
       </ControlTemplate>
     </Setter>

@@ -460,7 +460,8 @@ public class Menu : TemplatedControl
             {
                 if (header is not null)
                 {
-                    var h = new TextBlock { Text = header };
+                    // Its text on its line where a browser puts it (#259).
+                    var h = new CentredLineTextBlock { Text = header };
                     headers.Add(h);
                     children.Add(h);
                 }

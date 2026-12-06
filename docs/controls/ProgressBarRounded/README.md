@@ -119,10 +119,10 @@ part's style function with them on the real light and dark themes; it drives the
    before a frame, so the frames compared are Base Web's.
 5. **Layout rounding**: a fractional box (the overrides scenario's 433.33 wide) is laid out to a whole pixel (434),
    where a browser keeps the fraction; the drawing is scaled by the smaller ratio either way.
-6. **Text on a line shorter than its font** (the small bar's `LabelSmall`, 14 px on 16): Avalonia clamps such a line at
-   the top where CSS centres it, by a pixel or less ([Avalonia's own issues, 10](../../avalonia-issues.md)). The
-   internal text block that places such a line as CSS does (PhoneInput's flag's, #245) is being renamed and reworked by
-   #259, so the Text part is a plain `TextBlock` until that lands.
+6. **Text on its line** (#259): the Text part is a `CentredLineTextBlock`, so the small bar's `LabelSmall` (14 px on 16,
+   a line shorter than its font) is centred on its line as CSS centres it, where Avalonia would clamp it at the top
+   ([Avalonia's own issues, 10](../../avalonia-issues.md)); at each size its baseline is Chromium's and its glyphs within a
+   pixel of it (`TextLineTests`). An override's theme of `TextBlock` still reaches it.
 7. **Right to left**: a browser never mirrors an SVG for `rtl`, so the drawing keeps `FlowDirection` left to right
    (set in the template, out of an override's reach) and the progress runs clockwise in a right-to-left window too;
    the box and the text are placed by Avalonia's right to left, which a centred box and text don't show.

@@ -228,7 +228,8 @@ public class Tag : TemplatedControl
     /// The <c>Text</c> part's template for a label React renders as text, a string or a number (as JavaScript's
     /// <c>String(n)</c> writes it, whatever the culture): a line as tall as its line height, centred in the tag's row, so
     /// that where the line is taller than the tag's inside it overflows the padding both ways and is drawn whole, as tag.js's
-    /// flex row (<c>alignItems: center</c>) centres its Text span and lets it overflow. A line longer than the room is as
+    /// flex row (<c>alignItems: center</c>) centres its Text span and lets it overflow; its glyphs are cut at the line's own
+    /// box, as the span's <c>overflow: hidden</c> cuts them (an accent over the line, #259). A line longer than the room is as
     /// wide as the room, cut with an ellipsis, as the span's <c>max-width</c> makes it. A control is laid out as itself,
     /// and any other label is left to the app's data templates; an override's <c>ContentTemplate</c> comes first.
     /// </summary>
@@ -241,11 +242,16 @@ public class Tag : TemplatedControl
 
     /// <summary>
     /// The text's line: a text block as wide as its text, or, where the text is wider than the room, as the room (CSS's
-    /// span with a <c>max-width</c> and <c>overflow: hidden</c>), where Avalonia's would be as wide as its cut text.
+    /// span with a <c>max-width</c> and <c>overflow: hidden</c>), where Avalonia's would be as wide as its cut text; its
+    /// text where a browser puts it on its line (<see cref="CentredLineTextBlock"/>, #259), cut at its box as the span's
+    /// <c>overflow: hidden</c> cuts it.
     /// </summary>
-    private sealed class TextLine : TextBlock
+    private sealed class TextLine : CentredLineTextBlock
     {
-        protected override Type StyleKeyOverride => typeof(TextBlock);
+        static TextLine()
+        {
+            ClipToBoundsProperty.OverrideDefaultValue<TextLine>(true);
+        }
 
         protected override Size MeasureOverride(Size availableSize)
         {

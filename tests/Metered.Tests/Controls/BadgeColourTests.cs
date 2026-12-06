@@ -49,7 +49,8 @@ public class BadgeColourTests
             Assert.Equal(FontFamily.Parse(font.Family), part.FontFamily);
             Assert.Equal((font.Size, Enum.Parse<FontWeight>(font.Weight), font.LineHeight), (part.FontSize, part.FontWeight, part.LineHeight));
             // The text it makes takes them.
-            var text = Assert.IsType<TextBlock>(part.Child);
+            // A line where a browser puts it (#259).
+            var text = Assert.IsType<CentredLineTextBlock>(part.Child);
             Assert.Equal((FontFamily.Parse(font.Family), font.Size, Enum.Parse<FontWeight>(font.Weight), font.LineHeight, c.Foreground),
                 (text.FontFamily, text.FontSize, text.FontWeight, text.LineHeight, Colour(text.Foreground)));
         }

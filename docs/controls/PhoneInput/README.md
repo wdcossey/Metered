@@ -99,7 +99,7 @@ its width by size (20, 24, 32, 40), as an app gives it in Base Web:
   ascent and descent), and the SingleValue's `overflow: hidden` cuts what overflows it, as a browser cuts it (#245:
   measured in headless Chromium with Metered's fonts, `tools/reference/phone-input-flag.js`; with Twemoji's flags the
   default flag loses its top 0.75 px and the large one 1.5 px, the mini and compact ones none). Avalonia clamps a line
-  shorter than its font at the top instead (`docs/avalonia-issues.md`, 10), so the flag's text is a `CssLineTextBlock`.
+  shorter than its font at the top instead (`docs/avalonia-issues.md`, 10), so the flag's text is a `CentredLineTextBlock`.
 - **The dropdown**: as wide as `maxDropdownWidth`, at most the window's width less 10 (`calc(100vw - 10px)`), placed at
   the bottom left, no focus lock; its list at most `maxDropdownHeight`; each option a 42 px row of no padding: the flag
   (32 px, after `scale600`), the name (after `scale600`), the dial code (before `scale600`, at the row's end); no bold for

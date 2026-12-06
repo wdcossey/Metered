@@ -39,7 +39,7 @@
     <Setter Property="ClipToBounds" Value="False" />
     <Setter Property="Template">
       <ControlTemplate>
-        <b:CssLineTextBlock Text="{TemplateBinding Emoji}" VerticalAlignment="Center" />
+        <b:CentredLineTextBlock Text="{TemplateBinding Emoji}" VerticalAlignment="Center" />
       </ControlTemplate>
     </Setter>
   </ControlTheme>

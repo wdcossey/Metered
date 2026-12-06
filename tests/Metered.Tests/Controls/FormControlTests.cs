@@ -864,15 +864,16 @@ public class FormControlTests
         Assert.Equal(0, other.Invoked);
     }
 
-    // Its hit area is wider than its box, but what it shows is clipped to its box, by its presenter.
+    // Its hit area is wider than its box, and what it shows isn't cut at its box: form-control.js's label is a block with
+    // overflow visible (an accent over its 16 px line drawn whole, #259: TextLineTests).
     [AvaloniaFact]
-    public void The_labels_content_is_clipped_to_its_box()
+    public void The_labels_content_is_not_clipped_to_its_box()
     {
         var form = new FormControl { Label = "Label", Content = new Input() };
         using var scene = Show(form);
         var label = (FormControlLabel)form.Part(FormControl.LabelPart)!;
         Assert.False(label.ClipToBounds);
-        Assert.True(label.Presenter!.ClipToBounds);
+        Assert.False(label.Presenter!.ClipToBounds);
     }
 
     /// <summary>A focusable control that isn't a button, whose automation peer can be invoked.</summary>

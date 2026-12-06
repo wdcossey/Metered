@@ -83,7 +83,7 @@ From `form-control.js`:
 
 From its style functions (`styled-components.js`):
 
-- The label: `font250`, `contentPrimary`, `contentSecondary` when disabled; `display: block`, `width: 100%`.
+- The label: `font250`, `contentPrimary`, `contentSecondary` when disabled; `display: block`, `width: 100%`. Its text sits on its line where a browser puts it, the font's glyphs overflowing a line shorter than them evenly (`CentredLineTextBlock`, #259, against Base Web's own in headless Chromium: `TextLineTests`).
 - The label's row: a flex row, 8 px (`scale300`) above and below. The end enhancer: `font100`; `contentPrimary`,
   `contentStateDisabled` when disabled, `contentNegative` past the counter's maximum; `flex: 0` with `width: 100%`, so a
   basis of 0 that doesn't grow: its min-content width (its widest word; "Optional field" wraps to two lines), the label
@@ -149,7 +149,7 @@ From the browser, since Base Web renders a block flow and a `<label htmlFor>`:
   the row keeping its box; another button's release clicking nothing, and the main one's clicking once, or not at all
   let go elsewhere, nor leaving anything for a finger's tap after; a background behind the form control and a disabled
   tap band leaving the margins the label's; the margins as laid out; a second finger; a label taken out mid-click; only a
-  button clicked; the label's content clipped to its box; the counter following typing and
+  button clicked; the label's content not clipped to its box (an accent over its line drawn whole, as the browser's, #259); the counter following typing and
   its maximum; `Counter` in XAML; a child let go; Base Web's defaults; `HtmlFor` or the child; a click and a tap on the
   label, not a press, nor a press whose pointer something else took, nor one let go elsewhere; a touch drag from the label in a page that scrolls;
   disabled; a label with nothing focusable; a form control taken out of the tree letting its label's name go, and a child taken out then; the

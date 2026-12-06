@@ -41,7 +41,8 @@
               <ContentPresenter Name="PART_ContentPresenter"
                                 Content="{TemplateBinding Content}"
                                 ContentTemplate="{TemplateBinding ContentTemplate}"
-                                RecognizesAccessKey="True" />
+                                RecognizesAccessKey="True"
+                                b:CentredLineText.Kind="AccessText" />
             </Border>
             <TextBlock Name="Description"
                        Theme="{DynamicResource Radio.StyledDescription}"

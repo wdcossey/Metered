@@ -83,7 +83,7 @@ public class BadgeBox : ContentPresenter
     /// </summary>
     public static IDataTemplate TextTemplate { get; } = new FuncDataTemplate<object>(IsText, (content, _) =>
     {
-        var line = new TextBlock { Text = TextOf(content), VerticalAlignment = VerticalAlignment.Center };
+        var line = new CentredLineTextBlock { Text = TextOf(content), VerticalAlignment = VerticalAlignment.Center };
         line.Bind(HeightProperty, line.GetObservable(TextBlock.LineHeightProperty));
         return line;
     });
