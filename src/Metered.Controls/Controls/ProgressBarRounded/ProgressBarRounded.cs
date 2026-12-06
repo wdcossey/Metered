@@ -249,12 +249,14 @@ public class ProgressBarRounded : TemplatedControl
     /// A path's length, as a browser's <c>getTotalLength()</c> gives it: its arc length. Avalonia's
     /// <see cref="Geometry.ContourLength"/> is Skia's measure at the path's own size, which follows a curve to within half
     /// a unit and so falls short (Base Web's medium path: 184.44, where Chromium's is 185.07); measured at a thousand
-    /// times the size it is the arc length to within a thousandth.
+    /// times the size it is the arc length to within a thousandth. A transform of the path's own is kept: the length is
+    /// the drawn path's.
     /// </summary>
     internal static double ArcLength(Geometry data)
     {
         var scaled = data.Clone();
-        scaled.Transform = new ScaleTransform(MeasureScale, MeasureScale);
+        var own = data.Transform?.Value ?? Matrix.Identity;
+        scaled.Transform = new MatrixTransform(own * Matrix.CreateScale(MeasureScale, MeasureScale));
         return scaled.ContourLength / MeasureScale;
     }
 

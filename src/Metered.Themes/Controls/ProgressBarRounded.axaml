@@ -23,7 +23,9 @@
     <Setter Property="Template">
       <ControlTemplate>
         <Panel Name="Root" Theme="{DynamicResource ProgressBarRounded.StyledRoot}">
-          <b:ProgressBarRoundedSvg Name="Svg" Theme="{DynamicResource ProgressBarRounded.StyledSvg}">
+          <!-- A browser never mirrors an SVG for rtl: the drawing stays left to right in a right-to-left window, here
+               rather than in the part's theme, so no override turns it. -->
+          <b:ProgressBarRoundedSvg Name="Svg" Theme="{DynamicResource ProgressBarRounded.StyledSvg}" FlowDirection="LeftToRight">
             <b:ProgressBarRoundedTrack Name="TrackBackground" Theme="{DynamicResource ProgressBarRounded.StyledTrackBackground}" />
             <b:ProgressBarRoundedTrack Name="TrackForeground" Theme="{DynamicResource ProgressBarRounded.StyledTrackForeground}" />
           </b:ProgressBarRoundedSvg>

@@ -80,11 +80,11 @@ then a change, past 1 and below 0. `ProgressBarRoundedTests` mounts the bar on t
 
 - `Controls/ProgressBarRoundedTests`: the parts' boxes, strokes and type for each size, block and inline (6); the
   path for each size against Chromium's `getTotalLength()` and its points along it (3); the length read again when the
-  size changes; the colours light and dark (2); 31 progresses (the percentage, the name, the role, the range, the live
+  size changes, and with a transform of its own; right to left drawn as Base Web's; the colours light and dark (2); 31 progresses (the percentage, the name, the role, the range, the live
   setting); the name's and the value's changes; the dash drawn along Chromium's points in 8 cases, among them 0, 1,
   past 1 and below 0; the motion, 17 sequences frame by frame; shown again; Base Web's overrides scenario, drawn; the
   dash out of an override's reach; an override and the state on every part (5); the defaults; and the gallery
-  (`METERED_FRAMES`): 80 in all.
+  (`METERED_FRAMES`): 82 in all.
 - `Sample/ProgressBarPageTests`: the rounded bars on the ProgressBar page, the scenario's three and the docs example's
   button.
 
@@ -104,12 +104,13 @@ part's style function with them on the real light and dark themes; it drives the
    parent either way. The bar and its parts take `:inline`, which a theme or an override may read.
 2. **The progress is drawn from the first frame.** Base Web hides it (`$visible`) until the path's element exists to be
    measured, on its first render; Metered's element exists before it is drawn, so its first frame is Base Web's second.
-3. **The path's length is read again whenever the path changes.** Base Web reads `getTotalLength()` once, on mount: a
+3. **The path's length is read again whenever the path is replaced** (a new `Data`, as a size change gives).
+   A geometry edited in place isn't followed. Base Web reads `getTotalLength()` once, on mount: a
    size changed afterwards keeps the old length as the dash, so the new path is dashed wrongly (a medium bar made large
    draws a gap at 100 %). Metered reads the path it draws each time it changes. Its length is the arc length, as a
    browser's `getTotalLength()` (Chromium's: 151.98, 185.07 and 220.18 by size): Avalonia's `ContourLength` is Skia's
    measure at the path's own size, which follows the curves to within half a unit (184.44 for the medium path), so it
-   is measured at a thousand times the size.
+   is measured at a thousand times the size, with any transform of the path's own.
 4. **The first frame after a change while it moves comes at once.** A browser's next frame after a change is the next
    vsync, a frame after the last. Avalonia draws a frame asked for outside one at once, then goes on at its timer's next
    tick, so the first step after such a change can be shorter than a frame (15 ms where it would be 16, headless). And
@@ -122,6 +123,7 @@ part's style function with them on the real light and dark themes; it drives the
    the top where CSS centres it, by a pixel or less ([Avalonia's own issues, 10](../../avalonia-issues.md)). The
    internal text block that places such a line as CSS does (PhoneInput's flag's, #245) is being renamed and reworked by
    #259, so the Text part is a plain `TextBlock` until that lands.
-7. **Right to left isn't done**: Base Web's path doesn't turn for `rtl` either; a `FlowDirection` of `RightToLeft`
-   hasn't been tried.
+7. **Right to left**: a browser never mirrors an SVG for `rtl`, so the drawing keeps `FlowDirection` left to right
+   (set in the template, out of an override's reach) and the progress runs clockwise in a right-to-left window too;
+   the box and the text are placed by Avalonia's right to left, which a centred box and text don't show.
 8. **Fonts**: Base Web's stack starts with Uber Move, which can't ship ([ADR 0003](../../decisions/0003-font.md)).

@@ -61,7 +61,7 @@ public class ProgressBarRoundedAutomationPeer : ControlAutomationPeer, IRangeVal
             if (!value.Equals(_value)) RaisePropertyChangedEvent(RangeValuePatternIdentifiers.ValueProperty, _value, value);
             _value = value;
         }
-        else if (e.Property != AutomationProperties.NameProperty) return;
+        else if (e.Property != AutomationProperties.NameProperty && e.Property != AutomationProperties.LabeledByProperty) return;
 
         var name = GetName();
         if (name == _name) return;

@@ -113,6 +113,40 @@ public class ProgressBarRoundedTests
         Assert.Equal(bar.PathLength, fg.StrokeDashArray);
     }
 
+    // A path with a transform of its own (an override's) is measured as it is drawn: Base Web's medium path at twice
+    // its size is twice Chromium's length.
+    [AvaloniaFact]
+    public void A_paths_own_transform_is_measured()
+    {
+        var path = Data.Paths.Paths.Single(p => p.Size == "medium");
+        var data = Geometry.Parse(path.D);
+        data.Transform = new ScaleTransform(2, 2);
+        Assert.Equal(2 * path.Length, ProgressBarRounded.ArcLength(data), 0.004);
+    }
+
+    // A browser never mirrors an SVG for rtl: in a right-to-left window the progress still runs clockwise from the top's
+    // middle, so a quarter is the top right (Chromium's points a tenth along the path, the foreground's colour).
+    [AvaloniaFact]
+    public void Right_to_left_draws_as_Base_Webs()
+    {
+        const double Scale = 2;
+        var path = Data.Paths.Paths.Single(p => p.Size == "medium");
+        var colours = Data.Colours.Single(c => c.Theme == "Light");
+        var bar = new ProgressBarRounded { Progress = 0.25, Animate = false };
+        using var scene = new Scene(bar);
+        scene.Window.FlowDirection = FlowDirection.RightToLeft;
+        scene.Window.SetRenderScaling(Scale);
+        var frame = scene.Capture();
+        var svg = (Visual)bar.Part(ProgressBarRounded.SvgPart)!;
+        Point At(int i) => svg.TranslatePoint(new Point(path.Points[i][0], path.Points[i][1]), scene.Window)!.Value;
+        Pixel(At(5), colours.TrackForeground);
+        Pixel(At(35), colours.TrackBackground);
+        // The top's middle and the first tenth: drawn to its right on the screen, as Base Web's.
+        Assert.True(At(4).X > At(0).X);
+
+        void Pixel(Point at, string colour) => Assert.Equal(Parse(colour), Frames.PixelAt(frame, (int)(at.X * Scale), (int)(at.Y * Scale)));
+    }
+
     // Base Web reads the path's length once, on mount; Metered again when the path changes (a size changed after it is
     // shown), so the dash still covers the new path as far as the progress (docs/controls/ProgressBarRounded, known
     // difference 3).
@@ -442,7 +476,8 @@ public class ProgressBarRoundedTests
         Assert.Equal(1, element.Opacity);
     }
 
-    // Base Web's `animate` and `inline` are true and false by default, its size medium and its progress 0.
+    // Base Web's defaults, progressbar-rounded.js's destructured props: `progress = 0`, `size = SIZE.medium`,
+    // `animate = true`, `inline = false`.
     [AvaloniaFact]
     public void Its_defaults_are_Base_Webs()
     {
