@@ -1,0 +1,36 @@
+<!--
+  Base Web's ProgressBarRounded (baseui 18.2.0, progress-bar/progressbar-rounded.js), as a template of named parts.
+  Each part's look is its own theme, ProgressBarRounded.Styled<Part> (ProgressBarRounded.Parts.g.axaml), which the
+  bar's Overrides merge over: this file holds only the structure.
+
+  Root                       (the box)
+    Svg                      (the drawing, over the box)
+      TrackBackground        (the track)
+      TrackForeground        (the progress, dashed by the bar)
+    Text                     (the percentage)
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:b="https://github.com/wdcossey/Metered">
+
+  <ControlTheme x:Key="{x:Type b:ProgressBarRounded}" TargetType="b:ProgressBarRounded">
+    <!-- display: flex (or inline-flex) with a width of its own: at the start of its line, as wide as its box. -->
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Focusable" Value="False" />
+    <!-- aria-live="polite". -->
+    <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Name="Root" Theme="{DynamicResource ProgressBarRounded.StyledRoot}">
+          <b:ProgressBarRoundedSvg Name="Svg" Theme="{DynamicResource ProgressBarRounded.StyledSvg}">
+            <b:ProgressBarRoundedTrack Name="TrackBackground" Theme="{DynamicResource ProgressBarRounded.StyledTrackBackground}" />
+            <b:ProgressBarRoundedTrack Name="TrackForeground" Theme="{DynamicResource ProgressBarRounded.StyledTrackForeground}" />
+          </b:ProgressBarRoundedSvg>
+          <TextBlock Name="Text" Theme="{DynamicResource ProgressBarRounded.StyledText}" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+</ResourceDictionary>

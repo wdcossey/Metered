@@ -6,8 +6,10 @@ namespace Metered.Sample.Pages;
 /// <summary>
 /// Base Web's ProgressBar, as its documentation's examples: basic; a negative fill by override (negative.tsx); the
 /// intents; its label, and a custom one (custom-label.tsx: megabytes of 1000); the sizes; the stepped bar with its
-/// Previous and Next buttons (steps.tsx); and infinite. Its examples tick the value each second; here the values hold
-/// still, so the page's pictures don't change from run to run.
+/// Previous and Next buttons (steps.tsx); infinite; and the rounded bar, its sizes at 0.5 with no animation
+/// (progressbar-rounded.scenario.tsx) and one that animates (rounded.tsx). Its examples tick the value each second; here
+/// the values hold still, and a button moves the animated rounded bar as rounded.tsx's interval does, so the page's
+/// pictures don't change from run to run.
 /// </summary>
 [SamplePage("ProgressBar", Order = 53)]
 public partial class ProgressBarPage : UserControl
@@ -27,6 +29,8 @@ public partial class ProgressBarPage : UserControl
         Next.Click += (_, _) => Steps.Value += StepSize;
         Steps.ValueChanged += (_, _) => UpdateButtons();
         UpdateButtons();
+        // rounded.tsx's tick: 0.1 more until it reaches 1, then 0 again.
+        RoundedNext.Click += (_, _) => Rounded.Progress = Rounded.Progress < 1 ? Rounded.Progress + 0.1 : 0;
     }
 
     /// <summary>steps.tsx: Previous off at 0 and at 100, Next off at 100, and "Complete" from 80.</summary>

@@ -257,7 +257,7 @@ public class ProgressBar : RangeBase
     }
 
     /// <summary>JavaScript's Math.round: the nearest integer, a half towards +∞.</summary>
-    private static double JsRound(double x)
+    internal static double JsRound(double x)
     {
         if (!double.IsFinite(x)) return x;
         var f = Math.Floor(x);
