@@ -11,6 +11,7 @@
 // - tokens: each of theme.typography's styles but the Mono ones (Base Web's UberMoveMono, which Metered maps to no font),
 //   on a block of one line: the line's height, the baseline from its top (a zero-size inline block's top at its end), the
 //   inline box's content area (a span round the text: the rounded ascent and descent), and the rows the text inks.
+// - lines: four that aren't tokens, where roundings the tokens can't show would (LINES).
 // - controls: each part whose text is set in LabelSmall or font250, rendered by Base Web's own component (react-dom/server
 //   and styletron, its CSS as written), at each size of a control whose sizes change the token: the part's box (the
 //   frame), and the rows its text inks relative to the frame's top, as drawn (`visible`) and with every box's overflow
@@ -142,18 +143,26 @@ function controlCases() {
 }
 
 /** The tokens, each a block of one line in it, a span round its text, and a zero-size inline block at its end. */
-function tokenCases() {
-  const t = LightTheme.typography;
+function tokenCases(t = LightTheme.typography) {
   const names = Object.keys(t).filter((k) => t[k].fontSize && !k.startsWith('Mono'));
   return names.map((name) => {
     const s = t[name];
     const style = `font-family:${s.fontFamily.replace(/"/g, '&quot;')};font-size:${s.fontSize};font-weight:${s.fontWeight};line-height:${s.lineHeight};white-space:nowrap;width:max-content`;
     return {
-      name, token: name, frame: '#frame', text: '#frame',
+      name, token: name, frame: '#frame', text: '#frame', fontFamily: s.fontFamily,
       html: page(`<div id="frame" style="${style}"><span id="span">${SAMPLE}</span><i id="marker" style="display:inline-block;width:0;height:0"></i></div>`),
     };
   });
 }
+
+/**
+ * Lines that aren't Base Web's tokens, where a rounding the tokens can't show would: UberMoveText (Instrument Sans) at 500
+ * on a 16 px line at 21, 25, 29 and 33 px, where the descent rounds down (a quarter of an em, a quarter past a pixel), so
+ * the unrounded half-leading is floored a pixel lower at 25 and 33; and where Chromium on Linux would borrow a pixel from
+ * the ascent under subpixel positioning, which headless Chromium doesn't.
+ */
+const LINES = Object.fromEntries([21, 25, 29, 33].map((px) => [`size${px}on16`,
+  { fontFamily: LightTheme.typography.LabelSmall.fontFamily, fontSize: `${px}px`, fontWeight: 500, lineHeight: '16px' }]));
 
 /**
  * The rows that change when the text's colour is made transparent, over the text's box, in page pixels: { top, bottom },
@@ -271,6 +280,8 @@ async function main() {
     const page = await browser.newPage({ deviceScaleFactor: SCALE, viewport: { width: 600, height: 400 } });
     out.tokens = {};
     for (const c of tokenCases()) out.tokens[c.name] = await measure(page, c);
+    out.lines = {};
+    for (const c of tokenCases(LINES)) out.lines[c.name] = { fontFamily: c.fontFamily, ...(await measure(page, c)) };
     out.controls = {};
     for (const c of controlCases()) out.controls[c.name] = await measure(page, c);
   } finally {

@@ -1047,6 +1047,124 @@
    }
   }
  },
+ "lines": {
+  "size21on16": {
+   "fontFamily": "UberMoveText, system-ui, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+   "token": "size21on16",
+   "fontSize": 21,
+   "fontWeight": 500,
+   "lineHeight": 16,
+   "frame": {
+    "width": 78,
+    "height": 16
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 78,
+    "height": 16
+   },
+   "baseline": 15,
+   "contentArea": 25,
+   "ink": {
+    "top": -5.25,
+    "bottom": 19.5,
+    "foot": 15
+   },
+   "visible": {
+    "top": -5.25,
+    "bottom": 19.5,
+    "foot": 15
+   }
+  },
+  "size25on16": {
+   "fontFamily": "UberMoveText, system-ui, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+   "token": "size25on16",
+   "fontSize": 25,
+   "fontWeight": 500,
+   "lineHeight": 16,
+   "frame": {
+    "width": 92,
+    "height": 17
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 92,
+    "height": 17
+   },
+   "baseline": 17,
+   "contentArea": 30,
+   "ink": {
+    "top": -6.75,
+    "bottom": 22.25,
+    "foot": 17
+   },
+   "visible": {
+    "top": -6.75,
+    "bottom": 22.25,
+    "foot": 17
+   }
+  },
+  "size29on16": {
+   "fontFamily": "UberMoveText, system-ui, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+   "token": "size29on16",
+   "fontSize": 29,
+   "fontWeight": 500,
+   "lineHeight": 16,
+   "frame": {
+    "width": 109,
+    "height": 18
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 109,
+    "height": 18
+   },
+   "baseline": 18,
+   "contentArea": 35,
+   "ink": {
+    "top": -9.25,
+    "bottom": 24.25,
+    "foot": 18
+   },
+   "visible": {
+    "top": -9.25,
+    "bottom": 24.25,
+    "foot": 18
+   }
+  },
+  "size33on16": {
+   "fontFamily": "UberMoveText, system-ui, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+   "token": "size33on16",
+   "fontSize": 33,
+   "fontWeight": 500,
+   "lineHeight": 16,
+   "frame": {
+    "width": 123,
+    "height": 20
+   },
+   "text": {
+    "x": 0,
+    "y": 0,
+    "width": 123,
+    "height": 20
+   },
+   "baseline": 20,
+   "contentArea": 40,
+   "ink": {
+    "top": -11.5,
+    "bottom": 27,
+    "foot": 20
+   },
+   "visible": {
+    "top": -11.5,
+    "bottom": 27,
+    "foot": 20
+   }
+  }
+ },
  "controls": {
   "formControlLabel": {
    "token": "font250",

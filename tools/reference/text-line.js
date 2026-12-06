@@ -17,7 +17,7 @@ function oracle(version) {
     if (now !== sha256) throw new Error(`text-line.g.json is stale (${font} changed): run node tools/reference/text-line-chromium.js --write`);
   }
   if (g.baseui !== version) throw new Error('text-line.g.json is stale (baseui changed): run node tools/reference/text-line-chromium.js --write');
-  return { baseui: version, chromium: g.chromium, scale: g.scale, sample: g.sample, tokens: g.tokens, controls: g.controls };
+  return { baseui: version, chromium: g.chromium, scale: g.scale, sample: g.sample, tokens: g.tokens, lines: g.lines, controls: g.controls };
 }
 
 module.exports = { oracle };

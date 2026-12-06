@@ -59,6 +59,8 @@ public class TextLineTests
 
     public static TheoryData<string> Tokens() => [.. Root.GetProperty("tokens").EnumerateObject().Select(t => t.Name)];
 
+    public static TheoryData<string> Lines() => [.. Root.GetProperty("lines").EnumerateObject().Select(t => t.Name)];
+
     public static TheoryData<string> Controls() => [.. Root.GetProperty("controls").EnumerateObject().Select(t => t.Name)];
 
     private static Scene Show(Control control)
@@ -194,6 +196,28 @@ public class TextLineTests
         Assert.Equal(expected.GetProperty("lineHeight").GetDouble(), text.Bounds.Height, 3);
         Assert.Equal(expected.GetProperty("baseline").GetDouble(), text.TextLayout.TextLines[0].Baseline + text.LeadingShift, 3);
         AssertRows(expected, Inked(scene, text, text), InkedWhole(scene, text, text), token);
+    }
+
+    // Lines no token sets, where the rounding of the descent moves the floored half-leading a pixel (25 and 33 px on 16).
+    [AvaloniaTheory]
+    [MemberData(nameof(Lines))]
+    public void A_short_lines_text_sits_where_a_browser_puts_it(string line)
+    {
+        var expected = Root.GetProperty("lines").GetProperty(line);
+        var text = new CentredLineTextBlock
+        {
+            Text = Sample,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            FontSize = expected.GetProperty("fontSize").GetDouble(),
+            FontWeight = (FontWeight)expected.GetProperty("fontWeight").GetInt32(),
+            LineHeight = expected.GetProperty("lineHeight").GetDouble(),
+        };
+        text.Bind(TextBlock.FontFamilyProperty, text.GetResourceObservable("typography.LabelSmall.fontFamily"));
+        using var scene = Show(text);
+
+        Assert.StartsWith("UberMoveText,", expected.GetProperty("fontFamily").GetString());
+        Assert.Equal(expected.GetProperty("baseline").GetDouble(), text.TextLayout.TextLines[0].Baseline + text.LeadingShift, 3);
+        AssertRows(expected, Inked(scene, text, text), InkedWhole(scene, text, text), line);
     }
 
     // The tokens whose line is shorter than the font, by the browser's own content area (the rounded ascent and descent):
