@@ -149,7 +149,7 @@ From the browser, since Base Web renders a block flow and a `<label htmlFor>`:
   the row keeping its box; another button's release clicking nothing, and the main one's clicking once, or not at all
   let go elsewhere, nor leaving anything for a finger's tap after; a background behind the form control and a disabled
   tap band leaving the margins the label's; the margins as laid out; a second finger; a label taken out mid-click; only a
-  button clicked; the label's content clipped to its box; the counter following typing and
+  button clicked; the label's content not clipped to its box (an accent over its line drawn whole, as the browser's, #259); the counter following typing and
   its maximum; `Counter` in XAML; a child let go; Base Web's defaults; `HtmlFor` or the child; a click and a tap on the
   label, not a press, nor a press whose pointer something else took, nor one let go elsewhere; a touch drag from the label in a page that scrolls;
   disabled; a label with nothing focusable; a form control taken out of the tree letting its label's name go, and a child taken out then; the

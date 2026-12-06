@@ -57,7 +57,7 @@ const root = path.join(__dirname, '../..');
 const outFile = path.join(__dirname, 'text-line.g.json');
 const write = process.argv.includes('--write');
 const SCALE = 4;
-const SAMPLE = 'Hxgjpqy';
+const SAMPLE = 'Éxgjpqy';
 const WEIGHTS = [['Regular', 400], ['Medium', 500], ['SemiBold', 600], ['Bold', 700]];
 const FONTS = Object.fromEntries(WEIGHTS.flatMap(([name]) => [
   [`InstrumentSans-${name}`, `fonts/InstrumentSans/InstrumentSans-${name}.ttf`],

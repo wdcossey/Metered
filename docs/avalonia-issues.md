@@ -336,7 +336,8 @@ a dropdown option, with the flags' font and with one whose ascent and descent ar
 Avalonia's text sat 0.58, 0.8 and 2.2 px below Chromium's in them, and a `TextBlock` cut LabelSmall's descenders at the foot
 of its line. Only LabelSmall and font250 are a control's: FormControl's label, Badge (primary), the Button (small), a tab,
 Radio's label, ProgressBar (small), Menu's group headers, Tag (small) and a multi Select's tags. Their text is drawn by
-`CentredLineTextBlock` (a presenter's string by its `TextTemplate`), at every size, and `TextLineTests` checks each part's
+`CentredLineTextBlock` (a presenter's text content by `CentredLineText.Kind`, where Avalonia's default template would
+take it, an app's data templates first), at every size, and `TextLineTests` checks each part's
 baseline as drawn (the foot of its first capital) to a device pixel at a render scaling of 4, and its inked rows to a
 pixel, against Base Web's own component in Chromium, and the block itself at every token. The cap height and the
 descenders aren't the place of the line: Avalonia's Skia and Chromium rasterise the same outlines up to a pixel apart

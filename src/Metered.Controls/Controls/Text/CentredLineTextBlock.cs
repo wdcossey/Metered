@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Templates;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 
@@ -22,8 +21,8 @@ namespace Metered.Controls;
 /// box, its layout, hit testing and <see cref="TextLayout"/>'s positions are a TextBlock's, as CSS's line box is the line
 /// height's whatever its glyphs overflow.</para>
 /// <para>Its style key is <see cref="TextBlock"/>'s, so an app's <c>TextBlock</c> styles reach it as they reach the text block
-/// Avalonia makes for text content. Where the text of Base Web's controls is a string, their parts make one of these
-/// (<see cref="TextTemplate"/>; <see cref="CentredLineAccessText"/> where a presenter recognises access keys): PhoneInput's
+/// Avalonia makes for text content. Where the text of Base Web's controls is a presenter's text content, their parts make one of
+/// these (<see cref="CentredLineText"/>; <see cref="CentredLineAccessText"/> where a presenter recognises access keys): PhoneInput's
 /// flag (<see cref="PhoneInputFlagContainer"/>), FormControl's label, Badge's text, the Button's, a tab's title, Radio's
 /// label, ProgressBar's label, Menu's group headers and Tag's text.</para>
 /// </remarks>
@@ -34,12 +33,6 @@ internal class CentredLineTextBlock : TextBlock
         // CSS's inline content overflows its line box unclipped; the box round it clips (overflow: hidden), if any.
         ClipToBoundsProperty.OverrideDefaultValue<CentredLineTextBlock>(false);
     }
-
-    /// <summary>
-    /// A presenter's template for content that is a string: one of these, its text the content's, as Avalonia's default
-    /// template makes a TextBlock of it. Any other content is left to the app's data templates and Avalonia's default.
-    /// </summary>
-    public static IDataTemplate TextTemplate { get; } = new FuncDataTemplate<string>((text, _) => new CentredLineTextBlock { Text = text });
 
     private CentredLine _line;
 

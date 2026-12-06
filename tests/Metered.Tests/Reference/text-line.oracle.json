@@ -2,7 +2,7 @@
  "baseui": "18.2.0",
  "chromium": "141.0.7390.37",
  "scale": 4,
- "sample": "Hxgjpqy",
+ "sample": "Éxgjpqy",
  "tokens": {
   "font100": {
    "token": "font100",
@@ -10,24 +10,24 @@
    "fontWeight": 400,
    "lineHeight": 20,
    "frame": {
-    "width": 46,
+    "width": 45,
     "height": 20
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 46,
+    "width": 45,
     "height": 20
    },
    "baseline": 14,
    "contentArea": 15,
    "ink": {
-    "top": 5.25,
+    "top": 2.5,
     "bottom": 16.5,
     "foot": 14
    },
    "visible": {
-    "top": 5.25,
+    "top": 2.5,
     "bottom": 16.5,
     "foot": 14
    }
@@ -38,24 +38,24 @@
    "fontWeight": 500,
    "lineHeight": 16,
    "frame": {
-    "width": 46,
+    "width": 45,
     "height": 16
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 46,
+    "width": 45,
     "height": 16
    },
    "baseline": 12,
    "contentArea": 15,
    "ink": {
-    "top": 3.25,
+    "top": 0.5,
     "bottom": 14.5,
     "foot": 12
    },
    "visible": {
-    "top": 3.25,
+    "top": 0.5,
     "bottom": 14.5,
     "foot": 12
    }
@@ -66,24 +66,24 @@
    "fontWeight": 400,
    "lineHeight": 20,
    "frame": {
-    "width": 52,
+    "width": 51,
     "height": 20
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 52,
+    "width": 51,
     "height": 20
    },
    "baseline": 15,
    "contentArea": 18,
    "ink": {
-    "top": 5,
+    "top": 1.5,
     "bottom": 18,
     "foot": 15
    },
    "visible": {
-    "top": 5,
+    "top": 1.5,
     "bottom": 18,
     "foot": 15
    }
@@ -94,24 +94,24 @@
    "fontWeight": 500,
    "lineHeight": 16,
    "frame": {
-    "width": 56,
+    "width": 55,
     "height": 16
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 56,
+    "width": 55,
     "height": 16
    },
    "baseline": 13,
    "contentArea": 18,
    "ink": {
-    "top": 2.75,
+    "top": -0.5,
     "bottom": 16,
     "foot": 13
    },
    "visible": {
-    "top": 2.75,
+    "top": -0.5,
     "bottom": 16,
     "foot": 13
    }
@@ -122,24 +122,24 @@
    "fontWeight": 400,
    "lineHeight": 24,
    "frame": {
-    "width": 63,
+    "width": 61,
     "height": 24
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 63,
+    "width": 61,
     "height": 24
    },
    "baseline": 18,
    "contentArea": 20,
    "ink": {
-    "top": 6.5,
+    "top": 3,
     "bottom": 21.5,
     "foot": 18
    },
    "visible": {
-    "top": 6.5,
+    "top": 3,
     "bottom": 21.5,
     "foot": 18
    }
@@ -150,24 +150,24 @@
    "fontWeight": 500,
    "lineHeight": 20,
    "frame": {
-    "width": 63,
+    "width": 61,
     "height": 20
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 63,
+    "width": 61,
     "height": 20
    },
    "baseline": 16,
    "contentArea": 20,
    "ink": {
-    "top": 4.5,
+    "top": 1,
     "bottom": 19.5,
     "foot": 16
    },
    "visible": {
-    "top": 4.5,
+    "top": 1,
     "bottom": 19.5,
     "foot": 16
    }
@@ -178,24 +178,24 @@
    "fontWeight": 400,
    "lineHeight": 28,
    "frame": {
-    "width": 69,
+    "width": 66,
     "height": 28
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 69,
+    "width": 66,
     "height": 28
    },
    "baseline": 20,
    "contentArea": 22,
    "ink": {
-    "top": 6.75,
+    "top": 2.5,
     "bottom": 24,
     "foot": 20
    },
    "visible": {
-    "top": 6.75,
+    "top": 2.5,
     "bottom": 24,
     "foot": 20
    }
@@ -206,24 +206,24 @@
    "fontWeight": 500,
    "lineHeight": 24,
    "frame": {
-    "width": 71,
+    "width": 69,
     "height": 24
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 71,
+    "width": 69,
     "height": 24
    },
    "baseline": 18,
    "contentArea": 22,
    "ink": {
-    "top": 4.5,
+    "top": 0.5,
     "bottom": 22,
     "foot": 18
    },
    "visible": {
-    "top": 4.5,
+    "top": 0.5,
     "bottom": 22,
     "foot": 18
    }
@@ -234,24 +234,24 @@
    "fontWeight": 700,
    "lineHeight": 28,
    "frame": {
-    "width": 80,
+    "width": 77,
     "height": 28
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 80,
+    "width": 77,
     "height": 28
    },
    "baseline": 21,
    "contentArea": 24,
    "ink": {
-    "top": 6.25,
+    "top": 3.5,
     "bottom": 25.25,
     "foot": 21
    },
    "visible": {
-    "top": 6.25,
+    "top": 3.5,
     "bottom": 25.25,
     "foot": 21
    }
@@ -262,24 +262,24 @@
    "fontWeight": 700,
    "lineHeight": 32,
    "frame": {
-    "width": 94,
+    "width": 90,
     "height": 32
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 94,
+    "width": 90,
     "height": 32
    },
    "baseline": 24,
    "contentArea": 29,
    "ink": {
-    "top": 6.25,
+    "top": 3,
     "bottom": 29,
     "foot": 24
    },
    "visible": {
-    "top": 6.25,
+    "top": 3,
     "bottom": 29,
     "foot": 24
    }
@@ -290,24 +290,24 @@
    "fontWeight": 700,
    "lineHeight": 36,
    "frame": {
-    "width": 110,
+    "width": 105,
     "height": 36
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 110,
+    "width": 105,
     "height": 36
    },
    "baseline": 28,
    "contentArea": 34,
    "ink": {
-    "top": 7.5,
+    "top": 3.5,
     "bottom": 33.75,
     "foot": 28
    },
    "visible": {
-    "top": 7.5,
+    "top": 3.5,
     "bottom": 33.75,
     "foot": 28
    }
@@ -318,24 +318,24 @@
    "fontWeight": 700,
    "lineHeight": 40,
    "frame": {
-    "width": 124,
+    "width": 119,
     "height": 40
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 124,
+    "width": 119,
     "height": 40
    },
    "baseline": 31,
    "contentArea": 38,
    "ink": {
-    "top": 7.25,
+    "top": 2.75,
     "bottom": 37.75,
     "foot": 31
    },
    "visible": {
-    "top": 7.25,
+    "top": 2.75,
     "bottom": 37.75,
     "foot": 31
    }
@@ -346,24 +346,24 @@
    "fontWeight": 700,
    "lineHeight": 44,
    "frame": {
-    "width": 141,
+    "width": 135,
     "height": 44
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 141,
+    "width": 135,
     "height": 44
    },
    "baseline": 34,
    "contentArea": 43,
    "ink": {
-    "top": 7.25,
+    "top": 2.25,
     "bottom": 41.5,
     "foot": 34
    },
    "visible": {
-    "top": 7.25,
+    "top": 2.25,
     "bottom": 41.5,
     "foot": 34
    }
@@ -374,24 +374,24 @@
    "fontWeight": 700,
    "lineHeight": 52,
    "frame": {
-    "width": 157,
+    "width": 151,
     "height": 52
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 157,
+    "width": 151,
     "height": 52
    },
    "baseline": 40,
    "contentArea": 48,
    "ink": {
-    "top": 10.25,
+    "top": 4.75,
     "bottom": 48.25,
     "foot": 40
    },
    "visible": {
-    "top": 10.25,
+    "top": 4.75,
     "bottom": 48.25,
     "foot": 40
    }
@@ -402,24 +402,24 @@
    "fontWeight": 700,
    "lineHeight": 44,
    "frame": {
-    "width": 141,
+    "width": 135,
     "height": 44
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 141,
+    "width": 135,
     "height": 44
    },
    "baseline": 34,
    "contentArea": 43,
    "ink": {
-    "top": 7.25,
+    "top": 2.25,
     "bottom": 41.5,
     "foot": 34
    },
    "visible": {
-    "top": 7.25,
+    "top": 2.25,
     "bottom": 41.5,
     "foot": 34
    }
@@ -430,24 +430,24 @@
    "fontWeight": 700,
    "lineHeight": 52,
    "frame": {
-    "width": 172,
+    "width": 165,
     "height": 52
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 172,
+    "width": 165,
     "height": 52
    },
    "baseline": 41,
    "contentArea": 53,
    "ink": {
-    "top": 8.25,
+    "top": 2.5,
     "bottom": 50,
     "foot": 41
    },
    "visible": {
-    "top": 8.25,
+    "top": 2.5,
     "bottom": 50,
     "foot": 41
    }
@@ -458,24 +458,24 @@
    "fontWeight": 700,
    "lineHeight": 64,
    "frame": {
-    "width": 204,
+    "width": 196,
     "height": 64
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 204,
+    "width": 196,
     "height": 64
    },
    "baseline": 50,
    "contentArea": 62,
    "ink": {
-    "top": 11.75,
+    "top": 4.25,
     "bottom": 61.25,
     "foot": 50
    },
    "visible": {
-    "top": 11.75,
+    "top": 4.25,
     "bottom": 61.25,
     "foot": 50
    }
@@ -486,24 +486,24 @@
    "fontWeight": 700,
    "lineHeight": 112,
    "frame": {
-    "width": 377,
+    "width": 362,
     "height": 112
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 377,
+    "width": 362,
     "height": 112
    },
    "baseline": 89,
    "contentArea": 115,
    "ink": {
-    "top": 18.5,
+    "top": 4.75,
     "bottom": 109.75,
     "foot": 89
    },
    "visible": {
-    "top": 18.5,
+    "top": 4.75,
     "bottom": 109.75,
     "foot": 89
    }
@@ -514,24 +514,24 @@
    "fontWeight": 400,
    "lineHeight": 20,
    "frame": {
-    "width": 46,
+    "width": 45,
     "height": 20
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 46,
+    "width": 45,
     "height": 20
    },
    "baseline": 14,
    "contentArea": 15,
    "ink": {
-    "top": 5.25,
+    "top": 2.5,
     "bottom": 16.5,
     "foot": 14
    },
    "visible": {
-    "top": 5.25,
+    "top": 2.5,
     "bottom": 16.5,
     "foot": 14
    }
@@ -542,24 +542,24 @@
    "fontWeight": 400,
    "lineHeight": 20,
    "frame": {
-    "width": 52,
+    "width": 51,
     "height": 20
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 52,
+    "width": 51,
     "height": 20
    },
    "baseline": 15,
    "contentArea": 18,
    "ink": {
-    "top": 5,
+    "top": 1.5,
     "bottom": 18,
     "foot": 15
    },
    "visible": {
-    "top": 5,
+    "top": 1.5,
     "bottom": 18,
     "foot": 15
    }
@@ -570,24 +570,24 @@
    "fontWeight": 400,
    "lineHeight": 24,
    "frame": {
-    "width": 63,
+    "width": 61,
     "height": 24
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 63,
+    "width": 61,
     "height": 24
    },
    "baseline": 18,
    "contentArea": 20,
    "ink": {
-    "top": 6.5,
+    "top": 3,
     "bottom": 21.5,
     "foot": 18
    },
    "visible": {
-    "top": 6.5,
+    "top": 3,
     "bottom": 21.5,
     "foot": 18
    }
@@ -598,24 +598,24 @@
    "fontWeight": 400,
    "lineHeight": 28,
    "frame": {
-    "width": 69,
+    "width": 66,
     "height": 28
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 69,
+    "width": 66,
     "height": 28
    },
    "baseline": 20,
    "contentArea": 22,
    "ink": {
-    "top": 6.75,
+    "top": 2.5,
     "bottom": 24,
     "foot": 20
    },
    "visible": {
-    "top": 6.75,
+    "top": 2.5,
     "bottom": 24,
     "foot": 20
    }
@@ -626,24 +626,24 @@
    "fontWeight": 500,
    "lineHeight": 16,
    "frame": {
-    "width": 46,
+    "width": 45,
     "height": 16
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 46,
+    "width": 45,
     "height": 16
    },
    "baseline": 12,
    "contentArea": 15,
    "ink": {
-    "top": 3.25,
+    "top": 0.5,
     "bottom": 14.5,
     "foot": 12
    },
    "visible": {
-    "top": 3.25,
+    "top": 0.5,
     "bottom": 14.5,
     "foot": 12
    }
@@ -654,24 +654,24 @@
    "fontWeight": 500,
    "lineHeight": 16,
    "frame": {
-    "width": 56,
+    "width": 55,
     "height": 16
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 56,
+    "width": 55,
     "height": 16
    },
    "baseline": 13,
    "contentArea": 18,
    "ink": {
-    "top": 2.75,
+    "top": -0.5,
     "bottom": 16,
     "foot": 13
    },
    "visible": {
-    "top": 2.75,
+    "top": -0.5,
     "bottom": 16,
     "foot": 13
    }
@@ -682,24 +682,24 @@
    "fontWeight": 500,
    "lineHeight": 20,
    "frame": {
-    "width": 63,
+    "width": 61,
     "height": 20
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 63,
+    "width": 61,
     "height": 20
    },
    "baseline": 16,
    "contentArea": 20,
    "ink": {
-    "top": 4.5,
+    "top": 1,
     "bottom": 19.5,
     "foot": 16
    },
    "visible": {
-    "top": 4.5,
+    "top": 1,
     "bottom": 19.5,
     "foot": 16
    }
@@ -710,24 +710,24 @@
    "fontWeight": 500,
    "lineHeight": 24,
    "frame": {
-    "width": 71,
+    "width": 69,
     "height": 24
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 71,
+    "width": 69,
     "height": 24
    },
    "baseline": 18,
    "contentArea": 22,
    "ink": {
-    "top": 4.5,
+    "top": 0.5,
     "bottom": 22,
     "foot": 18
    },
    "visible": {
-    "top": 4.5,
+    "top": 0.5,
     "bottom": 22,
     "foot": 18
    }
@@ -738,24 +738,24 @@
    "fontWeight": 700,
    "lineHeight": 28,
    "frame": {
-    "width": 80,
+    "width": 77,
     "height": 28
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 80,
+    "width": 77,
     "height": 28
    },
    "baseline": 21,
    "contentArea": 24,
    "ink": {
-    "top": 6.25,
+    "top": 3.5,
     "bottom": 25.25,
     "foot": 21
    },
    "visible": {
-    "top": 6.25,
+    "top": 3.5,
     "bottom": 25.25,
     "foot": 21
    }
@@ -766,24 +766,24 @@
    "fontWeight": 700,
    "lineHeight": 32,
    "frame": {
-    "width": 94,
+    "width": 90,
     "height": 32
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 94,
+    "width": 90,
     "height": 32
    },
    "baseline": 24,
    "contentArea": 29,
    "ink": {
-    "top": 6.25,
+    "top": 3,
     "bottom": 29,
     "foot": 24
    },
    "visible": {
-    "top": 6.25,
+    "top": 3,
     "bottom": 29,
     "foot": 24
    }
@@ -794,24 +794,24 @@
    "fontWeight": 700,
    "lineHeight": 36,
    "frame": {
-    "width": 110,
+    "width": 105,
     "height": 36
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 110,
+    "width": 105,
     "height": 36
    },
    "baseline": 28,
    "contentArea": 34,
    "ink": {
-    "top": 7.5,
+    "top": 3.5,
     "bottom": 33.75,
     "foot": 28
    },
    "visible": {
-    "top": 7.5,
+    "top": 3.5,
     "bottom": 33.75,
     "foot": 28
    }
@@ -822,24 +822,24 @@
    "fontWeight": 700,
    "lineHeight": 40,
    "frame": {
-    "width": 124,
+    "width": 119,
     "height": 40
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 124,
+    "width": 119,
     "height": 40
    },
    "baseline": 31,
    "contentArea": 38,
    "ink": {
-    "top": 7.25,
+    "top": 2.75,
     "bottom": 37.75,
     "foot": 31
    },
    "visible": {
-    "top": 7.25,
+    "top": 2.75,
     "bottom": 37.75,
     "foot": 31
    }
@@ -850,24 +850,24 @@
    "fontWeight": 700,
    "lineHeight": 44,
    "frame": {
-    "width": 141,
+    "width": 135,
     "height": 44
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 141,
+    "width": 135,
     "height": 44
    },
    "baseline": 34,
    "contentArea": 43,
    "ink": {
-    "top": 7.25,
+    "top": 2.25,
     "bottom": 41.5,
     "foot": 34
    },
    "visible": {
-    "top": 7.25,
+    "top": 2.25,
     "bottom": 41.5,
     "foot": 34
    }
@@ -878,24 +878,24 @@
    "fontWeight": 700,
    "lineHeight": 52,
    "frame": {
-    "width": 157,
+    "width": 151,
     "height": 52
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 157,
+    "width": 151,
     "height": 52
    },
    "baseline": 40,
    "contentArea": 48,
    "ink": {
-    "top": 10.25,
+    "top": 4.75,
     "bottom": 48.25,
     "foot": 40
    },
    "visible": {
-    "top": 10.25,
+    "top": 4.75,
     "bottom": 48.25,
     "foot": 40
    }
@@ -906,24 +906,24 @@
    "fontWeight": 700,
    "lineHeight": 44,
    "frame": {
-    "width": 141,
+    "width": 135,
     "height": 44
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 141,
+    "width": 135,
     "height": 44
    },
    "baseline": 34,
    "contentArea": 43,
    "ink": {
-    "top": 7.25,
+    "top": 2.25,
     "bottom": 41.5,
     "foot": 34
    },
    "visible": {
-    "top": 7.25,
+    "top": 2.25,
     "bottom": 41.5,
     "foot": 34
    }
@@ -934,24 +934,24 @@
    "fontWeight": 700,
    "lineHeight": 52,
    "frame": {
-    "width": 172,
+    "width": 165,
     "height": 52
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 172,
+    "width": 165,
     "height": 52
    },
    "baseline": 41,
    "contentArea": 53,
    "ink": {
-    "top": 8.25,
+    "top": 2.5,
     "bottom": 50,
     "foot": 41
    },
    "visible": {
-    "top": 8.25,
+    "top": 2.5,
     "bottom": 50,
     "foot": 41
    }
@@ -962,24 +962,24 @@
    "fontWeight": 700,
    "lineHeight": 64,
    "frame": {
-    "width": 204,
+    "width": 196,
     "height": 64
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 204,
+    "width": 196,
     "height": 64
    },
    "baseline": 50,
    "contentArea": 62,
    "ink": {
-    "top": 11.75,
+    "top": 4.25,
     "bottom": 61.25,
     "foot": 50
    },
    "visible": {
-    "top": 11.75,
+    "top": 4.25,
     "bottom": 61.25,
     "foot": 50
    }
@@ -990,24 +990,24 @@
    "fontWeight": 700,
    "lineHeight": 112,
    "frame": {
-    "width": 377,
+    "width": 362,
     "height": 112
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 377,
+    "width": 362,
     "height": 112
    },
    "baseline": 89,
    "contentArea": 115,
    "ink": {
-    "top": 18.5,
+    "top": 4.75,
     "bottom": 109.75,
     "foot": 89
    },
    "visible": {
-    "top": 18.5,
+    "top": 4.75,
     "bottom": 109.75,
     "foot": 89
    }
@@ -1030,12 +1030,12 @@
     "height": 16
    },
    "ink": {
-    "top": 2.75,
+    "top": -0.5,
     "bottom": 16,
     "foot": 13
    },
    "visible": {
-    "top": 2.75,
+    "top": -0.5,
     "bottom": 16,
     "foot": 13
    }
@@ -1046,22 +1046,22 @@
    "fontWeight": 500,
    "lineHeight": 16,
    "frame": {
-    "width": 64,
+    "width": 63,
     "height": 20
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 64,
+    "width": 63,
     "height": 20
    },
    "ink": {
-    "top": 4.75,
+    "top": 1.5,
     "bottom": 18,
     "foot": 15
    },
    "visible": {
-    "top": 4.75,
+    "top": 1.5,
     "bottom": 18,
     "foot": 15
    }
@@ -1072,22 +1072,22 @@
    "fontWeight": 400,
    "lineHeight": 20,
    "frame": {
-    "width": 60,
+    "width": 59,
     "height": 20
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 60,
+    "width": 59,
     "height": 20
    },
    "ink": {
-    "top": 5,
+    "top": 1.5,
     "bottom": 18,
     "foot": 15
    },
    "visible": {
-    "top": 5,
+    "top": 1.5,
     "bottom": 18,
     "foot": 15
    }
@@ -1098,22 +1098,22 @@
    "fontWeight": 500,
    "lineHeight": 16,
    "frame": {
-    "width": 62,
+    "width": 61,
     "height": 28
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 62,
+    "width": 61,
     "height": 28
    },
    "ink": {
-    "top": 9.25,
+    "top": 6.5,
     "bottom": 20.5,
     "foot": 18
    },
    "visible": {
-    "top": 9.25,
+    "top": 6.5,
     "bottom": 20.5,
     "foot": 18
    }
@@ -1124,22 +1124,22 @@
    "fontWeight": 500,
    "lineHeight": 16,
    "frame": {
-    "width": 80,
+    "width": 79,
     "height": 36
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 80,
+    "width": 79,
     "height": 36
    },
    "ink": {
-    "top": 12.75,
+    "top": 9.5,
     "bottom": 26,
     "foot": 23
    },
    "visible": {
-    "top": 12.75,
+    "top": 9.5,
     "bottom": 26,
     "foot": 23
    }
@@ -1150,22 +1150,22 @@
    "fontWeight": 500,
    "lineHeight": 20,
    "frame": {
-    "width": 95,
+    "width": 93,
     "height": 48
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 95,
+    "width": 93,
     "height": 48
    },
    "ink": {
-    "top": 18.5,
+    "top": 15,
     "bottom": 33.5,
     "foot": 30
    },
    "visible": {
-    "top": 18.5,
+    "top": 15,
     "bottom": 33.5,
     "foot": 30
    }
@@ -1176,22 +1176,22 @@
    "fontWeight": 500,
    "lineHeight": 24,
    "frame": {
-    "width": 111,
+    "width": 109,
     "height": 56
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 111,
+    "width": 109,
     "height": 56
    },
    "ink": {
-    "top": 20.5,
+    "top": 16.5,
     "bottom": 38,
     "foot": 34
    },
    "visible": {
-    "top": 20.5,
+    "top": 16.5,
     "bottom": 38,
     "foot": 34
    }
@@ -1202,22 +1202,22 @@
    "fontWeight": 500,
    "lineHeight": 16,
    "frame": {
-    "width": 88,
+    "width": 87,
     "height": 48
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 88,
+    "width": 87,
     "height": 48
    },
    "ink": {
-    "top": 18.75,
+    "top": 15.5,
     "bottom": 32,
     "foot": 29
    },
    "visible": {
-    "top": 18.75,
+    "top": 15.5,
     "bottom": 32,
     "foot": 29
    }
@@ -1228,22 +1228,22 @@
    "fontWeight": 500,
    "lineHeight": 16,
    "frame": {
-    "width": 56,
+    "width": 55,
     "height": 16
    },
    "text": {
     "x": 0,
     "y": 0,
-    "width": 56,
+    "width": 55,
     "height": 16
    },
    "ink": {
-    "top": 2.75,
+    "top": -0.5,
     "bottom": 16,
     "foot": 13
    },
    "visible": {
-    "top": 2.75,
+    "top": -0.5,
     "bottom": 16,
     "foot": 13
    }
@@ -1264,12 +1264,12 @@
     "height": 16
    },
    "ink": {
-    "top": 2.75,
+    "top": -0.5,
     "bottom": 16,
     "foot": 13
    },
    "visible": {
-    "top": 2.75,
+    "top": -0.5,
     "bottom": 16,
     "foot": 13
    }
@@ -1290,12 +1290,12 @@
     "height": 20
    },
    "ink": {
-    "top": 4.5,
+    "top": 1,
     "bottom": 19.5,
     "foot": 16
    },
    "visible": {
-    "top": 4.5,
+    "top": 1,
     "bottom": 19.5,
     "foot": 16
    }
@@ -1316,12 +1316,12 @@
     "height": 24
    },
    "ink": {
-    "top": 4.5,
+    "top": 0.5,
     "bottom": 22,
     "foot": 18
    },
    "visible": {
-    "top": 4.5,
+    "top": 0.5,
     "bottom": 22,
     "foot": 18
    }
@@ -1342,12 +1342,12 @@
     "height": 28
    },
    "ink": {
-    "top": 8.75,
+    "top": 5.5,
     "bottom": 22,
     "foot": 19
    },
    "visible": {
-    "top": 8.75,
+    "top": 5.5,
     "bottom": 22,
     "foot": 19
    }
@@ -1358,22 +1358,22 @@
    "fontWeight": 500,
    "lineHeight": 16,
    "frame": {
-    "width": 54,
+    "width": 53,
     "height": 20
    },
    "text": {
     "x": 4,
     "y": 2,
-    "width": 46,
+    "width": 45,
     "height": 16
    },
    "ink": {
-    "top": 5.25,
+    "top": 2.5,
     "bottom": 16.5,
     "foot": 14
    },
    "visible": {
-    "top": 5.25,
+    "top": 2.5,
     "bottom": 16.5,
     "foot": 14
    }
@@ -1384,22 +1384,22 @@
    "fontWeight": 500,
    "lineHeight": 16,
    "frame": {
-    "width": 68,
+    "width": 67,
     "height": 24
    },
    "text": {
     "x": 6,
     "y": 4,
-    "width": 56,
+    "width": 55,
     "height": 16
    },
    "ink": {
-    "top": 6.75,
+    "top": 3.5,
     "bottom": 20,
     "foot": 17
    },
    "visible": {
-    "top": 6.75,
+    "top": 4,
     "bottom": 20,
     "foot": 17
    }
@@ -1410,22 +1410,22 @@
    "fontWeight": 500,
    "lineHeight": 20,
    "frame": {
-    "width": 79,
+    "width": 77,
     "height": 32
    },
    "text": {
     "x": 8,
     "y": 6,
-    "width": 63,
+    "width": 61,
     "height": 20
    },
    "ink": {
-    "top": 10.5,
+    "top": 7,
     "bottom": 25.5,
     "foot": 22
    },
    "visible": {
-    "top": 10.5,
+    "top": 7,
     "bottom": 25.5,
     "foot": 22
    }
@@ -1436,22 +1436,22 @@
    "fontWeight": 500,
    "lineHeight": 24,
    "frame": {
-    "width": 91,
+    "width": 89,
     "height": 40
    },
    "text": {
     "x": 10,
     "y": 8,
-    "width": 71,
+    "width": 69,
     "height": 24
    },
    "ink": {
-    "top": 12.5,
+    "top": 8.5,
     "bottom": 30,
     "foot": 26
    },
    "visible": {
-    "top": 12.5,
+    "top": 8.5,
     "bottom": 30,
     "foot": 26
    }
@@ -1462,22 +1462,22 @@
    "fontWeight": 500,
    "lineHeight": 16,
    "frame": {
-    "width": 90,
+    "width": 89,
     "height": 24
    },
    "text": {
     "x": 7,
     "y": 4,
-    "width": 56,
+    "width": 55,
     "height": 16
    },
    "ink": {
-    "top": 6.75,
+    "top": 3.5,
     "bottom": 20,
     "foot": 17
    },
    "visible": {
-    "top": 6.75,
+    "top": 4,
     "bottom": 20,
     "foot": 17
    }

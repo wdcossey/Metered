@@ -41,12 +41,8 @@
               <ContentPresenter Name="PART_ContentPresenter"
                                 Content="{TemplateBinding Content}"
                                 ContentTemplate="{TemplateBinding ContentTemplate}"
-                                RecognizesAccessKey="True">
-                <ContentPresenter.DataTemplates>
-                  <!-- A string on its line where a browser puts it (CentredLineAccessText, #259). -->
-                  <x:Static Member="b:CentredLineAccessText.TextTemplate" />
-                </ContentPresenter.DataTemplates>
-              </ContentPresenter>
+                                RecognizesAccessKey="True"
+                                b:CentredLineText.Kind="AccessText" />
             </Border>
             <TextBlock Name="Description"
                        Theme="{DynamicResource Radio.StyledDescription}"

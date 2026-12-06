@@ -49,12 +49,8 @@
                                     Content="{TemplateBinding Content}"
                                     ContentTemplate="{TemplateBinding ContentTemplate}"
                                     RecognizesAccessKey="True"
-                                    VerticalAlignment="Center">
-                    <ContentPresenter.DataTemplates>
-                      <!-- A string on its line where a browser puts it (CentredLineAccessText, #259). -->
-                      <x:Static Member="b:CentredLineAccessText.TextTemplate" />
-                    </ContentPresenter.DataTemplates>
-                  </ContentPresenter>
+                                    VerticalAlignment="Center"
+                                    b:CentredLineText.Kind="AccessText" />
                 </StackPanel>
               </DockPanel>
               <Panel Name="LoadingSpinnerContainer" Theme="{DynamicResource Button.StyledLoadingSpinnerContainer}">

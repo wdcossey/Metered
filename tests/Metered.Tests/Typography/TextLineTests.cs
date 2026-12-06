@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Headless;
@@ -125,14 +126,49 @@ public class TextLineTests
         return (top!.Value - top0, bottom!.Value - top0, foot!.Value - top0);
     }
 
-    private static void AssertRows(JsonElement expected, (double Top, double Bottom, double Foot) actual, string what)
+    /// <summary><see cref="Inked"/> with nothing from the text up to the window clipping it: the whole of its ink.</summary>
+    private static (double Top, double Bottom, double Foot) InkedWhole(Scene scene, TextBlock text, Visual frame)
     {
-        Assert.True(Math.Abs(expected.GetProperty("foot").GetDouble() - actual.Foot) <= Row,
-            $"{what}: its baseline drawn at {actual.Foot}, the browser's at {expected.GetProperty("foot").GetDouble()}");
-        Assert.True(Math.Abs(expected.GetProperty("top").GetDouble() - actual.Top) <= Glyph,
-            $"{what}: its ink's top at {actual.Top}, the browser's at {expected.GetProperty("top").GetDouble()}");
-        Assert.True(Math.Abs(expected.GetProperty("bottom").GetDouble() - actual.Bottom) <= Glyph,
-            $"{what}: its ink's bottom at {actual.Bottom}, the browser's at {expected.GetProperty("bottom").GetDouble()}");
+        var clipped = text.GetSelfAndVisualAncestors().Where(v => v.ClipToBounds).ToList();
+        foreach (var v in clipped) v.ClipToBounds = false;
+        try
+        {
+            return Inked(scene, text, frame);
+        }
+        finally
+        {
+            foreach (var v in clipped)
+            {
+                v.ClearValue(Visual.ClipToBoundsProperty);
+                if (!v.ClipToBounds) v.ClipToBounds = true;
+            }
+        }
+    }
+
+    /// <summary>
+    /// The text's baseline as drawn where the browser draws it, to a device pixel; and its ink's top and bottom: cut where
+    /// the browser cuts it (its box's edge, to a device pixel), and otherwise drawn whole (as its own ink with nothing
+    /// clipping it) and within a pixel of the browser's.
+    /// </summary>
+    private static void AssertRows(JsonElement browser, (double Top, double Bottom, double Foot) drawn, (double Top, double Bottom, double Foot) whole, string what)
+    {
+        var visible = browser.GetProperty("visible");
+        var ink = browser.GetProperty("ink");
+        Assert.True(Math.Abs(visible.GetProperty("foot").GetDouble() - drawn.Foot) <= Row,
+            $"{what}: its baseline drawn at {drawn.Foot}, the browser's at {visible.GetProperty("foot").GetDouble()}");
+        foreach (var (edge, mine, all) in new[] { ("top", drawn.Top, whole.Top), ("bottom", drawn.Bottom, whole.Bottom) })
+        {
+            var theirs = visible.GetProperty(edge).GetDouble();
+            if (theirs != ink.GetProperty(edge).GetDouble())
+            {
+                Assert.True(Math.Abs(theirs - mine) <= Row, $"{what}: its ink's {edge} cut at {mine}, the browser's at {theirs}");
+            }
+            else
+            {
+                Assert.True(mine == all, $"{what}: its ink's {edge} cut at {mine}, the whole of it at {all}, the browser's drawn whole");
+                Assert.True(Math.Abs(theirs - mine) <= Glyph, $"{what}: its ink's {edge} at {mine}, the browser's at {theirs}");
+            }
+        }
     }
 
     /// <summary>A text block set in a token's family, size, weight and line height, from the theme's resources.</summary>
@@ -160,7 +196,7 @@ public class TextLineTests
         Assert.Equal(expected.GetProperty("lineHeight").GetDouble(), text.LineHeight);
         Assert.Equal(expected.GetProperty("lineHeight").GetDouble(), text.Bounds.Height, 3);
         Assert.Equal(expected.GetProperty("baseline").GetDouble(), text.TextLayout.TextLines[0].Baseline + text.LeadingShift, 3);
-        AssertRows(expected.GetProperty("ink"), Inked(scene, text, text), token);
+        AssertRows(expected, Inked(scene, text, text), InkedWhole(scene, text, text), token);
     }
 
     // The tokens whose line is shorter than the font, by the browser's own content area (the rounded ascent and descent):
@@ -265,7 +301,7 @@ public class TextLineTests
         Assert.Equal(expected.GetProperty("frame").GetProperty("height").GetDouble(), frame.Bounds.Height, 3);
         Assert.Equal(expected.GetProperty("fontSize").GetDouble(), text.FontSize);
         Assert.Equal(expected.GetProperty("lineHeight").GetDouble(), text.LineHeight);
-        AssertRows(expected.GetProperty("visible"), Inked(scene, text, frame), name);
+        AssertRows(expected, Inked(scene, text, frame), InkedWhole(scene, text, frame), name);
     }
 
     // What draws each part's text: a centred line, an access text where the presenter recognises access keys; whether it is cut.
@@ -314,9 +350,11 @@ public class TextLineTests
         Assert.Equal("k", r.AccessKey?.ToString().ToLowerInvariant());
     }
 
-    // Content that isn't a string is left to the app: a control laid out as itself, an app's ContentTemplate first.
+    // Only what Avalonia's default template would take: a control is laid out as itself, and content an app's template
+    // matches (its ContentTemplate, or a DataTemplates entry above the presenter) is the app's; other text content, a
+    // number among it, is a centred line, its text the content's ToString, as Avalonia's.
     [AvaloniaFact]
-    public void Content_that_isnt_a_string_and_an_apps_template_are_the_apps()
+    public void Only_what_Avalonias_default_template_takes_is_a_centred_line()
     {
         var own = new TextBlock { Text = "own" };
         var templated = new Button
@@ -325,12 +363,23 @@ public class TextLineTests
             ContentTemplate = new FuncDataTemplate<string>((s, _) => new TextBlock { Text = s, Name = "app" }),
         };
         var labelled = new FormControl { Label = own, Content = new Input() };
-        using var scene = Show(new StackPanel { Children = { templated, labelled } });
+        var number = new Button { Content = 42 };
+        var inner = new ContentPresenter { Content = "inner" };
+        var nested = new FormControl { Label = inner, Content = new Input() };
+        var host = new StackPanel { Children = { new Radio { Content = Sample } } };
+        host.DataTemplates.Add(new FuncDataTemplate<string>((s, _) => new TextBlock { Text = s, Name = "host" }));
+        using var scene = Show(new StackPanel { Children = { templated, labelled, number, host, nested } });
 
         var appText = templated.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == Sample);
         Assert.Equal("app", appText.Name);
         Assert.IsNotType<CentredLineAccessText>(appText);
         Assert.Same(own, labelled.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "own"));
+        Assert.Equal("42", Assert.IsType<CentredLineAccessText>(number.GetVisualDescendants().OfType<TextBlock>().Single()).Text);
+        var hosted = host.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == Sample);
+        Assert.Equal("host", hosted.Name);
+        Assert.IsNotType<CentredLineAccessText>(hosted);
+        // A presenter inside the label's content keeps Avalonia's own.
+        Assert.Equal(typeof(TextBlock), inner.GetVisualDescendants().OfType<TextBlock>().Single().GetType());
     }
 
     // The shift follows a change of size: the Button made small then large draws its text where the browser draws each.
@@ -342,6 +391,6 @@ public class TextLineTests
         Inked(scene, TextOf(button), button);
         button.Size = ButtonSize.Small;
         scene.Pump();
-        AssertRows(Root.GetProperty("controls").GetProperty("button.small").GetProperty("visible"), Inked(scene, TextOf(button), button), "the button made small");
+        AssertRows(Root.GetProperty("controls").GetProperty("button.small"), Inked(scene, TextOf(button), button), InkedWhole(scene, TextOf(button), button), "the button made small");
     }
 }

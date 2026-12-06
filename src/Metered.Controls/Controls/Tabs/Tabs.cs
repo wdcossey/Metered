@@ -414,8 +414,8 @@ public class Tabs : TemplatedControl
             }
 
             var title = new ContentPresenter { VerticalAlignment = VerticalAlignment.Center };
-            // A string title on its line where a browser puts it (#259).
-            title.DataTemplates.Add(CentredLineTextBlock.TextTemplate);
+            // A title that is text on its line where a browser puts it (#259).
+            CentredLineText.SetKind(title, CentredLineTextKind.Text);
             Grid.SetColumn(title, 1);
             var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Children = { title } };
             var button = new TabButton { Owner = this, Tab = tab, TitlePresenter = title, Content = grid };

@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls.Primitives;
-using Avalonia.Controls.Templates;
 using Avalonia.Media;
 
 namespace Metered.Controls;
@@ -8,8 +7,9 @@ namespace Metered.Controls;
 /// <summary>
 /// <see cref="CentredLineTextBlock"/> as an <see cref="AccessText"/>, for a presenter that recognises access keys (Button's
 /// and Radio's), so a string's <c>_</c> still marks its access key as Avalonia's own template makes it. Its access key's
-/// underline is drawn where Avalonia's text would be, as <c>AccessText</c> draws it after the text from the layout's own
-/// positions.
+/// underline, shown while Alt is held, is drawn where Avalonia's text would be (up to 0.6 px off the shifted glyphs at Base
+/// Web's tokens): <c>AccessText</c> draws it after the text from the layout's own positions, in a method only Avalonia
+/// can override.
 /// </summary>
 internal class CentredLineAccessText : AccessText
 {
@@ -17,13 +17,6 @@ internal class CentredLineAccessText : AccessText
     {
         ClipToBoundsProperty.OverrideDefaultValue<CentredLineAccessText>(false);
     }
-
-    /// <summary>
-    /// A presenter's template for content that is a string, where it recognises access keys: one of these, as Avalonia's
-    /// <c>FuncDataTemplate.Access</c> makes an AccessText of it. Any other content is left to the app's data templates and
-    /// Avalonia's default.
-    /// </summary>
-    public static IDataTemplate TextTemplate { get; } = new FuncDataTemplate<string>((text, _) => new CentredLineAccessText { Text = text });
 
     private CentredLine _line;
 
