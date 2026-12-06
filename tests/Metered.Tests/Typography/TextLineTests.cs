@@ -268,7 +268,7 @@ public class TextLineTests
         AssertRows(expected.GetProperty("visible"), Inked(scene, text, frame), name);
     }
 
-    // What draws each part's text: a centred line, an access text where the presenter recognises access keys.
+    // What draws each part's text: a centred line, an access text where the presenter recognises access keys; whether it is cut.
     [AvaloniaTheory]
     [MemberData(nameof(Controls))]
     public void A_controls_text_is_a_centred_line(string name)
@@ -278,6 +278,9 @@ public class TextLineTests
         var text = TextOf(control);
         Assert.True(text is CentredLineTextBlock or CentredLineAccessText, $"{name}: its text is a {text.GetType().Name}");
         Assert.Equal(name.StartsWith("button", StringComparison.Ordinal) || name == "radio", text is CentredLineAccessText);
+        // Cut at its box only where Base Web's box is overflow: hidden (tag.js's Text span); elsewhere drawn whole, as CSS's
+        // inline content overflows its line.
+        Assert.Equal(name.StartsWith("tag", StringComparison.Ordinal) || name == "selectTag", text.ClipToBounds);
     }
 
     // An app's TextBlock styles reach the centred line as they reach the text block Avalonia makes for text content: its style
