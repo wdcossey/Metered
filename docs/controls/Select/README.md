@@ -88,7 +88,7 @@ margin, no auto focus or focus lock, accessibility none), as Base Web spreads th
 (gray, primary, small, closeable, its root's 2 px margins), with Tag's parts `Root` (a `TagRoot`, which draws its overlay
 over its border and its label, and its ring), `Text`, `Action` and `ActionIcon`, their themes `SelectTag.Styled{Part}` and
 its own `Overrides` (known difference 6). A label that React renders as text, a string or a number (as `String(n)` writes
-it), is a line of LabelSmall's line height (16 px), its text on it where a browser puts it (#259), centred in the tag's 24 px, over its padding and drawn whole, as tag.js's
+it), is a line of LabelSmall's line height (16 px), its text on it where a browser puts it and cut at its box as the span's `overflow: hidden` cuts it (#259), centred in the tag's 24 px, over its padding, as tag.js's
 border-box root, a flex row that centres its items, centres its `Text` span (`Tag.TextTemplate`, #137), and as wide as the
 room where it is cut; a control is laid out as itself, and any other label is drawn by the app's data templates.
 

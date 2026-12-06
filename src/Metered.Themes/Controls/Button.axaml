@@ -38,13 +38,15 @@
                                   DockPanel.Dock="Right"
                                   Theme="{DynamicResource Button.StyledEndEnhancer}"
                                   Content="{TemplateBinding EndEnhancer}"
-                                  IsVisible="{TemplateBinding EndEnhancer, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                  IsVisible="{TemplateBinding EndEnhancer, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                  b:CentredLineText.Kind="Text" />
                 <StackPanel Name="StartEnhancerButtonContentContainer"
                             Theme="{DynamicResource Button.StyledStartEnhancerButtonContentContainer}">
                   <ContentPresenter Name="StartEnhancer"
                                     Theme="{DynamicResource Button.StyledStartEnhancer}"
                                     Content="{TemplateBinding StartEnhancer}"
-                                    IsVisible="{TemplateBinding StartEnhancer, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                    IsVisible="{TemplateBinding StartEnhancer, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                    b:CentredLineText.Kind="Text" />
                   <ContentPresenter Name="PART_ContentPresenter"
                                     Content="{TemplateBinding Content}"
                                     ContentTemplate="{TemplateBinding ContentTemplate}"

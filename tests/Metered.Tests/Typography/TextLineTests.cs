@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
@@ -76,15 +77,11 @@ public class TextLineTests
     internal static (double Top, double Bottom, double Foot) Inked(Scene scene, TextBlock text, Visual frame)
     {
         WriteableBitmap drawn = scene.Capture();
-        text.Foreground = Brushes.Transparent;
+        // Over whatever foreground it has, at animation priority, and let go after: its own value kept.
         WriteableBitmap blank;
-        try
+        using (text.SetValue(TextBlock.ForegroundProperty, Brushes.Transparent, BindingPriority.Animation))
         {
             blank = scene.Capture();
-        }
-        finally
-        {
-            text.ClearValue(TextBlock.ForegroundProperty);
         }
 
         var at = text.TranslatePoint(default, scene.Window)!.Value;
@@ -337,6 +334,18 @@ public class TextLineTests
         Assert.Equal(TextDecorations.Strikethrough, TextOf(button).TextDecorations);
     }
 
+    // Text as a Button's enhancer is set in the button's type, on its line as the label beside it.
+    [AvaloniaFact]
+    public void A_buttons_text_enhancers_are_centred_lines()
+    {
+        var button = new Button { Content = Sample, Size = ButtonSize.Small, StartEnhancer = "+", EndEnhancer = "x" };
+        using var scene = Show(button);
+        var texts = button.GetVisualDescendants().OfType<TextBlock>().ToList();
+        Assert.IsType<CentredLineTextBlock>(texts.Single(t => t.Text == "+"));
+        Assert.IsType<CentredLineTextBlock>(texts.Single(t => t.Text == "x"));
+        Assert.Equal(TextOf(button).LeadingShiftOf(), texts.Single(t => t.Text == "+").LeadingShiftOf(), 3);
+    }
+
     // The Button's and Radio's text still marks its access key, as Avalonia's AccessText does.
     [AvaloniaFact]
     public void A_buttons_and_a_radios_text_keeps_its_access_key()
@@ -393,4 +402,15 @@ public class TextLineTests
         scene.Pump();
         AssertRows(Root.GetProperty("controls").GetProperty("button.small"), Inked(scene, TextOf(button), button), InkedWhole(scene, TextOf(button), button), "the button made small");
     }
+}
+
+internal static class LeadingShifts
+{
+    /// <summary>The shift a centred line draws its text by.</summary>
+    public static double LeadingShiftOf(this TextBlock text) => text switch
+    {
+        CentredLineTextBlock t => t.LeadingShift,
+        CentredLineAccessText t => t.LeadingShift,
+        _ => throw new ArgumentException("not a centred line: " + text.GetType().Name),
+    };
 }
