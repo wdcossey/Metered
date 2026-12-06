@@ -18,10 +18,10 @@ examples and yard config (`documentation-site/pages/components/progress-bar.mdx`
 `documentation-site/components/yard/config/progress-bar.ts`), at commit `3adb0478c96569dc4e593ab39c24f36dc59e39f5`, the
 18.2.0 publish. The page has no deprecation notice and the package no `progress-bar-v2`: this is the one to build.
 
-**`ProgressBarRounded` is left out.** The same folder exports a second component, a rounded rectangle stroked round
-its edge with the percentage inside: its own five parts and overrides, its own API (`progress` from 0 to 1, `animate`,
-`inline`), and a fill that JavaScript moves frame by frame (`requestAnimationFrame` over a dash offset), which wants a
-test clock (#13) to test. One control per pull request: it is a follow-up of its own.
+**`ProgressBarRounded` is a control of its own** (#61, [`docs/controls/ProgressBarRounded/`](../ProgressBarRounded/README.md)).
+The same folder exports it: a rounded rectangle stroked round its edge with the percentage inside, its own five parts
+and overrides, its own API (`progress` from 0 to 1, `animate`, `inline`), and a fill that JavaScript moves frame by
+frame. The sample shows it on this page, as Base Web's documentation does.
 
 On Avalonia's `RangeBase`, not its `ProgressBar`: Avalonia's requires a `PART_Indicator` whose width it sets itself,
 where Base Web's fill is the bar's whole width moved along. `RangeBase` brings `Value`, `Minimum` and `Maximum`, and

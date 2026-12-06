@@ -11,8 +11,8 @@ namespace Metered.Tests.Sample;
 
 /// <summary>
 /// The sample's ProgressBar page: its place in the catalogue (its issue's number, 53, before the theme), Metered's bars
-/// throughout, each within a phone's width, the custom label (custom-label.tsx), the negative override, and the stepped
-/// bar's buttons (steps.tsx).
+/// throughout, each within a phone's width, the custom label (custom-label.tsx), the negative override, the stepped
+/// bar's buttons (steps.tsx), and the rounded bars (progressbar-rounded.scenario.tsx, rounded.tsx).
 /// </summary>
 public class ProgressBarPageTests
 {
@@ -99,5 +99,41 @@ public class ProgressBarPageTests
         Assert.Equal(0, steps.Value);
         Assert.False(previous.IsEnabled);
         Assert.True(next.IsEnabled);
+    }
+
+    // progressbar-rounded.scenario.tsx: the three sizes at 0.5, with no animation; rounded.tsx: one moved 0.1 at a time
+    // as JavaScript adds it (its docs example's steps, ProgressBarRoundedOracle), back to 0 once it reaches 1.
+    [AvaloniaFact]
+    public void The_Rounded_Bars_Are_Base_Webs_Scenario_And_Example()
+    {
+        var page = new ProgressBarPage();
+        using var scene = new Scene(page);
+        var rounded = page.GetVisualDescendants().OfType<ProgressBarRounded>().ToList();
+        Assert.Equal(4, rounded.Count);
+        Assert.Equal([ProgressBarSize.Small, ProgressBarSize.Medium, ProgressBarSize.Large], rounded.Take(3).Select(r => r.Size));
+        Assert.All(rounded.Take(3), r =>
+        {
+            Assert.Equal(0.5, r.Progress);
+            Assert.False(r.Animate);
+            Assert.Equal(0.5, r.PathProgress);
+            Assert.True(r.TranslatePoint(new Point(r.Bounds.Width, 0), scene.Window)!.Value.X <= Scene.Width);
+        });
+
+        var bar = page.FindControl<ProgressBarRounded>("Rounded")!;
+        var next = page.FindControl<Metered.Controls.Button>("RoundedNext")!;
+        Assert.Equal(0, bar.Progress);
+        next.BringIntoView();
+        scene.Pump();
+        var example = ProgressBarRoundedOracle.Data.Motion.Sequences.Single(x => x.Name == "the docs example");
+        foreach (var change in example.Changes)
+        {
+            scene.Click(next);
+            Assert.Equal(change.Props.Progress, bar.Progress);
+        }
+
+        Assert.Equal(ProgressBarRoundedOracle.Data.Values.Single(v => v.Progress == bar.Progress).Text, ((TextBlock)bar.Part(ProgressBarRounded.TextPart)!).Text);
+        bar.Progress = 1;
+        scene.Click(next);
+        Assert.Equal(0, bar.Progress);
     }
 }

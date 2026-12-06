@@ -18,7 +18,7 @@ The sample's pages, drawn headless. More in [PREVIEW.md](PREVIEW.md).
 
 ## Components
 
-Every component of `baseui` 18.2.0: 21 done, 1 planned, 53 not started, 6 not planned. **Done** means
+Every component of `baseui` 18.2.0: 22 done, 0 planned, 53 not started, 6 not planned. **Done** means
 built and tested headless against Base Web; a check still open on a phone or in a real window is named in its comment. The packages that aren't components (`a11y`, `helpers`, `layer`, `locale`, `styles`, `themes`, `tokens`,
 `types`, `utils`) are left out; Metered has its own theme builder and layers. Two helpers of Metered's own stand in for
 what Base Web leaves to the browser: `KeyboardInset` and the overflow scroll bars.
@@ -30,7 +30,8 @@ what Base Web leaves to the browser: `KeyboardInset` and the overflow scroll bar
 | Checkbox (`checkbox-v2`) | Done | v2, which Base Web's v1 page says replaces it; indeterminate, error |
 | Radio, RadioGroup (`radio-v2`) | Done | v2, which Base Web recommends for new work; the group's tab stop and arrow keys |
 | Switch (`switch`) | Done | Two sizes, the checkmark |
-| ProgressBar (`progress-bar`) | Done | Sizes, intents, steps, infinite. ProgressBarRounded is a follow-up (#61) |
+| ProgressBar (`progress-bar`) | Done | Sizes, intents, steps, infinite |
+| ProgressBarRounded (`progress-bar`) | Done | Sizes, the percentage, its motion frame by frame against Base Web's |
 | Spinner (`spinner`) | Done | Sizes, border widths, colour |
 | Slider (`slider`) | Done | One thumb or a range, marks, dragged and stepped as react-range does it |
 | Input (`input`) | Done | Enhancers, clearable, the password toggle, a phone's touch menu. On the Pixel: #140 |
@@ -46,7 +47,6 @@ what Base Web leaves to the browser: `KeyboardInset` and the overflow scroll bar
 | Badge (`badge`) | Done | Badge, NotificationCircle and HintDot, Base Web's fourteen placements. On the Pixel and in a real window: #189 |
 | PhoneInput (`phone-input`) | Done | The country picker and the dial code, Base Web's 241 countries, emoji flags or `StyledFlag`'s pictures. On the Pixel and in a real window: #230 |
 | MaskedInput (`input`) | Done | react-input-mask 2.0.4's rules, ported and held against it. On the Pixel: #228 |
-| ProgressBarRounded (`progress-bar`) | Planned | #61 |
 | Combobox (`combobox`) | Not started | A text input with a list of suggestions |
 | Datepicker (`datepicker`) | Not started | Calendar, date input and range |
 | TimePicker (`timepicker`) | Not started | A Select of times |

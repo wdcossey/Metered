@@ -98,15 +98,17 @@ disabled off and on, the label left and right, the two sizes, and the checkmark.
 Base Web's progress bar, as its documentation's examples: basic, a negative fill by override, the intents with their
 labels, the label and a custom one, the three sizes, five steps with their buttons, and infinite. The endless motion
 stands still for the pictures at its first keyframe (`:metered-still`), where the step in progress and the infinite
-bar's halves haven't come in yet, so they draw nothing here.
+bar's halves haven't come in yet, so they draw nothing here. Then the rounded bar (ProgressBarRounded, #61): its three
+sizes at 50 % with no animation, as Base Web's scenario, and one at 0 with a button that adds a tenth, as its docs
+example's timer does.
 
 <p>
 <img src="docs/preview/light__progressbar-1.png" width="270" alt="ProgressBar, light: basic, negative, intents, labels and sizes">
 <img src="docs/preview/dark__progressbar-1.png" width="270" alt="ProgressBar, dark: basic, negative, intents, labels and sizes">
 </p>
 <p>
-<img src="docs/preview/light__progressbar-2.png" width="270" alt="ProgressBar, light, scrolled: sizes, steps and infinite">
-<img src="docs/preview/dark__progressbar-2.png" width="270" alt="ProgressBar, dark, scrolled: sizes, steps and infinite">
+<img src="docs/preview/light__progressbar-2.png" width="270" alt="ProgressBar, light, scrolled: sizes, steps, infinite and rounded">
+<img src="docs/preview/dark__progressbar-2.png" width="270" alt="ProgressBar, dark, scrolled: sizes, steps, infinite and rounded">
 </p>
 
 ## Spinner

@@ -142,6 +142,9 @@ const files = {
   'switch.oracle.json': require('./switch').oracle(version),
   // Base Web's ProgressBar, rendered (progress-bar.js).
   'progress-bar.oracle.json': require('./progress-bar').oracle(version),
+  // Base Web's ProgressBarRounded: rendered, its motion driven frame by frame, its paths as Chromium measures them
+  // (progress-bar-rounded.js, progress-bar-rounded.g.json).
+  'progress-bar-rounded.oracle.json': require('./progress-bar-rounded').oracle(version),
   // Base Web's Spinner (spinner.js).
   'spinner.oracle.json': require('./spinner').oracle(version),
   // Base Web's checkbox-v2 Checkbox (checkbox.js).

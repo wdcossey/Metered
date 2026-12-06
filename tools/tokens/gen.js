@@ -142,6 +142,8 @@ files['../Controls/Switch.Parts.g.axaml'] = require('./switch').file(version);
 
 // The themes of ProgressBar's parts, from Base Web's progress bar (progress-bar.js).
 files['../Controls/ProgressBar.Parts.g.axaml'] = require('./progress-bar').file(version);
+// The themes of ProgressBarRounded's parts, from Base Web's rounded progress bar (progress-bar-rounded.js).
+files['../Controls/ProgressBarRounded.Parts.g.axaml'] = require('./progress-bar-rounded').file(version);
 // The theme of Spinner's part, from Base Web's spinner (spinner.js).
 files['../Controls/Spinner.Parts.g.axaml'] = require('./spinner').file(version);
 

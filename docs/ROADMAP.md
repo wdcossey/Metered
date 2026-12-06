@@ -101,7 +101,10 @@ tooltip, popover, menu, select), then the small new ones, then the overlays and 
       pressed tint Radio and Checkbox have, Metered's (#68) (`docs/controls/Switch/`)
 - [x] ProgressBar (#53): Base Web's `ProgressBar`; parts, overrides, sizes, intents, steps, infinite, the label and its
       accessible name, its motion tested at its end values (`docs/controls/ProgressBar/`); its value clamped as
-      `RangeBase` clamps it, against Base Web (#67). `ProgressBarRounded` is a follow-up
+      `RangeBase` clamps it, against Base Web (#67)
+- [x] ProgressBarRounded (#61): Base Web's `ProgressBarRounded`; its five parts and overrides, sizes, the dashed path
+      as a browser draws it, the percentage and its accessible name, its motion tested frame by frame against Base
+      Web's own function driven in Node on the test clock (`docs/controls/ProgressBarRounded/`)
 - [x] Spinner (#54): Base Web's `baseui/spinner`; its one part and overrides, `$size` and `$borderWidth` by name, sizing
       token or length as its style function reads them, `$color`, the turn (at its end values: #13), a progress bar for
       automation; its ring's drawing shared with Button's (`docs/controls/Spinner/`)

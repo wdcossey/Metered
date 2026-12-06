@@ -3,8 +3,8 @@
              xmlns:b="https://github.com/wdcossey/Metered"
              x:Class="Metered.Sample.Pages.ProgressBarPage">
   <!-- Base Web's progress bar, as its documentation's examples show it: basic, with a negative fill by override, the
-       intents, with its label and a custom one, the sizes, the stepped bar with its buttons, and infinite. Headings are
-       the shell's. -->
+       intents, with its label and a custom one, the sizes, the stepped bar with its buttons, infinite, and the rounded
+       bar (ProgressBarRounded, on the same page in Base Web's documentation). Headings are the shell's. -->
   <ScrollViewer b:MeteredConfig.FollowsOverflowScrollbars="True" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="16,0,16,32">
       <TextBlock Classes="heading" Text="Basic" />
@@ -55,6 +55,17 @@
 
       <TextBlock Classes="heading" Text="Infinite" />
       <b:ProgressBar x:Name="Infinite" Infinite="True" />
+
+      <TextBlock Classes="heading" Text="Rounded" />
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <b:ProgressBarRounded x:Name="RoundedSmall" Progress="0.5" Size="Small" Animate="False" VerticalAlignment="Center" />
+        <b:ProgressBarRounded Progress="0.5" Size="Medium" Animate="False" VerticalAlignment="Center" />
+        <b:ProgressBarRounded Progress="0.5" Size="Large" Animate="False" VerticalAlignment="Center" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="20" Margin="0,16,0,0">
+        <b:ProgressBarRounded x:Name="Rounded" VerticalAlignment="Center" />
+        <b:Button x:Name="RoundedNext" Size="Small" Content="Add 10%" VerticalAlignment="Center" />
+      </StackPanel>
     </StackPanel>
   </ScrollViewer>
 </UserControl>
