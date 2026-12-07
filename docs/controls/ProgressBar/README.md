@@ -104,7 +104,7 @@ the pictures. An app never sets it.
 - `Sample/ProgressBarPageTests`: the sample's page, 5.
 
 The part themes are generated (`tools/tokens/progress-bar.js`): the style functions evaluated on Base Web's theme with
-each colour replaced by its own name, for every combination of the states, written by `radio.js`'s layered writer,
+each colour replaced by its own name, for every combination of the states, written by `parts.js`'s layered writer,
 which checks its state styles reproduce Base Web's for each combination. The oracle (`tools/reference/progress-bar.js`)
 renders Base Web's own `ProgressBar` (react-dom's server renderer) with every part overridden by a component that
 records the props `progressbar.js` gives it, and evaluates each part's style function with them, on the real light and

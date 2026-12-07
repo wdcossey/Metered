@@ -178,6 +178,14 @@ public class Radio : RadioButton
         SetState(":loaded", false);
     }
 
+    // Every state ends as the radio leaves the tree, at once: Avalonia's pointer exit comes only on its next pass, and a
+    // press with no capture (an injected one) never sees its loss (#44, measured).
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        _states.End();
+    }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -188,7 +196,7 @@ public class Radio : RadioButton
         else if (p == ContentProperty) UpdateLabel();
         else if (p == OverridesProperty) _parts.SetOverrides(Overrides);
         // A disabled radio takes no pointer: a press it had would come back stale when it is enabled, as Avalonia keeps
-        // the pointer's capture (#44: its exit it raises, and on leaving the tree its exit and the capture's loss too).
+        // the pointer's capture (#44, measured).
         else if (p == IsEffectivelyEnabledProperty && !IsEffectivelyEnabled) _states.End();
     }
 

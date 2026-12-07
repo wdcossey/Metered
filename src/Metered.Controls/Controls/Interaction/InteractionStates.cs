@@ -155,7 +155,8 @@ internal sealed class InteractionStates(Control owner, Func<StyledElement?> back
     /// </summary>
     public void GotFocus(FocusChangedEventArgs e, bool shown = true)
     {
-        if (e.Source == owner) setState(":focus-visible", shown && e.NavigationMethod is NavigationMethod.Tab or NavigationMethod.Directional);
+        if (e.Source != owner) return;
+        setState(":focus-visible", shown && e.NavigationMethod is NavigationMethod.Tab or NavigationMethod.Directional);
     }
 
     /// <summary>

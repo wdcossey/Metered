@@ -7,9 +7,10 @@ namespace Metered.Controls;
 /// <summary>
 /// The element of the <c>Root</c> part of a <see cref="Radio"/>, a <see cref="Checkbox"/> and a <see cref="Switch"/>:
 /// Base Web's <c>label</c>, an inline flex box of one line, as their style functions lay it out. Its children go in a
-/// row or a column (<see cref="Orientation"/>, CSS's <c>flex-direction</c>), in their order or, with <see cref="LabelFirst"/>, the other way round (radio.js renders the
-/// label wrapper before the backplate for the top and left placements), <see cref="Spacing"/> apart (the gap along the
-/// direction), aligned across it by <see cref="AlignItems"/>, inside <see cref="Padding"/>. It hugs its children.
+/// row or a column (<see cref="Orientation"/>, CSS's <c>flex-direction</c>), in their order or, with
+/// <see cref="LabelFirst"/>, the other way round (radio.js renders the label wrapper before the backplate for the top and
+/// left placements), <see cref="Spacing"/> apart (the gap along the direction), aligned across it by
+/// <see cref="AlignItems"/>, inside <see cref="Padding"/>. It hugs its children.
 /// </summary>
 /// <remarks>
 /// The children are measured in their own order, so the first (the backplate, which keeps its size) is measured

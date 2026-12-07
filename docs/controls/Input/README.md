@@ -194,7 +194,7 @@ From base-input.js and input.js, and its e2e test:
 
 The part themes are generated (`tools/tokens/input.js`): the input's style functions evaluated on Base Web's theme with
 each colour replaced by its own name, for every combination of size, adjoined, the trailing flag, focus, disabled,
-error, positive and keyboard focus, written by `radio.js`'s theme writer as the fewest layered styles and checked
+error, positive and keyboard focus, written by `parts.js`'s theme writer as the fewest layered styles and checked
 against Base Web's for each combination. The icons' sizes come from Base Web's Input rendered, and their paths from its
 icons rendered. The oracle (`tools/reference/input.js`) renders Base Web's own Input (react-dom/server) with every part
 overridden by a recorder, on the real light and dark themes, and evaluates each part's style function with the props

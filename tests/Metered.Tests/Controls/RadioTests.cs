@@ -253,8 +253,8 @@ public class RadioTests
         Assert.DoesNotContain(":hover", backplate.Classes);
     }
 
-    // Taken out of the window while hovered and pressed, the radio sees neither end: put back, it has neither, nor has its
-    // backplate (#44: Avalonia ends them on the way out, as on disabling, as the switch's and the checkbox's).
+    // Taken out of the window while hovered, or pressed, the radio has neither from then on, nor has its backplate: at
+    // once, as Avalonia's own pointer exit comes only on its next pass (#44), and still none when it is put back.
     [AvaloniaFact]
     public void Taken_out_and_put_back_it_has_no_stale_hover_or_press()
     {
@@ -262,13 +262,27 @@ public class RadioTests
         var panel = new StackPanel { Margin = new Thickness(20), Children = { radio } };
         using var scene = new Scene(panel);
         var backplate = radio.Part(Radio.RadioBackplatePart)!;
+        scene.Hover((Visual)backplate);
+        Assert.Contains(":is-hovered", radio.Classes);
+        Assert.Contains(":hover", backplate.Classes);
+
+        panel.Children.Remove(radio);
+        Assert.DoesNotContain(":is-hovered", radio.Classes);
+        Assert.DoesNotContain(":hover", backplate.Classes);
+        panel.Children.Add(radio);
+        scene.Window.MouseMove(new Point(Scene.Width - 1, Scene.Height - 1));
+        scene.Pump();
+
         scene.Press((Visual)backplate);
         Assert.Contains(":is-hovered", radio.Classes);
         Assert.Contains(":is-active", radio.Classes);
-        Assert.Contains(":hover", backplate.Classes);
         Assert.Contains(":active", backplate.Classes);
 
         panel.Children.Remove(radio);
+        Assert.DoesNotContain(":is-hovered", radio.Classes);
+        Assert.DoesNotContain(":is-active", radio.Classes);
+        Assert.DoesNotContain(":hover", backplate.Classes);
+        Assert.DoesNotContain(":active", backplate.Classes);
         scene.Pump();
         scene.Window.MouseUp(new Point(Scene.Width - 1, Scene.Height - 1), MouseButton.Left);
         scene.Window.MouseMove(new Point(Scene.Width - 1, Scene.Height - 1));
