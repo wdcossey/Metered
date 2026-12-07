@@ -1,5 +1,5 @@
 // The themes of Input's parts, Input.Styled<Part>, generated from Base Web's input (baseui/input/styled-components) with
-// the theme writer the other controls share (radio.js): each style function evaluated on a theme whose colours are
+// the theme writer the other controls share (parts.js): each style function evaluated on a theme whose colours are
 // their own names, for every combination of the input's states, written as the fewest state styles and checked against
 // Base Web's own. Nothing here is a port of Base Web's branches. The icons' sizes are read from Base Web's own Input,
 // rendered (base-input.js gives them to the icons as props), and the icons' paths from Base Web's icons rendered
@@ -26,7 +26,7 @@ const Show = require('baseui/icon/show').default;
 const Hide = require('baseui/icon/hide').default;
 const css = require('../reference/css');
 const { evaluate } = require('../reference/oracle');
-const { L, NAMED, theme: write, colour, px, check, timing } = require('./radio');
+const { L, NAMED, theme: write, colour, px, check, timing } = require('./parts');
 
 /**
  * The input's states, each with its values (the default first) and the pseudoclass that carries it: Base Web's $ props,

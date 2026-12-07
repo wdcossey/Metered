@@ -1,7 +1,7 @@
 // The themes of Tabs' parts, Tabs.Styled<Part>, generated from Base Web's tabs-motion
 // (baseui/tabs-motion/styled-components), the current tabs (baseui/tabs is deprecated in its favour).
 //
-// As the v2 controls' generators do, and with radio.js's theme writer: each style function is evaluated on Base Web's
+// As the v2 controls' generators do, and with parts.js's theme writer: each style function is evaluated on Base Web's
 // light theme with its colours replaced by their own names ('@contentPrimary'), for every combination of the states it
 // reads, so that the themes refer to the colours by token and read every length; written as the fewest layered state
 // styles and checked against Base Web's for every combination. The tab's :hover, :disabled and :disabled:hover are its
@@ -20,7 +20,7 @@ const sc = require('baseui/tabs-motion/styled-components');
 const { ORIENTATION, FILL } = require('baseui/tabs-motion/constants');
 const { Tabs, Tab } = require('baseui/tabs-motion');
 const { markup } = require('../reference/input');
-const { L, NAMED, theme: write, colour, px, check, font, TEXT, cursor } = require('./radio');
+const { L, NAMED, theme: write, colour, px, check, font, TEXT, cursor } = require('./parts');
 
 /**
  * The states, each with its values (the default first) and the pseudoclass that carries it. The Tabs mirrors

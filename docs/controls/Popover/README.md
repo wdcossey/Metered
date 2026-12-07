@@ -253,7 +253,7 @@ popper.js runs, and writes `tools/reference/tether.g.json` (generated; by hand, 
 the network). `tools/reference/popover.js` folds it into `popover.oracle.json` with the style functions evaluated on the
 real themes, the helpers, the constants and the default props, so `cases.js --check` needs no browser. The part themes
 are generated (`tools/tokens/popover.js`): the style functions evaluated with each colour, radius and shadow replaced by
-its token's name, for every combination of the states, through radio.js's writer as the fewest layered styles, with the
+its token's name, for every combination of the states, through parts.js's writer as the fewest layered styles, with the
 entrance's transition and the hover body's pointer as Base Web's.
 
 ## Known differences

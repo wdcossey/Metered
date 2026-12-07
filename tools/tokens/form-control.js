@@ -1,5 +1,5 @@
 // The themes of FormControl's parts, FormControl.Styled<Part>, generated from Base Web's form control
-// (baseui/form-control/styled-components) with the theme writer the other controls share (radio.js): each style function
+// (baseui/form-control/styled-components) with the theme writer the other controls share (parts.js): each style function
 // evaluated on a theme whose colours are their own names, for every combination of the form control's states, written as
 // the fewest state styles and checked against Base Web's own. Nothing here is a port of Base Web's branches. The caption's
 // two icons are Base Web's own (icon/alert.js, icon/check.js, MIT), at the size form-control.js gives them, read from
@@ -21,7 +21,7 @@ const Alert = require('baseui/icon/alert').default;
 const Check = require('baseui/icon/check').default;
 const css = require('../reference/css');
 const { render } = require('../reference/form-control');
-const { L, theme: write, colour, check } = require('./radio');
+const { L, theme: write, colour, check } = require('./parts');
 const { declare, padding, INHERITED } = require('./input');
 const { markup } = require('../reference/input');
 

@@ -1,5 +1,5 @@
 // The themes of Slider's parts, Slider.Styled<Part>, generated from Base Web's slider (baseui/slider/styled-components)
-// with the theme writer the v2 controls share (radio.js): each style function evaluated on a theme whose colours are
+// with the theme writer the v2 controls share (parts.js): each style function evaluated on a theme whose colours are
 // their own names, for every combination of the slider's states, written as the fewest state styles and checked against
 // Base Web's own. The tests' oracle (tools/reference/slider.js) checks the result against the real colours.
 //
@@ -9,7 +9,7 @@
 
 const css = require('../reference/css');
 const { evaluate } = require('../reference/oracle');
-const { L, NAMED, theme: write, colour, px, uniform, check, RADII, TEXT, font } = require('./radio');
+const { L, NAMED, theme: write, colour, px, uniform, check, RADII, TEXT, font } = require('./parts');
 const slider = require('baseui/slider/styled-components');
 
 /**

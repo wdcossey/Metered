@@ -1,5 +1,5 @@
 // The themes of Menu's parts, Menu.Styled<Part>, generated from Base Web's menu (baseui/menu/styled-components) with the
-// theme writer the other controls share (radio.js): each style function evaluated on a theme whose colours, radii,
+// theme writer the other controls share (parts.js): each style function evaluated on a theme whose colours, radii,
 // shadows and border colours are their own names, for every combination of the states menu.js and option-list.js give
 // the part, written as the fewest state styles and checked against Base Web's own. The tests' oracle
 // (tools/reference/menu.js) checks the result against the real colours.
@@ -19,7 +19,7 @@
 const sc = require('baseui/menu/styled-components');
 const css = require('../reference/css');
 const { evaluate } = require('../reference/oracle');
-const { L, NAMED, theme: write, colour, px, check, font, cursor, timing, TEXT } = require('./radio');
+const { L, NAMED, theme: write, colour, px, check, font, cursor, timing, TEXT } = require('./parts');
 
 const r = (key) => '{DynamicResource ' + key + '}';
 /** A theme group's string values by their names ('@borders.popoverBorderRadius'), its objects' too ('@borders.border300.borderColor'). */

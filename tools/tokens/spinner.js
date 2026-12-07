@@ -6,7 +6,7 @@
 // default, and a state style for each value of each prop the Spinner sets as a pseudoclass (Metered.Controls.Spinner):
 // a size's name, a sizing token or a length (bound to the length the spinner reads), and a value a browser drops. The
 // style function is evaluated on Base Web's light theme with its colours replaced by their own names ('@contentAccent',
-// radio.js's NAMED), so the theme refers to them by token, and each state style's value is read from it.
+// parts.js's NAMED), so the theme refers to them by token, and each state style's value is read from it.
 'use strict';
 
 const css = require('../reference/css');
@@ -14,7 +14,7 @@ const { evaluate } = require('../reference/oracle');
 const { MEDIUM, valid } = require('../reference/spinner');
 const sp = require('baseui/spinner/styled-components');
 const { SIZE } = require('baseui/spinner/constants');
-const { L, NAMED, colour, check } = require('./radio');
+const { L, NAMED, colour, check } = require('./parts');
 
 const SIDES = ['Top', 'Right', 'Bottom', 'Left'];
 const KNOWN = ['display', 'animationName', 'animationDuration', 'animationIterationCount', 'animationTimingFunction',

@@ -104,7 +104,7 @@ accessibility tree does Base Web's input (#56, found by the first real-window ru
   container's and the box's hover tints one over the other (4, and the gallery).
 - `Sample/CheckboxPageTests`: the sample's page, 3.
 
-The part themes are generated (`tools/tokens/checkbox.js`) with radio-v2's theme writer (`tools/tokens/radio.js`), as the switch's are:
+The part themes are generated (`tools/tokens/checkbox.js`) with the shared theme writer (`tools/tokens/parts.js`), as the switch's are:
 checkbox-v2's style functions evaluated on Base Web's theme with each colour replaced by its own name, for every
 combination of the states, written as the fewest layered state styles (each naming only the states that must be on,
 as Base Web's if-chains decide) and checked against Base Web's for every combination. The oracle

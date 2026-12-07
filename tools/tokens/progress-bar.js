@@ -1,7 +1,7 @@
 // The themes of ProgressBar's parts, ProgressBar.Styled<Part>, generated from Base Web's progress bar
 // (baseui/progress-bar/styled-components).
 //
-// As the v2 controls' generators do, and with radio.js's theme writer: each style function is evaluated on Base Web's
+// As the v2 controls' generators do, and with parts.js's theme writer: each style function is evaluated on Base Web's
 // light theme with its colours replaced by their own names ('@contentAccent'), for every combination of the bar's
 // states, so that the themes refer to the colours by token and read every length; written as the fewest layered state
 // styles and checked against Base Web's for every combination. The motion (the fill's transition, the in-progress
@@ -16,7 +16,7 @@ const css = require('../reference/css');
 const { evaluate } = require('../reference/oracle');
 const pb = require('baseui/progress-bar/styled-components');
 const { SIZE, INTENT } = require('baseui/progress-bar/constants');
-const { L, NAMED, theme: write, colour, px, check, font, combinations } = require('./radio');
+const { L, NAMED, theme: write, colour, px, check, font, combinations } = require('./parts');
 
 /**
  * The bar's states, each with its values (the default first) and the pseudoclass that carries it. The ProgressBar

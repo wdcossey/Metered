@@ -1,5 +1,5 @@
 // The themes of Tag's parts, Tag.Styled<Part>, generated from Base Web's tag (baseui/tag/styled-components) with the theme
-// writer the other controls share (radio.js): each style function evaluated on a theme whose colours and radii are their
+// writer the other controls share (parts.js): each style function evaluated on a theme whose colours and radii are their
 // own names, for every combination of the states the part reads, written as the fewest layered state styles and checked
 // against Base Web's own. The tests' oracle (tools/reference/tag.js) checks the result against the real colours.
 //
@@ -19,7 +19,7 @@ const { Svg } = require('baseui/icon/styled-components');
 const Delete = require('baseui/icon/delete').default;
 const css = require('../reference/css');
 const oracle = require('../reference/tag');
-const { L, NAMED, theme: write, colour, px, check, TEXT } = require('./radio');
+const { L, NAMED, theme: write, colour, px, check, TEXT } = require('./parts');
 const { icon } = require('./input');
 
 void React;

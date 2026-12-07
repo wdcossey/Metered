@@ -165,7 +165,7 @@ From the browser, since Base Web renders a block flow and a `<label htmlFor>`:
 
 The part themes are generated (`tools/tokens/form-control.js`): `styled-components.js`' functions evaluated on Base
 Web's theme with each colour replaced by its own name for every combination of disabled, error, positive, counter error
-and the icon, through radio.js's writer, as the fewest layered styles checked against Base Web's for each combination;
+and the icon, through parts.js's writer, as the fewest layered styles checked against Base Web's for each combination;
 the icons' paths and size from Base Web's FormControl rendered. The oracle (`tools/reference/form-control.js`) renders
 Base Web's own FormControl (react-dom/server) with every part overridden by a recorder, round a child that records what
 it is given with the defaultProps of Base Web's Input, Textarea, Checkbox or RadioGroup, on the real light and dark

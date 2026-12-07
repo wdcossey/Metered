@@ -1,7 +1,7 @@
 // The themes of Switch's parts, Switch.Styled<Part>, generated from Base Web's switch
 // (baseui/switch/styled-components).
 //
-// As radio.js does for the radio, and with its theme writer: each style function is evaluated on Base Web's light
+// As radio.js does for the radio, and with parts.js's theme writer: each style function is evaluated on Base Web's light
 // theme with its colours replaced by their own names ('@contentPrimary'), for every combination of the switch's
 // states, so that the themes refer to the colours by token and read every length; each property is a plain setter
 // for the default state and the fewest layered state styles (`layered`, as checkbox.js writes), checked against Base
@@ -16,7 +16,7 @@ const { THEMES, evaluate } = require('../reference/oracle');
 const sw = require('baseui/switch/styled-components');
 const { getOverlayColor } = require('baseui/utils/get-shared-styles');
 const { SIZE, LABEL_PLACEMENT } = require('baseui/switch/constants');
-const { theme, combinations, NAMED, colour, px, cursor, check, font, TEXT, RADII, half } = require('./radio');
+const { theme, combinations, NAMED, colour, px, cursor, check, font, TEXT, RADII, half } = require('./parts');
 
 const L = THEMES.Light;
 

@@ -2,7 +2,7 @@
 // from Base Web's badge (baseui/badge/styled-components).
 //
 // Base Web's three components share StyledRoot and StyledPositioner, and each has its own part under the override key
-// Badge: StyledBadge, StyledNotificationCircle, StyledHintDot. As the v2 controls' generators do, and with radio.js's
+// Badge: StyledBadge, StyledNotificationCircle, StyledHintDot. As the v2 controls' generators do, and with parts.js's
 // theme writer, each style function is evaluated on Base Web's light theme with its colours replaced by their own names
 // ('@backgroundAccent'), for every combination of the $ props it reads, so that the themes refer to the colours by token
 // and read every length; written as the fewest layered state styles and checked against Base Web's for every
@@ -19,7 +19,7 @@ const { evaluate } = require('../reference/oracle');
 const { KNOWN } = require('../reference/badge');
 const sc = require('baseui/badge/styled-components');
 const { HIERARCHY, SHAPE, COLOR, PLACEMENT, ROLE } = require('baseui/badge/constants');
-const { NAMED, theme: write, colour, check, font, TEXT } = require('./radio');
+const { NAMED, theme: write, colour, check, font, TEXT } = require('./parts');
 
 const kebab = (v) => v.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
 

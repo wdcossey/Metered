@@ -1,6 +1,6 @@
 // The themes of Textarea's parts, Textarea.Styled<Part>, generated from Base Web's textarea (baseui/textarea/
 // styled-components) and the parts of Input's BaseInput it renders, with Input's generator (input.js) and the theme writer
-// the other controls share (radio.js): each style function evaluated on a theme whose colours are their own names, for
+// the other controls share (parts.js): each style function evaluated on a theme whose colours are their own names, for
 // every combination of the textarea's states, written as the fewest state styles and checked against Base Web's own.
 //
 // textarea.js renders StyledTextAreaRoot round BaseInput with type "textarea" and its Input and InputContainer overridden
@@ -17,7 +17,7 @@
 const { SIZE, ADJOINED } = require('baseui/input');
 const ta = require('baseui/textarea/styled-components');
 const sc = require('baseui/input/styled-components');
-const { px, check, colour } = require('./radio');
+const { px, check, colour } = require('./parts');
 const input = require('./input');
 
 /**

@@ -1,6 +1,6 @@
 // The themes of Select's parts, Select.Styled<Part>, and of its tag's, SelectTag.Styled<Part>, generated from Base Web's
 // select (baseui/select/styled-components) and tag (baseui/tag/styled-components) with the theme writer the other controls
-// share (radio.js): each style function evaluated on a theme whose colours, radii and shadows are their own names, for
+// share (parts.js): each style function evaluated on a theme whose colours, radii and shadows are their own names, for
 // every combination of the states select-component.js gives the part, written as the fewest state styles and checked
 // against Base Web's own. The icons are Base Web's own (icon/delete-alt.js, icon/triangle-down.js, icon/search.js,
 // icon/delete.js), their sizes the ones select-component.js and tag.js give them. The tests' oracle
@@ -27,7 +27,7 @@ const Search = require('baseui/icon/search').default;
 const Delete = require('baseui/icon/delete').default;
 const css = require('../reference/css');
 const oracle = require('../reference/select');
-const { L, NAMED, theme: write, colour, px, check, timing, TEXT } = require('./radio');
+const { L, NAMED, theme: write, colour, px, check, timing, TEXT } = require('./parts');
 const { icon, font } = require('./input');
 
 void React;

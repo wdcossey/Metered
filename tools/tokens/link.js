@@ -7,7 +7,7 @@
 // style wins. So the theme is the plain declarations as setters, a style for $isAnimateUnderline
 // (:animate-underline), then a style for each pseudo-class rule in Base Web's order, and :focus-visible inside :focus
 // for $isFocusVisible. The Link mirrors each state onto its part (Metered.Controls.Link). The style function is
-// evaluated on Base Web's light theme with each colour replaced by its own name (radio.js's NAMED) and each typography
+// evaluated on Base Web's light theme with each colour replaced by its own name (parts.js's NAMED) and each typography
 // value by its token's, so the theme refers to them by token.
 'use strict';
 
@@ -15,7 +15,7 @@ const css = require('../reference/css');
 const { evaluate } = require('../reference/oracle');
 const { KNOWN, PSEUDO, order } = require('../reference/link');
 const { Link } = require('baseui/link/styled-components');
-const { L, NAMED, colour, check } = require('./radio');
+const { L, NAMED, colour, check } = require('./parts');
 
 /** The light theme's typography with each value its token's name: '#font350.fontFamily'. */
 const TYPED = {
