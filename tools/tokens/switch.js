@@ -107,7 +107,7 @@ function transform(v, what) {
 
 const PARTS = [
   {
-    part: 'Root', type: 'b:RadioRootPanel', styled: sw.Root,
+    part: 'Root', type: 'b:LabelRootPanel', styled: sw.Root,
     // The label element: its padding takes the pointer, so the panel is drawn, transparent.
     fixed: { Background: 'Transparent' },
     convert(s, c) {
@@ -126,7 +126,7 @@ const PARTS = [
     },
   },
   {
-    part: 'ToggleTrack', type: 'b:RadioMark', styled: sw.ToggleTrack,
+    part: 'ToggleTrack', type: 'b:OutlinedBox', styled: sw.ToggleTrack,
     convert(s) {
       check(s, 'ToggleTrack', ['alignItems', 'backgroundColor', ...RADII, 'borderStyle', 'borderWidth', 'borderColor', 'display',
         'flex', 'height', 'width', 'outline', 'outlineOffset', 'paddingTop', 'paddingBottom', 'paddingLeft', 'paddingRight',
@@ -144,7 +144,7 @@ const PARTS = [
         Background: colour(s.backgroundColor, 'ToggleTrack'),
         BorderBrush: colour(s.borderColor, 'ToggleTrack border'),
         BorderThickness: s.borderStyle === 'none' ? '0' : px(s.borderWidth),
-        // 999px: RadioMark draws a radius larger than half the box as half the box, as CSS does.
+        // 999px: OutlinedBox draws a radius larger than half the box as half the box, as CSS does.
         CornerRadius: px(radius),
         Padding: px(pads[0]),
         Overlay: over === null ? '{x:Null}' : colour(over, 'ToggleTrack overlay'),

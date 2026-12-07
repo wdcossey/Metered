@@ -53,8 +53,8 @@ renders it (`tag/tag.js`, `tag/styled-components.js`), its scenarios and tests (
 | `valueKey`, `labelKey`, `mountNode`, `inputRef`, `id`, `onFocus`, `onBlur`, `aria-describedby`, `aria-errormessage`, `aria-labelledby` | none (known differences 2, 9, 10) |
 
 **Parts**, by Base Web's override keys. The template's: `Popover` (the dropdown's: a `ControlledPopover`, the root its
-anchor), `Root`, `ControlContainer` (a `RadioMark`, drawn as CSS draws its 2 px border and radius, and `overflow:
-hidden`: its content clipped to its padding box, the radius less the border, by `PaddingBoxClip`, #220; an app's override of it targets `RadioMark`, not the `Border` it was before, kept 2026-12-03), `ValueContainer` (a `SelectValueContainer`: CSS's flex row, wrapping for multi),
+anchor), `Root`, `ControlContainer` (an `OutlinedBox`, drawn as CSS draws its 2 px border and radius, and `overflow:
+hidden`: its content clipped to its padding box, the radius less the border, by `PaddingBoxClip`, #220; an app's override of it targets `OutlinedBox`, not the `Border` it was before, kept 2026-12-03), `ValueContainer` (a `SelectValueContainer`: CSS's flex row, wrapping for multi),
 `SingleValue` (clipped to its box, as ellipsisText's `overflow: hidden`: content taller than its line, PhoneInput's
 flag, is cut there, #245), `InputContainer` (a `SelectInputContainer`), `Input` (a `SelectInput`, Base Web's `AutosizeInput`: a bare
 text box as wide as its text and 2 px), `Placeholder`, `IconsContainer`, `LoadingIndicator` (a `SpinnerRing`),
@@ -170,7 +170,7 @@ functions for every combination of states. 196 tests:
   padding, height, fonts, the icons, the input's box and the input, the single value, the search icon, the tags' boxes and
   places; the clear icon's sizes; tags wrapping and a long value cut.
 - `BorderCornersTests` (#234): a tag's Root drawn with CSS's corners, light and dark: its 4 px radius outside and 3
-  inside under its 1 px border, as `RadioMark` draws them.
+  inside under its 1 px border, as `OutlinedBox` draws them.
 - `SelectFilterTests` (12): `defaultFilterOptions` against Base Web's.
 - `SelectTests` (38): a finger's drag over the select in a page that scrolls, a tap, a tap on an option leaving a page
   that scrolls where it is (#132), a drag in the dropdown, a finger down outside; typing and the menu's keys, Space's key and its text, the dropdown opened by a key, a tag's keys, the back request, disabled, `autoFocus`,

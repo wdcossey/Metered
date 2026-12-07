@@ -97,11 +97,12 @@ padding for a 48 px target under `@media (pointer: coarse)`).
 - `Controls/RadioLayoutTests`: 16 cases (placement × align × pointer): the parts' lengths and type, and where layout
   puts them; and the three-line clamp, horizontal and vertical (18 in all).
 - `Controls/BorderCornersTests` (#234): the outer mark's ring drawn as CSS draws it, light and dark: its curves 8.5 outside
-  and 6.5 inside, as `RadioMark` draws them (an Avalonia `Border` would draw them half the border's width rounder).
+  and 6.5 inside, as `OutlinedBox` draws them (an Avalonia `Border` would draw them half the border's width rounder).
 - `Controls/RadioGroupTests`: the root against `RadioGroupRoot` for each align and placement (8 cases), wrapping, and
   each behaviour of the group above: 46 in all.
-- `Controls/RadioTests`: the parts' state, hover and press by mouse and finger, the coarse pointer, the label and
-  description only when given, the transition, overrides, and the drawn dot, outline, overlay and border: 22 in all.
+- `Controls/RadioTests`: the parts' state, hover and press by mouse and finger, none left stale by disabling or by
+  leaving the tree, the coarse pointer, the label and description only when given, the transition, overrides, and the
+  drawn dot, outline, overlay and border: 23 in all.
 - `Sample/RadioPageTests`: the sample's page, 4.
 
 The part themes are generated (`tools/tokens/radio.js`): radio-v2's style functions evaluated on Base Web's theme
@@ -118,12 +119,12 @@ oracle (`tools/reference/radio.js`) evaluates the same functions on the real lig
    browser fires on a tap and keeps until the next tap elsewhere; here a finger never hovers (ADR 0001). Its
    `$isActive` comes from `mousedown`, which a phone's browser sends with the `mouseup` after the finger lifts, so a
    finger held on a Base Web radio never shows the inner disc's pressed tint (the backplate's CSS `:active` is the
-   browser's); here it shows both while held (`BackplatePointer`). Kept on purpose (the developer's decision of
+   browser's); here it shows both while held (`InteractionStates`). Kept on purpose (the developer's decision of
    2026-11-18, #49): Metered is mobile first, and a finger held on a control should see it pressed, as it sees a
    Button pressed. The real-window run (`tools/real-window/`) draws the backplate's tint under a held touch.
 4. **`@media (pointer: coarse)` is the platform**: Android and iOS are coarse, desktops fine, whatever pointer a
    touch-screen laptop has.
-5. **The root is a panel of its own** (`RadioRootPanel`): Base Web orders the label wrapper before the backplate in
+5. **The root is a panel of its own** (`LabelRootPanel`): Base Web orders the label wrapper before the backplate in
    its markup for the top and left placements; here the panel's `LabelFirst` lays it out first. The label wrapper's
    top padding is a margin (a `StackPanel` has no padding, and draws nothing).
 6. **The group's direction, wrap and gaps are its items panel's** (`RadioGroup.axaml`), as ButtonGroup's are, so an
@@ -133,7 +134,7 @@ oracle (`tools/reference/radio.js`) evaluates the same functions on the real lig
 8. **The backplate's hover is its rectangle**; a browser's follows its rounded corners.
 9. **`containsInteractiveElement`**: Avalonia's controls take their own press, so a control in a label never checks
    the radio; Base Web's does unless the prop is set.
-10. **Marks are drawn by `RadioMark`**: the overlay (Base Web's `inset 999px 999px 0px` shadow) and the outline (CSS's
+10. **Marks are drawn by `OutlinedBox`**: the overlay (Base Web's `inset 999px 999px 0px` shadow) and the outline (CSS's
     `outline` and `outline-offset`), which a `Border`'s box-shadows can't take as tokens.
 11. **The not-allowed cursor isn't shown.** Avalonia doesn't hit-test a disabled control (measured: the hit is the
     window's presenter), so the cursor is its parent's. The theme still sets Base Web's (`Cursor` No), as Button's does.

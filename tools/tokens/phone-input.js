@@ -176,7 +176,7 @@ function parts() {
       },
     },
     {
-      part: 'CountrySelect.ControlContainer', key: 'PhoneInput.CountrySelect.ControlContainer', type: 'b:RadioMark',
+      part: 'CountrySelect.ControlContainer', key: 'PhoneInput.CountrySelect.ControlContainer', type: 'b:OutlinedBox',
       convert(s) {
         check(s, 'CountrySelect.ControlContainer', ['paddingLeft', 'paddingRight']);
         return { Padding: thickness(s, 'padding') };

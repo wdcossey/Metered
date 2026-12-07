@@ -68,18 +68,16 @@ public class Checkbox : AvaloniaCheckBox
         AvaloniaProperty.Register<Checkbox, OverrideCollection?>(nameof(Overrides));
 
     private readonly Parts _parts;
-    private readonly BackplatePointer _pointer;
-    private bool _enterDown;
-    private bool _keyDown;
+    private readonly InteractionStates _states;
 
     public Checkbox()
     {
         _parts = new Parts(this, "Checkbox", [RootPart, CheckmarkContainerPart, CheckmarkPart, LabelPart]);
-        _pointer = new BackplatePointer(this, () => _parts[CheckmarkContainerPart], SetState, leaveEndsPress: true);
+        _states = new InteractionStates(this, () => _parts[CheckmarkContainerPart], SetState, leaveEndsPress: true);
         UpdateChecked();
         UpdatePlacement();
         SetState(":error", Error);
-        _pointer.UpdateCoarse();
+        _states.UpdateCoarse();
     }
 
     /// <summary>Base Web's <c>labelPlacement</c>: right (its default) or left.</summary>
@@ -100,8 +98,8 @@ public class Checkbox : AvaloniaCheckBox
     /// </summary>
     internal bool CoarsePointer
     {
-        get => _pointer.Coarse;
-        set => _pointer.Coarse = value;
+        get => _states.Coarse;
+        set => _states.Coarse = value;
     }
 
     /// <summary>A part of the current template by its Base Web name, for tests and tools.</summary>
@@ -113,7 +111,7 @@ public class Checkbox : AvaloniaCheckBox
     {
         base.OnApplyTemplate(e);
         _parts.Attach(e.NameScope);
-        _pointer.TemplateApplied();
+        _states.TemplateApplied();
         UpdateLabel();
     }
 
@@ -132,7 +130,7 @@ public class Checkbox : AvaloniaCheckBox
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        EndPress();
+        _states.End();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -145,114 +143,69 @@ public class Checkbox : AvaloniaCheckBox
         else if (p == ContentProperty) UpdateLabel();
         else if (p == OverridesProperty) _parts.SetOverrides(Overrides);
         // A disabled checkbox takes no pointer or key: a hover or a press it had would come back stale when it is enabled.
-        else if (p == IsEffectivelyEnabledProperty && !IsEffectivelyEnabled) EndPress();
+        else if (p == IsEffectivelyEnabledProperty && !IsEffectivelyEnabled) _states.End();
     }
 
-    // checkbox.js's onKeyDown, on its input alone (a key in a control in the label isn't the checkbox's): Space or Enter
-    // sets isActive. Space is the native input's own toggle, on its release, as Avalonia's; Enter's is checkbox.js's
-    // onKeyUp, so its press doesn't click here. The checkbox takes the Enter it acts on: it doesn't reach a default
-    // button too.
+    // Base Web's onKeyDown and onKeyUp (InteractionStates): Space or Enter held is $isActive, and Enter toggles the
+    // checkbox on its release, taken so a default button doesn't fire.
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (e.Source != this) return;
-        if (e.Key is Key.Space or Key.Enter)
-        {
-            _keyDown = true;
-            _pointer.SetPressed(true);
-        }
-
-        if (e.Key == Key.Enter)
-        {
-            _enterDown = true;
-            e.Handled = true;
-            return;
-        }
-
-        base.OnKeyDown(e);
+        if (_states.KeyDown(e)) base.OnKeyDown(e);
     }
 
-    // checkbox.js's onKeyUp: Space or Enter ends isActive, and Enter toggles, as onChange with !checked: here only an
-    // Enter pressed on the checkbox, not one pressed elsewhere whose release finds it focused.
     protected override void OnKeyUp(KeyEventArgs e)
     {
-        if (e.Source != this) return;
-        if (e.Key is Key.Space or Key.Enter)
-        {
-            _keyDown = false;
-            _pointer.SetPressed(false);
-        }
-
-        if (e.Key == Key.Enter)
-        {
-            if (!_enterDown) return;
-            _enterDown = false;
-            e.Handled = true;
-            OnClick();
-            return;
-        }
-
-        base.OnKeyUp(e);
+        if (_states.KeyUp(e, OnClick)) base.OnKeyUp(e);
     }
 
-    // Base Web's $isHovered and $isActive, and the CheckmarkContainer's CSS :hover and :active (BackplatePointer).
+    // Base Web's $isHovered and $isActive, and the CheckmarkContainer's CSS :hover and :active (InteractionStates).
     protected override void OnPointerEntered(PointerEventArgs e)
     {
         base.OnPointerEntered(e);
-        _pointer.Entered(e);
+        _states.Entered(e);
     }
 
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        _pointer.Moved(e);
+        _states.Moved(e);
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);
-        _pointer.Exited();
+        _states.Exited();
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        _pointer.Pressed(e);
+        _states.Pressed(e);
     }
 
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
         base.OnPointerCaptureLost(e);
-        _pointer.CaptureLost();
+        _states.CaptureLost();
     }
 
+    // Base Web's onFocus and onBlur (InteractionStates): $isFocusVisible while focused by keyboard.
     protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
-        // Only the checkbox's own focus: GotFocus also bubbles from a control in its label, which Base Web's input never sees.
-        if (e.Source == this) SetState(":focus-visible", e.NavigationMethod is NavigationMethod.Tab or NavigationMethod.Directional);
+        _states.GotFocus(e);
     }
 
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         base.OnLostFocus(e);
-        if (e.Source != this) return;
-        SetState(":focus-visible", false);
-        // A key held as the focus left is never let go here; a pointer's press goes on.
-        if (_keyDown) _pointer.SetPressed(false);
-        _keyDown = _enterDown = false;
+        _states.LostFocus(e);
     }
 
     protected override AutomationPeer OnCreateAutomationPeer() => new CheckboxAutomationPeer(this);
 
     /// <summary>A click, for the automation peer: it toggles, and raises <c>Click</c> and runs <c>Command</c>.</summary>
     internal void ClickFromAutomation() => OnClick();
-
-    /// <summary>Every press ends, a key's too: the checkbox left the tree or was disabled.</summary>
-    private void EndPress()
-    {
-        _pointer.End();
-        _keyDown = _enterDown = false;
-    }
 
     private void SetState(string pseudoClass, bool on)
     {

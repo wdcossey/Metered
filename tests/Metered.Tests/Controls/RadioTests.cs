@@ -106,7 +106,7 @@ public class RadioTests
         scene.Key(Key.Tab);
         Assert.True(radio.IsFocused);
         Assert.DoesNotContain(":focus-visible", radio.Classes);
-        Assert.Equal(0, ((RadioMark)radio.Part(Radio.RadioMarkOuterPart)!).OutlineThickness);
+        Assert.Equal(0, ((OutlinedBox)radio.Part(Radio.RadioMarkOuterPart)!).OutlineThickness);
     }
 
     // Base Web renders the label wrapper only with children, and the description only when there is one.
@@ -151,7 +151,7 @@ public class RadioTests
         scene.Pump();
         Assert.True(inner.IsFocused);
         Assert.DoesNotContain(":focus-visible", radio.Classes);
-        Assert.Equal(0, ((RadioMark)radio.Part(Radio.RadioMarkOuterPart)!).OutlineThickness);
+        Assert.Equal(0, ((OutlinedBox)radio.Part(Radio.RadioMarkOuterPart)!).OutlineThickness);
     }
 
     // The backplate's :active lasts while the button is down, and ends when it is let go, wherever.
@@ -253,6 +253,35 @@ public class RadioTests
         Assert.DoesNotContain(":hover", backplate.Classes);
     }
 
+    // Taken out of the window while hovered and pressed, the radio sees neither end: put back, it has neither, nor has its
+    // backplate (#44: Avalonia ends them on the way out, as on disabling, as the switch's and the checkbox's).
+    [AvaloniaFact]
+    public void Taken_out_and_put_back_it_has_no_stale_hover_or_press()
+    {
+        var radio = new Radio { Content = "Label" };
+        var panel = new StackPanel { Margin = new Thickness(20), Children = { radio } };
+        using var scene = new Scene(panel);
+        var backplate = radio.Part(Radio.RadioBackplatePart)!;
+        scene.Press((Visual)backplate);
+        Assert.Contains(":is-hovered", radio.Classes);
+        Assert.Contains(":is-active", radio.Classes);
+        Assert.Contains(":hover", backplate.Classes);
+        Assert.Contains(":active", backplate.Classes);
+
+        panel.Children.Remove(radio);
+        scene.Pump();
+        scene.Window.MouseUp(new Point(Scene.Width - 1, Scene.Height - 1), MouseButton.Left);
+        scene.Window.MouseMove(new Point(Scene.Width - 1, Scene.Height - 1));
+        scene.Pump();
+        panel.Children.Add(radio);
+        scene.Pump();
+        Assert.DoesNotContain(":is-hovered", radio.Classes);
+        Assert.DoesNotContain(":is-active", radio.Classes);
+        Assert.DoesNotContain(":hover", backplate.Classes);
+        Assert.DoesNotContain(":active", backplate.Classes);
+        Assert.DoesNotContain(":is-active", radio.Part(Radio.RadioMarkInnerPart)!.Classes);
+    }
+
     // Base Web's @media (pointer: coarse): padding round the root, which takes the pointer, for a 48 px target.
     [AvaloniaFact]
     public void A_coarse_pointer_pads_the_root_and_the_padding_takes_a_tap()
@@ -282,7 +311,7 @@ public class RadioTests
     public void The_inner_disc_moves_between_sizes_once_loaded()
     {
         var radio = new Radio();
-        var inner = () => (RadioMark)radio.Part(Radio.RadioMarkInnerPart)!;
+        var inner = () => (OutlinedBox)radio.Part(Radio.RadioMarkInnerPart)!;
         using var scene = new Scene();
         // In the window, its template applied, not yet loaded: no transition.
         scene.Window.Content = radio;
@@ -306,11 +335,11 @@ public class RadioTests
     [AvaloniaFact]
     public void An_override_wins_over_the_parts_state_styles()
     {
-        var style = new ControlTheme(typeof(RadioMark));
-        style.Setters.Add(new Setter(RadioMark.BackgroundProperty, Red));
+        var style = new ControlTheme(typeof(OutlinedBox));
+        style.Setters.Add(new Setter(OutlinedBox.BackgroundProperty, Red));
         var radio = new Radio { Error = true, Overrides = [new Override { Part = Radio.RadioMarkOuterPart, Style = style }] };
         using var scene = new Scene(radio);
-        var outer = (RadioMark)radio.Part(Radio.RadioMarkOuterPart)!;
+        var outer = (OutlinedBox)radio.Part(Radio.RadioMarkOuterPart)!;
         Assert.Same(Red, outer.Background);
         // The rest of Base Web's style is still there: the error border.
         var error = RadioOracle.Data.Colours.First(c => c.Theme == "Light" && c.Error && !c.Disabled && c.State == "rest");
@@ -322,12 +351,12 @@ public class RadioTests
     }
 
     [AvaloniaTheory]
-    [InlineData(Radio.RootPart, typeof(RadioRootPanel))]
+    [InlineData(Radio.RootPart, typeof(LabelRootPanel))]
     [InlineData(Radio.RadioBackplatePart, typeof(Border))]
     [InlineData(Radio.LabelWrapperPart, typeof(StackPanel))]
     [InlineData(Radio.LabelPart, typeof(Border))]
     [InlineData(Radio.DescriptionPart, typeof(TextBlock))]
-    [InlineData(Radio.RadioMarkInnerPart, typeof(RadioMark))]
+    [InlineData(Radio.RadioMarkInnerPart, typeof(OutlinedBox))]
     public void Every_part_takes_an_override(string part, Type type)
     {
         var style = new ControlTheme(type);
@@ -377,7 +406,7 @@ public class RadioTests
     [AvaloniaFact]
     public void A_mark_draws_a_border_whose_sides_differ()
     {
-        var mark = new RadioMark { Width = 40, Height = 20, Background = Brushes.White, BorderBrush = Red, BorderThickness = new Thickness(6, 0, 6, 0) };
+        var mark = new OutlinedBox { Width = 40, Height = 20, Background = Brushes.White, BorderBrush = Red, BorderThickness = new Thickness(6, 0, 6, 0) };
         using var scene = new Scene(new StackPanel { Margin = new Thickness(20), Children = { mark } });
         var frame = scene.Capture();
         var at = mark.TranslatePoint(default, scene.Window)!.Value;

@@ -8,7 +8,7 @@ namespace Metered.Tests.Repository;
 /// <summary>
 /// No part with a border and a radius is drawn as an Avalonia <see cref="Border"/> draws one (#234). A Border, and a
 /// content presenter, which draws its own the same way, strokes its border along the middle of its width round its radius,
-/// so both its curves are half the border's width rounder than CSS's; <see cref="RadioMark"/> draws CSS's. So no control
+/// so both its curves are half the border's width rounder than CSS's; <see cref="OutlinedBox"/> draws CSS's. So no control
 /// theme in <c>src/Metered.Themes/Controls/</c> whose target is a Border or a content presenter (or derives from one) sets
 /// a border width and a radius that aren't zero, in any state (with the theme it is based on); no style for such an
 /// element of a theme's template (<c>/template/ Border#X</c>) sets both; and no such element in a template has both, by
@@ -63,7 +63,7 @@ internal static class BorderCornerGuard
                 var key = (string?)theme.Attribute(X + "Key") ?? (string?)theme.Attribute("TargetType") ?? "?";
                 if (!Allowed.ContainsKey(key) && DrawsAsBorder(Resolve(theme, (string?)theme.Attribute("TargetType"))) &&
                     Sets(ThemeSetters(theme), "BorderThickness") && Sets(ThemeSetters(theme), "CornerRadius"))
-                    failures.Add($"{path}: {key} draws a border and a radius as an Avalonia Border does: make the part a RadioMark (#234)");
+                    failures.Add($"{path}: {key} draws a border and a radius as an Avalonia Border does: make the part an OutlinedBox (#234)");
 
                 // A style for an element of its template, named by its type: that type's.
                 foreach (var (style, target) in TemplateStyles(theme))
@@ -71,7 +71,7 @@ internal static class BorderCornerGuard
                     var typeName = System.Text.RegularExpressions.Regex.Match(target, @"^([A-Za-z]+:)?[A-Z]\w*").Value;
                     var setters = style.Elements().Where(e => e.Name.LocalName == "Setter").ToList();
                     if (typeName.Length > 0 && DrawsAsBorder(Resolve(style, typeName)) && Sets(setters, "BorderThickness") && Sets(setters, "CornerRadius"))
-                        failures.Add($"{path}: {key}'s style {style.Attribute("Selector")!.Value} draws a border and a radius as an Avalonia Border does: make the part a RadioMark (#234)");
+                        failures.Add($"{path}: {key}'s style {style.Attribute("Selector")!.Value} draws a border and a radius as an Avalonia Border does: make the part an OutlinedBox (#234)");
                 }
             }
 
@@ -97,7 +97,7 @@ internal static class BorderCornerGuard
                     (element.Attribute(property) is { } attribute && !IsZero(attribute.Value)) ||
                     (theme is not null && Sets(ThemeSetters(theme), property)) || Sets(styles, property);
                 if (Has("BorderThickness") && Has("CornerRadius"))
-                    failures.Add($"{path}: a {name}{(elementName is null ? "" : "#" + elementName)} in a template draws a border and a radius as an Avalonia Border does: make it a RadioMark (#234)");
+                    failures.Add($"{path}: a {name}{(elementName is null ? "" : "#" + elementName)} in a template draws a border and a radius as an Avalonia Border does: make it an OutlinedBox (#234)");
             }
         }
 
@@ -151,7 +151,7 @@ internal static class BorderCornerGuard
         var (prefix, local) = colon < 0 ? ("", typeName) : (typeName[..colon], typeName[(colon + 1)..]);
         var ns = prefix.Length == 0 ? at.GetDefaultNamespace() : at.GetNamespaceOfPrefix(prefix);
         System.Reflection.Assembly[] assemblies = ns?.NamespaceName == "https://github.com/wdcossey/Metered"
-            ? [typeof(RadioMark).Assembly, typeof(Metered.Themes.BaseTheme).Assembly]
+            ? [typeof(OutlinedBox).Assembly, typeof(Metered.Themes.BaseTheme).Assembly]
             : [typeof(Border).Assembly, typeof(Avalonia.AvaloniaObject).Assembly];
         var type = assemblies.SelectMany(a => a.GetExportedTypes()).FirstOrDefault(t => t.Name == local);
         if (type is null && strict) throw new InvalidOperationException($"{typeName}: no such type in {string.Join(" or ", assemblies.Select(a => a.GetName().Name))}");

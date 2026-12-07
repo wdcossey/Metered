@@ -13,16 +13,16 @@ namespace Metered.Controls;
 /// child's square fill, the border's width in, is drawn over the border's inner curve (#220).
 /// </summary>
 /// <remarks>
-/// <para>Set on a <see cref="Decorator"/> with a border, a <see cref="Border"/> or a <see cref="RadioMark"/>: its
+/// <para>Set on a <see cref="Decorator"/> with a border, a <see cref="Border"/> or an <see cref="OutlinedBox"/>: its
 /// <see cref="Decorator.Child"/> is given a <see cref="Visual.Clip"/> of the padding box in the child's own coordinates,
 /// kept as the box, its border, its corners and the child's place change, and taken away when this is turned off or the
 /// child leaves. The radii are <see cref="Border.CornerRadiusProperty"/> as CSS's <c>border-radius</c>, scaled down
 /// together where two on one side add up to more than its length, as CSS scales them (§5.5 "Overlapping Curves"); the
 /// border's widths are <see cref="Border.BorderThicknessProperty"/>, rounded to device pixels as a <see cref="Border"/>
-/// (to the nearest) or a <see cref="RadioMark"/> (as a browser snaps a border's width) draws them. A child whose <see cref="Visual.Clip"/> is someone else's keeps it.</para>
-/// <para>A <see cref="RadioMark"/> draws its corners as CSS does, its radius the border box's; a <see cref="Border"/>
+/// (to the nearest) or an <see cref="OutlinedBox"/> (as a browser snaps a border's width) draws them. A child whose <see cref="Visual.Clip"/> is someone else's keeps it.</para>
+/// <para>An <see cref="OutlinedBox"/> draws its corners as CSS does, its radius the border box's; a <see cref="Border"/>
 /// strokes its border round its radius, so its own corners are half the border's width rounder outside and in, and only
-/// its child's are CSS's. Metered's parts that are Base Web's <c>overflow: hidden</c> boxes are RadioMarks.</para>
+/// its child's are CSS's. Metered's parts that are Base Web's <c>overflow: hidden</c> boxes are OutlinedBoxes.</para>
 /// </remarks>
 public static class PaddingBoxClip
 {
@@ -175,8 +175,8 @@ public static class PaddingBoxClip
             // A clip that isn't ours is left alone.
             if (child.Clip is not null && !ReferenceEquals(child.Clip, _clip)) return;
             var border = _box.GetValue(Border.BorderThicknessProperty);
-            // Where the border's inner edge is drawn: a RadioMark snaps its width as a browser does, a Border rounds it.
-            if (_box is RadioMark mark) border = mark.LayoutThickness;
+            // Where the border's inner edge is drawn: an OutlinedBox snaps its width as a browser does, a Border rounds it.
+            if (_box is OutlinedBox mark) border = mark.LayoutThickness;
             else if (_box.UseLayoutRounding) border = LayoutHelper.RoundLayoutThickness(border, LayoutHelper.GetLayoutScale(_box));
             var shape = (_box.Bounds.Size, border, _box.GetValue(Border.CornerRadiusProperty), child.Bounds.Position);
             // The same shape where it is: the clip it has.

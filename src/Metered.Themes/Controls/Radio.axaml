@@ -29,11 +29,11 @@
     <Setter Property="ClipToBounds" Value="False" />
     <Setter Property="Template">
       <ControlTemplate>
-        <b:RadioRootPanel Name="Root" Theme="{DynamicResource Radio.StyledRoot}">
+        <b:LabelRootPanel Name="Root" Theme="{DynamicResource Radio.StyledRoot}">
           <Border Name="RadioBackplate" Theme="{DynamicResource Radio.StyledRadioBackplate}">
-            <b:RadioMark Name="RadioMarkOuter" Theme="{DynamicResource Radio.StyledRadioMarkOuter}">
-              <b:RadioMark Name="RadioMarkInner" Theme="{DynamicResource Radio.StyledRadioMarkInner}" />
-            </b:RadioMark>
+            <b:OutlinedBox Name="RadioMarkOuter" Theme="{DynamicResource Radio.StyledRadioMarkOuter}">
+              <b:OutlinedBox Name="RadioMarkInner" Theme="{DynamicResource Radio.StyledRadioMarkInner}" />
+            </b:OutlinedBox>
           </Border>
           <!-- Shown only for content that is something (Metered.Controls.Radio). -->
           <StackPanel Name="LabelWrapper" Theme="{DynamicResource Radio.StyledLabelWrapper}">
@@ -49,7 +49,7 @@
                        Text="{TemplateBinding Description}"
                        IsVisible="{TemplateBinding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
-        </b:RadioRootPanel>
+        </b:LabelRootPanel>
       </ControlTemplate>
     </Setter>
 

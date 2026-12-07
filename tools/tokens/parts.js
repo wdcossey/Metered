@@ -91,7 +91,7 @@ function clamp(s, what, n) {
 const CLAMP = ['overflow', 'textOverflow', 'display', 'WebkitLineClamp', 'WebkitBoxOrient'];
 
 /**
- * A v2 control's Root, Base Web's label element: an inline flex box of one line, as a RadioRootPanel. `first` is
+ * A v2 control's Root, Base Web's label element: an inline flex box of one line, as a LabelRootPanel. `first` is
  * whether the control renders its label before its mark; `known` the declarations the part may have.
  */
 function flexRoot(s, what, first, known) {
@@ -124,7 +124,7 @@ function backplate(s, what, known) {
   };
 }
 
-/** CSS's outline as a RadioMark's: '<width> solid <colour>' and its offset, or none. */
+/** CSS's outline as an OutlinedBox's: '<width> solid <colour>' and its offset, or none. */
 function outline(s, what) {
   if (s.outline === undefined) return { OutlineBrush: '{x:Null}', OutlineThickness: '0', OutlineOffset: '0' };
   const m = /^(\S+) solid (@\w+)$/.exec(s.outline);

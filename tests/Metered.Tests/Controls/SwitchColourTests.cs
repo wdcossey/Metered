@@ -26,7 +26,7 @@ public class SwitchColourTests
         var sw = new Switch { Content = "Label", IsChecked = c.Checked, IsEnabled = !c.Disabled, ShowIcon = c.ShowIcon };
         using var scene = new Scene(new StackPanel { Margin = new Thickness(20), Children = { sw } },
             c.Theme == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light);
-        var track = (RadioMark)sw.Part(Switch.ToggleTrackPart)!;
+        var track = (OutlinedBox)sw.Part(Switch.ToggleTrackPart)!;
         var toggle = (SwitchToggle)sw.Part(Switch.TogglePart)!;
 
         switch (c.State)

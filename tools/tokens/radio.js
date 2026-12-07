@@ -56,7 +56,7 @@ const outerOf = (c) => declarations(radio.RadioMarkOuter, NAMED, c);
 /** Each part: its Base Web styled component, its element type, and its declarations as Avalonia's properties. */
 const PARTS = [
   {
-    part: 'Root', type: 'b:RadioRootPanel', styled: radio.Root,
+    part: 'Root', type: 'b:LabelRootPanel', styled: radio.Root,
     // The label's own element: its padding takes the pointer, so the panel is drawn, transparent.
     fixed: { Background: 'Transparent' },
     // radio.js renders the label wrapper before the backplate for top and left, after it for bottom and right.
@@ -69,7 +69,7 @@ const PARTS = [
       'paddingTop', 'paddingBottom', 'paddingLeft', 'paddingRight', 'minHeight', 'minWidth', 'backgroundColor']),
   },
   {
-    part: 'RadioMarkOuter', type: 'b:RadioMark', styled: radio.RadioMarkOuter,
+    part: 'RadioMarkOuter', type: 'b:OutlinedBox', styled: radio.RadioMarkOuter,
     // Centred in the backplate: its alignItems and justifyContent.
     fixed: { HorizontalAlignment: 'Center', VerticalAlignment: 'Center' },
     convert(s) {
@@ -89,7 +89,7 @@ const PARTS = [
     },
   },
   {
-    part: 'RadioMarkInner', type: 'b:RadioMark', styled: radio.RadioMarkInner,
+    part: 'RadioMarkInner', type: 'b:OutlinedBox', styled: radio.RadioMarkInner,
     // Centred in the outer mark: its alignItems and justifyContent.
     fixed: { HorizontalAlignment: 'Center', VerticalAlignment: 'Center' },
     convert(s, c) {

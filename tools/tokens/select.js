@@ -137,8 +137,8 @@ const PARTS = [
     },
   },
   {
-    part: 'ControlContainer', type: 'b:RadioMark', axes: axes('size', 'disabled', 'isFocused', 'isPseudoFocused', 'error', 'positive', 'searchable', 'search'),
-    // A box drawn as CSS draws one (RadioMark: the radius the border box's, the border inside it; an Avalonia Border strokes
+    part: 'ControlContainer', type: 'b:OutlinedBox', axes: axes('size', 'disabled', 'isFocused', 'isPseudoFocused', 'error', 'positive', 'searchable', 'search'),
+    // A box drawn as CSS draws one (OutlinedBox: the radius the border box's, the border inside it; an Avalonia Border strokes
     // its border round the radius, so its corners come out half the border's width rounder), and overflow: hidden: its
     // content clipped to its padding box, with CSS's inner radii (#220).
     fixed: { 'b:PaddingBoxClip.IsEnabled': 'True' },
@@ -322,7 +322,7 @@ const TAG_AX = {
 
 const TAG_PARTS = [
   {
-    part: 'Root', type: 'b:RadioMark', axes: Object.values(TAG_AX),
+    part: 'Root', type: 'b:OutlinedBox', axes: Object.values(TAG_AX),
     fixed: { VerticalAlignment: 'Center', HorizontalAlignment: 'Left' },
     styled: (t, c) => {
       const s = { ...styleOf(tagSc.Root, T, tagProps(c)), ...TAG_ROOT_STYLE({ $theme: T }) };

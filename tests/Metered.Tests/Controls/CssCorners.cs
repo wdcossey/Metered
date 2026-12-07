@@ -21,7 +21,7 @@ internal static class CssCorners
     public const double Tolerance = 0.2;
 
     /// <summary>
-    /// Skia's stroked rounded rectangle, as <see cref="Metered.Controls.RadioMark"/> draws a uniform border, puts a pill's
+    /// Skia's stroked rounded rectangle, as <see cref="Metered.Controls.OutlinedBox"/> draws a uniform border, puts a pill's
     /// inner edge up to a quarter of a device pixel off the curve (a switch's track: 0.24 at most, measured): a pill's
     /// tolerance.
     /// </summary>

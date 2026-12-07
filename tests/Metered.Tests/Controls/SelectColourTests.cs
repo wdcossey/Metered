@@ -75,7 +75,7 @@ public class SelectColourTests
 
         // The border's and the fill's transition run out first.
         PopoverTests.Settle(scene, 350);
-        var control = select.P<RadioMark>(Select.ControlContainerPart);
+        var control = select.P<OutlinedBox>(Select.ControlContainerPart);
         Assert.Equal(C(c.Border), Of(control.BorderBrush));
         Assert.Equal(C(c.Background), Of(control.Background));
         Assert.Equal(C(c.Foreground), Of(control.GetValue(TextElement.ForegroundProperty)));
@@ -100,7 +100,7 @@ public class SelectColourTests
         var disabled = new Select { Options = options, Multi = true, Value = SelectOracle.Value(SelectOracle.Options("OPTIONS"), ["Aqua"]), IsEnabled = false };
         using var scene = SelectKit.Show(new StackPanel { Margin = new Thickness(20), Spacing = 20, Children = { select, disabled } }, Variant(theme));
         var tag = select.Tags[0];
-        var root = (RadioMark)tag.Part(SelectTag.RootPart)!;
+        var root = (OutlinedBox)tag.Part(SelectTag.RootPart)!;
         Assert.Equal(C(s.Tag.Background), Of(root.Background));
         Assert.Equal(C(s.Tag.Border!), Of(root.BorderBrush));
         Assert.Equal(new Thickness(s.Tag.BorderWidth), root.BorderThickness);
@@ -131,7 +131,7 @@ public class SelectColourTests
 
         // Disabled: its colours, no border, no overlay under a mouse.
         var off = disabled.Tags[0];
-        var offRoot = (RadioMark)off.Part(SelectTag.RootPart)!;
+        var offRoot = (OutlinedBox)off.Part(SelectTag.RootPart)!;
         Assert.Equal(C(s.TagDisabled.Background), Of(offRoot.Background));
         Assert.Equal(C(s.TagDisabled.Foreground), Of(offRoot.GetValue(TextElement.ForegroundProperty)));
         Assert.Equal(new Thickness(s.TagDisabled.BorderWidth), offRoot.BorderThickness);

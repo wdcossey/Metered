@@ -20,10 +20,10 @@ namespace Metered.Controls;
 /// <c>:show-icon</c>, <c>:is-hovered</c> (a mouse over the switch), <c>:is-active</c> (pressed by any pointer until it is
 /// let go or the pointer leaves, or Space or Enter held, as the checkbox's: no style of Base Web's reads it; Metered's
 /// pressed tint does, #68), <c>:focus-visible</c> (focused by keyboard), and <c>:pointer-coarse</c> (Base Web's
-/// <c>@media (pointer: coarse)</c>: a phone's touch screen). The pointer states are <see cref="BackplatePointer"/>'s, as
-/// the checkbox's are, with no backplate. <c>:disabled</c> is
-/// Avalonia's own. <c>:loaded</c> is set once the switch is loaded, so the knob's transition doesn't run on its first
-/// appearance, as CSS's doesn't.</para>
+/// <c>@media (pointer: coarse)</c>: a phone's touch screen). The pointer, key and focus states are
+/// <see cref="InteractionStates"/>'s, as the checkbox's are, with no backplate. <c>:disabled</c> is Avalonia's own.
+/// <c>:loaded</c> is set once the switch is loaded, so the knob's transition doesn't run on its first appearance, as
+/// CSS's doesn't.</para>
 /// <para>Base Web's <c>Input</c> part, the hidden <c>input</c>, is the switch itself.</para>
 /// </remarks>
 [TemplatePart(RootPart, typeof(StyledElement))]
@@ -52,9 +52,7 @@ public class Switch : ToggleButton
         AvaloniaProperty.Register<Switch, OverrideCollection?>(nameof(Overrides));
 
     private readonly Parts _parts;
-    private readonly BackplatePointer _pointer;
-    private bool _enterDown;
-    private bool _keyDown;
+    private readonly InteractionStates _states;
 
     static Switch()
     {
@@ -67,12 +65,12 @@ public class Switch : ToggleButton
     {
         _parts = new Parts(this, "Switch", [RootPart, ToggleTrackPart, TogglePart, LabelPart]);
         // switch.js's mouse handlers are checkbox.js's: onMouseLeave ends isActive too. The switch has no backplate.
-        _pointer = new BackplatePointer(this, () => null, SetState, leaveEndsPress: true);
+        _states = new InteractionStates(this, () => null, SetState, leaveEndsPress: true);
         SetState(":checked", IsChecked == true);
         UpdateSize();
         UpdatePlacement();
         SetState(":show-icon", ShowIcon);
-        _pointer.UpdateCoarse();
+        _states.UpdateCoarse();
     }
 
     /// <summary>Base Web's <c>size</c>: the track, the knob and the label's type. Default by default.</summary>
@@ -93,8 +91,8 @@ public class Switch : ToggleButton
     /// </summary>
     internal bool CoarsePointer
     {
-        get => _pointer.Coarse;
-        set => _pointer.Coarse = value;
+        get => _states.Coarse;
+        set => _states.Coarse = value;
     }
 
     /// <summary>A part of the current template by its Base Web name, for tests and tools.</summary>
@@ -124,7 +122,7 @@ public class Switch : ToggleButton
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        EndPress();
+        _states.End();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -138,112 +136,64 @@ public class Switch : ToggleButton
         else if (p == ContentProperty) UpdateLabel();
         else if (p == OverridesProperty) _parts.SetOverrides(Overrides);
         // A disabled switch takes no pointer or key: a hover or a press it had would come back stale when it is enabled.
-        else if (p == IsEffectivelyEnabledProperty && !IsEffectivelyEnabled) EndPress();
+        else if (p == IsEffectivelyEnabledProperty && !IsEffectivelyEnabled) _states.End();
     }
 
-    // Base Web's onKeyDown: Enter and Space make the switch active. Enter toggles it on its release (onKeyUp), not here
-    // as an Avalonia button's does; Space is a checkbox's, which toggles on its release too. Only the switch's own keys:
-    // a key in a control in its label bubbles here, which Base Web's input never sees. The switch takes the Enter it
-    // acts on, as the checkbox does: it doesn't reach a default button too.
+    // Base Web's onKeyDown and onKeyUp (InteractionStates): Space or Enter held is $isActive, and Enter toggles the
+    // switch on its release, taken so a default button doesn't fire.
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (e.Source != this) return;
-        if (e.Key is Key.Enter or Key.Space)
-        {
-            _keyDown = true;
-            _pointer.SetPressed(true);
-        }
-
-        if (e.Key == Key.Enter)
-        {
-            _enterDown = true;
-            e.Handled = true;
-            return;
-        }
-
-        base.OnKeyDown(e);
+        if (_states.KeyDown(e)) base.OnKeyDown(e);
     }
 
-    // Base Web's onKeyUp: Space or Enter ends isActive, and Enter toggles, as onChange with !checked: here only an Enter
-    // pressed on the switch, not one pressed elsewhere whose release finds it focused (the checkbox's rule, #49).
     protected override void OnKeyUp(KeyEventArgs e)
     {
-        if (e.Source != this) return;
-        if (e.Key is Key.Enter or Key.Space)
-        {
-            _keyDown = false;
-            _pointer.SetPressed(false);
-        }
-
-        if (e.Key == Key.Enter)
-        {
-            if (!_enterDown) return;
-            _enterDown = false;
-            e.Handled = true;
-            OnClick();
-            return;
-        }
-
-        base.OnKeyUp(e);
+        if (_states.KeyUp(e, OnClick)) base.OnKeyUp(e);
     }
 
     // Base Web's $isHovered (onMouseEnter and onMouseLeave on the root: a mouse's here, ADR 0001) and $isActive
-    // (onMouseDown, any button or a finger; onMouseUp and onMouseLeave end it), as the checkbox's (BackplatePointer).
+    // (onMouseDown, any button or a finger; onMouseUp and onMouseLeave end it), as the checkbox's (InteractionStates).
     protected override void OnPointerEntered(PointerEventArgs e)
     {
         base.OnPointerEntered(e);
-        _pointer.Entered(e);
+        _states.Entered(e);
     }
 
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        _pointer.Moved(e);
+        _states.Moved(e);
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);
-        _pointer.Exited();
+        _states.Exited();
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        _pointer.Pressed(e);
+        _states.Pressed(e);
     }
 
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
         base.OnPointerCaptureLost(e);
-        _pointer.CaptureLost();
+        _states.CaptureLost();
     }
 
-    // Base Web's onFocus: isFocusVisible when the focus came by keyboard; onBlur ends it.
+    // Base Web's onFocus and onBlur (InteractionStates): $isFocusVisible while focused by keyboard.
     protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
-        // Only the switch's own focus: GotFocus also bubbles from a control in its label, which Base Web's input never sees.
-        if (e.Source == this) SetState(":focus-visible", e.NavigationMethod is NavigationMethod.Tab or NavigationMethod.Directional);
+        _states.GotFocus(e);
     }
 
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         base.OnLostFocus(e);
-        // Only the switch's own focus, as in OnGotFocus: LostFocus also bubbles from a control in its label.
-        if (e.Source != this) return;
-        SetState(":focus-visible", false);
-        // A key held as the focus left is never let go here: its release, wherever it lands, isn't the switch's. A
-        // pointer's press goes on.
-        if (_keyDown) _pointer.SetPressed(false);
-        _keyDown = _enterDown = false;
-    }
-
-    /// <summary>Every press ends, a key's too: the switch left the tree or was disabled.</summary>
-    private void EndPress()
-    {
-        _pointer.End();
-        _keyDown = _enterDown = false;
+        _states.LostFocus(e);
     }
 
     private void UpdateSize()

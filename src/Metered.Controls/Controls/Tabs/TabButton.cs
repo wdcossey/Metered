@@ -20,8 +20,8 @@ namespace Metered.Controls;
 /// &lt;c&gt;:is-hovered&lt;/c&gt; while a mouse is over it, CSS's &lt;c&gt;:hover&lt;/c&gt;.
 /// &lt;/summary&gt;
 /// &lt;remarks&gt;
-/// &lt;para&gt;Its template is its own, by default (a theme's &lt;c&gt;Template&lt;/c&gt; replaces it): radio-v2's mark
-/// (&lt;see cref="RadioMark"/&gt;) with the button's background, padding and outline, round its content, which the
+/// &lt;para&gt;Its template is its own, by default (a theme's &lt;c&gt;Template&lt;/c&gt; replaces it): an
+/// &lt;see cref="OutlinedBox"/&gt; with the button's background, padding and outline, round its content, which the
 /// &lt;see cref="Tabs"/&gt; gives it (the artwork's container and the title). Its look is the part's theme, &lt;c&gt;Tabs.StyledTab&lt;/c&gt;.&lt;/para&gt;
 /// &lt;para&gt;Touch first: a finger or a pen that moves past the platform's tap size before it lifts doesn't click it, as a
 /// browser gives no click for a drag; a drag a scroller takes (the tab list's, sideways; the page's) takes its press
@@ -30,13 +30,13 @@ namespace Metered.Controls;
 public class TabButton : AvaloniaButton
 {
     public static readonly StyledProperty<IBrush?> OutlineBrushProperty =
-        RadioMark.OutlineBrushProperty.AddOwner<TabButton>();
+        OutlinedBox.OutlineBrushProperty.AddOwner<TabButton>();
 
     public static readonly StyledProperty<double> OutlineThicknessProperty =
-        RadioMark.OutlineThicknessProperty.AddOwner<TabButton>();
+        OutlinedBox.OutlineThicknessProperty.AddOwner<TabButton>();
 
     public static readonly StyledProperty<double> OutlineOffsetProperty =
-        RadioMark.OutlineOffsetProperty.AddOwner<TabButton>();
+        OutlinedBox.OutlineOffsetProperty.AddOwner<TabButton>();
 
     public static readonly StyledProperty<double> FlexGrowProperty =
         AvaloniaProperty.Register<TabButton, double>(nameof(FlexGrow));
@@ -60,17 +60,17 @@ public class TabButton : AvaloniaButton
                 [!VerticalAlignmentProperty] = button[!VerticalContentAlignmentProperty],
             };
             scope.Register(content.Name, content);
-            return new RadioMark
+            return new OutlinedBox
             {
                 Name = "PART_Box",
-                [!RadioMark.BackgroundProperty] = button[!BackgroundProperty],
-                [!RadioMark.BorderBrushProperty] = button[!BorderBrushProperty],
-                [!RadioMark.BorderThicknessProperty] = button[!BorderThicknessProperty],
-                [!RadioMark.CornerRadiusProperty] = button[!CornerRadiusProperty],
+                [!OutlinedBox.BackgroundProperty] = button[!BackgroundProperty],
+                [!OutlinedBox.BorderBrushProperty] = button[!BorderBrushProperty],
+                [!OutlinedBox.BorderThicknessProperty] = button[!BorderThicknessProperty],
+                [!OutlinedBox.CornerRadiusProperty] = button[!CornerRadiusProperty],
                 [!PaddingProperty] = button[!PaddingProperty],
-                [!RadioMark.OutlineBrushProperty] = button[!OutlineBrushProperty],
-                [!RadioMark.OutlineThicknessProperty] = button[!OutlineThicknessProperty],
-                [!RadioMark.OutlineOffsetProperty] = button[!OutlineOffsetProperty],
+                [!OutlinedBox.OutlineBrushProperty] = button[!OutlineBrushProperty],
+                [!OutlinedBox.OutlineThicknessProperty] = button[!OutlineThicknessProperty],
+                [!OutlinedBox.OutlineOffsetProperty] = button[!OutlineOffsetProperty],
                 Child = content,
             };
         }));

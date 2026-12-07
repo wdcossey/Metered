@@ -66,7 +66,7 @@ Avalonia's `ToggleSwitch` brings on and off content and a knob that drags, which
   switch (difference 11). `:is-active` (Base Web's `$isActive`) is set while any pointer presses the switch or Space or
   Enter is held. As in Base Web, where switch.js's handlers are checkbox.js's, it is one state: whichever ends first
   ends it, a button's release, a key's release, or any pointer leaving the switch (a finger dragged off too); and so it
-  is the checkbox's, by the same `BackplatePointer`. Keys in a control in the label are that control's: they neither
+  is the checkbox's, by the same `InteractionStates`. Keys in a control in the label are that control's: they neither
   toggle the switch nor make it active, as Base Web's handlers are its hidden input's.
 - While it is active and no mouse is over it, the track and the knob take the pressed tint, `pressedOverlayAlpha`,
   over their fills: Metered's, not Base Web's (difference 12).
@@ -80,7 +80,7 @@ Avalonia's `ToggleSwitch` brings on and off content and a knob that drags, which
 - `Controls/SwitchLayoutTests`: 32 cases (size × placement × pointer × on and off × enabled and disabled): the parts'
   lengths and type, and where layout puts the track, the knob and the label; and a long label that wraps (33 in all).
 - `Controls/BorderCornersTests` (#234): the track's ends drawn as CSS draws them, light and dark: its radius of 999 scaled
-  to 16 outside and 14 inside, as `RadioMark` draws them.
+  to 16 outside and 14 inside, as `OutlinedBox` draws them.
 - `Controls/SwitchTests`: toggling by click, Space and Enter (Base Web's browser test), an Enter pressed elsewhere,
   held as the focus leaves, as its panel is disabled or as it leaves the tree, an Enter taken and a default button not
   firing on it (#49), the parts' state, hover and press by mouse and finger, keyboard focus, keys in a control in the
@@ -109,10 +109,10 @@ its own.
    disabled control (measured for Radio: the hit is the window's presenter), so it never sees the mouse. For the same
    reason the not-allowed cursor isn't shown; the theme still sets it.
 4. **`@media (pointer: coarse)` is the platform**: Android and iOS are coarse, desktops fine.
-5. **The root is Radio's panel** (`RadioRootPanel`): Base Web orders the label before the track in its markup for the
+5. **The root is the v2 controls' panel** (`LabelRootPanel`): Base Web orders the label before the track in its markup for the
    left placement; here the panel's `LabelFirst` lays it out first. `verticalAlign: middle` (the inline box's place in
    a line of text) has no equivalent: the switch's alignment is its parent's.
-6. **The track and knob are drawn by `RadioMark`** and `SwitchToggle`: the overlay (Base Web's `inset 0 0 0 999px`
+6. **The track and knob are drawn by `OutlinedBox`** and `SwitchToggle`: the overlay (Base Web's `inset 0 0 0 999px`
    shadow), the outline (CSS's `outline` and `outline-offset`) and the checkmark (a background image in CSS), which a
    `Border` can't take as tokens.
 7. **Off, the knob's transform is `translateX(0px)`**, where Base Web sets none, so that Avalonia's transition has two

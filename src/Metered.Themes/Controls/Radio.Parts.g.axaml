@@ -9,7 +9,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:b="https://github.com/wdcossey/Metered">
   <!-- Root: the label element: a row or a column by label placement, the label wrapper before the backplate for top and left; on a coarse pointer, padding for a 48 px target. -->
-  <ControlTheme x:Key="Radio.StyledRoot" TargetType="b:RadioRootPanel">
+  <ControlTheme x:Key="Radio.StyledRoot" TargetType="b:LabelRootPanel">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Orientation" Value="Horizontal" />
     <Setter Property="LabelFirst" Value="False" />
@@ -63,7 +63,7 @@
     </Style>
   </ControlTheme>
   <!-- RadioMarkOuter: the 17 px disc, its colour in its border and fill; the focus outline when checked and focused by keyboard. -->
-  <ControlTheme x:Key="Radio.StyledRadioMarkOuter" TargetType="b:RadioMark">
+  <ControlTheme x:Key="Radio.StyledRadioMarkOuter" TargetType="b:OutlinedBox">
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="Width" Value="17" />
@@ -94,7 +94,7 @@
     </Style>
   </ControlTheme>
   <!-- RadioMarkInner: the disc inside: the whole inside unchecked, a 5 px dot checked; the hover and press overlay. -->
-  <ControlTheme x:Key="Radio.StyledRadioMarkInner" TargetType="b:RadioMark">
+  <ControlTheme x:Key="Radio.StyledRadioMarkInner" TargetType="b:OutlinedBox">
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="Width" Value="13" />

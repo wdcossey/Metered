@@ -14,20 +14,20 @@ namespace Metered.Controls;
 /// <see cref="OutlineThickness"/>, <see cref="OutlineOffset"/>), its focus ring on keyboard focus.
 /// </summary>
 /// <remarks>
-/// Its template is its own, by default (a theme's <c>Template</c> replaces it): radio-v2's mark (<see cref="RadioMark"/>)
+/// Its template is its own, by default (a theme's <c>Template</c> replaces it): an <see cref="OutlinedBox"/>
 /// with the button's background, padding and outline, round its content. Its look is the part's theme,
 /// <c>Input.StyledMaskToggleButton</c>.
 /// </remarks>
 public class InputMaskToggleButton : AvaloniaButton
 {
     public static readonly StyledProperty<IBrush?> OutlineBrushProperty =
-        RadioMark.OutlineBrushProperty.AddOwner<InputMaskToggleButton>();
+        OutlinedBox.OutlineBrushProperty.AddOwner<InputMaskToggleButton>();
 
     public static readonly StyledProperty<double> OutlineThicknessProperty =
-        RadioMark.OutlineThicknessProperty.AddOwner<InputMaskToggleButton>();
+        OutlinedBox.OutlineThicknessProperty.AddOwner<InputMaskToggleButton>();
 
     public static readonly StyledProperty<double> OutlineOffsetProperty =
-        RadioMark.OutlineOffsetProperty.AddOwner<InputMaskToggleButton>();
+        OutlinedBox.OutlineOffsetProperty.AddOwner<InputMaskToggleButton>();
 
     static InputMaskToggleButton()
     {
@@ -42,17 +42,17 @@ public class InputMaskToggleButton : AvaloniaButton
                 [!VerticalAlignmentProperty] = button[!VerticalContentAlignmentProperty],
             };
             scope.Register(content.Name, content);
-            return new RadioMark
+            return new OutlinedBox
             {
                 Name = "PART_Box",
-                [!RadioMark.BackgroundProperty] = button[!BackgroundProperty],
-                [!RadioMark.BorderBrushProperty] = button[!BorderBrushProperty],
-                [!RadioMark.BorderThicknessProperty] = button[!BorderThicknessProperty],
-                [!RadioMark.CornerRadiusProperty] = button[!CornerRadiusProperty],
+                [!OutlinedBox.BackgroundProperty] = button[!BackgroundProperty],
+                [!OutlinedBox.BorderBrushProperty] = button[!BorderBrushProperty],
+                [!OutlinedBox.BorderThicknessProperty] = button[!BorderThicknessProperty],
+                [!OutlinedBox.CornerRadiusProperty] = button[!CornerRadiusProperty],
                 [!PaddingProperty] = button[!PaddingProperty],
-                [!RadioMark.OutlineBrushProperty] = button[!OutlineBrushProperty],
-                [!RadioMark.OutlineThicknessProperty] = button[!OutlineThicknessProperty],
-                [!RadioMark.OutlineOffsetProperty] = button[!OutlineOffsetProperty],
+                [!OutlinedBox.OutlineBrushProperty] = button[!OutlineBrushProperty],
+                [!OutlinedBox.OutlineThicknessProperty] = button[!OutlineThicknessProperty],
+                [!OutlinedBox.OutlineOffsetProperty] = button[!OutlineOffsetProperty],
                 Child = content,
             };
         }));

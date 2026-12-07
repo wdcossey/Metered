@@ -26,10 +26,10 @@
     <Setter Property="ClipToBounds" Value="False" />
     <Setter Property="Template">
       <ControlTemplate>
-        <b:RadioRootPanel Name="Root" Theme="{DynamicResource Switch.StyledRoot}">
-          <b:RadioMark Name="ToggleTrack" Theme="{DynamicResource Switch.StyledToggleTrack}">
+        <b:LabelRootPanel Name="Root" Theme="{DynamicResource Switch.StyledRoot}">
+          <b:OutlinedBox Name="ToggleTrack" Theme="{DynamicResource Switch.StyledToggleTrack}">
             <b:SwitchToggle Name="Toggle" Theme="{DynamicResource Switch.StyledToggle}" />
-          </b:RadioMark>
+          </b:OutlinedBox>
           <!-- Shown only for content that is something (Metered.Controls.Switch). -->
           <Border Name="Label" Theme="{DynamicResource Switch.StyledLabel}">
             <ContentPresenter Name="PART_ContentPresenter"
@@ -37,7 +37,7 @@
                               ContentTemplate="{TemplateBinding ContentTemplate}"
                               RecognizesAccessKey="True" />
           </Border>
-        </b:RadioRootPanel>
+        </b:LabelRootPanel>
       </ControlTemplate>
     </Setter>
   </ControlTheme>

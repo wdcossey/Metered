@@ -60,7 +60,7 @@
         <b:ControlledPopover Name="Popover">
           <Border Name="Root" Theme="{DynamicResource Select.StyledRoot}">
             <Panel>
-              <b:RadioMark Name="ControlContainer" Theme="{DynamicResource Select.StyledControlContainer}">
+              <b:OutlinedBox Name="ControlContainer" Theme="{DynamicResource Select.StyledControlContainer}">
                 <Grid ColumnDefinitions="*,Auto">
                   <b:SelectValueContainer Name="ValueContainer" Grid.Column="0" Theme="{DynamicResource Select.StyledValueContainer}">
                     <ContentPresenter Name="SingleValue" Theme="{DynamicResource Select.StyledSingleValue}" />
@@ -81,7 +81,7 @@
                     <b:InputIcon Name="SelectArrow" Theme="{DynamicResource Select.StyledSelectArrow}" />
                   </StackPanel>
                 </Grid>
-              </b:RadioMark>
+              </b:OutlinedBox>
               <Border Name="SearchIconContainer" Theme="{DynamicResource Select.StyledSearchIconContainer}">
                 <b:InputIcon Name="SearchIcon" Theme="{DynamicResource Select.StyledSearchIcon}" />
               </Border>

@@ -178,7 +178,7 @@ public class RadioGroupTests
     {
         var (group, radios) = Group(null, ["1", "2"]);
         using var scene = new Scene(group);
-        var outline = (Radio r) => ((RadioMark)r.Part(Radio.RadioMarkOuterPart)!).OutlineThickness;
+        var outline = (Radio r) => ((OutlinedBox)r.Part(Radio.RadioMarkOuterPart)!).OutlineThickness;
 
         scene.Key(Key.Tab);
         Assert.Contains(":focus-visible", radios[0].Classes);
@@ -228,7 +228,7 @@ public class RadioGroupTests
         Assert.Contains(":align-horizontal", outer.Classes);
         Assert.Contains(":label-placement-left", outer.Classes);
         Assert.DoesNotContain(":error", outer.Classes);
-        Assert.True(((RadioRootPanel)radio.Part(Radio.RootPart)!).LabelFirst);
+        Assert.True(((LabelRootPanel)radio.Part(Radio.RootPart)!).LabelFirst);
 
         group.LabelPlacement = RadioLabelPlacement.Bottom;
         Assert.Contains(":label-placement-bottom", outer.Classes);

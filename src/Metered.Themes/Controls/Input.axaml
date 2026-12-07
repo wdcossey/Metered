@@ -76,7 +76,7 @@
     <Setter Property="ContextFlyout" Value="{StaticResource Input.ContextFlyout}" />
     <Setter Property="Template">
       <ControlTemplate>
-        <b:RadioMark Name="Root" Theme="{DynamicResource Input.StyledRoot}">
+        <b:OutlinedBox Name="Root" Theme="{DynamicResource Input.StyledRoot}">
           <Grid ColumnDefinitions="Auto,*,Auto">
             <ContentPresenter Name="StartEnhancer"
                               Grid.Column="0"
@@ -148,7 +148,7 @@
                               Theme="{DynamicResource Input.StyledEndEnhancer}"
                               Content="{TemplateBinding EndEnhancer}" />
           </Grid>
-        </b:RadioMark>
+        </b:OutlinedBox>
       </ControlTemplate>
     </Setter>
   </ControlTheme>

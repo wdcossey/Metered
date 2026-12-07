@@ -22,13 +22,3 @@ public enum RadioLabelPlacement
 
     Left,
 }
-
-/// <summary>How a <see cref="RadioRootPanel"/> aligns its children across its direction: CSS's <c>align-items</c>.</summary>
-public enum RadioRootAlignment
-{
-    /// <summary><c>flex-start</c>.</summary>
-    Start,
-
-    /// <summary><c>center</c>.</summary>
-    Center,
-}

@@ -76,7 +76,7 @@ const TICK = glyph(declarations(checkbox.Checkmark, NAMED, { ...DEFAULT, checked
 /** Each part: its Base Web styled component, its element type, and its declarations as Avalonia's properties. */
 const PARTS = [
   {
-    part: 'Root', type: 'b:RadioRootPanel', styled: checkbox.Root,
+    part: 'Root', type: 'b:LabelRootPanel', styled: checkbox.Root,
     // The label's own element: its padding takes the pointer, so the panel is drawn, transparent.
     fixed: { Background: 'Transparent' },
     // checkbox.js renders the label before the CheckmarkContainer for left, after it for right.

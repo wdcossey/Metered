@@ -35,7 +35,7 @@ public class TextareaLayoutTests
         using var scene = new Scene(new StackPanel { Margin = new Thickness(20), Children = { textarea } });
 
         // Root: its border, radius and padding, and no font of its own (textarea.js gives it no size).
-        var root = (RadioMark)textarea.Part(Textarea.RootPart)!;
+        var root = (OutlinedBox)textarea.Part(Textarea.RootPart)!;
         Assert.Equal(new Thickness(c.RootBorder[0], c.RootBorder[1], c.RootBorder[2], c.RootBorder[3]), root.BorderThickness);
         Assert.Equal(new CornerRadius(c.RootRadius), root.CornerRadius);
         Assert.Equal(new Thickness(c.RootPadding[0], 0, c.RootPadding[1], 0), root.Padding);

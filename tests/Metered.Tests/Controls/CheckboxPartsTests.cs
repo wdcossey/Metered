@@ -445,7 +445,7 @@ public class CheckboxPartsTests
         Assert.DoesNotContain(":error", Checkmark(box).Classes);
         Assert.DoesNotContain(":checked", Checkmark(box).Classes);
         Assert.Contains(":label-placement-right", P(box, Checkbox.LabelPart).Classes);
-        Assert.False(((RadioRootPanel)P(box, Checkbox.RootPart)).LabelFirst);
+        Assert.False(((LabelRootPanel)P(box, Checkbox.RootPart)).LabelFirst);
     }
 
     // Base Web renders the label only with children: an empty string is none either.
@@ -620,9 +620,9 @@ public class CheckboxPartsTests
             Content = "Label",
             Overrides =
             [
-                new Override { Part = "Root", Style = Theme<RadioRootPanel>(Panel.BackgroundProperty, Red) },
+                new Override { Part = "Root", Style = Theme<LabelRootPanel>(Panel.BackgroundProperty, Red) },
                 new Override { Part = "CheckmarkContainer", Style = Theme<Border>(Border.BackgroundProperty, Red) },
-                new Override { Part = "Checkmark", Style = Theme<CheckboxMark>(RadioMark.BorderBrushProperty, Red) },
+                new Override { Part = "Checkmark", Style = Theme<CheckboxMark>(OutlinedBox.BorderBrushProperty, Red) },
                 new Override { Part = "Label", Style = Theme<ContentPresenter>(ContentPresenter.ForegroundProperty, Red) },
             ],
         };
@@ -648,7 +648,7 @@ public class CheckboxPartsTests
         var t = CheckboxOracle.Value.Transition;
         Assert.Equal(["background-image", "border-color", "background-color"], t.Properties);
         Assert.Equal(
-            [CheckboxMark.BackgroundProperty, RadioMark.BorderBrushProperty],
+            [CheckboxMark.BackgroundProperty, OutlinedBox.BorderBrushProperty],
             transitions.OfType<Avalonia.Animation.BrushTransition>().Select(x => (AvaloniaProperty)x.Property!));
         Assert.All(transitions.OfType<Avalonia.Animation.BrushTransition>(), x => Assert.Equal(TimeSpan.FromSeconds(t.Seconds), x.Duration));
 

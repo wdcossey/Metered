@@ -9,7 +9,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:b="https://github.com/wdcossey/Metered">
   <!-- Root: the label element: a row, the label before the track for the left placement; on a coarse pointer, padding for a 48 px target. -->
-  <ControlTheme x:Key="Switch.StyledRoot" TargetType="b:RadioRootPanel">
+  <ControlTheme x:Key="Switch.StyledRoot" TargetType="b:LabelRootPanel">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Orientation" Value="Horizontal" />
     <Setter Property="LabelFirst" Value="False" />
@@ -31,7 +31,7 @@
     </Style>
   </ControlTheme>
   <!-- ToggleTrack: the rounded track: its fill, its border (none when checked and enabled), the hover and press overlays and the focus outline. -->
-  <ControlTheme x:Key="Switch.StyledToggleTrack" TargetType="b:RadioMark">
+  <ControlTheme x:Key="Switch.StyledToggleTrack" TargetType="b:OutlinedBox">
     <Setter Property="Width" Value="52" />
     <Setter Property="Height" Value="32" />
     <Setter Property="Background" Value="{DynamicResource colors.backgroundTertiary}" />

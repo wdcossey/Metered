@@ -120,7 +120,7 @@ public class Tag : TemplatedControl
     private static readonly string[] Sizes = [":size-xsmall", ":size-small", ":size-medium", ":size-large"];
 
     private readonly Parts _parts;
-    private readonly BackplatePointer _pointer;
+    private readonly InteractionStates _states;
     private double _actionSize;
     private double _actualContentMaxWidth = double.PositiveInfinity;
     private IBrush? _customForeground;
@@ -144,7 +144,7 @@ public class Tag : TemplatedControl
     protected Tag(string component)
     {
         _parts = new Parts(this, component, [RootPart, StartEnhancerContainerPart, TextPart, ActionPart, ActionIconPart]);
-        _pointer = new BackplatePointer(this, () => _parts[RootPart], SetState, leaveEndsPress: false);
+        _states = new InteractionStates(this, () => _parts[RootPart], SetState, leaveEndsPress: false);
         UpdateAllStates();
         UpdateFocusable();
         UpdateActionSize();
@@ -366,7 +366,7 @@ public class Tag : TemplatedControl
         _parts.Attach(e.NameScope);
         _parts.SetOverrides(Overrides);
         _parts.SetState(":focus-visible", IsFocused && PseudoClasses.Contains(":focus-visible"));
-        _pointer.TemplateApplied();
+        _states.TemplateApplied();
         _press = null;
         UpdateParts();
     }
@@ -429,7 +429,7 @@ public class Tag : TemplatedControl
             UpdateCustomColours();
             if (!IsEffectivelyEnabled)
             {
-                _pointer.End();
+                _states.End();
                 _press = null;
             }
         }
@@ -456,19 +456,19 @@ public class Tag : TemplatedControl
     protected override void OnPointerEntered(PointerEventArgs e)
     {
         base.OnPointerEntered(e);
-        _pointer.Entered(e);
+        _states.Entered(e);
     }
 
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        _pointer.Moved(e);
+        _states.Moved(e);
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);
-        _pointer.Exited();
+        _states.Exited();
     }
 
     /// <summary>
@@ -480,7 +480,7 @@ public class Tag : TemplatedControl
     {
         base.OnPointerPressed(e);
         if (!IsEffectivelyEnabled) return;
-        _pointer.Pressed(e);
+        _states.Pressed(e);
         // Any button's: only the main one's release makes it a click.
         _press = (e.Pointer, e.GetPosition(this), OnAction(e));
     }
@@ -489,7 +489,7 @@ public class Tag : TemplatedControl
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
         base.OnPointerCaptureLost(e);
-        _pointer.CaptureLost();
+        _states.CaptureLost();
         if (_press is { } press && press.Pointer == e.Pointer) _press = null;
     }
 
@@ -501,7 +501,7 @@ public class Tag : TemplatedControl
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-        _pointer.CaptureLost();
+        _states.CaptureLost();
         if (_press is not { } press || press.Pointer != e.Pointer) return;
         if (e.GetCurrentPoint(this).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonReleased) return;
         _press = null;
@@ -548,7 +548,7 @@ public class Tag : TemplatedControl
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        _pointer.End();
+        _states.End();
         _press = null;
     }
 

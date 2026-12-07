@@ -28,11 +28,11 @@ public class BorderCornerGuardTests
     [InlineData("ContentPresenter", """<Setter Property="BorderThickness" Value="2" /><Setter Property="CornerRadius" Value="8" />""")]
     [InlineData("b:BadgeBox", """<Setter Property="BorderThickness" Value="2" /><Setter Property="CornerRadius" Value="8" />""")]
     public void A_border_and_a_radius_drawn_as_a_Border_fails(string target, string setters) =>
-        Assert.Contains("RadioMark", Assert.Single(Check(Theme("Example.StyledRoot", target, setters))));
+        Assert.Contains("OutlinedBox", Assert.Single(Check(Theme("Example.StyledRoot", target, setters))));
 
     [Theory]
-    // RadioMark draws CSS's corners.
-    [InlineData("b:RadioMark", """<Setter Property="BorderThickness" Value="2" /><Setter Property="CornerRadius" Value="8" />""")]
+    // OutlinedBox draws CSS's corners.
+    [InlineData("b:OutlinedBox", """<Setter Property="BorderThickness" Value="2" /><Setter Property="CornerRadius" Value="8" />""")]
     [InlineData("b:TagRoot", """<Setter Property="BorderThickness" Value="2" /><Setter Property="CornerRadius" Value="8" />""")]
     // A radius alone, a border alone, or one of them zero.
     [InlineData("Border", """<Setter Property="CornerRadius" Value="8" />""")]
@@ -52,16 +52,16 @@ public class BorderCornerGuardTests
     public void A_Border_in_a_template_with_both_fails()
     {
         Assert.Single(Check("""<ControlTheme x:Key="{x:Type b:Tag}" TargetType="b:Tag"><Setter Property="Template"><ControlTemplate><Border BorderThickness="1" CornerRadius="4" /></ControlTemplate></Setter></ControlTheme>"""));
-        Assert.Empty(Check("""<ControlTheme x:Key="{x:Type b:Tag}" TargetType="b:Tag"><Setter Property="Template"><ControlTemplate><b:RadioMark BorderThickness="1" CornerRadius="4" /></ControlTemplate></Setter></ControlTheme>"""));
+        Assert.Empty(Check("""<ControlTheme x:Key="{x:Type b:Tag}" TargetType="b:Tag"><Setter Property="Template"><ControlTemplate><b:OutlinedBox BorderThickness="1" CornerRadius="4" /></ControlTemplate></Setter></ControlTheme>"""));
     }
 
     [Fact]
     public void A_template_style_for_a_Border_with_both_fails()
     {
         Assert.Single(Check(Theme("Example.StyledRoot", "b:Tag", """<Style Selector="^ /template/ Border#Root:pointerover"><Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="4" /></Style>""")));
-        Assert.Empty(Check(Theme("Example.StyledRoot", "b:Tag", """<Style Selector="^ /template/ b:RadioMark#Root"><Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="4" /></Style>""")));
+        Assert.Empty(Check(Theme("Example.StyledRoot", "b:Tag", """<Style Selector="^ /template/ b:OutlinedBox#Root"><Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="4" /></Style>""")));
         // Not the theme's own: a Border's theme whose template style sets a border on another element passes.
-        Assert.Empty(Check(Theme("Example.StyledRoot", "Border", """<Setter Property="CornerRadius" Value="4" /><Style Selector="^ /template/ b:RadioMark#Root"><Setter Property="BorderThickness" Value="1" /></Style>""")));
+        Assert.Empty(Check(Theme("Example.StyledRoot", "Border", """<Setter Property="CornerRadius" Value="4" /><Style Selector="^ /template/ b:OutlinedBox#Root"><Setter Property="BorderThickness" Value="1" /></Style>""")));
     }
 
     [Fact]

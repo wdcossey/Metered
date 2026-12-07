@@ -384,7 +384,7 @@ public class SwitchTests
         var sw = new Switch { Content = "Label" };
         var other = new Avalonia.Controls.Button { Content = "Other" };
         using var scene = new Scene(new StackPanel { Margin = new Thickness(20), Children = { sw, other } });
-        var track = (RadioMark)sw.Part(Switch.ToggleTrackPart)!;
+        var track = (OutlinedBox)sw.Part(Switch.ToggleTrackPart)!;
         var focus = SwitchOracle.Data.Colours.First(c => c.State == "focusVisible").Outline!;
 
         scene.Click(sw);
@@ -416,7 +416,7 @@ public class SwitchTests
         scene.Pump();
         Assert.True(inner.IsFocused);
         Assert.DoesNotContain(":focus-visible", sw.Classes);
-        Assert.Equal(0, ((RadioMark)sw.Part(Switch.ToggleTrackPart)!).OutlineThickness);
+        Assert.Equal(0, ((OutlinedBox)sw.Part(Switch.ToggleTrackPart)!).OutlineThickness);
     }
 
     // switch.js renders the label only with children (children && ...): not for none or an empty string.
@@ -543,7 +543,7 @@ public class SwitchTests
     public void An_override_wins_over_the_parts_state_styles()
     {
         var style = new ControlTheme(typeof(SwitchToggle));
-        style.Setters.Add(new Setter(RadioMark.BackgroundProperty, Red));
+        style.Setters.Add(new Setter(OutlinedBox.BackgroundProperty, Red));
         var sw = new Switch { IsChecked = true, Overrides = [new Override { Part = Switch.TogglePart, Style = style }] };
         using var scene = new Scene(sw);
         var toggle = (SwitchToggle)sw.Part(Switch.TogglePart)!;
@@ -559,8 +559,8 @@ public class SwitchTests
     }
 
     [AvaloniaTheory]
-    [InlineData(Switch.RootPart, typeof(RadioRootPanel))]
-    [InlineData(Switch.ToggleTrackPart, typeof(RadioMark))]
+    [InlineData(Switch.RootPart, typeof(LabelRootPanel))]
+    [InlineData(Switch.ToggleTrackPart, typeof(OutlinedBox))]
     [InlineData(Switch.TogglePart, typeof(SwitchToggle))]
     [InlineData(Switch.LabelPart, typeof(Border))]
     public void Every_part_takes_an_override(string part, Type type)
@@ -652,7 +652,7 @@ public class SwitchTests
         var lifted = SwitchOracle.Data.Colours.First(x => x.Theme == "Light" && x.Checked && !x.Disabled && !x.ShowIcon && x.State == "rest");
         var (sw, scene) = Make(new Switch());
         using var _ = scene;
-        var track = (RadioMark)sw.Part(Switch.ToggleTrackPart)!;
+        var track = (OutlinedBox)sw.Part(Switch.ToggleTrackPart)!;
         var toggle = (SwitchToggle)sw.Part(Switch.TogglePart)!;
         // Inside the track's 2 px border at its left end: never under the knob, off, on or sliding between.
         var edge = new Point(3.5, track.Bounds.Height / 2);
@@ -687,7 +687,7 @@ public class SwitchTests
         Assert.NotEqual(hover.TrackOverlay, touch.TrackOverlay);
         var (sw, scene) = Make(new Switch());
         using var _ = scene;
-        var track = (RadioMark)sw.Part(Switch.ToggleTrackPart)!;
+        var track = (OutlinedBox)sw.Part(Switch.ToggleTrackPart)!;
         var toggle = (SwitchToggle)sw.Part(Switch.TogglePart)!;
         var edge = new Point(3.5, track.Bounds.Height / 2);
 
@@ -708,7 +708,7 @@ public class SwitchTests
     {
         var (sw, scene) = Make(new Switch());
         using var _ = scene;
-        var track = (RadioMark)sw.Part(Switch.ToggleTrackPart)!;
+        var track = (OutlinedBox)sw.Part(Switch.ToggleTrackPart)!;
         var toggle = (SwitchToggle)sw.Part(Switch.TogglePart)!;
         scene.Key(Key.Tab);
         // Space held on the switch off, then Enter held on it on (Space's release turned it on).
@@ -757,7 +757,7 @@ public class SwitchTests
 
         var backplate = (Border)radio.Part(Radio.RadioBackplatePart)!;
         var container = (Border)box.Part(Checkbox.CheckmarkContainerPart)!;
-        var track = (RadioMark)sw.Part(Switch.ToggleTrackPart)!;
+        var track = (OutlinedBox)sw.Part(Switch.ToggleTrackPart)!;
         var toggle = (SwitchToggle)sw.Part(Switch.TogglePart)!;
         Assert.Equal([expected], Held(backplate, () => backplate.Background));
         Assert.Equal([expected], Held(container, () => container.Background));

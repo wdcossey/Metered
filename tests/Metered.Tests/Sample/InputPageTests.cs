@@ -57,11 +57,11 @@ public class InputPageTests
     [AvaloniaFact]
     public void The_Custom_Inputs_Root_Override_Draws_Its_Border_By_State()
     {
-        // The documentation's Root override: borderOpaque at rest, positive while focused (#220: the Root is a RadioMark).
+        // The documentation's Root override: borderOpaque at rest, positive while focused (#220: the Root is an OutlinedBox).
         var page = new InputPage();
         using var scene = new Scene(page);
         var custom = page.FindControl<Input>("Custom")!;
-        var root = (RadioMark)custom.Part(Input.RootPart)!;
+        var root = (OutlinedBox)custom.Part(Input.RootPart)!;
         Assert.True(root.TryFindResource("colors.borderOpaque", root.ActualThemeVariant, out var opaque));
         Assert.Same(opaque, root.BorderBrush);
 

@@ -94,7 +94,7 @@
     <Setter Property="Margin" Value="0,0,8,0" />
   </ControlTheme>
   <!-- CountrySelect.ControlContainer: merged over the select's ControlContainer: its padding by size. -->
-  <ControlTheme x:Key="PhoneInput.CountrySelect.ControlContainer" TargetType="b:RadioMark">
+  <ControlTheme x:Key="PhoneInput.CountrySelect.ControlContainer" TargetType="b:OutlinedBox">
     <Setter Property="Padding" Value="6,0,16,0" />
     <Style Selector="^:size-large">
       <Setter Property="Padding" Value="10,0,20,0" />
