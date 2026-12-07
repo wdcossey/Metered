@@ -483,7 +483,7 @@ public class PhoneInputTests
     {
         var nested = new OverrideCollection
         {
-            new Override { Part = Select.ControlContainerPart, Style = new ControlTheme(typeof(RadioMark)) { Setters = { new Setter(Layoutable.MinWidthProperty, 150.0) } } },
+            new Override { Part = Select.ControlContainerPart, Style = new ControlTheme(typeof(OutlinedBox)) { Setters = { new Setter(Layoutable.MinWidthProperty, 150.0) } } },
         };
         var (phone, scene) = Show(p => p.Overrides =
             [new Override { Part = PhoneInput.CountrySelectPart, Props = new ControlTheme(typeof(Select)) { Setters = { new Setter(Select.OverridesProperty, nested) } } }]);

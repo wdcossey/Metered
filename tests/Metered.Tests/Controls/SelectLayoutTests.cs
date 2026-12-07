@@ -38,7 +38,7 @@ public class SelectLayoutTests
         var at = c.ToString();
 
         // The control's border, radius and the values' padding; the whole height.
-        var control = select.P<RadioMark>(Select.ControlContainerPart);
+        var control = select.P<OutlinedBox>(Select.ControlContainerPart);
         Assert.Equal(new Thickness(c.Border[0], c.Border[1], c.Border[2], c.Border[3]), control.BorderThickness);
         Assert.Equal(new CornerRadius(c.Radius), control.CornerRadius);
         var values = select.P<SelectValueContainer>(Select.ValueContainerPart);
@@ -118,7 +118,7 @@ public class SelectLayoutTests
         if (c.Tag is { } t)
         {
             var first = select.Tags[0];
-            var r = (RadioMark)first.Part(SelectTag.RootPart)!;
+            var r = (OutlinedBox)first.Part(SelectTag.RootPart)!;
             Assert.Equal(t.Height, r.Bounds.Height);
             Assert.Equal(new Thickness(t.Margin[0], t.Margin[1], t.Margin[2], t.Margin[3]), r.Margin);
             Assert.Equal(new Thickness(t.Padding[0], t.Padding[1], t.Padding[2], t.Padding[3]), r.Padding);

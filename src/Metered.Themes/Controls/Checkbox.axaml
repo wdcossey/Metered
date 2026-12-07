@@ -3,7 +3,7 @@
   part's look is its own theme, Checkbox.Styled<Part> (Checkbox.Parts.g.axaml), which the checkbox's Overrides
   merge over: this file holds only the structure.
 
-  Root                       (radio-v2's root panel: a row, the label first for the left placement)
+  Root                       (the v2 controls' root panel: a row, the label first for the left placement)
     CheckmarkContainer       (the backplate)
       Checkmark              (the box, its tick or dash, its focus outline)
     Label                    (only with content: Base Web renders it only with children)
@@ -27,7 +27,7 @@
     <Setter Property="ClipToBounds" Value="False" />
     <Setter Property="Template">
       <ControlTemplate>
-        <b:RadioRootPanel Name="Root" Theme="{DynamicResource Checkbox.StyledRoot}">
+        <b:LabelRootPanel Name="Root" Theme="{DynamicResource Checkbox.StyledRoot}">
           <Border Name="CheckmarkContainer" Theme="{DynamicResource Checkbox.StyledCheckmarkContainer}">
             <b:CheckboxMark Name="Checkmark" Theme="{DynamicResource Checkbox.StyledCheckmark}" />
           </Border>
@@ -36,7 +36,7 @@
                             Theme="{DynamicResource Checkbox.StyledLabel}"
                             Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}" />
-        </b:RadioRootPanel>
+        </b:LabelRootPanel>
       </ControlTemplate>
     </Setter>
   </ControlTheme>

@@ -4,15 +4,15 @@ using Avalonia.Media;
 namespace Metered.Controls;
 
 /// <summary>
-/// The element of a <see cref="Checkbox"/>'s <c>Checkmark</c> part: radio-v2's mark (<see cref="RadioMark"/>: a box,
+/// The element of a <see cref="Checkbox"/>'s <c>Checkmark</c> part: an <see cref="OutlinedBox"/> (a box,
 /// its border, and CSS's <c>outline</c> beyond its offset), which checkbox-v2's is too, that also draws Base Web's
 /// background image, the tick or the dash. <see cref="Glyph"/> is its SVG's one path, in the coordinates of its
 /// <see cref="GlyphViewBox"/>, drawn at <see cref="GlyphSize"/> (the SVG's own width and height: Base Web sets no
 /// <c>background-size</c>) in <see cref="Foreground"/>, centred on the box inside the border
 /// (<c>background-position: center</c> in the padding box), clipped to the box and under the border, as CSS draws a
-/// background (RadioMark's <c>RenderImage</c>).
+/// background (OutlinedBox's <c>RenderImage</c>).
 /// </summary>
-public class CheckboxMark : RadioMark
+public class CheckboxMark : OutlinedBox
 {
     public static readonly StyledProperty<Geometry?> GlyphProperty =
         AvaloniaProperty.Register<CheckboxMark, Geometry?>(nameof(Glyph));

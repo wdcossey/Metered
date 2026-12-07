@@ -52,11 +52,11 @@ right, so a v2 checkbox given top or bottom shows no label at all. Metered's `Ch
 keeps; an app with `LabelPlacement="Top"` or `"Bottom"` (v1's) puts a label of its own above or below a checkbox with
 none.
 
-Parts: `Root` (a `RadioRootPanel`, radio-v2's root: the row, the label first for the left placement),
-`CheckmarkContainer` (a `Border`, the backplate), `Checkmark` (a `CheckboxMark`: radio-v2's `RadioMark`, a box with CSS's
+Parts: `Root` (a `LabelRootPanel`, the v2 controls' root: the row, the label first for the left placement),
+`CheckmarkContainer` (a `Border`, the backplate), `Checkmark` (a `CheckboxMark`: an `OutlinedBox`, a box with CSS's
 outline and its offset, that also draws Base Web's background image, the tick or the dash, under the border by its
 `RenderImage`), `Label` (a
-`ContentPresenter`, drawn as given: no access key). The pointer states are `BackplatePointer`'s, the same as the radio's.
+`ContentPresenter`, drawn as given: no access key). The pointer states are `InteractionStates`'s, the same as the radio's.
 `CheckboxAutomationPeer` reports an indeterminate box as mixed, as Base Web's input's `indeterminate` does, and its
 toggle is a click (`Click` and `Command` run). It is a control and a content element, as Avalonia's toggle button's
 peer is, so UI Automation's control and content views, which screen readers walk, include the box, as a browser's
@@ -94,17 +94,17 @@ accessibility tree does Base Web's input (#56, found by the first real-window ru
 - `Controls/CheckboxLayoutTests`: 4 cases (placement × pointer): the parts' lengths and type, and where layout puts them;
   a long label wrapping in a 200 px box; no label (6 in all).
 - `Controls/BorderCornersTests` (#234): the Checkmark's corners drawn as CSS draws them, light and dark: its 4 px radius
-  outside and 2 inside, as `RadioMark` draws them (an Avalonia `Border` would draw them half the border's width rounder).
+  outside and 2 inside, as `OutlinedBox` draws them (an Avalonia `Border` would draw them half the border's width rounder).
 - `Controls/CheckboxPartsTests`: click, the tap area, Space and Enter, keys held, the indeterminate scenario, null as
   indeterminate, disabled, hover over the label and the container, a finger, the mouse leaving, focus by mouse and
   keyboard, focus and keys in the label, Enter's press and its own release, a finger dragged off, mirrored states, the
   label only when given, the coarse pointer, automation, a control as the label, disabling, a label drawn as given,
-  overrides and the transition, any button's release, a finger leaving, the focus leaving during a key's and a mouse's press: 31 in all.
+  overrides and the transition, any button's release, a finger leaving, the focus leaving during a key's and a mouse's press, leaving the tree while hovered: 33 in all.
 - `Controls/CheckboxFrames`: the tick's pixels at 17 px over the box, the border, the outline beyond its gap, and the
   container's and the box's hover tints one over the other (4, and the gallery).
 - `Sample/CheckboxPageTests`: the sample's page, 3.
 
-The part themes are generated (`tools/tokens/checkbox.js`) with radio-v2's theme writer (`tools/tokens/radio.js`), as the switch's are:
+The part themes are generated (`tools/tokens/checkbox.js`) with the shared theme writer (`tools/tokens/parts.js`), as the switch's are:
 checkbox-v2's style functions evaluated on Base Web's theme with each colour replaced by its own name, for every
 combination of the states, written as the fewest layered state styles (each naming only the states that must be on,
 as Base Web's if-chains decide) and checked against Base Web's for every combination. The oracle
@@ -118,12 +118,12 @@ as Base Web's if-chains decide) and checked against Base Web's for every combina
    browser fires on a tap and keeps until the next tap elsewhere; here a finger never hovers (ADR 0001). Its
    `$isActive` comes from `mousedown`, which a phone's browser sends with the `mouseup` after the finger lifts, so a
    finger held on a Base Web checkbox never shows the box's pressed tint (the container's CSS `:active` is the browser's); here it shows
-   both while held, as the radio does (`BackplatePointer`). Kept on purpose (the developer's decision of 2026-11-18,
+   both while held, as the radio does (`InteractionStates`). Kept on purpose (the developer's decision of 2026-11-18,
    #49): Metered is mobile first, and a finger held on a control should see it pressed, as it sees a Button pressed.
    The real-window run (`tools/real-window/`) draws the backplate's tint under a held touch.
 3. **`@media (pointer: coarse)` is the platform**: Android and iOS are coarse, desktops fine, whatever pointer a
    touch-screen laptop has.
-4. **The root is radio-v2's panel** (`RadioRootPanel`): Base Web orders the label before the container in its markup for
+4. **The root is the v2 controls' panel** (`LabelRootPanel`): Base Web orders the label before the container in its markup for
    the left placement; here the panel's `LabelFirst` lays it out first.
 5. **Enter is the checkbox's** (the developer's decision of 2026-11-18, #49: this rule for the checkbox and the
    switch). Base Web toggles on any Enter let go on its input, one pressed on another control whose release finds the

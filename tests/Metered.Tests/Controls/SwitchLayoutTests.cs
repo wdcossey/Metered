@@ -34,8 +34,8 @@ public class SwitchLayoutTests
         };
         using var scene = new Scene(new StackPanel { Margin = new Thickness(20), Children = { sw } });
 
-        var root = (RadioRootPanel)sw.Part(Switch.RootPart)!;
-        var track = (RadioMark)sw.Part(Switch.ToggleTrackPart)!;
+        var root = (LabelRootPanel)sw.Part(Switch.RootPart)!;
+        var track = (OutlinedBox)sw.Part(Switch.ToggleTrackPart)!;
         var toggle = (SwitchToggle)sw.Part(Switch.TogglePart)!;
         var label = (Border)sw.Part(Switch.LabelPart)!;
 
@@ -43,7 +43,7 @@ public class SwitchLayoutTests
         Assert.Equal("row", c.RootDirection);
         Assert.Equal(Orientation.Horizontal, root.Orientation);
         Assert.Equal("flex-start", c.RootAlignItems);
-        Assert.Equal(RadioRootAlignment.Start, root.AlignItems);
+        Assert.Equal(LabelRootAlignment.Start, root.AlignItems);
         Assert.Equal(new Thickness(c.RootPadding), root.Padding);
 
         // The track, the knob and the label.

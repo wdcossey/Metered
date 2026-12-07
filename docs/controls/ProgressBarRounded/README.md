@@ -89,7 +89,7 @@ then a change, past 1 and below 0. `ProgressBarRoundedTests` mounts the bar on t
   button.
 
 The part themes are generated (`tools/tokens/progress-bar-rounded.js`): the style functions evaluated on Base Web's
-theme with each colour replaced by its own name, for every size and `inline`, written by `radio.js`'s layered writer,
+theme with each colour replaced by its own name, for every size and `inline`, written by `parts.js`'s layered writer,
 which checks its state styles reproduce Base Web's; the view box and the paths are read from the elements Base Web's
 own wrappers render. The oracle (`tools/reference/progress-bar-rounded.js`) renders Base Web's own `ProgressBarRounded`
 (react-dom's server renderer) with every part overridden by a component that records its props, and evaluates each

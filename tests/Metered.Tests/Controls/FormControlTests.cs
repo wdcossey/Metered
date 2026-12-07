@@ -238,7 +238,7 @@ public class FormControlTests
         Assert.True(textarea.Error);
         Assert.Contains(":error", textarea.Classes);
         var drawn = TextareaOracle.Value.Colours.Single(c => c.Theme == theme && c.State == "error");
-        var root = (RadioMark)textarea.Part(Textarea.RootPart)!;
+        var root = (OutlinedBox)textarea.Part(Textarea.RootPart)!;
         Assert.Equal(drawn.RootBorder, InputColourTests.Colour(root.GetBaseValue(Border.BorderBrushProperty).GetValueOrDefault()));
         Assert.Equal(drawn.RootBackground, InputColourTests.Colour(root.Background));
 

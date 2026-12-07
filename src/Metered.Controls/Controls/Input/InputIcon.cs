@@ -14,7 +14,7 @@ namespace Metered.Controls;
 /// of Base Web's icons, an SVG of one path. <see cref="Data"/> is the path, in the coordinates of
 /// <see cref="ViewBox"/>, drawn over the whole box as an SVG with that <c>viewBox</c> is (scaled to fit, centred:
 /// <c>preserveAspectRatio</c>'s default) in <see cref="Foreground"/>, inherited as CSS's <c>currentColor</c> is. It is
-/// radio-v2's mark (<see cref="RadioMark"/>) underneath, for CSS's <c>outline</c>: the clear icon's focus ring.
+/// an <see cref="OutlinedBox"/> underneath, for CSS's <c>outline</c>: the clear icon's focus ring.
 /// </summary>
 /// <remarks>
 /// Metered has no icon set: the three paths Input needs are Base Web's own (<c>icon/delete-alt.js</c>,
@@ -22,7 +22,7 @@ namespace Metered.Controls;
 /// A focusable icon (the clear icon, Base Web's <c>role="button"</c> with <c>tabIndex={0}</c>) is a button to UI
 /// Automation, invoked as its click.
 /// </remarks>
-public class InputIcon : RadioMark, ICustomHitTest
+public class InputIcon : OutlinedBox, ICustomHitTest
 {
     public static readonly StyledProperty<Geometry?> DataProperty =
         AvaloniaProperty.Register<InputIcon, Geometry?>(nameof(Data));

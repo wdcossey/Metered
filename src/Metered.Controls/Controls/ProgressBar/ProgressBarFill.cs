@@ -44,6 +44,6 @@ public class ProgressBarFill : Control
         if (Background is not { } background) return;
         var size = Bounds.Size;
         var box = new Rect(new Point(Offset / 100 * size.Width, 0), size);
-        context.DrawRectangle(background, null, new RoundedRect(box, RadioMark.Clamp(CornerRadius, size)));
+        context.DrawRectangle(background, null, new RoundedRect(box, OutlinedBox.Clamp(CornerRadius, size)));
     }
 }

@@ -37,10 +37,10 @@ public class MenuList : ScrollViewer
         Border.BoxShadowProperty.AddOwner<MenuList>();
 
     public static readonly StyledProperty<IBrush?> OutlineBrushProperty =
-        RadioMark.OutlineBrushProperty.AddOwner<MenuList>();
+        OutlinedBox.OutlineBrushProperty.AddOwner<MenuList>();
 
     public static readonly StyledProperty<double> OutlineThicknessProperty =
-        RadioMark.OutlineThicknessProperty.AddOwner<MenuList>();
+        OutlinedBox.OutlineThicknessProperty.AddOwner<MenuList>();
 
     static MenuList()
     {
@@ -98,13 +98,13 @@ public class MenuList : ScrollViewer
                 [!Border.CornerRadiusProperty] = list[!CornerRadiusProperty],
                 Child = fill,
             };
-            var outline = new RadioMark
+            var outline = new OutlinedBox
             {
                 Name = "PART_Outline",
                 IsHitTestVisible = false,
-                [!RadioMark.CornerRadiusProperty] = list[!CornerRadiusProperty],
-                [!RadioMark.OutlineBrushProperty] = list[!OutlineBrushProperty],
-                [!RadioMark.OutlineThicknessProperty] = list[!OutlineThicknessProperty],
+                [!OutlinedBox.CornerRadiusProperty] = list[!CornerRadiusProperty],
+                [!OutlinedBox.OutlineBrushProperty] = list[!OutlineBrushProperty],
+                [!OutlinedBox.OutlineThicknessProperty] = list[!OutlineThicknessProperty],
             };
             return new Panel { Children = { shadow, outline } };
         }));

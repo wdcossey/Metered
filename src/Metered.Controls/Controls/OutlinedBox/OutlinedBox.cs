@@ -7,9 +7,12 @@ using Avalonia.Media.Immutable;
 namespace Metered.Controls;
 
 /// <summary>
-/// The element of a <see cref="Radio"/>'s <c>RadioMarkOuter</c> and <c>RadioMarkInner</c> parts: a box like a
-/// <see cref="Border"/> (<see cref="Background"/>, <see cref="BorderBrush"/>, <see cref="BorderThickness"/>,
-/// <see cref="CornerRadius"/>) that also draws two things Base Web's marks have and a border can't take from a theme by
+/// A box drawn as CSS draws one, the element of the parts that are a box with a border, corners or an outline: a
+/// <see cref="Radio"/>'s <c>RadioMarkOuter</c> and <c>RadioMarkInner</c>, the Checkbox's checkmark, the Switch's track
+/// and knob, the Tag's root, the roots of Input and Textarea and Select's control container, Input's icons (subclasses
+/// draw more). Like a <see cref="Border"/>
+/// (<see cref="Background"/>, <see cref="BorderBrush"/>, <see cref="BorderThickness"/>,
+/// <see cref="CornerRadius"/>), it also draws two things Base Web's marks have and a border can't take from a theme by
 /// token. <see cref="Overlay"/> is the inner mark's hover and press tint, Base Web's
 /// <c>box-shadow: inset 999px 999px 0px</c>, which fills the box inside the border over its background.
 /// <see cref="OutlineBrush"/>, <see cref="OutlineThickness"/> and <see cref="OutlineOffset"/> are CSS's
@@ -17,37 +20,37 @@ namespace Metered.Controls;
 /// it, beyond a gap, taking no room in layout.
 /// </summary>
 /// <remarks>Radii that add up to more than a side are scaled down together, as CSS draws them.</remarks>
-public class RadioMark : Decorator
+public class OutlinedBox : Decorator
 {
     public static readonly StyledProperty<IBrush?> BackgroundProperty =
-        Border.BackgroundProperty.AddOwner<RadioMark>();
+        Border.BackgroundProperty.AddOwner<OutlinedBox>();
 
     public static readonly StyledProperty<IBrush?> BorderBrushProperty =
-        Border.BorderBrushProperty.AddOwner<RadioMark>();
+        Border.BorderBrushProperty.AddOwner<OutlinedBox>();
 
     public static readonly StyledProperty<Thickness> BorderThicknessProperty =
-        Border.BorderThicknessProperty.AddOwner<RadioMark>();
+        Border.BorderThicknessProperty.AddOwner<OutlinedBox>();
 
     public static readonly StyledProperty<CornerRadius> CornerRadiusProperty =
-        Border.CornerRadiusProperty.AddOwner<RadioMark>();
+        Border.CornerRadiusProperty.AddOwner<OutlinedBox>();
 
     public static readonly StyledProperty<IBrush?> OverlayProperty =
-        AvaloniaProperty.Register<RadioMark, IBrush?>(nameof(Overlay));
+        AvaloniaProperty.Register<OutlinedBox, IBrush?>(nameof(Overlay));
 
     public static readonly StyledProperty<IBrush?> OutlineBrushProperty =
-        AvaloniaProperty.Register<RadioMark, IBrush?>(nameof(OutlineBrush));
+        AvaloniaProperty.Register<OutlinedBox, IBrush?>(nameof(OutlineBrush));
 
     public static readonly StyledProperty<double> OutlineThicknessProperty =
-        AvaloniaProperty.Register<RadioMark, double>(nameof(OutlineThickness));
+        AvaloniaProperty.Register<OutlinedBox, double>(nameof(OutlineThickness));
 
     public static readonly StyledProperty<double> OutlineOffsetProperty =
-        AvaloniaProperty.Register<RadioMark, double>(nameof(OutlineOffset));
+        AvaloniaProperty.Register<OutlinedBox, double>(nameof(OutlineOffset));
 
-    static RadioMark()
+    static OutlinedBox()
     {
-        AffectsRender<RadioMark>(BackgroundProperty, BorderBrushProperty, BorderThicknessProperty, CornerRadiusProperty,
+        AffectsRender<OutlinedBox>(BackgroundProperty, BorderBrushProperty, BorderThicknessProperty, CornerRadiusProperty,
             OverlayProperty, OutlineBrushProperty, OutlineThicknessProperty, OutlineOffsetProperty);
-        AffectsMeasure<RadioMark>(BorderThicknessProperty);
+        AffectsMeasure<OutlinedBox>(BorderThicknessProperty);
     }
 
     private ImmutablePen? _borderPen;

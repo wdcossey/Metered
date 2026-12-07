@@ -30,7 +30,7 @@ public class CheckboxLayoutTests
         };
         using var scene = new Scene(new StackPanel { Margin = new Thickness(20), Children = { box } });
 
-        var root = (RadioRootPanel)box.Part(Checkbox.RootPart)!;
+        var root = (LabelRootPanel)box.Part(Checkbox.RootPart)!;
         var container = (Border)box.Part(Checkbox.CheckmarkContainerPart)!;
         var mark = (CheckboxMark)box.Part(Checkbox.CheckmarkPart)!;
         var label = (ContentPresenter)box.Part(Checkbox.LabelPart)!;
@@ -38,7 +38,7 @@ public class CheckboxLayoutTests
         // Root: Base Web's label element, a row.
         Assert.Equal("row", c.RootDirection);
         Assert.Equal(Orientation.Horizontal, root.Orientation);
-        Assert.Equal(c.RootAlignItems == "center" ? RadioRootAlignment.Center : RadioRootAlignment.Start, root.AlignItems);
+        Assert.Equal(c.RootAlignItems == "center" ? LabelRootAlignment.Center : LabelRootAlignment.Start, root.AlignItems);
         Assert.Equal(new Thickness(c.RootPadding), root.Padding);
 
         // The container and the mark.

@@ -250,6 +250,30 @@ public class CheckboxPartsTests
         Assert.DoesNotContain(":hover", container.Classes);
     }
 
+    // Taken out of the window while hovered, the checkbox has no hover from then on, nor has its container: at once, as
+    // Avalonia's own pointer exit comes only on its next pass (#44), and still none when it is put back.
+    [AvaloniaFact]
+    public void Taken_out_while_hovered_it_has_no_stale_hover()
+    {
+        var box = new Checkbox { Content = "Label" };
+        using var scene = Show(box);
+        var panel = (Panel)box.Parent!;
+        var container = P(box, Checkbox.CheckmarkContainerPart);
+        scene.Hover(container);
+        Assert.Contains(":is-hovered", box.Classes);
+        Assert.Contains(":hover", container.Classes);
+
+        panel.Children.Remove(box);
+        Assert.DoesNotContain(":is-hovered", box.Classes);
+        Assert.DoesNotContain(":is-hovered", Checkmark(box).Classes);
+        Assert.DoesNotContain(":hover", container.Classes);
+        scene.Window.MouseMove(Away);
+        panel.Children.Add(box);
+        scene.Pump();
+        Assert.DoesNotContain(":is-hovered", box.Classes);
+        Assert.DoesNotContain(":hover", container.Classes);
+    }
+
     // The container's hover is inside @media (hover: hover): a finger doesn't hover. A press is any pointer's, and ends.
     [AvaloniaFact]
     public void A_finger_presses_but_never_hovers()
@@ -445,7 +469,7 @@ public class CheckboxPartsTests
         Assert.DoesNotContain(":error", Checkmark(box).Classes);
         Assert.DoesNotContain(":checked", Checkmark(box).Classes);
         Assert.Contains(":label-placement-right", P(box, Checkbox.LabelPart).Classes);
-        Assert.False(((RadioRootPanel)P(box, Checkbox.RootPart)).LabelFirst);
+        Assert.False(((LabelRootPanel)P(box, Checkbox.RootPart)).LabelFirst);
     }
 
     // Base Web renders the label only with children: an empty string is none either.
@@ -620,9 +644,9 @@ public class CheckboxPartsTests
             Content = "Label",
             Overrides =
             [
-                new Override { Part = "Root", Style = Theme<RadioRootPanel>(Panel.BackgroundProperty, Red) },
+                new Override { Part = "Root", Style = Theme<LabelRootPanel>(Panel.BackgroundProperty, Red) },
                 new Override { Part = "CheckmarkContainer", Style = Theme<Border>(Border.BackgroundProperty, Red) },
-                new Override { Part = "Checkmark", Style = Theme<CheckboxMark>(RadioMark.BorderBrushProperty, Red) },
+                new Override { Part = "Checkmark", Style = Theme<CheckboxMark>(OutlinedBox.BorderBrushProperty, Red) },
                 new Override { Part = "Label", Style = Theme<ContentPresenter>(ContentPresenter.ForegroundProperty, Red) },
             ],
         };
@@ -648,7 +672,7 @@ public class CheckboxPartsTests
         var t = CheckboxOracle.Value.Transition;
         Assert.Equal(["background-image", "border-color", "background-color"], t.Properties);
         Assert.Equal(
-            [CheckboxMark.BackgroundProperty, RadioMark.BorderBrushProperty],
+            [CheckboxMark.BackgroundProperty, OutlinedBox.BorderBrushProperty],
             transitions.OfType<Avalonia.Animation.BrushTransition>().Select(x => (AvaloniaProperty)x.Property!));
         Assert.All(transitions.OfType<Avalonia.Animation.BrushTransition>(), x => Assert.Equal(TimeSpan.FromSeconds(t.Seconds), x.Duration));
 

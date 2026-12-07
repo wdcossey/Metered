@@ -1,7 +1,7 @@
 // The themes of ProgressBarRounded's parts, ProgressBarRounded.Styled<Part>, generated from Base Web's rounded progress
 // bar (baseui/progress-bar/styled-components: StyledProgressBarRounded*, and PROGRESS_BAR_ROUNDED_SIZES through them).
 //
-// As progress-bar.js does, with radio.js's theme writer: each style function is evaluated on Base Web's light theme with
+// As progress-bar.js does, with parts.js's theme writer: each style function is evaluated on Base Web's light theme with
 // its colours replaced by their own names ('@borderAccent'), for every combination of the bar's states (its size and
 // `inline`), so that the themes refer to the colours by token and read every length; written as the fewest layered
 // state styles and checked against Base Web's for every combination.
@@ -19,7 +19,7 @@ const { evaluate } = require('../reference/oracle');
 const { attributes } = require('../reference/progress-bar-rounded');
 const pb = require('baseui/progress-bar/styled-components');
 const { SIZE } = require('baseui/progress-bar/constants');
-const { NAMED, theme: write, colour, px, check, font } = require('./radio');
+const { NAMED, theme: write, colour, px, check, font } = require('./parts');
 
 /** The bar's states: its size and Base Web's `inline`, which the ProgressBarRounded mirrors onto every part. */
 const AXES = [

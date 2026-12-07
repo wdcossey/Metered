@@ -1,14 +1,14 @@
 // The themes of Checkbox's parts, Checkbox.Styled<Part>, generated from Base Web's checkbox-v2
-// (baseui/checkbox-v2/styled-components) with the theme writer the v2 controls share (radio.js): each style function
+// (baseui/checkbox-v2/styled-components) with the theme writer the v2 controls share (parts.js): each style function
 // evaluated on a theme whose colours are their own names, for every combination of the checkbox's states, written as
 // the fewest state styles and checked against Base Web's own. Nothing here is a port of Base Web's branches. The tests'
 // oracle (tools/reference/checkbox.js) checks the result against the real colours.
 'use strict';
 
 const {
-  L, NAMED, theme: write, declarations: radioDeclarations, colour, px, uniform, check, RADII, TEXT, font, flexRoot, backplate,
+  L, NAMED, theme: write, declarations: v2Declarations, colour, px, uniform, check, RADII, TEXT, font, flexRoot, backplate,
   outline, timing,
-} = require('./radio');
+} = require('./parts');
 const checkbox = require('baseui/checkbox-v2/styled-components');
 const { LABEL_PLACEMENT } = require('baseui/checkbox-v2/constants');
 
@@ -43,7 +43,7 @@ const props = (c) => ({
 });
 
 const DEFAULT = Object.fromEntries(AXES.map((a) => [a.name, a.values[0]]));
-const declarations = (styled, t, c) => radioDeclarations(styled, t, c, props);
+const declarations = (styled, t, c) => v2Declarations(styled, t, c, props);
 /** A part's theme: the fewest state styles that give Base Web's values in every combination. */
 const theme = (p) => write(p, AXES, declarations, { layered: true });
 
@@ -76,7 +76,7 @@ const TICK = glyph(declarations(checkbox.Checkmark, NAMED, { ...DEFAULT, checked
 /** Each part: its Base Web styled component, its element type, and its declarations as Avalonia's properties. */
 const PARTS = [
   {
-    part: 'Root', type: 'b:RadioRootPanel', styled: checkbox.Root,
+    part: 'Root', type: 'b:LabelRootPanel', styled: checkbox.Root,
     // The label's own element: its padding takes the pointer, so the panel is drawn, transparent.
     fixed: { Background: 'Transparent' },
     // checkbox.js renders the label before the CheckmarkContainer for left, after it for right.

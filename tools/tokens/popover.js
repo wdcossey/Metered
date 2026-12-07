@@ -1,5 +1,5 @@
 // The themes of Popover's parts, Popover.Styled<Part>, generated from Base Web's popover
-// (baseui/popover/styled-components) with the theme writer the other controls share (radio.js): each style function
+// (baseui/popover/styled-components) with the theme writer the other controls share (parts.js): each style function
 // evaluated on a theme whose colours, radii and shadows are their own names, for every combination of the states
 // popover.js gives the parts (its sharedProps), written as the fewest state styles and checked against Base Web's own.
 // The tests' oracle (tools/reference/popover.js) checks the result against the real colours.
@@ -20,7 +20,7 @@ const sc = require('baseui/popover/styled-components');
 const C = require('baseui/popover/constants');
 const css = require('../reference/css');
 const { evaluate } = require('../reference/oracle');
-const { L, NAMED, theme: write, colour, check, timing } = require('./radio');
+const { L, NAMED, theme: write, colour, check, timing } = require('./parts');
 
 /** The theme the parts are evaluated on (in place of the writer's, whose radii and shadows are values): colours, radii and shadows by their names, so they're written as tokens. */
 const named = (group) => new Proxy(L[group], { get: (o, name) => (typeof name === 'string' && typeof o[name] === 'string' ? `@${group}.${name}` : o[name]) });

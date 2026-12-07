@@ -94,7 +94,7 @@ public class ProgressBarInfiniteBar : Control
         var size = Bounds.Size;
         using (context.PushTransform(Matrix.CreateTranslation(left, 0)))
         {
-            context.DrawRectangle(_brush, null, new RoundedRect(new Rect(-left, 0, size.Width, size.Height), RadioMark.Clamp(CornerRadius, size)));
+            context.DrawRectangle(_brush, null, new RoundedRect(new Rect(-left, 0, size.Width, size.Height), OutlinedBox.Clamp(CornerRadius, size)));
         }
     }
 

@@ -71,10 +71,10 @@ From its style functions (`styled-components.js`):
   with an enhancer, and at the end when there is a trailing icon. The font by size: `font100`, `font200`, `font300`,
   `font400`. Its border's colour moves over `timing200` on `easeOutCurve`. It is `overflow: hidden`: what it holds is
   clipped to its padding box, whose corners are the radius less the border (6; 2 at mini), so the container's and the
-  enhancers' fill never covers the border's inner curve (#220). The part is a `RadioMark`, which draws its corners as
+  enhancers' fill never covers the border's inner curve (#220). The part is an `OutlinedBox`, which draws its corners as
   CSS does (an Avalonia `Border` strokes its border round its radius, half the border's width rounder outside and in),
-  and `PaddingBoxClip` clips its content; an app's override of `Root` targets `RadioMark` (one written for the `Border`
-  it was before #220 no longer applies; kept 2026-12-03). The `RadioMark` snaps the border's width as a browser does (CSS Values 4, "snap as a border width": whole device
+  and `PaddingBoxClip` clips its content; an app's override of `Root` targets `OutlinedBox` (one written for the `Border`
+  it was before #220 no longer applies; kept 2026-12-03). The `OutlinedBox` snaps the border's width as a browser does (CSS Values 4, "snap as a border width": whole device
   pixels, rounded down past one), and the clip follows it.
 - The enhancers: padded by size (10, 10, 8, 6 a side), centred, their text `contentPrimary` (`inputEnhancerTextDisabled`
   when disabled), their fill the root's; colour and fill move over `timing200`.
@@ -194,7 +194,7 @@ From base-input.js and input.js, and its e2e test:
 
 The part themes are generated (`tools/tokens/input.js`): the input's style functions evaluated on Base Web's theme with
 each colour replaced by its own name, for every combination of size, adjoined, the trailing flag, focus, disabled,
-error, positive and keyboard focus, written by `radio.js`'s theme writer as the fewest layered styles and checked
+error, positive and keyboard focus, written by `parts.js`'s theme writer as the fewest layered styles and checked
 against Base Web's for each combination. The icons' sizes come from Base Web's Input rendered, and their paths from its
 icons rendered. The oracle (`tools/reference/input.js`) renders Base Web's own Input (react-dom/server) with every part
 overridden by a recorder, on the real light and dark themes, and evaluates each part's style function with the props

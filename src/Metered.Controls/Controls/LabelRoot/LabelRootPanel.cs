@@ -5,38 +5,39 @@ using Avalonia.Layout;
 namespace Metered.Controls;
 
 /// <summary>
-/// The element of a <see cref="Radio"/>'s <c>Root</c> part: Base Web's <c>label</c>, an inline flex box of one line,
-/// as its style function lays it out. Its children go in a row or a column (<see cref="Orientation"/>, CSS's
-/// <c>flex-direction</c>), in their order or, with <see cref="LabelFirst"/>, the other way round (radio.js renders the
-/// label wrapper before the backplate for the top and left placements), <see cref="Spacing"/> apart (the gap along the
-/// direction), aligned across it by <see cref="AlignItems"/>, inside <see cref="Padding"/>. It hugs its children.
+/// The element of the <c>Root</c> part of a <see cref="Radio"/>, a <see cref="Checkbox"/> and a <see cref="Switch"/>:
+/// Base Web's <c>label</c>, an inline flex box of one line, as their style functions lay it out. Its children go in a
+/// row or a column (<see cref="Orientation"/>, CSS's <c>flex-direction</c>), in their order or, with
+/// <see cref="LabelFirst"/>, the other way round (radio.js renders the label wrapper before the backplate for the top and
+/// left placements), <see cref="Spacing"/> apart (the gap along the direction), aligned across it by
+/// <see cref="AlignItems"/>, inside <see cref="Padding"/>. It hugs its children.
 /// </summary>
 /// <remarks>
 /// The children are measured in their own order, so the first (the backplate, which keeps its size) is measured
 /// before the second, which takes what is left of the line, as a flex line shrinks a label rather than the backplate,
 /// whose minimum is its own size.
 /// </remarks>
-public class RadioRootPanel : Panel
+public class LabelRootPanel : Panel
 {
     public static readonly StyledProperty<Orientation> OrientationProperty =
-        StackPanel.OrientationProperty.AddOwner<RadioRootPanel>(new StyledPropertyMetadata<Orientation>(Orientation.Horizontal));
+        StackPanel.OrientationProperty.AddOwner<LabelRootPanel>(new StyledPropertyMetadata<Orientation>(Orientation.Horizontal));
 
     public static readonly StyledProperty<bool> LabelFirstProperty =
-        AvaloniaProperty.Register<RadioRootPanel, bool>(nameof(LabelFirst));
+        AvaloniaProperty.Register<LabelRootPanel, bool>(nameof(LabelFirst));
 
-    public static readonly StyledProperty<RadioRootAlignment> AlignItemsProperty =
-        AvaloniaProperty.Register<RadioRootPanel, RadioRootAlignment>(nameof(AlignItems));
+    public static readonly StyledProperty<LabelRootAlignment> AlignItemsProperty =
+        AvaloniaProperty.Register<LabelRootPanel, LabelRootAlignment>(nameof(AlignItems));
 
     public static readonly StyledProperty<double> SpacingProperty =
-        AvaloniaProperty.Register<RadioRootPanel, double>(nameof(Spacing));
+        AvaloniaProperty.Register<LabelRootPanel, double>(nameof(Spacing));
 
     public static readonly StyledProperty<Thickness> PaddingProperty =
-        Decorator.PaddingProperty.AddOwner<RadioRootPanel>();
+        Decorator.PaddingProperty.AddOwner<LabelRootPanel>();
 
-    static RadioRootPanel()
+    static LabelRootPanel()
     {
-        AffectsMeasure<RadioRootPanel>(OrientationProperty, SpacingProperty, PaddingProperty);
-        AffectsArrange<RadioRootPanel>(LabelFirstProperty, AlignItemsProperty);
+        AffectsMeasure<LabelRootPanel>(OrientationProperty, SpacingProperty, PaddingProperty);
+        AffectsArrange<LabelRootPanel>(LabelFirstProperty, AlignItemsProperty);
     }
 
     /// <summary>A row (horizontal) or a column (vertical).</summary>
@@ -46,7 +47,7 @@ public class RadioRootPanel : Panel
     public bool LabelFirst { get => GetValue(LabelFirstProperty); set => SetValue(LabelFirstProperty, value); }
 
     /// <summary>The children's alignment across the direction.</summary>
-    public RadioRootAlignment AlignItems { get => GetValue(AlignItemsProperty); set => SetValue(AlignItemsProperty, value); }
+    public LabelRootAlignment AlignItems { get => GetValue(AlignItemsProperty); set => SetValue(AlignItemsProperty, value); }
 
     /// <summary>The gap between two children along the direction.</summary>
     public double Spacing { get => GetValue(SpacingProperty); set => SetValue(SpacingProperty, value); }
@@ -92,7 +93,7 @@ public class RadioRootPanel : Panel
             var desired = child.DesiredSize;
             var main = row ? desired.Width : desired.Height;
             var cross = row ? desired.Height : desired.Width;
-            var offset = AlignItems == RadioRootAlignment.Center ? Math.Max(0, (crossSize - cross) / 2) : 0;
+            var offset = AlignItems == LabelRootAlignment.Center ? Math.Max(0, (crossSize - cross) / 2) : 0;
             child.Arrange(row
                 ? new Rect(inner.X + position, inner.Y + offset, main, cross)
                 : new Rect(inner.X + offset, inner.Y + position, cross, main));

@@ -74,16 +74,16 @@ public class Radio : RadioButton
 
     /// <summary>The last of the names given to radios in a group, one each.</summary>
     private static long s_groupedNames;
-    private readonly BackplatePointer _pointer;
+    private readonly InteractionStates _states;
 
     public Radio()
     {
         _parts = new Parts(this, "Radio",
             [RootPart, RadioBackplatePart, RadioMarkOuterPart, RadioMarkInnerPart, LabelWrapperPart, LabelPart, DescriptionPart]);
-        _pointer = new BackplatePointer(this, () => _parts[RadioBackplatePart], SetState, leaveEndsPress: false);
+        _states = new InteractionStates(this, () => _parts[RadioBackplatePart], SetState, leaveEndsPress: false);
         UpdateContext();
         SetState(":checked", IsChecked == true);
-        _pointer.UpdateCoarse();
+        _states.UpdateCoarse();
     }
 
     /// <summary>Base Web's <c>value</c>: what a <see cref="RadioGroup"/>'s value is when this radio is checked.</summary>
@@ -112,8 +112,8 @@ public class Radio : RadioButton
     /// </summary>
     internal bool CoarsePointer
     {
-        get => _pointer.Coarse;
-        set => _pointer.Coarse = value;
+        get => _states.Coarse;
+        set => _states.Coarse = value;
     }
 
     /// <summary>The group the radio is in, whose context it draws and which sets its focus ring; null on its own.</summary>
@@ -162,7 +162,7 @@ public class Radio : RadioButton
     {
         base.OnApplyTemplate(e);
         _parts.Attach(e.NameScope);
-        _pointer.TemplateApplied();
+        _states.TemplateApplied();
         UpdateLabel();
     }
 
@@ -178,10 +178,12 @@ public class Radio : RadioButton
         SetState(":loaded", false);
     }
 
+    // Every state ends as the radio leaves the tree, at once: Avalonia's pointer exit comes only on its next pass, and a
+    // press with no capture (an injected one) never sees its loss (#44, measured).
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        _pointer.End();
+        _states.End();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -193,8 +195,9 @@ public class Radio : RadioButton
         else if (p == ValueProperty) _group?.Refresh(this);
         else if (p == ContentProperty) UpdateLabel();
         else if (p == OverridesProperty) _parts.SetOverrides(Overrides);
-        // A disabled radio takes no pointer: a hover or a press it had would come back stale when it is enabled.
-        else if (p == IsEffectivelyEnabledProperty && !IsEffectivelyEnabled) _pointer.End();
+        // A disabled radio takes no pointer: a press it had would come back stale when it is enabled, as Avalonia keeps
+        // the pointer's capture (#44, measured).
+        else if (p == IsEffectivelyEnabledProperty && !IsEffectivelyEnabled) _states.End();
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
@@ -204,48 +207,49 @@ public class Radio : RadioButton
         base.OnKeyDown(e);
     }
 
-    // Base Web's $isHovered and $isActive, and the backplate's CSS :hover and :active (BackplatePointer).
+    // Base Web's $isHovered and $isActive, and the backplate's CSS :hover and :active (InteractionStates).
     protected override void OnPointerEntered(PointerEventArgs e)
     {
         base.OnPointerEntered(e);
-        _pointer.Entered(e);
+        _states.Entered(e);
     }
 
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        _pointer.Moved(e);
+        _states.Moved(e);
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);
-        _pointer.Exited();
+        _states.Exited();
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        _pointer.Pressed(e);
+        _states.Pressed(e);
     }
 
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
         base.OnPointerCaptureLost(e);
-        _pointer.CaptureLost();
+        _states.CaptureLost();
     }
 
+    // Base Web's onFocus and onBlur (InteractionStates): $isFocusVisible while focused by keyboard, in a group only (a
+    // radio on its own takes it from its app in Base Web).
     protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
-        // Only the radio's own focus: GotFocus also bubbles from a control in its label, which Base Web's input never sees.
-        if (e.Source == this) SetState(":focus-visible", _group is not null && e.NavigationMethod is NavigationMethod.Tab or NavigationMethod.Directional);
+        _states.GotFocus(e, shown: _group is not null);
     }
 
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         base.OnLostFocus(e);
-        SetState(":focus-visible", false);
+        _states.LostFocus(e);
     }
 
     /// <summary>Base Web renders the label wrapper only for children that are something (<c>!!children</c>): not for none or an empty string.</summary>

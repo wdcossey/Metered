@@ -48,7 +48,7 @@ another component, not built here.
 Inside another control's code, Avalonia's own `StyledElement.Tag` property hides this type's name in an expression
 (`Tag.ClickEvent` reads the property): write `Metered.Controls.Tag.ClickEvent`, or alias the type, as the tests do.
 
-**Parts**, by Base Web's override keys: `Root` (a `TagRoot`: radio-v2's mark, its fill, border, corners and CSS's outline
+**Parts**, by Base Web's override keys: `Root` (a `TagRoot`: an `OutlinedBox`, its fill, border, corners and CSS's outline
 for the focus ring, which draws the overlay over its border and content), `StartEnhancerContainer` (a `TagStartEnhancerContainer`,
 a `ContentPresenter`, shown with a `StartEnhancer` JavaScript reads as true, as tag.js renders it), `Text` (a
 `ContentPresenter`), `Action` (a `TagAction`, a `Border`, shown while `Closeable`) and `ActionIcon` (an `InputIcon`: Base Web's `icon/delete.js` path in tag.js's viewBox
@@ -141,7 +141,7 @@ it reads and every state a group leaves out for no change.
   radius, type, the overlay's shape, the text's widest, the action's margin and icon, the enhancer's padding and size,
   each item's place in the row; `contentMaxWidth` unset, `null`, 200, 40 and 0 (5); NaN and a negative width.
 - `BorderCornersTests` (#234): a large tag's Root drawn with CSS's corners, light and dark: its 8 px radius outside and 6
-  inside under its 2 px border, as `RadioMark` draws them (an Avalonia `Border` would draw them half the border's width
+  inside under its 2 px border, as `OutlinedBox` draws them (an Avalonia `Border` would draw them half the border's width
   rounder).
 - `TagStructureTests` (42): what Base Web renders for closeable × clickable × disabled × children (a string, a number,
   an element, none), a title, and an enhancer at each size: the parts shown in order, the button, its tab stop, its name,

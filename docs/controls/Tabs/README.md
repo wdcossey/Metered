@@ -121,7 +121,7 @@ page; its length stretches it along the line.
 - `Sample/TabsPageTests`: the sample's page, 4.
 
 The part themes are generated (`tools/tokens/tabs.js`): the style functions evaluated on Base Web's theme with each
-colour replaced by its own name, for every combination of the states, written by `radio.js`'s layered writer, which
+colour replaced by its own name, for every combination of the states, written by `parts.js`'s layered writer, which
 checks its state styles reproduce Base Web's for each combination. The oracle (`tools/reference/tabs.js`) renders Base
 Web's own `Tabs` and `StatefulTabs` with every part overridden by a recorder, and drives the handlers tabs.js gives each
 tab with stand-ins for the buttons: nothing of tabs.js is ported to get the expected values.

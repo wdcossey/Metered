@@ -39,7 +39,7 @@ public class PaddingBoxClipTests
         // No enhancer and no trailing icon: the root has no padding (getRootPadding), so the container fills its padding box.
         var input = new Input { Text = "Value", Error = state == "error", Positive = state == "positive", Size = Enum.Parse<InputSize>(size, true) };
         using var scene = new Scene(new StackPanel { Margin = new Thickness(20, 40, 20, 20), Children = { input } }, Variant(theme));
-        var root = (RadioMark)input.Part(Input.RootPart)!;
+        var root = (OutlinedBox)input.Part(Input.RootPart)!;
         Assert.Equal(new CornerRadius(layout.RootRadius), root.CornerRadius);
         Assert.Equal(new Thickness(0), root.Padding);
         CssCorners.AssertDrawn(scene, root, layout.RootRadius, Uniform(layout.RootBorder), Color.Parse(c.RootBorder), Color.Parse(c.ContainerBackground), CssCorners.Inside.ClippedChild);
@@ -56,7 +56,7 @@ public class PaddingBoxClipTests
         var layout = TextareaOracle.Value.Layout.First(x => x.Size == "default");
         var textarea = new Textarea { Text = "Value", Error = state == "error", Positive = state == "positive" };
         using var scene = new Scene(new StackPanel { Margin = new Thickness(20, 40, 20, 20), Children = { textarea } }, Variant(theme));
-        var root = (RadioMark)textarea.Part(Textarea.RootPart)!;
+        var root = (OutlinedBox)textarea.Part(Textarea.RootPart)!;
         CssCorners.AssertDrawn(scene, root, layout.RootRadius, Uniform(layout.RootBorder), Color.Parse(c.RootBorder), Color.Parse(c.ContainerBackground), CssCorners.Inside.ClippedChild);
     }
 
@@ -80,7 +80,7 @@ public class PaddingBoxClipTests
         var (scene, _) = SelectKit.Page(select, Variant(theme));
         using (scene)
         {
-            var control = select.P<RadioMark>(Select.ControlContainerPart);
+            var control = select.P<OutlinedBox>(Select.ControlContainerPart);
             CssCorners.AssertDrawn(scene, control, layout.Radius, Uniform(layout.Border), Color.Parse(c.Border), Color.Parse(c.Background), CssCorners.Inside.ClippedChild, left: true);
         }
     }
@@ -94,7 +94,7 @@ public class PaddingBoxClipTests
         using var scene = new Scene(new StackPanel { Margin = new Thickness(20, 40, 20, 20), Children = { input } });
         scene.Window.SetRenderScaling(2.625);
         scene.Pump();
-        var root = (RadioMark)input.Part(Input.RootPart)!;
+        var root = (OutlinedBox)input.Part(Input.RootPart)!;
         var grid = (Control)root.Child!;
         Assert.Equal(5 / 2.625, grid.Bounds.X, 6);
         Assert.Equal(5 / 2.625, grid.Bounds.Y, 6);
@@ -115,16 +115,16 @@ public class PaddingBoxClipTests
     public void A_border_is_snapped_as_a_browser_snaps_its_width(double width, double scale, double devicePixels)
     {
         // CSS Values 4, "snap as a border width": whole device pixels stay; under one device pixel, one; past it, down.
-        Assert.Equal(devicePixels, RadioMark.Snap(new Thickness(width), scale).Left * scale, 6);
+        Assert.Equal(devicePixels, OutlinedBox.Snap(new Thickness(width), scale).Left * scale, 6);
 
         // An input's root at that scale lays its container out inside the snapped border, and clips it there.
         var input = new Input { Text = "Value" };
         using var scene = new Scene(new StackPanel { Margin = new Thickness(20, 40, 20, 20), Children = { input } });
         scene.Window.SetRenderScaling(scale);
         scene.Pump();
-        var root = (RadioMark)input.Part(Input.RootPart)!;
+        var root = (OutlinedBox)input.Part(Input.RootPart)!;
         var grid = (Control)root.Child!;
-        var b = RadioMark.Snap(new Thickness(2), scale).Left;
+        var b = OutlinedBox.Snap(new Thickness(2), scale).Left;
         Assert.Equal(b, grid.Bounds.X, 4);
         Assert.Equal(root.Bounds.Width - 2 * b, grid.Clip!.Bounds.Width, 4);
     }

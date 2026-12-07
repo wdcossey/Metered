@@ -542,7 +542,7 @@ public class TextareaTests
         var textarea = new Textarea { Resize = resize, Text = "Resize me" };
         using var scene = Show(textarea);
         var field = P<TextareaField>(textarea, BaseInput.InputPart);
-        var root = P<RadioMark>(textarea, Textarea.RootPart);
+        var root = P<OutlinedBox>(textarea, Textarea.RootPart);
         var grip = Grip(textarea);
         Assert.True(grip.IsEffectivelyVisible);
         var start = field.Bounds.Size;
@@ -587,7 +587,7 @@ public class TextareaTests
         // No wider than the room the textarea has: its own width, inside the root's border; back 40 px in the same drag is
         // still past it.
         at = scene.CentreOf(grip);
-        var root = P<RadioMark>(textarea, Textarea.RootPart);
+        var root = P<OutlinedBox>(textarea, Textarea.RootPart);
         scene.Window.MouseMove(at);
         scene.Window.MouseDown(at, MouseButton.Left);
         scene.Window.MouseMove(at + new Vector(1000, 0));
@@ -726,7 +726,7 @@ public class TextareaTests
         var host = new StackPanel { Width = 350, Children = { textarea } };
         using var scene = new Scene(new StackPanel { Margin = new Thickness(20), Children = { host } });
         var field = P<TextareaField>(textarea, BaseInput.InputPart);
-        var root = P<RadioMark>(textarea, Textarea.RootPart);
+        var root = P<OutlinedBox>(textarea, Textarea.RootPart);
         var at = scene.CentreOf(Grip(textarea));
         MouseDrag(scene, at, at + new Vector(1000, 0));
         Assert.Equal(350, root.Bounds.Width);
@@ -844,26 +844,26 @@ public class TextareaTests
             Clearable = true, Text = "Value",
             Overrides =
             [
-                new Override { Part = Textarea.RootPart, Style = Theme<RadioMark>(Border.BorderBrushProperty, Red) },
+                new Override { Part = Textarea.RootPart, Style = Theme<OutlinedBox>(Border.BorderBrushProperty, Red) },
                 new Override { Part = BaseInput.InputContainerPart, Style = Theme<Border>(Border.BackgroundProperty, Red) },
                 new Override { Part = BaseInput.InputPart, Style = Theme<TextareaField>(TextareaField.ResizeProperty, TextareaResize.Vertical) },
                 new Override { Part = BaseInput.ClearIconPart, Style = Theme<InputIcon>(InputIcon.ForegroundProperty, Red) },
             ],
         };
         using var scene = Show(textarea);
-        Assert.Same(Red, P<RadioMark>(textarea, Textarea.RootPart).BorderBrush);
+        Assert.Same(Red, P<OutlinedBox>(textarea, Textarea.RootPart).BorderBrush);
         Assert.Same(Red, P<Border>(textarea, BaseInput.InputContainerPart).Background);
         Assert.Same(Red, P<InputIcon>(textarea, BaseInput.ClearIconPart).Foreground);
         // The Input part's resize, from an override as from the prop: its grip.
         Assert.True(Grip(textarea).IsEffectivelyVisible);
         Assert.Equal(TextareaResize.Vertical, Grip(textarea).Direction);
         // Merged over the part's theme: the root keeps its radius, the icon its path.
-        Assert.Equal(new CornerRadius(TextareaOracle.Value.Layout[0].RootRadius), P<RadioMark>(textarea, Textarea.RootPart).CornerRadius);
+        Assert.Equal(new CornerRadius(TextareaOracle.Value.Layout[0].RootRadius), P<OutlinedBox>(textarea, Textarea.RootPart).CornerRadius);
         Assert.NotNull(P<InputIcon>(textarea, BaseInput.ClearIconPart).Data);
 
         // Even over a state style: an override's plain setter wins (ADR 0001, item 6).
         scene.Key(Key.Tab);
-        Assert.Same(Red, P<RadioMark>(textarea, Textarea.RootPart).BorderBrush);
+        Assert.Same(Red, P<OutlinedBox>(textarea, Textarea.RootPart).BorderBrush);
     }
 
     // A border an override gives the Input part is round the text and the grip, inside the textarea's size, as a

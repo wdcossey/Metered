@@ -10,7 +10,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:b="https://github.com/wdcossey/Metered">
   <!-- Root: the box: its 2 px border, radius, fill and font by state and size; padding beside an enhancer and before a trailing icon. -->
-  <ControlTheme x:Key="Input.StyledRoot" TargetType="b:RadioMark">
+  <ControlTheme x:Key="Input.StyledRoot" TargetType="b:OutlinedBox">
     <Setter Property="b:PaddingBoxClip.IsEnabled" Value="True" />
     <Setter Property="BorderThickness" Value="2" />
     <Setter Property="BorderBrush" Value="{DynamicResource colors.inputBorder}" />

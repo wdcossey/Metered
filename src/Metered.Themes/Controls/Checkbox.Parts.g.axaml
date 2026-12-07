@@ -9,7 +9,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:b="https://github.com/wdcossey/Metered">
   <!-- Root: the label element: the mark and the label in a row, the label first for the left placement; on a coarse pointer, padding for a 48 px target. -->
-  <ControlTheme x:Key="Checkbox.StyledRoot" TargetType="b:RadioRootPanel">
+  <ControlTheme x:Key="Checkbox.StyledRoot" TargetType="b:LabelRootPanel">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Orientation" Value="Horizontal" />
     <Setter Property="LabelFirst" Value="False" />

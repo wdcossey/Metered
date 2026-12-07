@@ -178,7 +178,7 @@ public class RadioGroupTests
     {
         var (group, radios) = Group(null, ["1", "2"]);
         using var scene = new Scene(group);
-        var outline = (Radio r) => ((RadioMark)r.Part(Radio.RadioMarkOuterPart)!).OutlineThickness;
+        var outline = (Radio r) => ((OutlinedBox)r.Part(Radio.RadioMarkOuterPart)!).OutlineThickness;
 
         scene.Key(Key.Tab);
         Assert.Contains(":focus-visible", radios[0].Classes);
@@ -193,6 +193,28 @@ public class RadioGroupTests
         scene.Click(radios[0]);
         Assert.DoesNotContain(":focus-visible", radios[0].Classes);
         Assert.Equal(0, outline(radios[0]));
+    }
+
+    // Base Web's onBlur ends $isFocusVisible: the focus leaving the group takes the outline off the radio and its parts
+    // (#44: Avalonia's own :focus-visible leaves the radio, not the parts it is mirrored onto).
+    [AvaloniaFact]
+    public void The_outline_goes_when_the_focus_leaves()
+    {
+        var (group, radios) = Group("1", ["1", "2"]);
+        var after = new AvaloniaButton { Content = "After" };
+        using var scene = new Scene(new StackPanel { Children = { group, after } });
+        var outer = (OutlinedBox)radios[0].Part(Radio.RadioMarkOuterPart)!;
+
+        scene.Key(Key.Tab);
+        Assert.True(radios[0].IsFocused);
+        Assert.Contains(":focus-visible", outer.Classes);
+        Assert.Equal(RadioOracle.Data.Colours.First(c => c.State == "focusVisible" && c.Checked).Outline!.Thickness, outer.OutlineThickness);
+
+        scene.Key(Key.Tab);
+        Assert.True(after.IsFocused);
+        Assert.DoesNotContain(":focus-visible", radios[0].Classes);
+        Assert.DoesNotContain(":focus-visible", outer.Classes);
+        Assert.Equal(0, outer.OutlineThickness);
     }
 
     // A browser's radio checks on Space, and Enter submits the form rather than checking it.
@@ -228,7 +250,7 @@ public class RadioGroupTests
         Assert.Contains(":align-horizontal", outer.Classes);
         Assert.Contains(":label-placement-left", outer.Classes);
         Assert.DoesNotContain(":error", outer.Classes);
-        Assert.True(((RadioRootPanel)radio.Part(Radio.RootPart)!).LabelFirst);
+        Assert.True(((LabelRootPanel)radio.Part(Radio.RootPart)!).LabelFirst);
 
         group.LabelPlacement = RadioLabelPlacement.Bottom;
         Assert.Contains(":label-placement-bottom", outer.Classes);

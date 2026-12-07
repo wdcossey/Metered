@@ -32,16 +32,16 @@ public class RadioLayoutTests
         };
         using var scene = new Scene(new StackPanel { Margin = new Thickness(20), Children = { radio } });
 
-        var root = (RadioRootPanel)radio.Part(Radio.RootPart)!;
+        var root = (LabelRootPanel)radio.Part(Radio.RootPart)!;
         var backplate = (Border)radio.Part(Radio.RadioBackplatePart)!;
-        var outer = (RadioMark)radio.Part(Radio.RadioMarkOuterPart)!;
+        var outer = (OutlinedBox)radio.Part(Radio.RadioMarkOuterPart)!;
         var wrapper = (StackPanel)radio.Part(Radio.LabelWrapperPart)!;
         var row = c.RootDirection == "row";
         var gap = (row ? c.RootColumnGap : c.RootRowGap) ?? 0;
 
         // Root: Base Web's label element.
         Assert.Equal(row ? Orientation.Horizontal : Orientation.Vertical, root.Orientation);
-        Assert.Equal(c.RootAlignItems == "center" ? RadioRootAlignment.Center : RadioRootAlignment.Start, root.AlignItems);
+        Assert.Equal(c.RootAlignItems == "center" ? LabelRootAlignment.Center : LabelRootAlignment.Start, root.AlignItems);
         Assert.Equal(gap, root.Spacing);
         Assert.Equal(new Thickness(c.RootPadding), root.Padding);
 

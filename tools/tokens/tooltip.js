@@ -2,7 +2,7 @@
 // (baseui/tooltip/styled-components): Popover's style functions (getBodyStyles, getArrowStyles, getInnerStyles) with the
 // tooltip's own values over them, evaluated by popover.js's helpers on a theme whose colours, radii and shadows are their
 // own names, for every combination of the states popover.js gives the parts, written as the fewest state styles with
-// the theme writer the other controls share (radio.js). The tests' oracle (tools/reference/tooltip.js) checks the result
+// the theme writer the other controls share (parts.js). The tests' oracle (tools/reference/tooltip.js) checks the result
 // against the real colours.
 //
 // What differs from the Popover's (popover.js), and what the Tooltip gives (Metered.Controls.Tooltip):
@@ -17,7 +17,7 @@
 
 const sc = require('baseui/tooltip/styled-components');
 const css = require('../reference/css');
-const { check, colour, theme: write } = require('./radio');
+const { check, colour, theme: write } = require('./parts');
 const { padding, font } = require('./input');
 const { AXES, T, token, flat, radius, entrance, hitTest, arrowPart, RADII, MARGINS } = require('./popover');
 

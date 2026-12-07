@@ -59,13 +59,13 @@ public class LinkPresenter : Decorator
         AvaloniaProperty.Register<LinkPresenter, double>(nameof(Sweep));
 
     public static readonly StyledProperty<IBrush?> OutlineBrushProperty =
-        RadioMark.OutlineBrushProperty.AddOwner<LinkPresenter>();
+        OutlinedBox.OutlineBrushProperty.AddOwner<LinkPresenter>();
 
     public static readonly StyledProperty<double> OutlineThicknessProperty =
-        RadioMark.OutlineThicknessProperty.AddOwner<LinkPresenter>();
+        OutlinedBox.OutlineThicknessProperty.AddOwner<LinkPresenter>();
 
     public static readonly StyledProperty<double> OutlineOffsetProperty =
-        RadioMark.OutlineOffsetProperty.AddOwner<LinkPresenter>();
+        OutlinedBox.OutlineOffsetProperty.AddOwner<LinkPresenter>();
 
     static LinkPresenter()
     {

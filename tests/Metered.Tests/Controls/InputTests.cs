@@ -1169,7 +1169,7 @@ public class InputTests
             StartEnhancer = "@", Clearable = true, Type = InputType.Password, Text = "Value",
             Overrides =
             [
-                new Override { Part = Input.RootPart, Style = Theme<RadioMark>(Border.BorderBrushProperty, Red) },
+                new Override { Part = Input.RootPart, Style = Theme<OutlinedBox>(Border.BorderBrushProperty, Red) },
                 new Override { Part = Input.StartEnhancerPart, Style = Theme<ContentPresenter>(ContentPresenter.BackgroundProperty, Red) },
                 new Override { Part = BaseInput.InputContainerPart, Style = Theme<Border>(Border.BackgroundProperty, Red) },
                 new Override { Part = BaseInput.InputPart, Style = Theme<InputField>(InputField.CaretBrushProperty, Red) },
@@ -1178,21 +1178,21 @@ public class InputTests
             ],
         };
         using var scene = Show(input);
-        Assert.Same(Red, P<RadioMark>(input, Input.RootPart).BorderBrush);
+        Assert.Same(Red, P<OutlinedBox>(input, Input.RootPart).BorderBrush);
         Assert.Same(Red, P<ContentPresenter>(input, Input.StartEnhancerPart).Background);
         Assert.Same(Red, P<Border>(input, BaseInput.InputContainerPart).Background);
         Assert.Same(Red, P<InputField>(input, BaseInput.InputPart).CaretBrush);
         Assert.Same(Red, P<InputIcon>(input, BaseInput.ClearIconPart).Foreground);
         Assert.Equal(30, P<InputIcon>(input, BaseInput.MaskToggleShowIconPart).Bounds.Width);
         // Merged over the part's theme: the root keeps its radius, the icon its height and path.
-        Assert.Equal(new CornerRadius(InputOracle.Value.Layout.First(c => c.Size == "default").RootRadius), P<RadioMark>(input, Input.RootPart).CornerRadius);
+        Assert.Equal(new CornerRadius(InputOracle.Value.Layout.First(c => c.Size == "default").RootRadius), P<OutlinedBox>(input, Input.RootPart).CornerRadius);
         var size = InputOracle.Value.Layout.First(c => c.Size == "default" && c.Toggle is not null).Toggle!.ShowIconSize;
         Assert.Equal(size, P<InputIcon>(input, BaseInput.MaskToggleShowIconPart).Bounds.Height);
         Assert.NotNull(P<InputIcon>(input, BaseInput.MaskToggleShowIconPart).Data);
 
         // Even over a state style: an override's plain setter wins (ADR 0001, item 6).
         scene.Key(Key.Tab);
-        Assert.Same(Red, P<RadioMark>(input, Input.RootPart).BorderBrush);
+        Assert.Same(Red, P<OutlinedBox>(input, Input.RootPart).BorderBrush);
     }
 
     [AvaloniaFact]

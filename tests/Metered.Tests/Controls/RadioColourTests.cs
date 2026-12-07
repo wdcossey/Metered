@@ -50,10 +50,10 @@ public class RadioColourTests
                 break;
         }
 
-        var outer = (RadioMark)radio.Part(Radio.RadioMarkOuterPart)!;
-        var inner = (RadioMark)radio.Part(Radio.RadioMarkInnerPart)!;
-        Assert.Equal(c.OuterBackground, Colour(outer.GetBaseValue(RadioMark.BackgroundProperty).GetValueOrDefault()));
-        Assert.Equal(c.OuterBorder, Colour(outer.GetBaseValue(RadioMark.BorderBrushProperty).GetValueOrDefault()));
+        var outer = (OutlinedBox)radio.Part(Radio.RadioMarkOuterPart)!;
+        var inner = (OutlinedBox)radio.Part(Radio.RadioMarkInnerPart)!;
+        Assert.Equal(c.OuterBackground, Colour(outer.GetBaseValue(OutlinedBox.BackgroundProperty).GetValueOrDefault()));
+        Assert.Equal(c.OuterBorder, Colour(outer.GetBaseValue(OutlinedBox.BorderBrushProperty).GetValueOrDefault()));
         if (c.Outline is { } outline)
         {
             Assert.Equal(outline.Colour, Colour(outer.OutlineBrush));
@@ -65,7 +65,7 @@ public class RadioColourTests
             Assert.True(outer.OutlineBrush is null || outer.OutlineThickness == 0, $"an outline of {outer.OutlineThickness} in {Colour(outer.OutlineBrush)}");
         }
 
-        Assert.Equal(c.InnerBackground, Colour(inner.GetBaseValue(RadioMark.BackgroundProperty).GetValueOrDefault()));
+        Assert.Equal(c.InnerBackground, Colour(inner.GetBaseValue(OutlinedBox.BackgroundProperty).GetValueOrDefault()));
         Assert.Equal(c.InnerOverlay, inner.Overlay is null ? null : Colour(inner.Overlay));
         Assert.Equal(c.InnerSize, inner.GetBaseValue(Avalonia.Layout.Layoutable.WidthProperty).GetValueOrDefault());
         Assert.Equal(c.InnerSize, inner.GetBaseValue(Avalonia.Layout.Layoutable.HeightProperty).GetValueOrDefault());

@@ -74,8 +74,8 @@ public class MaskedInputTests
         }
 
         Assert.Equal(plain.Bounds.Size, masked.Bounds.Size);
-        var root = (RadioMark)masked.Part(Input.RootPart)!;
-        var plainRoot = (RadioMark)plain.Part(Input.RootPart)!;
+        var root = (OutlinedBox)masked.Part(Input.RootPart)!;
+        var plainRoot = (OutlinedBox)plain.Part(Input.RootPart)!;
         Assert.Equal(((ISolidColorBrush)plainRoot.Background!).Color, ((ISolidColorBrush)root.Background!).Color);
         Assert.Equal(((ISolidColorBrush)plainRoot.BorderBrush!).Color, ((ISolidColorBrush)root.BorderBrush!).Color);
         Assert.Equal(plain.Foreground?.ToString(), masked.Foreground?.ToString());

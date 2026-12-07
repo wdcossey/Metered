@@ -13,7 +13,7 @@ namespace Metered.Tests.Controls;
 /// radius, border and colours. An Avalonia Border would draw both curves half the border's width rounder. Input's and
 /// Textarea's Root and Select's ControlContainer, which also clip their content, are <see cref="PaddingBoxClipTests"/>'.
 /// The rest: Radio's RadioMarkOuter, Checkbox's Checkmark, Switch's ToggleTrack, Tag's Root and a Select tag's Root, each a
-/// <see cref="RadioMark"/>; and HintDot's Badge, a <see cref="BadgeBox"/> (a content presenter, which strokes its border
+/// <see cref="OutlinedBox"/>; and HintDot's Badge, a <see cref="BadgeBox"/> (a content presenter, which strokes its border
 /// as a Border does) left as it is because it is a circle, which that stroke draws as CSS does.
 /// </summary>
 public class BorderCornersTests
@@ -31,7 +31,7 @@ public class BorderCornersTests
         Assert.Equal(layout.OuterSize - 2 * layout.OuterBorder, c.InnerSize);
         var radio = new Radio { Content = "Radio" };
         using var scene = Show(radio, theme);
-        var outer = (RadioMark)radio.Part(Radio.RadioMarkOuterPart)!;
+        var outer = (OutlinedBox)radio.Part(Radio.RadioMarkOuterPart)!;
         Assert.Equal(layout.OuterSize, outer.Bounds.Width);
         Assert.Equal(c.OuterBackground, c.OuterBorder);
         CssCorners.AssertDrawn(scene, outer, layout.OuterSize / 2, layout.OuterBorder, Color.Parse(c.OuterBorder), Color.Parse(c.InnerBackground), ring: true,
@@ -48,7 +48,7 @@ public class BorderCornersTests
         Assert.Equal(0, Color.Parse(c.Background).A);
         var checkbox = new Checkbox { Content = "Checkbox" };
         using var scene = Show(checkbox, theme);
-        var mark = (RadioMark)checkbox.Part(Checkbox.CheckmarkPart)!;
+        var mark = (OutlinedBox)checkbox.Part(Checkbox.CheckmarkPart)!;
         Assert.Equal(new CornerRadius(layout.MarkRadius), mark.CornerRadius);
         CssCorners.AssertDrawn(scene, mark, layout.MarkRadius, layout.MarkBorder, Color.Parse(c.Border), Page(scene), page: Page(scene));
     }
@@ -64,7 +64,7 @@ public class BorderCornersTests
         var radius = Math.Min(layout.TrackRadius, Math.Min(layout.Track[0], layout.Track[1]) / 2);
         var toggle = new Switch { Content = "Switch" };
         using var scene = Show(toggle, theme);
-        var track = (RadioMark)toggle.Part(Switch.ToggleTrackPart)!;
+        var track = (OutlinedBox)toggle.Part(Switch.ToggleTrackPart)!;
         Assert.Equal(new Size(layout.Track[0], layout.Track[1]), track.Bounds.Size);
         Assert.Equal(c.TrackBorderWidth, track.BorderThickness.Left);
         CssCorners.AssertDrawn(scene, track, radius, c.TrackBorderWidth, Color.Parse(c.TrackBorder), Color.Parse(c.TrackBackground), ring: true,
@@ -86,7 +86,7 @@ public class BorderCornersTests
             Kind = Enum.Parse<TagKind>(kind, true), Hierarchy = Enum.Parse<TagHierarchy>(hierarchy, true),
         };
         using var scene = Show(tag, theme);
-        var root = (RadioMark)tag.Part(Tag.RootPart)!;
+        var root = (OutlinedBox)tag.Part(Tag.RootPart)!;
         Assert.Equal(new Thickness(layout.Border), root.BorderThickness);
         CssCorners.AssertDrawn(scene, root, layout.Radius, layout.Border, Color.Parse(c.Border), Color.Parse(c.Background!), ring: true, page: Page(scene));
     }
@@ -101,7 +101,7 @@ public class BorderCornersTests
         var options = SelectOracle.Options("OPTIONS");
         var select = new Select { Options = options, Multi = true, Value = SelectOracle.Value(options, ["Aqua"]) };
         using var scene = Show(select, theme);
-        var root = (RadioMark)select.Tags[0].Part(SelectTag.RootPart)!;
+        var root = (OutlinedBox)select.Tags[0].Part(SelectTag.RootPart)!;
         Assert.Equal(new CornerRadius(layout.Radius), root.CornerRadius);
         CssCorners.AssertDrawn(scene, root, layout.Radius, layout.Border, Color.Parse(s.Tag.Border!), Color.Parse(s.Tag.Background), ring: true,
             page: Color.Parse(SelectOracle.Data.Colours.Single(x => x.Theme == theme && x.State == "rest").Background));
@@ -125,15 +125,15 @@ public class BorderCornersTests
 
     // ---- Why: Avalonia's own boxes ----
 
-    public static TheoryData<string> Boxes => new() { "Border", "ContentPresenter", "RadioMark" };
+    public static TheoryData<string> Boxes => new() { "Border", "ContentPresenter", "OutlinedBox" };
 
     [AvaloniaTheory]
     [MemberData(nameof(Boxes))]
     public void A_Border_and_a_content_presenter_draw_rounder_corners_than_CSS_but_not_on_a_circle(string type)
     {
-        // The reason the parts are RadioMarks (BorderCornerGuard): an input's root (input.oracle.json, the default size: an
+        // The reason the parts are OutlinedBoxes (BorderCornerGuard): an input's root (input.oracle.json, the default size: an
         // 8 px radius under 2 px) is drawn half the border rounder by Avalonia's Border and content presenter (their border
-        // along its middle), and as CSS's by RadioMark. The hint dot's ring (badge.oracle.json: 16 px round, under 4) is
+        // along its middle), and as CSS's by OutlinedBox. The hint dot's ring (badge.oracle.json: 16 px round, under 4) is
         // CSS's in all three. The boxes' own size, fill and border colours are the scene's.
         var input = InputOracle.Value.Layout.First(x => x.Size == "default" && x.Enhancers == "none" && x.Trailing == "none");
         var dot = BadgeOracle.Value.Looks.First(x => x.Component == "HintDot");
@@ -149,7 +149,7 @@ public class BorderCornersTests
                 "Border" => new Border { Background = fill, BorderBrush = stroke, BorderThickness = new Thickness(border), CornerRadius = new CornerRadius(radius) },
                 "ContentPresenter" => new Avalonia.Controls.Presenters.ContentPresenter
                     { Background = fill, BorderBrush = stroke, BorderThickness = new Thickness(border), CornerRadius = new CornerRadius(radius) },
-                _ => new RadioMark { Background = fill, BorderBrush = stroke, BorderThickness = new Thickness(border), CornerRadius = new CornerRadius(radius) },
+                _ => new OutlinedBox { Background = fill, BorderBrush = stroke, BorderThickness = new Thickness(border), CornerRadius = new CornerRadius(radius) },
             };
             box.Width = size.Width;
             box.Height = size.Height;
@@ -157,7 +157,7 @@ public class BorderCornersTests
             using var scene = new Scene(new StackPanel { Margin = new Thickness(20), Children = { box } });
             void Check() => CssCorners.AssertDrawn(scene, box, radius, border, Colors.Black, Colors.White);
             // Only a pixel off CSS's share counts, not any other failure of the check.
-            if (type != "RadioMark" && radius < size.Height / 2) Assert.Contains(CssCorners.Mismatch, Assert.ThrowsAny<Xunit.Sdk.XunitException>(Check).Message);
+            if (type != "OutlinedBox" && radius < size.Height / 2) Assert.Contains(CssCorners.Mismatch, Assert.ThrowsAny<Xunit.Sdk.XunitException>(Check).Message);
             else Check();
         }
     }

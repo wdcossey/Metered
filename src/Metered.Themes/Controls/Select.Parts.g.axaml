@@ -36,7 +36,7 @@
     </Style>
   </ControlTheme>
   <!-- ControlContainer: the control: its 2 px border, radius, fill and colour by state, its cursor. -->
-  <ControlTheme x:Key="Select.StyledControlContainer" TargetType="b:RadioMark">
+  <ControlTheme x:Key="Select.StyledControlContainer" TargetType="b:OutlinedBox">
     <Setter Property="b:PaddingBoxClip.IsEnabled" Value="True" />
     <Setter Property="CornerRadius" Value="{DynamicResource borders.inputBorderRadius}" />
     <Setter Property="BorderThickness" Value="2,2,2,2" />
@@ -332,7 +332,7 @@
     </Style>
   </ControlTheme>
   <!-- Root: the tag: gray and primary, small, its border while it can be removed, the overlay under a hovering mouse and while pressed, its ring on keyboard focus. -->
-  <ControlTheme x:Key="SelectTag.StyledRoot" TargetType="b:RadioMark">
+  <ControlTheme x:Key="SelectTag.StyledRoot" TargetType="b:OutlinedBox">
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="HorizontalAlignment" Value="Left" />
     <Setter Property="Height" Value="24" />

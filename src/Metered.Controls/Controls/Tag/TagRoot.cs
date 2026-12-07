@@ -6,14 +6,14 @@ using Avalonia.Rendering;
 namespace Metered.Controls;
 
 /// <summary>
-/// The element of a <see cref="Tag"/>'s <c>Root</c> part: radio-v2's mark (<see cref="RadioMark"/>: its fill, border,
-/// corners and CSS's outline, the focus ring) whose <see cref="RadioMark.Overlay"/> is Base Web's tag overlay. tag.js's
+/// The element of a <see cref="Tag"/>'s <c>Root</c> part: an <see cref="OutlinedBox"/> (its fill, border,
+/// corners and CSS's outline, the focus ring) whose <see cref="OutlinedBox.Overlay"/> is Base Web's tag overlay. tag.js's
 /// root draws its hover and press tint in a <c>::before</c> positioned over the padding box, with the root's corners and a
 /// <c>box-shadow</c> spread as wide as the border: so the tint covers the border box, its corners the root's grown by the
 /// border's width, and it is drawn over the content (a positioned box paints after the flow inside it). Here it is drawn
 /// so, over the child.
 /// </summary>
-public class TagRoot : RadioMark, ICustomHitTest
+public class TagRoot : OutlinedBox, ICustomHitTest
 {
     private readonly OverlayLayer _layer;
 

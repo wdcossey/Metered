@@ -1,5 +1,5 @@
 // The themes of Input's parts, Input.Styled<Part>, generated from Base Web's input (baseui/input/styled-components) with
-// the theme writer the other controls share (radio.js): each style function evaluated on a theme whose colours are
+// the theme writer the other controls share (parts.js): each style function evaluated on a theme whose colours are
 // their own names, for every combination of the input's states, written as the fewest state styles and checked against
 // Base Web's own. Nothing here is a port of Base Web's branches. The icons' sizes are read from Base Web's own Input,
 // rendered (base-input.js gives them to the icons as props), and the icons' paths from Base Web's icons rendered
@@ -26,7 +26,7 @@ const Show = require('baseui/icon/show').default;
 const Hide = require('baseui/icon/hide').default;
 const css = require('../reference/css');
 const { evaluate } = require('../reference/oracle');
-const { L, NAMED, theme: write, colour, px, check, timing } = require('./radio');
+const { L, NAMED, theme: write, colour, px, check, timing } = require('./parts');
 
 /**
  * The input's states, each with its values (the default first) and the pseudoclass that carries it: Base Web's $ props,
@@ -144,7 +144,7 @@ function same(s, keys, what) {
 }
 /** Left, top, right, bottom padding as Avalonia's Thickness; a side Base Web doesn't set is 0. */
 const padding = (s) => ['Left', 'Top', 'Right', 'Bottom'].map((side) => css.px(s[`padding${side}`] ?? 0)).join(',');
-/** CSS's outline, 'solid 3px <colour>' or none, as a RadioMark's: the offset is CSS's default, 0. */
+/** CSS's outline, 'solid 3px <colour>' or none, as an OutlinedBox's: the offset is CSS's default, 0. */
 function outline(v, what) {
   if (v === 'none') return { OutlineBrush: '{x:Null}', OutlineThickness: '0', OutlineOffset: '0' };
   const m = /^solid (\S+) (@\w+)$/.exec(v);
@@ -182,10 +182,10 @@ function parts(styled = { Root: sc.Root, InputContainer: sc.InputContainer, Inpu
 
   return [
     {
-      // A box drawn as CSS draws one (RadioMark: the radius the border box's, the border inside it; an Avalonia Border strokes
+      // A box drawn as CSS draws one (OutlinedBox: the radius the border box's, the border inside it; an Avalonia Border strokes
       // its border round the radius, so its corners come out half the border's width rounder), and overflow: hidden: its
       // content clipped to its padding box, with CSS's inner radii (#220).
-      part: 'Root', type: 'b:RadioMark', fixed: { 'b:PaddingBoxClip.IsEnabled': 'True' },
+      part: 'Root', type: 'b:OutlinedBox', fixed: { 'b:PaddingBoxClip.IsEnabled': 'True' },
       styled: (t, c) => declare(styled.Root, t, props(c)).flat,
       convert(s) {
         const what = 'Root';

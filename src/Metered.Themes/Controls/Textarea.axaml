@@ -89,7 +89,7 @@
     <Setter Property="ContextFlyout" Value="{DynamicResource Input.ContextFlyout}" />
     <Setter Property="Template">
       <ControlTemplate>
-        <b:RadioMark Name="Root" Theme="{DynamicResource Textarea.StyledRoot}">
+        <b:OutlinedBox Name="Root" Theme="{DynamicResource Textarea.StyledRoot}">
           <Border Name="InputContainer" Theme="{DynamicResource Textarea.StyledInputContainer}">
             <Grid ColumnDefinitions="Auto,*,Auto,Auto">
               <ContentPresenter Name="Before"
@@ -150,7 +150,7 @@
                                 Content="{TemplateBinding InnerRightContent}" />
             </Grid>
           </Border>
-        </b:RadioMark>
+        </b:OutlinedBox>
       </ControlTemplate>
     </Setter>
   </ControlTheme>

@@ -118,7 +118,7 @@ thumbs and labels, and places them, and the two ticks, as their parts (`Parts.Pl
 - `Sample/SliderPageTests`: the sample's page, 3, a touch drag on its first slider in the page's ScrollViewer among them.
 
 The part themes are generated (`tools/tokens/slider.js`): the slider's style functions evaluated on Base Web's theme with
-each colour replaced by its own name, for every combination of the states, written by `radio.js`'s theme writer as the
+each colour replaced by its own name, for every combination of the states, written by `parts.js`'s theme writer as the
 fewest layered styles and checked against Base Web's for each combination; it also checks that no style function reads
 a prop the states leave out. The oracle (`tools/reference/slider.js`) evaluates the same functions on the real light and
 dark themes, and calls react-range's own `normalizeValue`.
