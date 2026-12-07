@@ -99,7 +99,7 @@ padding for a 48 px target under `@media (pointer: coarse)`).
 - `Controls/BorderCornersTests` (#234): the outer mark's ring drawn as CSS draws it, light and dark: its curves 8.5 outside
   and 6.5 inside, as `OutlinedBox` draws them (an Avalonia `Border` would draw them half the border's width rounder).
 - `Controls/RadioGroupTests`: the root against `RadioGroupRoot` for each align and placement (8 cases), wrapping, and
-  each behaviour of the group above: 46 in all.
+  each behaviour of the group above, the outline gone from the parts when the focus leaves: 47 in all.
 - `Controls/RadioTests`: the parts' state, hover and press by mouse and finger, none left stale by disabling or by
   leaving the tree, the coarse pointer, the label and description only when given, the transition, overrides, and the
   drawn dot, outline, overlay and border: 23 in all.

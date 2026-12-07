@@ -250,6 +250,30 @@ public class CheckboxPartsTests
         Assert.DoesNotContain(":hover", container.Classes);
     }
 
+    // Taken out of the window while hovered, the checkbox has no hover from then on, nor has its container: at once, as
+    // Avalonia's own pointer exit comes only on its next pass (#44), and still none when it is put back.
+    [AvaloniaFact]
+    public void Taken_out_while_hovered_it_has_no_stale_hover()
+    {
+        var box = new Checkbox { Content = "Label" };
+        using var scene = Show(box);
+        var panel = (Panel)box.Parent!;
+        var container = P(box, Checkbox.CheckmarkContainerPart);
+        scene.Hover(container);
+        Assert.Contains(":is-hovered", box.Classes);
+        Assert.Contains(":hover", container.Classes);
+
+        panel.Children.Remove(box);
+        Assert.DoesNotContain(":is-hovered", box.Classes);
+        Assert.DoesNotContain(":is-hovered", Checkmark(box).Classes);
+        Assert.DoesNotContain(":hover", container.Classes);
+        scene.Window.MouseMove(Away);
+        panel.Children.Add(box);
+        scene.Pump();
+        Assert.DoesNotContain(":is-hovered", box.Classes);
+        Assert.DoesNotContain(":hover", container.Classes);
+    }
+
     // The container's hover is inside @media (hover: hover): a finger doesn't hover. A press is any pointer's, and ends.
     [AvaloniaFact]
     public void A_finger_presses_but_never_hovers()
