@@ -320,6 +320,26 @@ public class SwitchTests
         Assert.DoesNotContain(":is-active", sw.Part(Switch.TogglePart)!.Classes);
     }
 
+    // Taken out of the window while hovered, the switch has no hover from then on, nor have its parts: at once, as
+    // Avalonia's own pointer exit comes only on its next pass (#44), and still none when it is put back.
+    [AvaloniaFact]
+    public void Taken_out_while_hovered_it_has_no_stale_hover()
+    {
+        var sw = new Switch { Content = "Label" };
+        var panel = new StackPanel { Margin = new Thickness(20), Children = { sw } };
+        using var scene = new Scene(panel);
+        scene.Hover(sw);
+        Assert.Contains(":is-hovered", sw.Classes);
+
+        panel.Children.Remove(sw);
+        Assert.DoesNotContain(":is-hovered", sw.Classes);
+        Assert.DoesNotContain(":is-hovered", sw.Part(Switch.TogglePart)!.Classes);
+        scene.Window.MouseMove(new Point(Scene.Width - 1, Scene.Height - 1));
+        panel.Children.Add(sw);
+        scene.Pump();
+        Assert.DoesNotContain(":is-hovered", sw.Classes);
+    }
+
     // Base Web's switch is on or off: an app's IsThreeState doesn't give it a third state.
     [AvaloniaFact]
     public void It_has_no_third_state()
