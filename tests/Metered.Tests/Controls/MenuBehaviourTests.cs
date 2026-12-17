@@ -18,14 +18,16 @@ namespace Metered.Tests.Controls;
 /// </summary>
 public class MenuBehaviourTests
 {
-    public static TheoryData<int> Cases => new(Enumerable.Range(0, MenuOracle.Data.Behaviour.Length));
+    /// <summary>Each sequence twice: the menu making every item, as Base Web's, and making only the rows in its view (#266).</summary>
+    public static TheoryData<int, bool> Cases => new(Enumerable.Range(0, MenuOracle.Data.Behaviour.Length).SelectMany(i => new[] { (i, false), (i, true) }));
 
     [AvaloniaTheory]
     [MemberData(nameof(Cases))]
-    public void It_does_what_Base_Webs_container_does(int index)
+    public void It_does_what_Base_Webs_container_does(int index, bool virtualizes)
     {
         var c = MenuOracle.Data.Behaviour[index];
         var menu = MenuKit.Make(MenuOracle.Items(c.Items, c.ItemsGiven), initial: c.InitialState);
+        menu.Virtualizes = virtualizes;
         menu.TypeAhead = c.TypeAhead;
         menu.ForceHighlight = c.ForceHighlight;
         var changes = new List<string>();

@@ -117,11 +117,30 @@ Measured headless (Release, `Avalonia.Headless` with Skia, on a development mach
   package of their own, 2026-12-03). None is read until a
   `Flag` of its code is measured or drawn, and each once (`Flag.ImagesRead`): a phone input that shows emoji reads none.
   All 241 read: 9 ms.
-- Opening the dropdown makes 241 rows (Base Web's renders all 241 too): about 0.5 s, against 0.1 s for a plain `Select`
-  of the same 241 labels. About half of the difference is the emoji's font fallback, the rest the rows' four parts.
-  The rows are made once for a dropdown, each themed once, and let go when its menu leaves the window. On the Pixel: #230.
-  Every row rendered, not a virtualised list: kept for now (2026-12-03), to be looked at again with the Pixel's figure
-  from #230.
+- Opening the dropdown makes only the rows in its view and half a view either side, and the country highlighted: 21 of
+  the 241 at Base Web's 400 px `maxDropdownHeight` (known difference 8, #266). Base Web's renders all 241. The rows
+  are made as the list scrolls to them, each themed once, and let go, with their parts, when they leave the view or the
+  dropdown closes. Measured by `tests/Metered.Tests/Spikes/DropdownOpenSpike.cs` (`METERED_BENCH`, Release; each figure
+  the median of 20 opens after 3, from setting the select open through its first frame and 50 ms of its entrance, the
+  first open of the run apart; the range over three runs):
+
+  | Opening the dropdown | Before #266 | After |
+  |---|---:|---:|
+  | PhoneInput, its flags as emoji (the platform's font) | 201 to 207 ms, 241 rows (357 to 367 ms the first time) | 48 to 66 ms, 21 rows (125 to 192 ms the first time) |
+  | PhoneInput, its flags as emoji (`Metered.Fonts.Flags`' font) | 180 to 199 ms | 25 to 33 ms |
+  | PhoneInput, `StyledFlag`'s images | 172 to 203 ms | 17 to 26 ms |
+  | Select of the same 241 labels (every row made, as before) | 39 to 41 ms | the same (within the runs' spread) |
+  | Select of 10 labels | 8 ms | 8 to 12 ms |
+
+  Before, split with timers put in for the measurement: making the rows' templates (each row's four parts and the
+  select's `OptionContent` round them) about 75 ms, measuring them about 65 ms, theming each row's parts as it was made
+  (`Parts.Place` over every row made so far, so its cost grew with the square of the rows) about 60 ms within those, the
+  first frame 12 ms. The emoji's font fallback was a small part: the flags' measure 14 ms with the platform's emoji font,
+  3.5 ms with `Metered.Fonts.Flags`', 0.2 ms with `StyledFlag`'s images, and the whole open about the same in all three.
+  After, the fallback is most of the difference between the PhoneInput's rows above: about 30 ms with the platform's
+  font for 21 rows and 7 ms with `Metered.Fonts.Flags`' (Avalonia keeps no match a fallback found, so each flag shaped
+  asks again); caching it is not done here. The first
+  open's time is mostly the code's first run (the PhoneInput's later first opens, its code warm, are 19 to 40 ms). On the Pixel: #230.
 
 ## Known differences
 
@@ -144,6 +163,19 @@ Measured headless (Release, `Avalonia.Headless` with Skia, on a development mach
    check they are left to, with no Windows test job (kept 2026-12-03, third decisions page).
 7. **Overrides** (forced, ADR 0001): an override is a theme for the part's element; `CountrySelectContainer` is the
    deprecated CountrySelect's and is not built.
+8. **Only the countries in the dropdown's view are made** (chosen, as built, #266): Base Web's menu renders an `li` for
+   each of the 241 countries. Here the dropdown makes the rows in its list's view and half a view either side, and the
+   highlighted one, as the list scrolls, and lets go of each that leaves (the menu's known difference 19); a row not yet
+   made is laid out as tall as the rows made are on average, which is exact here, every row being one height. Made:
+   about 200 ms headless to open, all 241 rows; now 17 to 66 ms, 21 rows (Cost). Base Web's own older
+   `country-select-dropdown.js` virtualised the same list (react-virtualized's `List`, `rowHeight: 42`), which 18.2.0's
+   PhoneInput no longer renders. What stays as Base Web's: the list's scroll range, the country highlighted in the middle
+   of the view as it opens, the keys and `scrollItemIntoView`, type-ahead, the search, the e2e sequence, a click or a tap
+   on a country, and each row's parts and styles once made. What differs: UI Automation lists only the options made,
+   where Base Web's listbox has all 241 (a screen reader's count of them, and moving by its own commands past those made,
+   need the list scrolled first: the highlight's keys scroll it); and an override reaches an option's parts as they are
+   made. Tried headless (`PhoneInputTests`, and Menu's and Select's sequences run with it, below); a screen reader on it
+   is #230's.
 
 ## Tests
 
@@ -153,7 +185,10 @@ dropdown rendered, its countries, its flags, StyledFlag's widths): the countries
 cases (the select's and the input's props, the parts' styles, the row), the dropdown in five (the menu's state, the
 popover's placement, the container's and the list's sizes, the options' parts), the e2e sequence, a click, a tap, typing,
 the clear icon, the reducer, binding both ways, props changed while shown, an app's overrides merged over the phone input's
-(nested too), StyledFlag at each size, the Flag on its own, UI Automation, the rows made once.
+(nested too), StyledFlag at each size, the Flag on its own, UI Automation, the rows made once, and only those in the
+dropdown's view and half a view either side, on opening (at the list's middle and at its top) and as it scrolls, the
+highlighted one wherever it is set, and no row for an option a search relabels out of the view (#266: against the scene's own geometry,
+as Base Web has no such rows; the scroll range and the centring are Base Web's).
 `PhoneInputFlagTests.cs` (#245), against `flagLayout` (`tools/reference/phone-input-flag.js`: Base Web's PhoneInput in
 headless Chromium at a device scale of 4 with Metered's fonts, `phone-input-flag.g.json`): at each size the value's
 boxes, the flag's baseline and the rows its glyph inks, as drawn and with nothing clipping, and a dropdown option's, at a

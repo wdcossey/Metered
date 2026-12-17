@@ -353,6 +353,12 @@ public class Select : TemplatedControl
     /// <summary>The dropdown's menu while it is open.</summary>
     internal Menu? DropdownMenu => _menu;
 
+    /// <summary>
+    /// Whether the dropdown's menu makes only the options in its view (<see cref="Menu.Virtualizes"/>, #266): a PhoneInput's,
+    /// whose 241 countries are each a row of four parts. Read as the dropdown opens.
+    /// </summary>
+    internal bool VirtualizesDropdown { get; set; }
+
     /// <summary>The popover the dropdown is in.</summary>
     internal Popover? DropdownPopover => _popover;
 
@@ -924,7 +930,7 @@ public class Select : TemplatedControl
         {
             _contents.Clear();
             // A new menu each time it opens, as Base Web mounts the dropdown: its initialState the first value's index.
-            _menu = new Menu();
+            _menu = new Menu { Virtualizes = VirtualizesDropdown };
             _menu.ItemSelect += OnItemSelect;
             _dropdown = new Border { Child = _menu };
             // At the template's priority: an override's width (a phone input's maxDropdownWidth) wins, as Base Web's style merged over.
@@ -1053,6 +1059,8 @@ public class Select : TemplatedControl
                     : option is SelectOption { IsCreatable: true } ? CreateLabel + " “" + LabelText(option) + "”" : LabelOf(option),
             };
             _contents[item] = content;
+            // A dropdown that makes only the options in view lets go of each label as its option leaves the view (#266).
+            if (_menu?.Virtualizes == true) content.DetachedFromVisualTree += OnContentLetGo;
             _parts.Place((OptionContentPart, [.. _contents.Values]));
         }
 
@@ -1060,6 +1068,19 @@ public class Select : TemplatedControl
         content.SetState(values.Any(v => SameKey(v, item)), item is MenuItemData { Disabled: true });
         AutomationProperties.SetName(content, content.Text);
         return content;
+    }
+
+    /// <summary>
+    /// An option's label the virtualising menu has let go: forgotten, with its theme, so no change of state asks for it again
+    /// (a PhoneInput's would make a row nothing shows), and made anew when its option comes back into view.
+    /// </summary>
+    private void OnContentLetGo(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        if (sender is not SelectOptionContent { Option: { } item } content) return;
+        content.DetachedFromVisualTree -= OnContentLetGo;
+        if (!_contents.TryGetValue(item, out var kept) || kept != content) return;
+        _contents.Remove(item);
+        _parts.Place((OptionContentPart, [.. _contents.Values]));
     }
 
     private void UpdateContents()

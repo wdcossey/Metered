@@ -153,12 +153,13 @@ every part recorded, and each part's style function evaluated with the props it 
 Popover's `content` as the Popover renders it; each tag rendered as Base Web's own Tag with `multi-value.js`'s props; and its
 own `Select` class driven step by step in Node as a browser and React would drive it (focus events, the document's
 listeners, React's batched state). The themes come from `tools/tokens/select.js`, which checks them against the style
-functions for every combination of states. 196 tests:
+functions for every combination of states. 226 tests:
 
-- `SelectBehaviourTests` (30): Base Web's state (open, focused, pseudo-focused, the text) and value after each step of 30
+- `SelectBehaviourTests` (60): Base Web's state (open, focused, pseudo-focused, the text) and value after each step of 30
   sequences, replayed with a real mouse, real touch, real keys and typing: the click, the tap and the drag, the keys that
   open, Escape and Tab, typing and its filter, choosing, the clear icon, Backspace and Delete, a tag's action, creatable,
-  the resets, disabled.
+  the resets, disabled; each twice, the second with a dropdown that makes only the options in its view, as a
+  PhoneInput's does (internal, `VirtualizesDropdown`: Menu's known difference 19, #266).
 - `SelectStructureTests` (26): which parts each of 16 cases shows, their text, sizes and what UI Automation reads, and the
   popover's props; and what 10 dropdowns list, in order: each option's label and states, which is highlighted first, the
   groups' headers, the empty state (and its `aria-live` and `aria-atomic`: the live region the list's control view shows),
