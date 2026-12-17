@@ -39,6 +39,13 @@ internal sealed class MenuVirtualPanel : Panel
     /// <summary>How many rows there are.</summary>
     internal int Count => _heights.Length;
 
+    /// <summary>Lets every row go and stops following the view: the menu no longer uses it.</summary>
+    internal void Detach()
+    {
+        EffectiveViewportChanged -= OnViewportChanged;
+        Reset(0);
+    }
+
     /// <summary>How many rows it has made since its rows were new, those let go since included: for tests.</summary>
     internal int RowsMade { get; private set; }
 
@@ -164,51 +171,58 @@ internal sealed class MenuVirtualPanel : Panel
             if (_heights[first] > 0) _estimate = _heights[first];
         }
 
-        var want = Wanted();
-
-        // Rows no longer asked for let go; those newly asked for made, given their themes, then put in the column in order.
-        var gone = _made.Keys.Where(r => !want.Contains(r)).ToList();
-        foreach (var row in gone)
+        // The rows' heights, once measured, move the rows not yet made: the span is asked for again, a few times at most, until
+        // the rows made are the rows it asks for (rows of one height take one pass).
+        var width = 0.0;
+        for (var pass = 0; pass < 3; pass++)
         {
-            var control = _made[row];
-            _made.Remove(row);
-            Children.Remove(control);
-            _owner.UnrealizeRow(row, control);
-        }
+            var want = Wanted();
 
-        var added = new List<int>();
-        foreach (var row in want)
-        {
-            if (_made.ContainsKey(row)) continue;
-            _made[row] = _owner.RealizeRow(row);
-            RowsMade++;
-            added.Add(row);
-        }
-
-        if (added.Count > 0 || gone.Count > 0) _owner.RowsPlaced();
-        foreach (var row in added)
-        {
-            var at = 0;
-            foreach (var r in _made.Keys)
+            // Rows no longer asked for let go; those newly asked for made, given their themes, then put in the column in order.
+            var gone = _made.Keys.Where(r => !want.Contains(r)).ToList();
+            foreach (var row in gone)
             {
-                if (r >= row) break;
-                at++;
+                var control = _made[row];
+                _made.Remove(row);
+                Children.Remove(control);
+                _owner.UnrealizeRow(row, control);
             }
 
-            Children.Insert(at, _made[row]);
+            var added = new List<int>();
+            foreach (var row in want)
+            {
+                if (_made.ContainsKey(row)) continue;
+                _made[row] = _owner.RealizeRow(row);
+                RowsMade++;
+                added.Add(row);
+            }
+
+            if (added.Count > 0 || gone.Count > 0) _owner.RowsPlaced();
+            foreach (var row in added)
+            {
+                var at = 0;
+                foreach (var r in _made.Keys)
+                {
+                    if (r >= row) break;
+                    at++;
+                }
+
+                Children.Insert(at, _made[row]);
+            }
+
+            var measure = new Size(availableSize.Width, double.PositiveInfinity);
+            foreach (var (row, control) in _made)
+            {
+                control.Measure(measure);
+                _heights[row] = control.DesiredSize.Height;
+                width = Math.Max(width, control.DesiredSize.Width);
+            }
+
+            var known = _heights.Where(h => !double.IsNaN(h)).ToList();
+            if (known.Count > 0 && known.Average() > 0) _estimate = known.Average();
+            if (Covered()) break;
         }
 
-        var width = 0.0;
-        var measure = new Size(availableSize.Width, double.PositiveInfinity);
-        foreach (var (row, control) in _made)
-        {
-            control.Measure(measure);
-            _heights[row] = control.DesiredSize.Height;
-            width = Math.Max(width, control.DesiredSize.Width);
-        }
-
-        var known = _heights.Where(h => !double.IsNaN(h)).ToList();
-        if (known.Count > 0) _estimate = known.Average();
         var total = 0.0;
         for (var row = 0; row < _heights.Length; row++) total += RowHeight(row);
         return new Size(width, total);

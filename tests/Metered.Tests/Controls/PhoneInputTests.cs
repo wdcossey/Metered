@@ -21,7 +21,8 @@ namespace Metered.Tests.Controls;
 /// <summary>
 /// Metered's PhoneInput against Base Web's (phone-input-lite.js, country-picker.js, base-country-picker.js,
 /// stateful-phone-input-container.js): every value from <see cref="PhoneInputOracle"/>, Base Web's PhoneInput rendered, or
-/// from its source with the file named.
+/// from its source with the file named. Which of the dropdown's rows are made (#266), which Base Web doesn't do (it makes
+/// them all), is tested against the scene's own geometry: the list's view, its offset and a row's height.
 /// </summary>
 public class PhoneInputTests
 {
@@ -620,10 +621,12 @@ public class PhoneInputTests
         return found;
     }
 
-    [AvaloniaFact]
-    public void Opening_The_Dropdown_Makes_Only_The_Rows_In_And_Round_Its_View()
+    [AvaloniaTheory]
+    [InlineData("US")] // Base Web's default, in the middle of the list.
+    [InlineData("AF")] // The first: the list stays at its top.
+    public void Opening_The_Dropdown_Makes_Only_The_Rows_In_And_Round_Its_View(string iso)
     {
-        var (phone, scene) = Show();
+        var (phone, scene) = Show(p => p.Country = PhoneInputCountries.Get(iso)!);
         using var _ = scene;
         Open(phone, scene);
         var (menu, list, made) = Dropdown(phone);
@@ -637,8 +640,8 @@ public class PhoneInputTests
         var padding = list.ContentPart!.Padding;
         Assert.Equal(count * row + padding.Top + padding.Bottom, list.Extent.Height);
         var highlighted = menu.HighlightedIndex;
-        Assert.Equal("US", ((PhoneInputCountry)menu.FlatItems[highlighted]).Id);
-        Assert.Equal(padding.Top + highlighted * row + row - Math.Floor((list.Viewport.Height + row) / 2 + 0.5), list.Offset.Y);
+        Assert.Equal(iso, ((PhoneInputCountry)menu.FlatItems[highlighted]).Id);
+        Assert.Equal(Math.Max(0, padding.Top + highlighted * row + row - Math.Floor((list.Viewport.Height + row) / 2 + 0.5)), list.Offset.Y);
 
         // Made: the rows in the view and half a view either side, a small part of the 241, each where the column puts it.
         Assert.Equal(InSpan(list, row, count, highlighted), made.Select(o => o.Index));
@@ -691,6 +694,50 @@ public class PhoneInputTests
         Assert.Equal("Uruguay", uy.GetVisualDescendants().OfType<ContentPresenter>()
             .Single(p => phone.Elements(PhoneInput.CountrySelectDropdownNameColumnPart).Contains(p)).Content);
         Assert.DoesNotContain(uy.GetVisualDescendants(), v => gone.Contains(v));
+    }
+
+    [AvaloniaFact]
+    public void The_Highlighted_Option_Is_Made_Wherever_It_Is_Set()
+    {
+        var (phone, scene) = Show();
+        using var _ = scene;
+        Open(phone, scene);
+        var (menu, list, _) = Dropdown(phone);
+        list.Offset = default;
+        scene.Pump();
+        // An app's highlight, far out of the view: made, highlighted, as the focus's would be; the one before let go.
+        var us = menu.HighlightedIndex;
+        var last = menu.FlatItems.Count - 1;
+        menu.HighlightedIndex = last;
+        scene.Pump();
+        var (_, _, made) = Dropdown(phone);
+        var option = Assert.Single(made, o => o.Index == last);
+        Assert.True(option.IsHighlighted);
+        Assert.DoesNotContain(made, o => o.Index == us);
+        Assert.Equal(made.Count, phone.RowCount);
+    }
+
+    [AvaloniaFact]
+    public void Searching_After_Scrolling_Makes_Rows_Only_For_The_Options_Shown()
+    {
+        var (phone, scene) = Show();
+        using var _ = scene;
+        Open(phone, scene);
+        var (_, list, _) = Dropdown(phone);
+        // Through the list, top to bottom: every option has been made once, and let go of as it left.
+        for (var y = 0.0; y <= list.Extent.Height; y += list.Viewport.Height)
+        {
+            list.Offset = new Vector(0, y);
+            scene.Pump();
+        }
+
+        // The search's new labels are asked for only of the options shown: the rest make no row.
+        scene.Window.KeyTextInput("a");
+        scene.Pump();
+        var (_, _, made) = Dropdown(phone);
+        Assert.NotEmpty(made);
+        Assert.Equal(made.Count, phone.RowCount);
+        Assert.Equal(made.Count, phone.Elements(PhoneInput.CountrySelectDropdownNameColumnPart).Count);
     }
 
     [AvaloniaFact]

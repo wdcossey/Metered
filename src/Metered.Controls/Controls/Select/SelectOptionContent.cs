@@ -68,7 +68,10 @@ public class SelectOptionContent : ContentPresenter
         PseudoClasses.Set(":is-selected", Selected);
         PseudoClasses.Set(":is-disabled", Disabled);
         PseudoClasses.Set(":is-highlighted", IsHighlighted);
-        if (Label is { } label)
+        // A label the menu has let go of (its option scrolled out of a virtualising dropdown's view, #266) keeps what it shows
+        // until it is shown again: getOptionLabel isn't called for an option nothing renders, so a PhoneInput makes no row
+        // for it. Its first label is made at once, for its name.
+        if (Label is { } label && (Content is null || this.IsAttachedToVisualTree()))
         {
             var content = label(new SelectOptionState(Selected, Disabled, IsHighlighted));
             if (!Equals(content, Content)) Content = content;

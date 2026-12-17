@@ -186,7 +186,8 @@ cases (the select's and the input's props, the parts' styles, the row), the drop
 popover's placement, the container's and the list's sizes, the options' parts), the e2e sequence, a click, a tap, typing,
 the clear icon, the reducer, binding both ways, props changed while shown, an app's overrides merged over the phone input's
 (nested too), StyledFlag at each size, the Flag on its own, UI Automation, the rows made once, and only those in the
-dropdown's view and half a view either side, on opening and as it scrolls (#266: against the scene's own geometry,
+dropdown's view and half a view either side, on opening (at the list's middle and at its top) and as it scrolls, the
+highlighted one wherever it is set, and no row for an option a search relabels out of the view (#266: against the scene's own geometry,
 as Base Web has no such rows; the scroll range and the centring are Base Web's).
 `PhoneInputFlagTests.cs` (#245), against `flagLayout` (`tools/reference/phone-input-flag.js`: Base Web's PhoneInput in
 headless Chromium at a device scale of 4 with Metered's fonts, `phone-input-flag.g.json`): at each size the value's

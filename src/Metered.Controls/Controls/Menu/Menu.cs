@@ -460,7 +460,7 @@ public class Menu : TemplatedControl
         if (_host is null) return;
         if (sections.All(s => s.Items.Count == 0))
         {
-            _virtual?.Reset(0);
+            _virtual?.Detach();
             _virtual = null;
             _host.Children.Clear();
             // aria-live="polite", aria-atomic: a live region UI Automation's control view shows (#184).
@@ -485,6 +485,8 @@ public class Menu : TemplatedControl
             // Only the rows in view are made, by the panel, as it lays them out.
             if (_virtual is null || _virtual.Parent != _host)
             {
+                // A panel left in an earlier template lets its rows go, and stops following its view.
+                _virtual?.Detach();
                 _host.Children.Clear();
                 _virtual = new MenuVirtualPanel(this);
                 _parts.Place((OptgroupHeaderPart, []), (OptionPart, []), (MenuDividerPart, []), (EmptyStatePart, []));
@@ -500,6 +502,7 @@ public class Menu : TemplatedControl
             return;
         }
 
+        _virtual?.Detach();
         _virtual = null;
         _host.Children.Clear();
         var children = new List<Control>();
