@@ -134,7 +134,8 @@ tooltip, popover, menu, select), then the small new ones, then the overlays and 
       `Before`): Base Web's 241 countries and their flags, generated from baseui, the flag an emoji or by `StyledFlag` its
       picture (read when first drawn), sizes, error and positive, the state and its reducer, the overrides merged as
       `mergeOverrides` merges them, the input asking for the phone's keypad (`docs/controls/PhoneInput/`). On the Pixel and
-      in a real window: #230. Flag emoji where the platform has none: `Metered.Fonts.Flags` (#236, below)
+      in a real window: #230. Flag emoji where the platform has none: `Metered.Fonts.Flags` (#236, below). Its dropdown
+      makes only the rows in its view: it opens in 17 to 66 ms headless, from about 200 ms (#266)
 - [x] Popover (#106): Base Web's `baseui/popover` (no v2), `Popover` and `StatefulPopover` in one, on Avalonia's
       `Popup` in the window's overlay layer: opened by a click or a hover, placed as popper.js places it (`Tether`, against
       popper.js itself run headless), the arrow, dismissed by a press or a finger's tap outside and Escape by the top layer
