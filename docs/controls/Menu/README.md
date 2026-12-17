@@ -133,7 +133,7 @@ The oracle, `tools/reference/menu.js`, runs Base Web itself: its `StatefulMenu` 
 with every part recorded, and each part's style function evaluated with the props it was given; its own
 `MenuStatefulContainer` driven step by step in Node as a browser and React would drive it (DOM focus, React's batched
 state, `componentDidUpdate`); and its own `scrollItemIntoView` on the geometry its styles give. The themes come from
-`tools/tokens/menu.js`, which checks them against the style functions for every combination of states. 134 tests:
+`tools/tokens/menu.js`, which checks them against the style functions for every combination of states. 159 tests:
 
 - `MenuStructureTests` (14): what each case renders, in order, against Base Web's (basic, its states, compact, dividers,
   grouped, empty, empty groups, a message, href, href not as a link, named, profile): text, size, the parts' states, links,
@@ -143,9 +143,11 @@ state, `componentDidUpdate`); and its own `scrollItemIntoView` on the geometry i
   keyboard focus, a header, a divider, the empty state and the profile option's hover.
 - `MenuLayoutTests` (5): an option's box by size, the list's padding inside its scroller, a header, a divider (its line and
   margins), the empty state (centred), the profile option's row, the transition.
-- `MenuBehaviourTests` (21): Base Web's container's state after each step of 21 sequences, replayed with real keys, focus
-  and a real mouse: highlight, focus, the items chosen, the reducer's change types.
-- `MenuScrollTests` (4): the list's offset after each key, against `scrollItemIntoView`'s scrollTop.
+- `MenuBehaviourTests` (42): Base Web's container's state after each step of 21 sequences, replayed with real keys, focus
+  and a real mouse: highlight, focus, the items chosen, the reducer's change types; each twice, the second with the menu
+  making only the rows in its view (known difference 19).
+- `MenuScrollTests` (8): the list's offset after each key, against `scrollItemIntoView`'s scrollTop, and the highlighted
+  option made and in the view; each case twice, as `MenuBehaviourTests`.
 - `MenuTests` (38): a finger's drag and a tap (its changes: focus, mouseEnter, click), a press let go elsewhere, in a page
   that scrolls a tap and a mouse's hover and click leaving the page where it is (the list's own bring-into-view after them
   still scrolling it), Tab bringing the list into its view and the arrows scrolling only the list, a tap in a popover's
@@ -200,7 +202,8 @@ state, `componentDidUpdate`); and its own `scrollItemIntoView` on the geometry i
 9. **`renderAll`, and a `List` override's `component`** (forced): `renderAll` renders hidden child menus for server
    rendering and search engines, which nothing in Avalonia reads. An override can't render another element for the list
    (ADR 0001), so Base Web's virtualized example (a `List` of react-window's) has no counterpart: the sample's long list is
-   100 items, all made.
+   100 items, all made. A menu that makes only the rows in its view exists, but only inside, for a PhoneInput's dropdown
+   (known difference 19).
 10. **`rootRef`, `getRequiredItemProps`, `onActiveDescendantChange` and the options' ids** (not yet): the list is the
     `List` part; UI Automation's peers say which option is selected in place of `aria-activedescendant`. A follow-up if
     Select needs them.
@@ -268,4 +271,17 @@ state, `componentDidUpdate`); and its own `scrollItemIntoView` on the geometry i
     an override is a theme (ADR 0001), and a setter of `MenuOptionBase.Overrides` in the `Option` override's style theme
     counts as one in its props theme does: it replaces the menu's whole, with no merge. Metered honoured it before #227,
     so no app that relies on it breaks. Tried headless (`MenuOptionOverridesTests`).
+19. **A menu that makes only the rows in its view** (chosen, as built, #266; internal, not part of the API). Base Web's
+    menu renders every item. A menu asked to (`Virtualizes`, which Select's dropdown sets when its owner asks, as a
+    PhoneInput's does for its 241 countries) makes only the rows in its list's view and half a view either side, and the
+    highlighted option, and lets go of each as it leaves the view (`MenuVirtualPanel` in the `PART_Items` panel). Its
+    rows are laid out where a column of all of them would put them, a row not yet made as tall as the rows made are on
+    average: the list's scroll range, componentDidMount's centring and `scrollItemIntoView` (which makes the row it scrolls
+    to) are Base Web's while the rows are one height, as a PhoneInput's are; rows of other heights (headers, an option
+    that wraps) move the column by the difference as they are made. UI Automation lists only the options made, and an
+    override reaches an option's parts as they are made; its width is the widest row made, where a select's dropdown
+    gives it its own. Every other menu makes every row, as before. Measured on a PhoneInput: 21 rows of 241, and its
+    open from about 200 ms headless to 17 to 66 ms (docs/controls/PhoneInput, Cost). Tried headless: Base Web's container
+    sequences and `scrollItemIntoView` cases run with it too (`MenuBehaviourTests`, `MenuScrollTests`), and the
+    PhoneInput's rows (`PhoneInputTests`).
 
