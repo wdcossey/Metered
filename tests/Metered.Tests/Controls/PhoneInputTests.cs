@@ -682,8 +682,10 @@ public class PhoneInputTests
         Assert.Same(before.Single(o => o.Index == highlighted), kept);
         Assert.Equal(highlighted * row, kept.TranslatePoint(default, content)!.Value.Y);
 
-        // The rows that left let go, their parts' themes with them; those made now are the phone input's rows.
+        // The rows that left let go, their parts' themes with them, and the select's labels round them; those made now are
+        // the phone input's rows.
         Assert.Equal(made.Count, phone.RowCount);
+        Assert.Equal(made.Count, phone.CountrySelect!.Elements(Select.OptionContentPart).Count);
         var gone = columns.Where(c => !phone.Elements(PhoneInput.CountrySelectDropdownNameColumnPart).Contains(c)).ToList();
         Assert.Equal(before.Count - 1, gone.Count);
         Assert.All(gone, c => Assert.Null(c.Theme));
@@ -737,6 +739,7 @@ public class PhoneInputTests
         var (_, _, made) = Dropdown(phone);
         Assert.NotEmpty(made);
         Assert.Equal(made.Count, phone.RowCount);
+        Assert.Equal(made.Count, phone.CountrySelect!.Elements(Select.OptionContentPart).Count);
         Assert.Equal(made.Count, phone.Elements(PhoneInput.CountrySelectDropdownNameColumnPart).Count);
     }
 

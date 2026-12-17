@@ -542,9 +542,10 @@ public class Menu : TemplatedControl
     /// <summary>A row the virtualising panel lets go: an option lets its label go, for the next one made for its item.</summary>
     internal void UnrealizeRow(int row, Control control)
     {
-        if (control is not MenuOptionBase option) return;
+        // Released once: a rebuild has released the options it replaces already.
+        if (control is not MenuOptionBase option || option.Index >= _options.Count || _options[option.Index] != option) return;
         option.Release();
-        if (option.Index < _options.Count && _options[option.Index] == option) _options[option.Index] = null;
+        _options[option.Index] = null;
     }
 
     /// <summary>The rows the virtualising panel has made, given their parts' themes (those it let go, theirs taken away).</summary>
