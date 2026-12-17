@@ -66,8 +66,17 @@ public class PhoneInputTests
 
     private static T Part<T>(Input i, string name) where T : class => (i.Part(name) as T) ?? throw new InvalidOperationException("no part " + name);
 
-    private static MenuOptionBase Option(PhoneInput phone, string iso) =>
-        phone.CountrySelect!.DropdownMenu!.Elements(Menu.OptionPart).OfType<MenuOptionBase>().Single(o => o.Item is PhoneInputCountry c && c.Id == iso);
+    /// <summary>
+    /// A country's option in the open dropdown, scrolled into the list's view first, as a user scrolls to it: the dropdown
+    /// makes only the options in its view (#266). One in view already scrolls nothing (scrollItemIntoView).
+    /// </summary>
+    private static MenuOptionBase Option(Scene scene, PhoneInput phone, string iso)
+    {
+        var menu = phone.CountrySelect!.DropdownMenu!;
+        menu.ScrollIntoView(menu.FlatItems.ToList().FindIndex(o => o is PhoneInputCountry c && c.Id == iso));
+        scene.Pump();
+        return menu.Elements(Menu.OptionPart).OfType<MenuOptionBase>().Single(o => o.Item is PhoneInputCountry c && c.Id == iso);
+    }
 
     private static void Open(PhoneInput phone, Scene scene)
     {
@@ -226,7 +235,7 @@ public class PhoneInputTests
         // base-country-picker.js's StatefulMenu initialState: focused, the country highlighted.
         var m = c.GetProperty("menu");
         Assert.Equal(m.GetProperty("highlightedIndex").GetInt32(), menu.HighlightedIndex);
-        Assert.Equal(m.GetProperty("items").GetInt32(), menu.Elements(Menu.OptionPart).Count);
+        Assert.Equal(m.GetProperty("items").GetInt32(), menu.FlatItems.Count);
 
         // Its Popover override: bottom left, no focus lock.
         var pop = c.GetProperty("popover");
@@ -246,7 +255,7 @@ public class PhoneInputTests
         {
             var st = o.GetProperty("styles");
             var item = st.GetProperty("CountrySelect.DropdownListItem");
-            var option = Option(phone, item.Text("iso")!);
+            var option = Option(scene, phone, item.Text("iso")!);
             var listItem = option.GetVisualDescendants().OfType<ContentPresenter>().First(p => p.Name == MenuOptionList.ListItemPart);
             Assert.Equal(item.GetProperty("height").GetDouble(), listItem.Bounds.Height);
             Assert.Equal(PhoneInputOracle.Sides(item.GetProperty("padding")), listItem.Padding);
@@ -306,7 +315,7 @@ public class PhoneInputTests
         var raised = new List<SelectChangeEventArgs>();
         phone.CountryChange += (_, e) => raised.Add(e);
         Open(phone, scene);
-        var option = Option(phone, "CA");
+        var option = Option(scene, phone, "CA");
         option.BringIntoView();
         scene.Pump();
         SelectKit.ClickAt(scene, scene.CentreOf(option));
@@ -329,7 +338,7 @@ public class PhoneInputTests
         SelectKit.Tap(scene, SelectKit.ControlPoint(scene, phone.CountrySelect!));
         PopoverTests.Settle(scene);
         Assert.True(phone.CountrySelect!.IsOpen);
-        var option = Option(phone, "US");
+        var option = Option(scene, phone, "US");
         SelectKit.Tap(scene, scene.CentreOf(option));
         PopoverTests.Settle(scene);
         Assert.False(phone.CountrySelect.IsOpen);
@@ -377,10 +386,10 @@ public class PhoneInputTests
 
         // A country change the reducer refuses: the country stays, as does the picker's value.
         Open(phone, scene);
-        SelectKit.ClickAt(scene, scene.CentreOf(Option(phone, "US")));
+        SelectKit.ClickAt(scene, scene.CentreOf(Option(scene, phone, "US")));
         phone.CountrySelect!.SetDropdownOpen(true);
         PopoverTests.Settle(scene);
-        var option = Option(phone, "UY");
+        var option = Option(scene, phone, "UY");
         option.BringIntoView();
         scene.Pump();
         SelectKit.ClickAt(scene, scene.CentreOf(option));
@@ -408,7 +417,7 @@ public class PhoneInputTests
         scene.Pump();
         Assert.Equal("1", model.Text);
         Open(phone, scene);
-        var option = Option(phone, "DE");
+        var option = Option(scene, phone, "DE");
         option.BringIntoView();
         scene.Pump();
         SelectKit.ClickAt(scene, scene.CentreOf(option));
@@ -473,7 +482,7 @@ public class PhoneInputTests
             Part<Decorator>(input, BaseInput.InputPart).Padding);
         // CountrySelectDropdownListItem is the select's DropdownListItem, the app's style over Base Web's.
         Open(phone, scene);
-        var listItem = Option(phone, "US").GetVisualDescendants().OfType<ContentPresenter>().First(p => p.Name == MenuOptionList.ListItemPart);
+        var listItem = Option(scene, phone, "US").GetVisualDescendants().OfType<ContentPresenter>().First(p => p.Name == MenuOptionList.ListItemPart);
         Assert.Equal(50, listItem.Bounds.Height);
         Assert.Equal(new Thickness(0), listItem.Padding);
     }
@@ -564,12 +573,123 @@ public class PhoneInputTests
         var (phone, scene) = Show();
         using var _ = scene;
         Open(phone, scene);
-        var peer = ControlAutomationPeer.CreatePeerForElement(Option(phone, "GB"));
+        var peer = ControlAutomationPeer.CreatePeerForElement(Option(scene, phone, "GB"));
         Assert.Contains("United Kingdom", peer.GetName());
         Assert.Contains("+44", peer.GetName());
     }
 
-    // ---- Cost ----
+    // ---- Cost: only the rows in the dropdown's view are made (#266) ----
+
+    // Base Web's menu renders all 241 options; Metered's dropdown makes only those in its view and half a view either side,
+    // and the highlighted one (docs/controls/Menu, Known differences): a deviation Base Web has no value for, so these read
+    // the scene's own geometry, its rows' height and the list's view, as KeyboardInset's tests do. Where Base Web does
+    // define it (the list's scroll range, componentDidMount's scrollItemIntoView, utils.js), the value is Base Web's.
+
+    /// <summary>The open dropdown's menu, its list, and the options it has made, in order.</summary>
+    private static (Menu Menu, MenuList List, List<MenuOptionBase> Made) Dropdown(PhoneInput phone)
+    {
+        var menu = phone.CountrySelect!.DropdownMenu!;
+        return (menu, menu.List!, [.. menu.Elements(Menu.OptionPart).OfType<MenuOptionBase>()]);
+    }
+
+    /// <summary>
+    /// The options a column of every row of <paramref name="row"/> px makes at the list's scroll: those within its view and half a
+    /// view either side, and the highlighted one.
+    /// </summary>
+    private static List<int> InSpan(MenuList list, double row, int count, int highlighted)
+    {
+        var view = list.Viewport.Height;
+        var top = list.Offset.Y - list.ContentPart!.Padding.Top;
+        return [.. Enumerable.Range(0, count).Where(i => ((i + 1) * row > top - view / 2 && i * row < top + view * 1.5) || i == highlighted)];
+    }
+
+    /// <summary>The list items UI Automation finds under the list.</summary>
+    private static int ListItems(MenuList list)
+    {
+        var found = 0;
+        var queue = new Queue<AutomationPeer>([ControlAutomationPeer.CreatePeerForElement(list)]);
+        while (queue.TryDequeue(out var peer))
+        {
+            foreach (var child in peer.GetChildren())
+            {
+                if (child.GetAutomationControlType() == AutomationControlType.ListItem) found++;
+                else queue.Enqueue(child);
+            }
+        }
+
+        return found;
+    }
+
+    [AvaloniaFact]
+    public void Opening_The_Dropdown_Makes_Only_The_Rows_In_And_Round_Its_View()
+    {
+        var (phone, scene) = Show();
+        using var _ = scene;
+        Open(phone, scene);
+        var (menu, list, made) = Dropdown(phone);
+        var count = PhoneInputCountries.All.Count;
+        Assert.Equal(count, menu.FlatItems.Count);
+        var row = made[0].Bounds.Height;
+        Assert.All(made, o => Assert.Equal(row, o.Bounds.Height));
+
+        // The list scrolls as a column of all 241 would: its range, and the country highlighted in the middle of the view
+        // (componentDidMount's scrollItemIntoView, utils.js: offsetTop + height - round((clientHeight + height) / 2)).
+        var padding = list.ContentPart!.Padding;
+        Assert.Equal(count * row + padding.Top + padding.Bottom, list.Extent.Height);
+        var highlighted = menu.HighlightedIndex;
+        Assert.Equal("US", ((PhoneInputCountry)menu.FlatItems[highlighted]).Id);
+        Assert.Equal(padding.Top + highlighted * row + row - Math.Floor((list.Viewport.Height + row) / 2 + 0.5), list.Offset.Y);
+
+        // Made: the rows in the view and half a view either side, a small part of the 241, each where the column puts it.
+        Assert.Equal(InSpan(list, row, count, highlighted), made.Select(o => o.Index));
+        Assert.InRange(made.Count, (int)(list.Viewport.Height / row), (int)(2 * list.Viewport.Height / row) + 2);
+        var content = (Visual)list.ContentPart.Child!;
+        Assert.All(made, o => Assert.Equal(o.Index * row, o.TranslatePoint(default, content)!.Value.Y));
+
+        // A row of four parts for each, and nothing for the rest; UI Automation lists those made.
+        Assert.Equal(made.Count, phone.RowCount);
+        Assert.Equal(made.Count, phone.Elements(PhoneInput.CountrySelectDropdownNameColumnPart).Count);
+        Assert.Equal(made.Count + 1, phone.Elements(PhoneInput.FlagContainerPart).Count);
+        Assert.Equal(made.Count, ListItems(list));
+    }
+
+    [AvaloniaFact]
+    public void Scrolling_The_Dropdown_Makes_The_Rows_Coming_Into_View_And_Lets_Go_Of_Those_Leaving_It()
+    {
+        var (phone, scene) = Show();
+        using var _ = scene;
+        Open(phone, scene);
+        var (menu, list, before) = Dropdown(phone);
+        var row = before[0].Bounds.Height;
+        var highlighted = menu.HighlightedIndex;
+        var columns = phone.Elements(PhoneInput.CountrySelectDropdownNameColumnPart).ToList();
+
+        // To the top, as a wheel or a finger scrolls it.
+        list.Offset = default;
+        scene.Pump();
+        var (_, _, made) = Dropdown(phone);
+        Assert.Equal(InSpan(list, row, PhoneInputCountries.All.Count, highlighted), made.Select(o => o.Index));
+        Assert.Equal("AF", ((PhoneInputCountry)made[0].Item!).Id);
+        var content = (Visual)list.ContentPart!.Child!;
+        Assert.Equal(0, made[0].TranslatePoint(default, content)!.Value.Y);
+        // The highlighted option stays made, where the column puts it, as the focus's would.
+        var kept = Assert.Single(made, o => o.Index == highlighted);
+        Assert.Same(before.Single(o => o.Index == highlighted), kept);
+        Assert.Equal(highlighted * row, kept.TranslatePoint(default, content)!.Value.Y);
+
+        // The rows that left let go, their parts' themes with them; those made now are the phone input's rows.
+        Assert.Equal(made.Count, phone.RowCount);
+        var gone = columns.Where(c => !phone.Elements(PhoneInput.CountrySelectDropdownNameColumnPart).Contains(c)).ToList();
+        Assert.Equal(before.Count - 1, gone.Count);
+        Assert.All(gone, c => Assert.Null(c.Theme));
+        Assert.Equal(made.Count, ListItems(list));
+
+        // Back down: Uruguay made again, a new row, shown as Base Web's.
+        var uy = Option(scene, phone, "UY");
+        Assert.Equal("Uruguay", uy.GetVisualDescendants().OfType<ContentPresenter>()
+            .Single(p => phone.Elements(PhoneInput.CountrySelectDropdownNameColumnPart).Contains(p)).Content);
+        Assert.DoesNotContain(uy.GetVisualDescendants(), v => gone.Contains(v));
+    }
 
     [AvaloniaFact]
     public void Rows_Are_Made_Once_For_A_Dropdown_And_Let_Go_With_It()
@@ -578,7 +698,8 @@ public class PhoneInputTests
         using var _ = scene;
         Assert.Single(phone.Elements(PhoneInput.FlagContainerPart));
         Open(phone, scene);
-        var count = PhoneInputCountries.All.Count;
+        var count = Dropdown(phone).Made.Count;
+        Assert.InRange(count, 1, PhoneInputCountries.All.Count / 4);
         Assert.Equal(count, phone.RowCount);
         Assert.Equal(count, phone.Elements(PhoneInput.CountrySelectDropdownNameColumnPart).Count);
         Assert.Equal(count + 1, phone.Elements(PhoneInput.FlagContainerPart).Count);
@@ -684,7 +805,7 @@ public class PhoneInputTests
         Open(phone, scene);
         phone.MapIsoToLabel = iso => iso;
         scene.Pump();
-        var option = Option(phone, "GB");
+        var option = Option(scene, phone, "GB");
         Assert.Contains("GB", ControlAutomationPeer.CreatePeerForElement(option).GetName());
         Assert.DoesNotContain("United Kingdom", ControlAutomationPeer.CreatePeerForElement(option).GetName());
     }

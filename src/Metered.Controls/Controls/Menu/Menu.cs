@@ -182,7 +182,7 @@ public class Menu : TemplatedControl
     internal MenuList? List => _list;
 
     /// <summary>The elements the menu made, in order.</summary>
-    internal IReadOnlyList<Control> Rendered => _host?.Children ?? (IReadOnlyList<Control>)[];
+    internal IReadOnlyList<Control> Rendered => _virtual?.Children ?? _host?.Children ?? (IReadOnlyList<Control>)[];
 
     protected override Type StyleKeyOverride => typeof(Menu);
 
@@ -269,6 +269,8 @@ public class Menu : TemplatedControl
     {
         base.OnLoaded(e);
         if (HighlightedIndex > -1) ScrollIntoView(HighlightedIndex, center: true);
+        // The virtualising panel follows the view from now on.
+        _virtual?.InvalidateMeasure();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -425,6 +427,25 @@ public class Menu : TemplatedControl
         return typeof(MenuOptionList);
     }
 
+    /// <summary>
+    /// Whether the menu makes only the rows in its list's view (#266): a select's dropdown that asks for it (a PhoneInput's 241
+    /// countries). Not Base Web's, whose menu renders every item (docs/controls/Menu, Known differences). Read as the menu
+    /// makes its items.
+    /// </summary>
+    internal bool Virtualizes { get; set; }
+
+    /// <summary>A row of menu.js's render: a group's header (its label), or an item (its index, dividers counted).</summary>
+    private readonly record struct Row(string? Header, int Index);
+
+    private readonly List<Row> _rows = [];
+    private MenuVirtualPanel? _virtual;
+
+    /// <summary>The virtualising panel, while the menu virtualises.</summary>
+    internal MenuVirtualPanel? VirtualPanel => _virtual;
+
+    /// <summary>What the options of this render are made with: their type, overrides, and whether those are the theme's.</summary>
+    private (Type Type, OverrideCollection? Overrides, bool FromTheme) _making;
+
     /// <summary>menu.js's render: a header for each group, an option or a divider for each item, or the empty state.</summary>
     private void Build()
     {
@@ -435,75 +456,132 @@ public class Menu : TemplatedControl
         foreach (var old in _options) old?.Release();
         foreach (var old in _parts.All(EmptyStatePart)) ((ContentPresenter)old).Content = null;
         _options.Clear();
+        _rows.Clear();
         if (_host is null) return;
+        if (sections.All(s => s.Items.Count == 0))
+        {
+            _virtual?.Reset(0);
+            _virtual = null;
+            _host.Children.Clear();
+            // aria-live="polite", aria-atomic: a live region UI Automation's control view shows (#184).
+            var state = new MenuEmptyState { Content = NoResultsMsg ?? NoResultsMsgDefault };
+            _parts.Place((OptgroupHeaderPart, []), (OptionPart, []), (MenuDividerPart, []), (EmptyStatePart, [state]));
+            _host.Children.Add(state);
+            return;
+        }
+
+        _making = (OptionType(), OverridesOfOptions(), OptionOverridesFromTheme());
+        _builtOption = _making;
+        var index = -1;
+        foreach (var (header, items) in sections)
+        {
+            if (header is not null) _rows.Add(new Row(header, -1));
+            foreach (var _ in items) _rows.Add(new Row(null, ++index));
+        }
+
+        for (var i = 0; i < _flat.Count; i++) _options.Add(null);
+        if (Virtualizes)
+        {
+            // Only the rows in view are made, by the panel, as it lays them out.
+            if (_virtual is null || _virtual.Parent != _host)
+            {
+                _host.Children.Clear();
+                _virtual = new MenuVirtualPanel(this);
+                _parts.Place((OptgroupHeaderPart, []), (OptionPart, []), (MenuDividerPart, []), (EmptyStatePart, []));
+                _virtual.Reset(_rows.Count);
+                _host.Children.Add(_virtual);
+            }
+            else
+            {
+                _virtual.Reset(_rows.Count);
+                RowsPlaced();
+            }
+
+            return;
+        }
+
+        _virtual = null;
         _host.Children.Clear();
+        var children = new List<Control>();
+        for (var row = 0; row < _rows.Count; row++) children.Add(RealizeRow(row));
+        Place(children);
+        foreach (var child in children) _host.Children.Add(child);
+    }
+
+    /// <summary>A row's element: a header, an option or a divider, as menu.js renders it.</summary>
+    internal Control RealizeRow(int row)
+    {
+        var (header, index) = _rows[row];
+        if (header is not null)
+        {
+            // Its text on its line where a browser puts it (#259).
+            return new CentredLineTextBlock { Text = header };
+        }
+
+        var item = _flat[index];
+        if (item is MenuItemData { Divider: true }) return new Border();
+        var (type, optionOverrides, fromTheme) = _making;
+        var option = (MenuOptionBase)Activator.CreateInstance(type)!;
+        option.Owner = this;
+        option.Index = index;
+        option.SetValue(MenuOptionBase.ItemProperty, item, BindingPriority.Template);
+        option.SetValue(MenuOptionBase.DisabledProperty, item is MenuItemData { Disabled: true }, BindingPriority.Template);
+        option.SetValue(MenuOptionBase.IsHighlightedProperty, index == HighlightedIndex, BindingPriority.Template);
+        option.SetValue(MenuOptionBase.IsMenuFocusedProperty, IsMenuFocused, BindingPriority.Template);
+        // A local value: what the Option override's props give is read here, so no theme's setter of it outranks the menu's
+        // choice (a theme Parts derives sets at a trigger's priority, which outranks the template's). None for a setter
+        // whose value is a resource or a binding: the theme's value alone, as it resolves.
+        if (!fromTheme) option.SetValue(MenuOptionBase.OverridesProperty, optionOverrides);
+        _options[index] = option;
+        return option;
+    }
+
+    /// <summary>A row the virtualising panel lets go: an option lets its label go, for the next one made for its item.</summary>
+    internal void UnrealizeRow(int row, Control control)
+    {
+        if (control is not MenuOptionBase option) return;
+        option.Release();
+        if (option.Index < _options.Count && _options[option.Index] == option) _options[option.Index] = null;
+    }
+
+    /// <summary>The rows the virtualising panel has made, given their parts' themes (those it let go, theirs taken away).</summary>
+    internal void RowsPlaced() => Place(_virtual is null ? [] : [.. _virtual.Made.Values]);
+
+    /// <summary>The highlighted option's row, which the virtualising panel keeps made; -1 for none.</summary>
+    internal int PinnedRow => HighlightedIndex is var index && index >= 0 && index < _flat.Count ? RowOf(index) : -1;
+
+    /// <summary>An item's row.</summary>
+    private int RowOf(int index)
+    {
+        for (var row = 0; row < _rows.Count; row++) if (_rows[row].Index == index) return row;
+        return -1;
+    }
+
+    /// <summary>Each element its part: headers, options and dividers, in order.</summary>
+    private void Place(IEnumerable<Control> children)
+    {
         var headers = new List<StyledElement>();
         var options = new List<StyledElement>();
         var dividers = new List<StyledElement>();
-        var empty = new List<StyledElement>();
-        var children = new List<Control>();
-        if (sections.All(s => s.Items.Count == 0))
+        foreach (var child in children)
         {
-            // aria-live="polite", aria-atomic: a live region UI Automation's control view shows (#184).
-            var state = new MenuEmptyState { Content = NoResultsMsg ?? NoResultsMsgDefault };
-            empty.Add(state);
-            children.Add(state);
-        }
-        else
-        {
-            var type = OptionType();
-            var optionOverrides = OverridesOfOptions();
-            var fromTheme = OptionOverridesFromTheme();
-            _builtOption = (type, optionOverrides, fromTheme);
-            var index = -1;
-            foreach (var (header, items) in sections)
+            switch (child)
             {
-                if (header is not null)
-                {
-                    // Its text on its line where a browser puts it (#259).
-                    var h = new CentredLineTextBlock { Text = header };
-                    headers.Add(h);
-                    children.Add(h);
-                }
-
-                foreach (var item in items)
-                {
-                    index++;
-                    if (item is MenuItemData { Divider: true })
-                    {
-                        var d = new Border();
-                        dividers.Add(d);
-                        children.Add(d);
-                        _options.Add(null);
-                        continue;
-                    }
-
-                    var option = (MenuOptionBase)Activator.CreateInstance(type)!;
-                    option.Owner = this;
-                    option.Index = index;
-                    option.SetValue(MenuOptionBase.ItemProperty, item, BindingPriority.Template);
-                    option.SetValue(MenuOptionBase.DisabledProperty, item is MenuItemData { Disabled: true }, BindingPriority.Template);
-                    option.SetValue(MenuOptionBase.IsHighlightedProperty, index == HighlightedIndex, BindingPriority.Template);
-                    option.SetValue(MenuOptionBase.IsMenuFocusedProperty, IsMenuFocused, BindingPriority.Template);
-                    // A local value: what the Option override's props give is read here, so no theme's setter of it outranks the menu's
-                    // choice (a theme Parts derives sets at a trigger's priority, which outranks the template's). None for a setter
-                    // whose value is a resource or a binding: the theme's value alone, as it resolves.
-                    if (!fromTheme) option.SetValue(MenuOptionBase.OverridesProperty, optionOverrides);
-                    options.Add(option);
-                    children.Add(option);
-                    _options.Add(option);
-                }
+                case MenuOptionBase o: options.Add(o); break;
+                case Border d: dividers.Add(d); break;
+                default: headers.Add(child); break;
             }
         }
 
-        _parts.Place((OptgroupHeaderPart, headers), (OptionPart, options), (MenuDividerPart, dividers), (EmptyStatePart, empty));
-        foreach (var child in children) _host.Children.Add(child);
+        _parts.Place((OptgroupHeaderPart, headers), (OptionPart, options), (MenuDividerPart, dividers), (EmptyStatePart, []));
     }
 
     private void UpdateHighlight(int old, int now)
     {
         OptionAt(old)?.SetValue(MenuOptionBase.IsHighlightedProperty, false, BindingPriority.Template);
         OptionAt(now)?.SetValue(MenuOptionBase.IsHighlightedProperty, true, BindingPriority.Template);
+        // The highlighted option is kept made, as the focus's would be.
+        _virtual?.InvalidateMeasure();
     }
 
     // ---- The state: stateful-container.js ----
@@ -833,7 +911,16 @@ public class Menu : TemplatedControl
     /// <summary>The option's top in the list's scrolled content, its padding included (its offsetTop), and its height.</summary>
     private (double Top, double Height)? Geometry(int index)
     {
-        if (OptionAt(index) is not { } option || _list?.ContentPart is not { } presenter || presenter.Child is not Visual content) return null;
+        if (_list?.ContentPart is not { } presenter || presenter.Child is not Visual content) return null;
+        if (_virtual is { } panel)
+        {
+            // A row not made is made now, where a column of every row would put it.
+            if (panel.Box(RowOf(index)) is not var (rowTop, rowHeight) || OptionAt(index) is null) return null;
+            if (panel.TranslatePoint(new Point(0, rowTop), content) is not { } p) return null;
+            return (p.Y + presenter.Padding.Top, rowHeight);
+        }
+
+        if (OptionAt(index) is not { } option) return null;
         if (option.TranslatePoint(default, content) is not { } at) return null;
         var top = at.Y + presenter.Padding.Top;
         return (top, option.Bounds.Height);

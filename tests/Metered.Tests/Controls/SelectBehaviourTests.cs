@@ -15,15 +15,16 @@ namespace Metered.Tests.Controls;
 /// </summary>
 public class SelectBehaviourTests
 {
-    public static TheoryData<string> Cases => new(SelectOracle.Data.Behaviour.Select(c => c.Name));
+    /// <summary>Each sequence twice: the dropdown making every option, as Base Web's, and making only those in its view (a PhoneInput's, #266).</summary>
+    public static TheoryData<string, bool> Cases => new(SelectOracle.Data.Behaviour.SelectMany(c => new[] { (c.Name, false), (c.Name, true) }));
 
     [AvaloniaTheory]
     [MemberData(nameof(Cases))]
-    public void The_state_and_value_after_each_step_are_Base_Webs(string name)
+    public void The_state_and_value_after_each_step_are_Base_Webs(string name, bool virtualizes)
     {
         var c = SelectOracle.Data.Behaviour.Single(x => x.Name == name);
         var options = SelectOracle.Options("OPTIONS");
-        var select = new Select { Options = options, Value = SelectOracle.Value(options, c.Value, c.Unclearable) };
+        var select = new Select { Options = options, Value = SelectOracle.Value(options, c.Value, c.Unclearable), VirtualizesDropdown = virtualizes };
         SelectKit.Apply(select, c.Props);
         var changes = new List<SelectChangeEventArgs>();
         var opens = new List<string>();

@@ -240,6 +240,8 @@ public class PhoneInput : TemplatedControl
             _select.Change += OnSelectChange;
             _select.InputChange += OnSelectInputChange;
             _select.PropertyChanged += OnSelectPropertyChanged;
+            // Its 241 rows of four parts each: only those in the dropdown's view are made (#266).
+            _select.VirtualizesDropdown = true;
             _select.SetValue(Select.GetOptionLabelProperty, (Func<object, SelectOptionState, object?>)OptionLabel, BindingPriority.Template);
             _select.SetValue(Select.GetValueLabelProperty, (Func<object, object?>)(_ => _valueFlag), BindingPriority.Template);
         }
@@ -481,10 +483,17 @@ public class PhoneInput : TemplatedControl
         return row.Panel;
     }
 
-    // The closed dropdown's menu leaves the tree (after its exit): its rows let go.
+    // The closed dropdown's menu leaves the tree (after its exit): its rows let go. While it is open, a row whose option
+    // the dropdown lets go (scrolled out of its view, #266, or filtered out) is let go with it, and made again if it comes back.
     private void OnRowDetached(object? sender, VisualTreeAttachmentEventArgs e)
     {
         if (_select is not { IsOpen: true }) ClearRows();
+        else if (sender is OptionRow { Row: var row } && _rows.TryGetValue(row.Country, out var made) && made == row)
+        {
+            Forget(row);
+            _rows.Remove(row.Country);
+            PlaceFlags();
+        }
     }
 
     private void Forget(Row row)
@@ -547,6 +556,8 @@ public class PhoneInput : TemplatedControl
     /// <summary>A row's panel: its text, for UI Automation and the option's name, the flag, the name and the dial code.</summary>
     private sealed class OptionRow(Row row) : Grid
     {
+        public Row Row => row;
+
         public override string ToString() =>
             string.Join(" ", new[] { row.Flag.Emoji, row.Name.Content?.ToString(), row.Country.DialCode }.Where(s => !string.IsNullOrEmpty(s)));
     }
