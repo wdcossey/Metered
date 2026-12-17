@@ -39,6 +39,9 @@ internal sealed class MenuVirtualPanel : Panel
     /// <summary>How many rows there are.</summary>
     internal int Count => _heights.Length;
 
+    /// <summary>How many rows it has made since its rows were new, those let go since included: for tests.</summary>
+    internal int RowsMade { get; private set; }
+
     /// <summary>The rows are new (the menu's items changed): every row made is let go, and the column laid out again.</summary>
     internal void Reset(int count)
     {
@@ -48,6 +51,7 @@ internal sealed class MenuVirtualPanel : Panel
         _heights = new double[count];
         Array.Fill(_heights, double.NaN);
         _wanted = -1;
+        RowsMade = 0;
         InvalidateMeasure();
     }
 
@@ -151,6 +155,7 @@ internal sealed class MenuVirtualPanel : Panel
         {
             var first = _owner.PinnedRow is var p && p >= 0 && p < _heights.Length ? p : 0;
             var control = _owner.RealizeRow(first);
+            RowsMade++;
             _made[first] = control;
             _owner.RowsPlaced();
             Children.Add(control);
@@ -176,6 +181,7 @@ internal sealed class MenuVirtualPanel : Panel
         {
             if (_made.ContainsKey(row)) continue;
             _made[row] = _owner.RealizeRow(row);
+            RowsMade++;
             added.Add(row);
         }
 

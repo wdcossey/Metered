@@ -643,6 +643,8 @@ public class PhoneInputTests
         // Made: the rows in the view and half a view either side, a small part of the 241, each where the column puts it.
         Assert.Equal(InSpan(list, row, count, highlighted), made.Select(o => o.Index));
         Assert.InRange(made.Count, (int)(list.Viewport.Height / row), (int)(2 * list.Viewport.Height / row) + 2);
+        // Each made once: none made for the list's top before it scrolled to the country, nor at a guessed height.
+        Assert.Equal(made.Count, menu.VirtualPanel!.RowsMade);
         var content = (Visual)list.ContentPart.Child!;
         Assert.All(made, o => Assert.Equal(o.Index * row, o.TranslatePoint(default, content)!.Value.Y));
 
