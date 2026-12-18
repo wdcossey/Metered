@@ -190,9 +190,10 @@ Avoid stacked PRs in a batch.
 
 ## 8. When the developer is away
 
-Only when they say so. Batches go on, green PRs merge, open questions get the conservative choice, each
-logged (what, options, choice, why) in one GitHub issue titled `Away <date>`, with an overview for their
-return. §2 still holds.
+Only when they say so. Batches go on, green PRs merge, open questions get the conservative choice. Each is
+logged (what, options, choice, why) on one private decisions page for the run, not in the repo or its issues,
+which are public. The page opens with an overview for their return, and each choice is a card they can keep or
+change. §2 still holds.
 
 ## 9. Keeping the next session going
 
